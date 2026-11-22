@@ -250,7 +250,7 @@ def compare(
 ):
     """Compare two assets side by side: a table of the QA numbers, then the zoo on just those two.
 
-    Example:  ag compare windmill_small windmill_capped
+    Example:  ag compare windmill windmill_capped
     """
     project = load_project()
     state = State(project.config.data_root)
@@ -279,7 +279,7 @@ def zoo(
 ):
     """Open the Godot asset zoo to walk around the imported assets in first person.
 
-    Examples:  ag zoo new   |   ag zoo -g market   |   ag zoo -t trial   |   ag zoo --only crate --only bench
+    Examples:  ag zoo new   |   ag zoo -g market   |   ag zoo -t trial   |   ag zoo --only crate_01 --only bench_park
     """
     project = load_project()
     chosen, rebuilt = _view(project, State(project.config.data_root), which, only, category, group, tag)

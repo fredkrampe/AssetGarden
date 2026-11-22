@@ -48,7 +48,7 @@ entry's first line (`ag review`, `ag rename` and the reject reset edit that line
   - `approved`: you are happy with it; informational only
   - `rejected`: the next `ag run` rebuilds it from new concept seeds, then resets this to pending
 - `category` is the build tier (triangle budget, texture size; see config.yaml), not the group.
-- `parts: [...]` builds an asset from several pieces (mesh parts + foliage cards); see `ancient_tree` in
+- `parts: [...]` builds an asset from several pieces (mesh parts + foliage cards); see `tree_oak_ancient` in
   landmarks.yaml and docs/split-and-recompose.md.
 - `decal: { text, color, font, sides, scale, offset }` paints lettering on the largest flat vertical face
   (prompt for a blank board; image models cannot spell).

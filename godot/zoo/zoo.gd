@@ -6,7 +6,7 @@ extends Node3D
 ## Built in code from res://assets/manifest.json so new assets appear without editing a scene.
 ## Controls: WASD move, mouse look, Shift run, Space jump, N day/night, Esc release/capture mouse.
 ## Screenshot mode (no player):  godot --path godot -- --shots=<folder>
-## Subset:  godot --path godot -- --ids=bench,crate   (normally passed by `ag zoo`)
+## Subset:  godot --path godot -- --ids=bench_park,crate_01   (normally passed by `ag zoo`)
 
 const GAP_M := 1.5      # between assets in a row
 const ROW_GAP_M := 5.5  # walking room between the deepest assets of neighbouring rows

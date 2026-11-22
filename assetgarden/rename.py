@@ -56,8 +56,8 @@ def swap_ids(text: str, old: str, new: str) -> str:
 def godot_files(dest: Path, asset_id: str, all_ids: set[str]) -> list[Path]:
     """Files in godot/assets that belong to `asset_id`: `<id>.glb[.import]`, the textures Godot extracts from
     it (`<id>_<id>...png[.import]`, the texture names repeat the id) and the foliage atlas
-    (`<id>_leaves_atlas.png`). Matching the whole pattern, not just the prefix, means renaming `stone_well`
-    never touches `stone_well_gabled`'s files or leftovers of retired ids such as `stone_well_parts`."""
+    (`<id>_leaves_atlas.png`). Matching the whole pattern, not just the prefix, means renaming `well_stone`
+    never touches `well_stone_gabled`'s files or leftovers of retired ids such as `well_stone_parts`."""
     if not dest.exists():
         return []
     longer = [i for i in all_ids if i != asset_id and i.startswith(asset_id)]
