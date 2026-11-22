@@ -1,6 +1,6 @@
 extends Node3D
 ## Asset zoo: the imported assets on a 1 m grid, one row per group (assets/<group>.yaml) with the group's
-## name and a 1.70 m mannequin at the start of each row, and a first-person walker at 1.7 m eye height,
+## name at both ends and a 1.70 m mannequin at the start of each row, and a first-person walker at 1.7 m eye height,
 ## to judge scale, collision and look under the one shared WorldEnvironment.
 ##
 ## Built in code from res://assets/manifest.json so new assets appear without editing a scene.
@@ -9,7 +9,7 @@ extends Node3D
 ## Subset:  godot --path godot -- --ids=bench,crate   (normally passed by `ag zoo`)
 
 const GAP_M := 1.5      # between assets in a row
-const ROW_GAP_M := 4.0  # walking room between the deepest assets of neighbouring rows
+const ROW_GAP_M := 5.5  # walking room between the deepest assets of neighbouring rows
 const GROUP_COLOR := Color(1.0, 0.78, 0.45)
 const PLAYER := preload("res://zoo/player.gd")
 
@@ -97,6 +97,8 @@ func _ready() -> void:
 			spots.append({"id": entry["id"], "pos": asset.position, "height": height,
 					"size": maxf(width, maxf(height, float(dims["y"])))})
 			x += width / 2.0 + GAP_M
+		if labelled:  # the name again at the far end, so a row reads from either side
+			_add_label(String(group_order[r]).capitalize(), Vector3(x + 0.6, 1.6, row_z), GROUP_COLOR, 110)
 		longest = maxf(longest, x)
 
 	if _shots_dir == "":
