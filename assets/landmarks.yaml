@@ -1,9 +1,9 @@
 # Group: landmarks. Big set pieces: towers, windmills, bridges, arches, the ancient tree.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: stone_archway, category: prop_large, size_m: 3.5, status: approved, tags: [trial], prompt: "free-standing ancient stone archway with weathered carved keystone" }
+  - { id: archway, category: prop_large, size_m: 3.5, status: approved, tags: [trial], prompt: "free-standing ancient stone archway with weathered carved keystone" }
   # Trial: two pillars and the arch span as separate meshes, each with its own full texture.
-  - { id: stone_archway_pillared, category: prop_large, size_m: 3.5, status: approved, tags: [trial], prompt: "free-standing ancient stone archway with weathered carved keystone",
+  - { id: archway_pillared, category: prop_large, size_m: 3.5, status: approved, tags: [trial], prompt: "free-standing ancient stone archway with weathered carved keystone",
       parts: [
         { name: pillarl, kind: mesh, category: prop_medium, size_m: 2.6, tri_budget: 8000, offset: [-1.05, 0, 0],
           prompt: "single square ancient stone pillar with a carved capital and a stepped base, weathered and chipped, standing alone" },
@@ -11,9 +11,9 @@ assets:
           prompt: "single square ancient stone pillar with a carved capital and a stepped base, weathered and chipped, standing alone" },
         { name: top, kind: mesh, category: prop_large, size_m: 2.8, tri_budget: 14000, offset: [0, 0, 2.55],
           prompt: "ancient stone arch span: a semicircular arch with a carved keystone beneath a flat weathered stone lintel slab, wide and shallow, only the arch and lintel with no columns and no pillars below it" } ] }
-  - { id: stone_bridge_small, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy" }
+  - { id: bridge_stone, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy" }
   # Trial: the arch and deck, and each side parapet wall, as separate meshes with their own textures.
-  - { id: stone_bridge_walled, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy",
+  - { id: bridge_stone_walled, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy",
       parts: [
         { name: body, kind: mesh, category: prop_large, size_m: 4.0, tri_budget: 14000, rotate: [0, 0, 90],
           prompt: "small arched stone footbridge: a single stone arch with a flat paved walkway on top and a few stone steps at each end, bare open edges with no railings and no side walls, weathered and mossy" },
@@ -21,8 +21,8 @@ assets:
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" },
         { name: wallr, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, rotate: [0, 0, 180], scale: [1, 0.75, 1], offset: [0, 0.58, 0.3],
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" } ] }
-  - { id: stone_obelisk, category: prop_large, size_m: 4, status: approved, prompt: "tall tapered stone obelisk on a stepped square base, weathered with faint carvings" }
-  - { id: ancient_tree, category: landmark, size_m: 8, status: approved, prompt: "huge gnarled ancient oak tree with thick twisting roots and a wide leafy crown",
+  - { id: obelisk, category: prop_large, size_m: 4, status: approved, prompt: "tall tapered stone obelisk on a stepped square base, weathered with faint carvings" }
+  - { id: tree_oak_ancient, category: landmark, size_m: 8, status: approved, prompt: "huge gnarled ancient oak tree with thick twisting roots and a wide leafy crown",
       # Split-and-recompose (prompt above is only a description). The trunk is a real mesh with the full texture
       # budget to itself; the crown is alpha-cut leaf cards built in Blender from the `leaves` concept images.
       # center/radius are fractions of the trunk's height from its base; size_m above is the whole assembly's size.
@@ -35,7 +35,7 @@ assets:
                   [0.06, 0.40, 0.78, 0.25, 0.25, 0.18, 0.9], [-0.06, -0.40, 0.80, 0.25, 0.25, 0.18, 0.9]],
           prompt: "leafy oak branch sprig with a dense cluster of green oak leaves" } ] }
   # Mesh-only split: tower and sails are separate image-to-3D meshes, each with its own full texture; offset is in metres.
-  - { id: windmill_small, category: landmark, size_m: 6.5, status: approved, tags: [trial], prompt: "small stone windmill with four wooden sails",
+  - { id: windmill, category: landmark, size_m: 6.5, status: approved, tags: [trial], prompt: "small stone windmill with four wooden sails",
       parts: [
         { name: tower, kind: mesh, category: landmark, size_m: 4.6,
           prompt: "plain round stone tower like a turret, tapering slightly, with a bare conical wooden shingle roof and a small wooden door, nothing attached to the roof or walls" },
@@ -51,7 +51,7 @@ assets:
           prompt: "a single conical wooden shingle windmill cap roof with a slight overhang, a roof on its own" },
         { name: sails, kind: mesh, category: prop_large, size_m: 4.2, tri_budget: 26000, rotate: [90, 0, 0], offset: [0, -1.46, 1.3],
           prompt: "windmill sail assembly seen from the front: a wooden hub with four large lattice sail blades in a cross shape, flat, nothing else" } ] }
-  - { id: bell_tower_small, category: prop_large, size_m: 5, status: approved, tags: [trial], prompt: "small open stone bell tower with a bronze bell under a pointed tiled roof" }
+  - { id: bell_tower, category: prop_large, size_m: 5, status: approved, tags: [trial], prompt: "small open stone bell tower with a bronze bell under a pointed tiled roof" }
   # Trial: stone frame, tiled roof and bell as separate meshes, each with its own full texture.
   - { id: bell_tower_pavilion, category: prop_large, size_m: 5, status: approved, tags: [trial], prompt: "small open stone bell tower with a bronze bell under a pointed tiled roof",
       parts: [

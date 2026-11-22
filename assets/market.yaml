@@ -1,27 +1,27 @@
 # Group: market. Market square and tavern: stalls, barrels, crates, trade goods.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: crate,         category: prop_small,  size_m: 0.6,  status: approved, prompt: "wooden shipping crate with metal corner brackets" }
-  - { id: market_stall,  category: prop_large,  size_m: 2.6,  status: approved, tags: [trial], prompt: "open-air market stall with striped canvas awning and wooden counter" }
+  - { id: crate_01,         category: prop_small,  size_m: 0.6,  status: approved, prompt: "wooden shipping crate with metal corner brackets" }
+  - { id: stall_market,  category: prop_large,  size_m: 2.6,  status: approved, tags: [trial], prompt: "open-air market stall with striped canvas awning and wooden counter" }
   # Trial: wooden frame with counter and the striped awning as separate meshes, each with its own texture.
-  - { id: market_stall_awning, category: prop_large, size_m: 2.6, status: approved, tags: [trial], prompt: "open-air market stall with striped canvas awning and wooden counter",
+  - { id: stall_market_awning, category: prop_large, size_m: 2.6, status: approved, tags: [trial], prompt: "open-air market stall with striped canvas awning and wooden counter",
       parts: [
         { name: frame, kind: mesh, category: prop_large, size_m: 2.4, tri_budget: 18000, rotate: [0, 0, 90],
           prompt: "open-air market stall wooden frame: four tall rough wooden posts topped by a flat wooden roof frame, a plain plank counter across the front, a plank shelf along the back, no cloth, no canopy, open on all sides" },
         { name: awning, kind: mesh, category: prop_medium, size_m: 2.4, tri_budget: 12000, offset: [0, 0, 2.4],
           prompt: "a single striped red and cream canvas awning roof cloth, a slightly sloped rectangular fabric sheet with a scalloped front edge, fabric only with no poles or supports, a canopy on its own" } ] }
-  - { id: barrel, category: prop_small, size_m: 0.9, status: approved, prompt: "oak storage barrel with iron hoops" }
-  - { id: clay_urn, category: prop_small, size_m: 0.7, status: approved, prompt: "large terracotta urn with a wide rounded body and two handles" }
-  - { id: tavern_sign, category: prop_medium, size_m: 2.2, status: approved, prompt: "wooden tavern sign board, completely blank with no writing or symbols, hanging from a freestanding iron post with a curled bracket",
+  - { id: barrel_01, category: prop_small, size_m: 0.9, status: approved, prompt: "oak storage barrel with iron hoops" }
+  - { id: urn_clay, category: prop_small, size_m: 0.7, status: approved, prompt: "large terracotta urn with a wide rounded body and two handles" }
+  - { id: sign_tavern, category: prop_medium, size_m: 2.2, status: approved, prompt: "wooden tavern sign board, completely blank with no writing or symbols, hanging from a freestanding iron post with a curled bracket",
       decal: { text: "Tavern", color: "#e8d8b0", sides: 2, scale: 0.7 } }   # lettering is painted on in Blender; image models can't spell
-  - { id: treasure_chest, category: prop_small, size_m: 0.8, status: approved, prompt: "old wooden treasure chest with iron bands and a rounded lid" }
-  - { id: anvil_stump, category: prop_small, size_m: 0.8, status: approved, prompt: "blacksmith iron anvil resting on a thick log stump" }
-  - { id: wine_barrel_rack, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops" }
-  - { id: wine_barrel_rack_split, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops",
+  - { id: chest_treasure, category: prop_small, size_m: 0.8, status: approved, prompt: "old wooden treasure chest with iron bands and a rounded lid" }
+  - { id: anvil, category: prop_small, size_m: 0.8, status: approved, prompt: "blacksmith iron anvil resting on a thick log stump" }
+  - { id: rack_wine, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops" }
+  - { id: rack_wine_split, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops",
       parts: [
         { name: rack, kind: mesh, category: prop_medium, size_m: 1.4, tri_budget: 3000,
           prompt: "a very low flat wooden base for wine barrels: two long thick oak plank rails lying flat on the ground joined by two short cross planks, only a few centimetres tall, seen from above at an angle, nothing standing on it" },
         { name: barrels, kind: mesh, category: prop_medium, size_m: 1.7, tri_budget: 12000, mesh_resolution: "512",
           place: { on_top_of: [rack], sink: 0.02 },
           prompt: "a pyramid of three oak wine barrels lying on their sides, two on the bottom and one on top, dark iron hoops, bare barrels only with no wooden cradle, no wedges, no base and no rack under them" } ] }
-  - { id: market_scale, category: prop_small, size_m: 0.7, status: approved, prompt: "brass balance scale with two hanging pans on a wooden base" }
+  - { id: scale_balance, category: prop_small, size_m: 0.7, status: approved, prompt: "brass balance scale with two hanging pans on a wooden base" }

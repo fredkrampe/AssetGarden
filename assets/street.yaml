@@ -1,21 +1,21 @@
 # Group: street. Town streets: lamps, signs, street furniture.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: street_lamp,   category: prop_large,  size_m: 4.0,  status: approved, prompt: "modern street lamp post with a faint teal glowing inlay" }
+  - { id: lamp_street,   category: prop_large,  size_m: 4.0,  status: approved, prompt: "modern street lamp post with a faint teal glowing inlay" }
   - { id: mailbox,       category: prop_small,  size_m: 1.1,  status: approved, prompt: "classic freestanding street mailbox, painted steel" }
-  - { id: street_sign,   category: prop_medium, size_m: 2.4,  status: approved, prompt: "blank street sign on a steel pole" }
-  - { id: fire_hydrant, category: prop_small, size_m: 0.5, status: approved, prompt: "a red fire hydrant" }
+  - { id: sign_street,   category: prop_medium, size_m: 2.4,  status: approved, prompt: "blank street sign on a steel pole" }
+  - { id: hydrant, category: prop_small, size_m: 0.5, status: approved, prompt: "a red fire hydrant" }
   - { id: trash_can, category: prop_small, size_m: 0.9, status: approved, prompt: "public street trash can, dented galvanized steel with a hinged lid" }
   - { id: bollard, category: prop_small, size_m: 0.8, status: approved, prompt: "short cast iron street bollard with a rounded cap" }
-  - { id: cafe_table, category: prop_medium, size_m: 1.65, status: approved, tags: [trial], prompt: "small round outdoor cafe table with two wrought iron chairs" }
-  - { id: cafe_table_solid, category: prop_medium, size_m: 1.65, status: approved, tags: [trial], prompt: "small round outdoor cafe table with two wrought iron chairs",
+  - { id: table_cafe, category: prop_medium, size_m: 1.65, status: approved, tags: [trial], prompt: "small round outdoor cafe table with two wrought iron chairs" }
+  - { id: table_cafe_solid, category: prop_medium, size_m: 1.65, status: approved, tags: [trial], prompt: "small round outdoor cafe table with two wrought iron chairs",
       parts: [
         { name: table, kind: mesh, category: prop_medium, size_m: 0.8, tri_budget: 5000,
           prompt: "a small round black wrought iron outdoor cafe table with a thin round top and a single ornate pedestal leg on a three-footed base, the table alone with no chairs" },
         { name: chairs, kind: mesh, category: prop_medium, size_m: 1.65, tri_budget: 10000,
           place: { within: [table] },
           prompt: "two identical simple black metal outdoor cafe chairs, each with a plain solid flat round seat, a plain solid curved back panel with a smooth rounded top edge and no slats and no holes, and four straight thin legs, no armrests, no decoration, set facing each other about a metre apart with a wide empty gap between them, the pair of chairs only, no table" } ] }
-  - { id: street_clock, category: prop_large, size_m: 4.5, status: approved, prompt: "ornate cast iron street clock on a tall pole with a round double-sided clock face",
+  - { id: clock_street, category: prop_large, size_m: 4.5, status: approved, prompt: "ornate cast iron street clock on a tall pole with a round double-sided clock face",
       parts: [
         { name: post, kind: mesh, category: prop_large, size_m: 3.3, tri_budget: 8000,
           prompt: "a tall sturdy dark cast iron street pillar with a wide stepped octagonal base and a thick chunky fluted shaft, ending in a flat round top, nothing mounted on top" },
@@ -23,4 +23,4 @@ assets:
           place: { on_top_of: [post], sink: 0.08 },
           prompt: "an ornate dark cast iron double-sided street clock head on its own: two very large round white clock faces filling most of the housing with roman numerals back to back in a decorative iron housing topped by a small spire, with a short iron collar underneath, no pole" } ] }
   - { id: phone_booth, category: prop_large, size_m: 2.5, status: approved, prompt: "classic red British telephone booth with glass panes" }
-  - { id: lantern_post, category: prop_large, size_m: 2.8, status: approved, prompt: "wooden post with an iron bracket holding a hanging unlit lantern" }
+  - { id: lamp_lantern, category: prop_large, size_m: 2.8, status: approved, prompt: "wooden post with an iron bracket holding a hanging unlit lantern" }

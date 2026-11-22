@@ -1,12 +1,12 @@
 # Group: countryside. Farms and countryside: carts, hay, wells, fences, campfires.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: fence_section, category: prop_medium, size_m: 2.0,  status: approved, prompt: "wrought iron fence section with brick pillar" }
-  - { id: rock,          category: prop_medium, size_m: 1.2,  status: approved, prompt: "mossy boulder with veins of faint violet glowing crystal",
+  - { id: fence_iron_01, category: prop_medium, size_m: 2.0,  status: approved, prompt: "wrought iron fence section with brick pillar" }
+  - { id: rock_crystal_01,          category: prop_medium, size_m: 1.2,  status: approved, prompt: "mossy boulder with veins of faint violet glowing crystal",
       emissive: [{ match: "#8f7bff", tolerance: 0.10 }] }   # veins came out blue-violet; wider hue match
-  - { id: stone_well, category: prop_large, size_m: 2.2, status: approved, tags: [trial], prompt: "old stone wishing well with a wooden roof and a bucket, faint bioluminescent moss" }
+  - { id: well_stone, category: prop_large, size_m: 2.2, status: approved, tags: [trial], prompt: "old stone wishing well with a wooden roof and a bucket, faint bioluminescent moss" }
   # Trial: stone shaft and wooden roof frame as separate meshes, each with its own full texture.
-  - { id: stone_well_gabled, category: prop_large, size_m: 2.2, status: approved, tags: [trial], prompt: "old stone wishing well with a wooden roof and a bucket, faint bioluminescent moss",
+  - { id: well_stone_gabled, category: prop_large, size_m: 2.2, status: approved, tags: [trial], prompt: "old stone wishing well with a wooden roof and a bucket, faint bioluminescent moss",
       parts: [
         { name: shaft, kind: mesh, category: prop_medium, size_m: 1.6, tri_budget: 11000,
           prompt: "round old fieldstone well shaft with a flat stone capstone rim, dark open hole in the middle, empty, nothing on the rim, no bucket, no roof, no posts, faint bioluminescent moss between the stones" },
@@ -14,21 +14,21 @@ assets:
           prompt: "small old galvanized metal bucket with a plain round rim and a banded body, no handle, standing alone" },
         { name: roof, kind: mesh, category: prop_large, size_m: 2.2, tri_budget: 15000,
           prompt: "wooden wishing well roof frame with exactly two thick vertical timber posts, one at each end, joined by a horizontal crossbeam, a steep shingled wooden gable roof on top with short diagonal braces under the roof, only two posts in total, open underneath, nothing between the posts, standing on the ground" } ] }
-  - { id: picnic_table, category: prop_medium, size_m: 1.8, status: approved, prompt: "wooden picnic table with attached benches, weathered planks" }
-  - { id: wooden_cart, category: prop_medium, size_m: 1.8, status: approved, prompt: "old two-wheeled wooden hand cart with long handles" }
-  - { id: hay_bale, category: prop_small, size_m: 1.3, status: approved, prompt: "rectangular hay bale tied with twine" }
-  - { id: hand_pump, category: prop_small, size_m: 1.1, status: approved, prompt: "old cast iron village water pump with a curved spout and lever handle" }
-  - { id: water_trough, category: prop_medium, size_m: 1.8, status: approved, prompt: "long wooden horse water trough with iron bands, filled with water" }
-  - { id: tree_stump, category: prop_medium, size_m: 0.9, status: approved, prompt: "cut tree stump with exposed roots and patches of moss" }
+  - { id: table_picnic, category: prop_medium, size_m: 1.8, status: approved, prompt: "wooden picnic table with attached benches, weathered planks" }
+  - { id: cart_hand, category: prop_medium, size_m: 1.8, status: approved, prompt: "old two-wheeled wooden hand cart with long handles" }
+  - { id: hay_bale_01, category: prop_small, size_m: 1.3, status: approved, prompt: "rectangular hay bale tied with twine" }
+  - { id: pump_water, category: prop_small, size_m: 1.1, status: approved, prompt: "old cast iron village water pump with a curved spout and lever handle" }
+  - { id: trough_water, category: prop_medium, size_m: 1.8, status: approved, prompt: "long wooden horse water trough with iron bands, filled with water" }
+  - { id: stump_01, category: prop_medium, size_m: 0.9, status: approved, prompt: "cut tree stump with exposed roots and patches of moss" }
   - { id: scarecrow, category: prop_medium, size_m: 1.8, status: approved, prompt: "wooden scarecrow with a straw hat and patched burlap shirt on a single post" }
-  - { id: rowboat, category: prop_large, size_m: 3, status: approved, prompt: "small wooden rowboat resting on the ground, weathered planks and a curved bow" }
+  - { id: boat_row, category: prop_large, size_m: 3, status: approved, prompt: "small wooden rowboat resting on the ground, weathered planks and a curved bow" }
   - { id: beehive_skep, category: prop_small, size_m: 0.6, status: approved, prompt: "traditional woven straw beehive skep on a small wooden stand" }
   - { id: wheelbarrow, category: prop_medium, size_m: 1.5, status: approved, prompt: "old wooden wheelbarrow with a single iron-rimmed wheel and worn handles" }
-  - { id: milk_churn, category: prop_small, size_m: 0.7, status: approved, prompt: "dented metal milk churn with a lid and two handles" }
-  - { id: wooden_ladder, category: prop_medium, size_m: 2.5, status: approved, prompt: "tall wooden A-frame step ladder with worn rungs, free-standing" }
-  - { id: log_pile, category: prop_medium, size_m: 1.3, status: approved, prompt: "neat stack of split firewood logs between two wooden posts" }
+  - { id: churn_milk, category: prop_small, size_m: 0.7, status: approved, prompt: "dented metal milk churn with a lid and two handles" }
+  - { id: ladder_step, category: prop_medium, size_m: 2.5, status: approved, prompt: "tall wooden A-frame step ladder with worn rungs, free-standing" }
+  - { id: log_pile_01, category: prop_medium, size_m: 1.3, status: approved, prompt: "neat stack of split firewood logs between two wooden posts" }
   - { id: signpost_crossroads, category: prop_large, size_m: 2.6, status: approved, prompt: "wooden crossroads signpost with three blank arrow-shaped boards on one post" }
-  - { id: pumpkin_pile, category: prop_small, size_m: 1, status: approved, prompt: "pile of five orange pumpkins of different sizes with curly stems" }
+  - { id: pumpkin_pile_01, category: prop_small, size_m: 1, status: approved, prompt: "pile of five orange pumpkins of different sizes with curly stems" }
   - { id: fire_pit, category: prop_medium, size_m: 1.2, status: approved, tags: [trial], prompt: "ring of stones forming a fire pit with charred logs inside" }
   # Trial: the stone ring and the charred logs as separate meshes, each with its own 2048 texture.
   - { id: fire_pit_hearth, category: prop_medium, size_m: 1.2, status: approved, tags: [trial], prompt: "ring of stones forming a fire pit with charred logs inside",

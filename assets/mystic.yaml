@@ -1,13 +1,13 @@
 # Group: mystic. Magical things: glowing plants, runes, crystals, spirit lights.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: magic_lantern, category: prop_small,  size_m: 0.35, status: approved, prompt: "hanging lantern with a warm gold floating light mote inside",
+  - { id: lantern_mote, category: prop_small,  size_m: 0.35, status: approved, prompt: "hanging lantern with a warm gold floating light mote inside",
       emissive: [{ match: "#9e948a", tolerance: 0.15, emit: "#ffd479", strength: 3.0 }] }   # pale panels glow gold
-  - { id: glow_mushrooms, category: prop_medium, size_m: 0.9, status: approved, prompt: "cluster of large mushrooms with softly glowing teal caps" }
-  - { id: rune_stone, category: prop_medium, size_m: 1.8, status: approved, prompt: "tall standing stone slab carved with faint glowing teal runes" }
-  - { id: crystal_cluster, category: prop_medium, size_m: 1, status: approved, prompt: "cluster of tall glowing teal crystals growing out of a rocky base" }
-  - { id: iron_cauldron, category: prop_small, size_m: 0.8, status: approved, prompt: "large black cast iron cauldron on three short legs" }
-  - { id: orb_pedestal, category: prop_medium, size_m: 1.5, status: approved, prompt: "carved stone pedestal holding a floating glowing teal orb" }
-  - { id: glow_flower, category: prop_medium, size_m: 1.5, status: approved, prompt: "giant fantasy flower with a thick green stem and one large softly glowing teal bloom" }
-  - { id: spirit_lantern, category: prop_small, size_m: 0.6, status: approved, prompt: "floating paper lantern with a softly glowing teal flame inside, thin wooden frame" }
-  - { id: moon_well, category: prop_medium, size_m: 1.4, status: approved, prompt: "round stone well basin filled with softly glowing teal water, carved rim" }
+  - { id: mushrooms_glow_01, category: prop_medium, size_m: 0.9, status: approved, prompt: "cluster of large mushrooms with softly glowing teal caps" }
+  - { id: runestone, category: prop_medium, size_m: 1.8, status: approved, prompt: "tall standing stone slab carved with faint glowing teal runes" }
+  - { id: crystals_01, category: prop_medium, size_m: 1, status: approved, prompt: "cluster of tall glowing teal crystals growing out of a rocky base" }
+  - { id: cauldron, category: prop_small, size_m: 0.8, status: approved, prompt: "large black cast iron cauldron on three short legs" }
+  - { id: pedestal_orb, category: prop_medium, size_m: 1.5, status: approved, prompt: "carved stone pedestal holding a floating glowing teal orb" }
+  - { id: flower_glow_01, category: prop_medium, size_m: 1.5, status: approved, prompt: "giant fantasy flower with a thick green stem and one large softly glowing teal bloom" }
+  - { id: lantern_spirit, category: prop_small, size_m: 0.6, status: approved, prompt: "floating paper lantern with a softly glowing teal flame inside, thin wooden frame" }
+  - { id: well_moon, category: prop_medium, size_m: 1.4, status: approved, prompt: "round stone well basin filled with softly glowing teal water, carved rim" }
