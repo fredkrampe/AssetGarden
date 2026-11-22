@@ -1,0 +1,25 @@
+# Style bible: applied to every concept prompt so all assets share one look.
+name: realistic-magical-modern
+
+prompt_prefix: >-
+  product photograph of a single {subject},
+prompt_suffix: >-
+  isolated on a seamless pure white studio background, three-quarter view, centered,
+  entire object in frame, soft shadowless ambient lighting from all sides,
+  highly detailed realistic PBR materials,
+  realistic modern-day design with a small subtle magical glowing accent
+negative_prompt: >-
+  multiple objects, text, watermark, people, harsh shadows, cropped, blurry,
+  cartoon, low poly, ground plane, scenery
+
+# Strict accent palette for "magic" (emissive) details; keep to these.
+magic:
+  colors: ["#5ee6d0", "#b48cff", "#ffd479"]   # teal, violet, warm gold
+  motifs: ["thin glowing inlays", "soft bioluminescent growth", "floating mote lights"]
+  rule: "Magic is accent only: at most ~10% of surface area, always emissive, never the base color."
+  # Accent colours that glow automatically wherever they appear in a baked texture. Gold is left out
+  # on purpose: its hue is the same as ordinary wood (it matched 65% of the market stall), so gold
+  # glow is opt-in per asset with an `emissive:` rule in assets.yaml.
+  auto_emissive: ["#5ee6d0", "#b48cff"]
+
+materials: [weathered concrete, brushed steel, aged brick, painted wood, glass, moss, sandstone]

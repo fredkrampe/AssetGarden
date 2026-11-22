@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.import/
+godot/.godot/
+godot/assets/

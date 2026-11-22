@@ -1,0 +1,41 @@
+# Group: garden. Gardens and parks: benches, fountains, statues, planters.
+# Field reference and how groups work: assets/README.md.
+assets:
+  - { id: bench,         category: prop_medium, size_m: 1.6,  status: approved, prompt: "park bench with weathered wood slats and cast iron frame" }
+  - { id: fountain,      category: prop_large,  size_m: 2.5,  status: approved, tags: [trial], prompt: "small stone plaza fountain with subtle bioluminescent moss" }
+  # Trial: basin and centrepiece as separate meshes, each with its own full texture (kept alongside the single-mesh `fountain`).
+  - { id: fountain_tiered, category: prop_large, size_m: 2.5, status: approved, tags: [trial], prompt: "small stone plaza fountain with subtle bioluminescent moss",
+      parts: [
+        { name: basin, kind: mesh, category: prop_large, size_m: 2.5,
+          prompt: "wide low round stone fountain basin with a thick carved rim, filled almost to the rim with calm shallow water, nothing standing in it, faint bioluminescent moss on the stone" },
+        { name: centre, kind: mesh, category: prop_medium, size_m: 1.7, offset: [0, 0, 0.25],
+          prompt: "tall tiered stone fountain centrepiece, a round pedestal column with two stacked stone bowls and a small finial on top, standing alone, faint bioluminescent moss on the stone" } ] }
+  - { id: stone_statue, category: prop_large, size_m: 3, status: approved, tags: [trial], prompt: "weathered stone statue of a robed figure on a square pedestal, moss in the crevices" }
+  - { id: stone_statue_plinth, category: prop_large, size_m: 3, status: approved, tags: [trial], prompt: "weathered stone statue of a robed figure on a square pedestal, moss in the crevices",
+      parts: [
+        { name: pedestal, kind: mesh, category: prop_medium, size_m: 1.0, tri_budget: 6000,
+          prompt: "a weathered square stone statue pedestal with a stepped base and a plain flat top, moss in the crevices, empty, nothing standing on it" },
+        { name: figure, kind: mesh, category: prop_large, size_m: 2.1, tri_budget: 24000,
+          place: { on_top_of: [pedestal], sink: 0.05 },
+          prompt: "a weathered stone statue of a standing robed woman with one hand raised, moss in the folds of the robe, standing on a thin flat stone slab, the figure on its own with no pedestal" } ] }
+  - { id: sundial, category: prop_medium, size_m: 1.1, status: approved, prompt: "stone garden sundial on a carved pedestal with a bronze dial" }
+  - { id: stone_lion, category: prop_medium, size_m: 1.1, status: approved, prompt: "stone lion statue seated on a square plinth, weathered with moss" }
+  - { id: bird_bath, category: prop_small, size_m: 0.9, status: approved, prompt: "stone bird bath with a shallow round basin on a carved pedestal" }
+  - { id: garden_gnome, category: prop_small, size_m: 0.6, status: approved, prompt: "ceramic garden gnome with a pointed red hat and white beard" }
+  - { id: park_bench_iron, category: prop_medium, size_m: 1.8, status: approved, prompt: "ornate cast iron park bench with wooden slats and curled armrests" }
+  # Split-and-recompose trials: new ids so the approved single-mesh versions above stay untouched.
+  - { id: flower_planter, category: prop_medium, size_m: 1.0, status: approved, prompt: "stone planter box with a leafy flowering plant",
+      parts: [
+        { name: planter, kind: mesh, category: prop_medium, size_m: 0.8, tri_budget: 13000,
+          prompt: "rectangular carved stone planter box filled with bare dark soil, nothing growing in it, no plants, no leaves" },
+        { name: leaves, kind: foliage, cards: 700, card_size_m: 0.16, rng_seed: 2,
+          lobe_units: m,   # lobes in metres: [cx, cy, cz, rx, ry, rz, weight]; the planter is 0.37 x 0.80 x 0.24 m
+          lobes: [[0, 0, 0.243, 0.134, 0.194, 0.146, 1.0], [0, -0.243, 0.243, 0.122, 0.17, 0.122, 0.8], [0, 0.243, 0.243, 0.122, 0.17, 0.122, 0.8]],
+          prompt: "leafy green plant sprig with a cluster of broad green leaves" } ] }
+  - { id: shrub, category: prop_large, size_m: 1.6, status: approved, prompt: "dense leafy garden shrub",
+      parts: [
+        { name: stems, kind: mesh, category: prop_medium, size_m: 1.0,
+          prompt: "bare woody shrub root crown with a dozen short thick bare upright stems, no leaves, no twigs, on a small mound of soil" },
+        { name: leaves, kind: foliage, cards: 2200, card_size_m: 0.2, rng_seed: 3,
+          lobes: [[0, 0, 0.8, 0.55, 0.55, 0.4, 1.0], [0.35, 0.2, 0.55, 0.4, 0.4, 0.3, 0.7], [-0.35, -0.2, 0.55, 0.4, 0.4, 0.3, 0.7]],
+          prompt: "leafy green shrub branch with dense small oval green leaves" } ] }

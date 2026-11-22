@@ -1,0 +1,94 @@
+"""Stage 5: copy cleaned GLBs into godot/assets/, run `godot --headless --import`, then verify every
+asset inside the engine (godot/tools/verify.gd): it loads, has a textured mesh and a convex collision
+body, is the manifest size, and sits on the ground.
+
+The zoo scene (godot/zoo/) reads godot/assets/manifest.json, written here. See `ag zoo`."""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from ..jobcap import run_capped
+from ..manifest import ROOT
+
+GODOT_PROJECT = ROOT / "godot"
+MEMORY_GB = 16
+TIMEOUT_MIN = 15
+
+
+def godot_exe(cfg) -> str:
+    exe = cfg.godot or shutil.which("godot")
+    if not exe or not Path(exe).exists():
+        raise FileNotFoundError("Godot not found; set `godot:` in config.yaml")
+    return str(exe)
+
+
+def run_godot(cfg, args: list[str], log_path: Path, *, timeout_min: float = TIMEOUT_MIN):
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "w", encoding="utf-8") as log:
+        return run_capped(
+            [godot_exe(cfg), "--path", str(GODOT_PROJECT), *args],
+            memory_gb=MEMORY_GB, timeout_s=timeout_min * 60, min_free_ram_gb=cfg.mesh_limits.min_free_ram_gb,
+            stdout=log, stderr=log,
+        )
+
+
+def _engine_errors(log_path: Path) -> list[str]:
+    lines = log_path.read_text("utf-8", errors="replace").splitlines()
+    return [ln.strip() for ln in lines if ln.lstrip().startswith(("ERROR", "SCRIPT ERROR"))]
+
+
+def run(project, state, assets) -> None:
+    cfg = project.config
+    dest = GODOT_PROJECT / "assets"
+    dest.mkdir(parents=True, exist_ok=True)
+    for a in assets:
+        src = state.asset_dir(a.id) / "clean" / f"{a.id}.glb"
+        if not src.exists():
+            raise FileNotFoundError(f"{a.id}: run `ag clean` first ({src} missing)")
+        shutil.copy2(src, dest / f"{a.id}.glb")
+
+    # The manifest lists every asset present in the Godot project, not just this run's.
+    manifest = []
+    for a in project.assets:
+        metrics = state.asset_dir(a.id) / "clean" / "metrics.json"
+        if (dest / f"{a.id}.glb").exists() and metrics.exists():
+            manifest.append({"id": a.id, "group": a.group, "tags": a.tags, "category": a.category, "size_m": a.size_m,
+                             "dims_m": json.loads(metrics.read_text("utf-8"))["dims_m"]})
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2), "utf-8")
+
+    logs = Path(cfg.data_root) / "logs"
+    res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")
+    errors = _engine_errors(logs / "godot_import.log")
+    if not res.ok or errors:
+        for a in assets:
+            state.mark(a.id, "godot_import", False, error="godot --import failed")
+        detail = res.killed or (errors[0] if errors else f"exit code {res.returncode}")
+        raise SystemExit(f"godot --import failed ({detail}); see {logs / 'godot_import.log'}")
+    print(f"[import] godot --import ok | {len(manifest)} assets in project | {res.seconds:.0f} s", flush=True)
+
+    result_file = Path(cfg.data_root) / "jobs" / "godot_verify.json"
+    result_file.parent.mkdir(parents=True, exist_ok=True)
+    result_file.unlink(missing_ok=True)
+    res = run_godot(cfg, ["--headless", "--script", "res://tools/verify.gd", "--", f"--out={result_file.as_posix()}"],
+                    logs / "godot_verify.log")
+    if not result_file.exists():
+        raise SystemExit(f"godot verify did not run ({res.killed or f'exit code {res.returncode}'}); "
+                         f"see {logs / 'godot_verify.log'}")
+    results = {r["id"]: r for r in json.loads(result_file.read_text("utf-8"))}
+    failed = []
+    for a in assets:
+        r = results.get(a.id, {"ok": False, "errors": ["not in verify results"]})
+        if r["ok"]:
+            s = r["size_m"]
+            print(f"[import] {a.id}: ok | {r['tris']:,} tris | {s['x']} x {s['y_up']} (up) x {s['z']} m | "
+                  f"{r['collision_shapes']} collision shape(s) | "
+                  f"{'glow x' + format(r['emission_energy'], 'g') if r.get('emission_energy') else 'no glow'}", flush=True)
+            state.mark(a.id, "godot_import", True, tris=r["tris"], collision_shapes=r["collision_shapes"])
+        else:
+            print(f"[import] {a.id}: FAILED ({'; '.join(r['errors'])})", flush=True)
+            state.mark(a.id, "godot_import", False, error="; ".join(r["errors"]))
+            failed.append(a.id)
+    if failed:
+        raise SystemExit(f"import failed for: {', '.join(failed)}")

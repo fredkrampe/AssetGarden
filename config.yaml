@@ -1,0 +1,24 @@
+# Heavy data (models, caches, outputs) lives off C: (77 GB free there).
+data_root: D:/AssetGarden
+
+hf_home: D:/AssetGarden/hf_cache
+
+# Executables; leave null to auto-detect on PATH / default install dirs.
+blender: C:/Program Files/Blender Foundation/Blender 4.5/blender.exe
+godot: C:/Users/user/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe
+
+backends:
+  concept: zimage        # zimage | flux2_klein | qwen_image
+  mesh: trellis2         # trellis2 | hunyuan3d21
+
+concept:
+  seeds_per_asset: 4
+  size: 1024
+
+# Triangle budgets, texture sizes and texel-density bars per category (first-person: props are seen up close).
+# texel_target = QA warning below it; texel_floor = QA failure below it (px per metre of surface).
+categories:
+  prop_small:  { tri_budget: 6000,  texture: 1024, size_m_hint: 0.3, texel_target: 256, texel_floor: 128 }
+  prop_medium: { tri_budget: 15000, texture: 2048, size_m_hint: 1.2, texel_target: 256, texel_floor: 100 }
+  prop_large:  { tri_budget: 30000, texture: 2048, size_m_hint: 3.0, texel_target: 128, texel_floor: 64 }
+  landmark:    { tri_budget: 60000, texture: 4096, size_m_hint: 8.0, texel_target: 64, texel_floor: 32 }
