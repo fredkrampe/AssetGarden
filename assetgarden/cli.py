@@ -29,6 +29,7 @@ app = typer.Typer(
         "status:  -g/--group GROUP, -t/--tag TAG (repeatable)\n\n"
         "Groups are the files in assets/ (assets/street.yaml is group street); tags are the `tags:` lists on entries.\n\n"
         "compare A B:  side-by-side QA numbers for two assets, then the zoo on both (--no-zoo to skip)\n\n"
+        "world SECTION:  walk the world (or one section) in first person; --check, --shots\n\n"
         "VIEW is one of: all, new, latest, pending, approved, rejected (zoo defaults to all, review to new)"
     ),
 )
@@ -285,6 +286,54 @@ def zoo(
     chosen, rebuilt = _view(project, State(project.config.data_root), which, only, category, group, tag)
     filtered = bool(only or category or group or tag or which != "all")
     _show_zoo(project, chosen, rebuilt, filtered, shots, label=which if which != "all" and not only else "")
+
+
+@app.command()
+def world(
+    section: Annotated[Optional[str], typer.Argument(help="Only this section (as named in world.yaml); default: the whole world.")] = None,
+    check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
+    shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
+):
+    """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
+
+    The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
+    N toggles day/night, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+
+    Examples:  ag world   |   ag world market_lane   |   ag world --check
+    """
+    import subprocess
+    from pathlib import Path
+
+    from . import world as worldmap
+    from .stages.godot_import import GODOT_PROJECT, godot_exe, run_godot
+
+    project = load_project()
+    try:
+        w = worldmap.load_world()
+    except Exception as e:
+        raise typer.BadParameter(f"world.yaml: {e}")
+    names = [s.name for s in w.sections]
+    if section is not None and section not in names:
+        raise typer.BadParameter(f"unknown section {section!r}; world.yaml lists: {', '.join(names)}")
+    found = worldmap.problems(w, _imported_ids(), {a.id for a in project.assets})
+    for msg in found:
+        console.print(f"[red]{msg}[/]")
+    if found:
+        raise typer.Exit(1)
+    worldmap.write_json(w)
+    console.print(f"world: {len(names)} section(s): {', '.join(names)}")
+    if check:
+        return
+    args = [f"--section={section}"] if section else []
+    cfg = project.config
+    if shots:
+        out = Path(cfg.data_root) / "qa" / "world" / (section or "all")
+        res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
+                        Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
+        console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
+        raise typer.Exit(0 if res.ok else 1)
+    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N day/night, Esc release mouse.")
+    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
 
 
 @app.command(name="review")

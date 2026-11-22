@@ -1,0 +1,7 @@
+# The world map: which sections exist and where each sits on the grid of 48 m tiles.
+# A section is a Godot scene, godot/world/sections/<name>.tscn (conventions: docs/sections.md).
+# grid: [column, row]. Columns run east (+x in Godot), rows run north (-z in Godot).
+# Neighbouring sections must have matching connectors on their shared edge; `ag world` checks this.
+tile_m: 48
+sections:
+  - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }

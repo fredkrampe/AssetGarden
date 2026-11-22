@@ -1,0 +1,173 @@
+extends CharacterBody3D
+## First-person walker for the world. Strolls along a Path3D on its own (auto mode) at a walking pace with a
+## gentle head bob; the mouse looks around and the view drifts back ahead when you leave it. Pressing any of
+## WASD takes over (manual mode, like the zoo player); P goes back to strolling from the nearest point on
+## the path. At the end of the path it turns round and walks back.
+## Physical key codes throughout, so the project needs no input map.
+
+const STROLL_SPEED := 1.3
+const WALK_SPEED := 3.0
+const RUN_SPEED := 7.0
+const JUMP_SPEED := 4.5
+const GRAVITY := 9.8
+const MOUSE_SENSITIVITY := 0.0025
+const EYE_HEIGHT := 1.7
+const LOOK_AHEAD_M := 3.0     # aim the body at the path this far ahead: smooths the corners
+const TURN_RATE := 2.5        # how fast the body swings to the path direction (1/s)
+const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drifts back ahead
+const END_PAUSE_S := 1.5
+
+var path: Path3D  # set before adding to the tree
+var auto := true
+
+var _camera: Camera3D
+var _offset := 0.0    # distance along the path, metres
+var _dir := 1.0       # +1 forward along the path, -1 walking it back
+var _pause := 0.0
+var _idle_look := 0.0
+var _bob_t := 0.0
+
+
+func _ready() -> void:
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.8
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.position.y = 0.9
+	add_child(shape)
+
+	_camera = Camera3D.new()
+	_camera.position.y = EYE_HEIGHT
+	_camera.fov = 75
+	add_child(_camera)
+	_camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if path != null and path.curve != null and path.curve.point_count >= 2:
+		global_position = _path_point(0.0)
+		rotation.y = _yaw_towards(_path_point(LOOK_AHEAD_M))
+	else:
+		auto = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if auto:  # the body follows the path; the mouse turns the head
+			_camera.rotation.y = clampf(_camera.rotation.y - event.relative.x * MOUSE_SENSITIVITY, -2.2, 2.2)
+			_idle_look = 0.0
+		else:
+			rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
+		_camera.rotation.x = clampf(_camera.rotation.x - event.relative.y * MOUSE_SENSITIVITY, -1.5, 1.5)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
+					else Input.MOUSE_MODE_CAPTURED
+		elif event.physical_keycode == KEY_P and path != null:
+			if auto:
+				_go_manual()
+			else:
+				_go_auto()
+	elif event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _physics_process(delta: float) -> void:
+	if auto and _wasd_pressed():
+		_go_manual()
+	if auto:
+		_stroll(delta)
+	else:
+		_manual(delta)
+
+
+func _stroll(delta: float) -> void:
+	var length := path.curve.get_baked_length()
+	var speed := STROLL_SPEED * (2.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
+	if _pause > 0.0:
+		_pause -= delta
+		speed = 0.0
+	_offset += _dir * speed * delta
+	if _offset >= length or _offset <= 0.0:
+		_offset = clampf(_offset, 0.0, length)
+		_dir = -_dir
+		_pause = END_PAUSE_S
+
+	var target := _path_point(_offset)
+	var to_target := target - global_position
+	to_target.y = 0.0
+	velocity.x = to_target.x / delta
+	velocity.z = to_target.z / delta
+	var flat := Vector2(velocity.x, velocity.z).limit_length(RUN_SPEED * 2.0)  # catch up, never teleport
+	velocity.x = flat.x
+	velocity.z = flat.y
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+
+	var ahead := _path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length))
+	if ahead.distance_to(global_position) > 0.2:
+		rotation.y = lerp_angle(rotation.y, _yaw_towards(ahead), 1.0 - exp(-TURN_RATE * delta))
+
+	_idle_look += delta
+	if _idle_look > RECENTRE_AFTER_S:
+		_camera.rotation.y = lerp_angle(_camera.rotation.y, 0.0, 1.0 - exp(-1.2 * delta))
+		_camera.rotation.x = lerpf(_camera.rotation.x, 0.0, 1.0 - exp(-1.2 * delta))
+	_bob(delta, speed)
+
+
+func _manual(delta: float) -> void:
+	var move := Vector3.ZERO
+	if Input.is_physical_key_pressed(KEY_W):
+		move.z -= 1.0
+	if Input.is_physical_key_pressed(KEY_S):
+		move.z += 1.0
+	if Input.is_physical_key_pressed(KEY_A):
+		move.x -= 1.0
+	if Input.is_physical_key_pressed(KEY_D):
+		move.x += 1.0
+	move = global_transform.basis * move
+	move.y = 0.0
+	move = move.normalized()
+	var speed := RUN_SPEED if Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
+	velocity.x = move.x * speed
+	velocity.z = move.z * speed
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	elif Input.is_physical_key_pressed(KEY_SPACE):
+		velocity.y = JUMP_SPEED
+	move_and_slide()
+	_bob(delta, speed if move != Vector3.ZERO else 0.0)
+
+
+func _go_manual() -> void:
+	auto = false
+	rotation.y += _camera.rotation.y  # keep looking where the head was looking
+	_camera.rotation.y = 0.0
+
+
+func _go_auto() -> void:
+	var local := path.to_local(global_position)
+	_offset = path.curve.get_closest_offset(local)
+	auto = true
+	_idle_look = 0.0
+
+
+func _bob(delta: float, speed: float) -> void:
+	if speed > 0.0 and is_on_floor():
+		_bob_t += delta * speed * 1.4  # about two steps per metre-and-a-half
+	var target := EYE_HEIGHT + (0.025 * sin(_bob_t * TAU) if speed > 0.0 else 0.0)
+	_camera.position.y = lerpf(_camera.position.y, target, 1.0 - exp(-10.0 * delta))
+
+
+func _wasd_pressed() -> bool:
+	return Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_A) \
+			or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_D)
+
+
+func _path_point(offset: float) -> Vector3:
+	return path.to_global(path.curve.sample_baked(offset))
+
+
+func _yaw_towards(point: Vector3) -> float:
+	var d := point - global_position
+	return atan2(-d.x, -d.z)

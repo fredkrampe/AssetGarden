@@ -1,5 +1,6 @@
 """Rename an asset id everywhere it is recorded: its group file (assets/<group>.yaml), the data folders (an asset and its parts),
-the ids inside each state.json, and the files already copied into the Godot project.
+the ids inside each state.json, the files already copied into the Godot project, and the world sections
+that place the asset (godot/world/sections/*.tscn).
 
 Built outputs (clean/, qa/, the Godot copy) carry the id in their file and texture names, so they are
 deleted and the clean stage is reset; the next `ag run --only NEW` re-cleans from the kept meshes and
@@ -16,6 +17,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import world
 from .manifest import Project, load_project, yaml_file_for
 from .stages.godot_import import GODOT_PROJECT
 
@@ -36,6 +38,7 @@ class Plan:
     folders: list[tuple[Path, Path]] = field(default_factory=list)   # (from, to), parent and parts
     delete_dirs: list[Path] = field(default_factory=list)            # built outputs under the *old* folders
     godot_files: list[Path] = field(default_factory=list)            # the old id's files in the Godot project
+    section_files: list[Path] = field(default_factory=list)          # world sections that place this asset
 
     def describe(self) -> list[str]:
         where = f"{self.yaml_path.parent.name}/{self.yaml_path.name}" if self.yaml_path else "manifest"
@@ -45,6 +48,7 @@ class Plan:
         out += [f"update ids and reset built stages in {b.name}/state.json" for _, b in self.folders]
         if self.godot_files:
             out.append(f"delete {len(self.godot_files)} file(s) in godot/assets belonging to {self.old}")
+        out += [f"point world section {f.stem} at {self.new}.glb" for f in self.section_files]
         return out
 
 
@@ -108,7 +112,8 @@ def make_plan(project: Project, old: str, new: str, yaml_path: Path | None = Non
 
     delete_dirs = [d / sub for d, _ in folders for sub in ("clean", "qa") if (d / sub).exists()]
     gf = godot_files(GODOT_PROJECT / "assets", old, ids)
-    return Plan(old, new, hits[0], yaml_path, folders, delete_dirs, gf)
+    sections = [f for f in sorted(world.SECTIONS_DIR.glob("*.tscn")) if old in world.asset_refs(f)]         if world.SECTIONS_DIR.is_dir() else []
+    return Plan(old, new, hits[0], yaml_path, folders, delete_dirs, gf, sections)
 
 
 def apply_plan(plan: Plan, yaml_path: Path | None = None) -> None:
@@ -136,3 +141,5 @@ def apply_plan(plan: Plan, yaml_path: Path | None = None) -> None:
             st.write_text(json.dumps(data, indent=2), "utf-8")
     for f in plan.godot_files:
         f.unlink(missing_ok=True)
+    if plan.section_files:
+        world.rename_asset_refs(plan.old, plan.new)

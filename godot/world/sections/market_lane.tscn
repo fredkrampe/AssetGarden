@@ -1,0 +1,289 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/section.gd" id="section"]
+[ext_resource type="Script" path="res://world/surface_patch.gd" id="patch"]
+[ext_resource type="Script" path="res://world/house_placeholder.gd" id="house"]
+[ext_resource type="PackedScene" path="res://assets/anvil.glb" id="a_anvil"]
+[ext_resource type="PackedScene" path="res://assets/barrel_01.glb" id="a_barrel_01"]
+[ext_resource type="PackedScene" path="res://assets/bench_park.glb" id="a_bench_park"]
+[ext_resource type="PackedScene" path="res://assets/bench_park_ornate.glb" id="a_bench_park_ornate"]
+[ext_resource type="PackedScene" path="res://assets/cart_hand.glb" id="a_cart_hand"]
+[ext_resource type="PackedScene" path="res://assets/crate_01.glb" id="a_crate_01"]
+[ext_resource type="PackedScene" path="res://assets/fountain_tiered.glb" id="a_fountain_tiered"]
+[ext_resource type="PackedScene" path="res://assets/hay_bale_01.glb" id="a_hay_bale_01"]
+[ext_resource type="PackedScene" path="res://assets/lamp_lantern.glb" id="a_lamp_lantern"]
+[ext_resource type="PackedScene" path="res://assets/log_pile_01.glb" id="a_log_pile_01"]
+[ext_resource type="PackedScene" path="res://assets/mailbox.glb" id="a_mailbox"]
+[ext_resource type="PackedScene" path="res://assets/planter_flower.glb" id="a_planter_flower"]
+[ext_resource type="PackedScene" path="res://assets/pump_water.glb" id="a_pump_water"]
+[ext_resource type="PackedScene" path="res://assets/rack_wine.glb" id="a_rack_wine"]
+[ext_resource type="PackedScene" path="res://assets/shrub_01.glb" id="a_shrub_01"]
+[ext_resource type="PackedScene" path="res://assets/sign_street.glb" id="a_sign_street"]
+[ext_resource type="PackedScene" path="res://assets/sign_tavern.glb" id="a_sign_tavern"]
+[ext_resource type="PackedScene" path="res://assets/signpost_crossroads.glb" id="a_signpost_crossroads"]
+[ext_resource type="PackedScene" path="res://assets/stall_market.glb" id="a_stall_market"]
+[ext_resource type="PackedScene" path="res://assets/stall_market_awning.glb" id="a_stall_market_awning"]
+[ext_resource type="PackedScene" path="res://assets/trash_can.glb" id="a_trash_can"]
+[ext_resource type="PackedScene" path="res://assets/tree_oak_ancient.glb" id="a_tree_oak_ancient"]
+[ext_resource type="PackedScene" path="res://assets/trough_water.glb" id="a_trough_water"]
+[ext_resource type="PackedScene" path="res://assets/urn_clay.glb" id="a_urn_clay"]
+
+[sub_resource type="Curve3D" id="walk_curve"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 24, 0.25, 0, 3, -0.25, 0, -3, 0, 0, 14, 0.5833, 0, 2.333, -0.5833, 0, -2.333, -1.5, 0, 6, 0, 0, 2, 0, 0, -2, -3.5, 0, 0, -0.5833, 0, 2.333, 0.5833, 0, -2.333, -1.5, 0, -6, -0.25, 0, 3, 0.25, 0, -3, 0, 0, -14, 0, 0, 0, 0, 0, 0, 0, 0, -24),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[node name="MarketLane" type="Node3D"]
+script = ExtResource("section")
+section_name = "market_lane"
+theme = "street, market, countryside"
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Grass" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("patch")
+size = Vector2(48, 48)
+kind = 0
+layer = 0
+
+[node name="StreetCobbles" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+script = ExtResource("patch")
+size = Vector2(13, 36)
+kind = 1
+layer = 1
+
+[node name="SquareCobbles" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 0, 0)
+script = ExtResource("patch")
+size = Vector2(7.5, 14)
+kind = 1
+layer = 1
+
+[node name="CountryRoad" type="Node3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
+script = ExtResource("patch")
+size = Vector2(6, 12)
+kind = 2
+layer = 1
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="HouseL1" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.5, 0, 9.5)
+script = ExtResource("house")
+size = Vector3(5, 5.5, 8)
+style = 1
+wall_color = Color(0.9, 0.86, 0.76, 1)
+roof_color = Color(0.38, 0.18, 0.12, 1)
+trim_color = Color(0.45, 0.12, 0.1, 1)
+
+[node name="HouseL2" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.5, 0, -11)
+script = ExtResource("house")
+size = Vector3(8, 6.5, 8)
+style = 2
+wall_color = Color(0.55, 0.52, 0.47, 1)
+roof_color = Color(0.25, 0.27, 0.3, 1)
+trim_color = Color(0.3, 0.22, 0.15, 1)
+door_offset = -0.3
+chimney = true
+
+[node name="HouseL3" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.5, 0, -20)
+script = ExtResource("house")
+size = Vector3(8, 7.5, 8)
+style = 0
+wall_color = Color(0.7, 0.76, 0.8, 1)
+roof_color = Color(0.48, 0.22, 0.16, 1)
+trim_color = Color(0.15, 0.22, 0.38, 1)
+
+[node name="HouseSquare" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17.5, 0, 0)
+script = ExtResource("house")
+size = Vector3(10, 6, 7)
+style = 0
+wall_color = Color(0.86, 0.7, 0.45, 1)
+roof_color = Color(0.5, 0.24, 0.15, 1)
+trim_color = Color(0.2, 0.35, 0.25, 1)
+chimney = true
+
+[node name="HouseR1" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, 8.5)
+script = ExtResource("house")
+size = Vector3(7, 6, 8)
+style = 0
+wall_color = Color(0.92, 0.84, 0.6, 1)
+roof_color = Color(0.46, 0.22, 0.15, 1)
+trim_color = Color(0.18, 0.3, 0.45, 1)
+door_offset = 0.35
+shop_front = true
+
+[node name="HouseR2" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, 0)
+script = ExtResource("house")
+size = Vector3(8, 7, 8)
+style = 1
+wall_color = Color(0.93, 0.91, 0.86, 1)
+roof_color = Color(0.4, 0.19, 0.13, 1)
+trim_color = Color(0.2, 0.33, 0.25, 1)
+
+[node name="HouseR3Tavern" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -10.5)
+script = ExtResource("house")
+size = Vector3(9, 6.5, 8)
+style = 1
+wall_color = Color(0.8, 0.68, 0.5, 1)
+roof_color = Color(0.3, 0.16, 0.1, 1)
+trim_color = Color(0.4, 0.1, 0.08, 1)
+door_offset = 0.25
+chimney = true
+
+[node name="HouseR4" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.5, 0, -20)
+script = ExtResource("house")
+size = Vector3(7, 5.5, 8)
+style = 0
+wall_color = Color(0.88, 0.72, 0.68, 1)
+roof_color = Color(0.45, 0.21, 0.15, 1)
+trim_color = Color(0.25, 0.3, 0.2, 1)
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="signpost_crossroads" parent="Props" instance=ExtResource("a_signpost_crossroads")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.9, 0, 19.5)
+
+[node name="hay_bale_01" parent="Props" instance=ExtResource("a_hay_bale_01")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 9, 0, 17)
+
+[node name="hay_bale_01_2" parent="Props" instance=ExtResource("a_hay_bale_01")]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 9.7, 0, 18.6)
+
+[node name="hay_bale_01_3" parent="Props" instance=ExtResource("a_hay_bale_01")]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, 8.2, 0, 18.9)
+
+[node name="cart_hand" parent="Props" instance=ExtResource("a_cart_hand")]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -7.5, 0, 19.5)
+
+[node name="trough_water" parent="Props" instance=ExtResource("a_trough_water")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 0, 15.5)
+
+[node name="pump_water" parent="Props" instance=ExtResource("a_pump_water")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 0, 13.8)
+
+[node name="log_pile_01" parent="Props" instance=ExtResource("a_log_pile_01")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.5, 0, 13.8)
+
+[node name="shrub_01" parent="Props" instance=ExtResource("a_shrub_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 23)
+
+[node name="shrub_01_2" parent="Props" instance=ExtResource("a_shrub_01")]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, 10.5, 0, 22.5)
+
+[node name="shrub_01_3" parent="Props" instance=ExtResource("a_shrub_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, 13.5)
+
+[node name="tree_oak_ancient" parent="Props" instance=ExtResource("a_tree_oak_ancient")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 19)
+
+[node name="lamp_lantern" parent="Props" instance=ExtResource("a_lamp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 11)
+
+[node name="lamp_lantern_2" parent="Props" instance=ExtResource("a_lamp_lantern")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.6, 0, 5.5)
+
+[node name="lamp_lantern_3" parent="Props" instance=ExtResource("a_lamp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -7.6)
+
+[node name="lamp_lantern_4" parent="Props" instance=ExtResource("a_lamp_lantern")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.6, 0, -15.8)
+
+[node name="lamp_lantern_5" parent="Props" instance=ExtResource("a_lamp_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -23)
+
+[node name="mailbox" parent="Props" instance=ExtResource("a_mailbox")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.9, 0, 10.5)
+
+[node name="planter_flower" parent="Props" instance=ExtResource("a_planter_flower")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, 7.6)
+
+[node name="planter_flower_2" parent="Props" instance=ExtResource("a_planter_flower")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, -6.8)
+
+[node name="fountain_tiered" parent="Props" instance=ExtResource("a_fountain_tiered")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 0, 0)
+
+[node name="bench_park" parent="Props" instance=ExtResource("a_bench_park")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 0, -4.6)
+
+[node name="bench_park_ornate" parent="Props" instance=ExtResource("a_bench_park_ornate")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.25, 0, 4.6)
+
+[node name="planter_flower_3" parent="Props" instance=ExtResource("a_planter_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0, -6.3)
+
+[node name="planter_flower_4" parent="Props" instance=ExtResource("a_planter_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0, 6.3)
+
+[node name="trash_can" parent="Props" instance=ExtResource("a_trash_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -6.5)
+
+[node name="stall_market" parent="Props" instance=ExtResource("a_stall_market")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.3, 0, -1.6)
+
+[node name="stall_market_awning" parent="Props" instance=ExtResource("a_stall_market_awning")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.4, 0, 1.9)
+
+[node name="crate_01" parent="Props" instance=ExtResource("a_crate_01")]
+transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, 5.9, 0, -3.6)
+
+[node name="crate_01_2" parent="Props" instance=ExtResource("a_crate_01")]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, 5.6, 0, -4.4)
+
+[node name="barrel_01" parent="Props" instance=ExtResource("a_barrel_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 3.9)
+
+[node name="barrel_01_2" parent="Props" instance=ExtResource("a_barrel_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0, 4.3)
+
+[node name="rack_wine" parent="Props" instance=ExtResource("a_rack_wine")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.7, 0, -8.5)
+
+[node name="sign_tavern" parent="Props" instance=ExtResource("a_sign_tavern")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.4, 0, -11)
+
+[node name="urn_clay" parent="Props" instance=ExtResource("a_urn_clay")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.1, 0, -12.6)
+
+[node name="urn_clay_2" parent="Props" instance=ExtResource("a_urn_clay")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.1, 0, -13.2)
+
+[node name="anvil" parent="Props" instance=ExtResource("a_anvil")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, -13.5)
+
+[node name="barrel_01_3" parent="Props" instance=ExtResource("a_barrel_01")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -9.5)
+
+[node name="sign_street" parent="Props" instance=ExtResource("a_sign_street")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -22)
+
+[node name="trash_can_2" parent="Props" instance=ExtResource("a_trash_can")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, -18.5)
+
+[node name="Connectors" type="Node3D" parent="."]
+
+[node name="South" type="Marker3D" parent="Connectors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+metadata/width = 6.0
+metadata/kind = "road"
+
+[node name="North" type="Marker3D" parent="Connectors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+metadata/width = 6.0
+metadata/kind = "road"
+
+[node name="WalkPath" type="Path3D" parent="."]
+curve = SubResource("walk_curve")

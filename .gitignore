@@ -4,3 +4,4 @@ __pycache__/
 .import/
 godot/.godot/
 godot/assets/
+godot/world/world.json
