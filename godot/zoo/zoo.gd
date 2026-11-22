@@ -1,13 +1,16 @@
 extends Node3D
-## Asset zoo: every imported asset in a row on a 1 m grid, with a first-person walker at 1.7 m eye
-## height, to judge scale, collision and look under the one shared WorldEnvironment.
+## Asset zoo: the imported assets on a 1 m grid, one row per group (assets/<group>.yaml) with the group's
+## name and a 1.70 m mannequin at the start of each row, and a first-person walker at 1.7 m eye height,
+## to judge scale, collision and look under the one shared WorldEnvironment.
 ##
 ## Built in code from res://assets/manifest.json so new assets appear without editing a scene.
 ## Controls: WASD move, mouse look, Shift run, Space jump, N day/night, Esc release/capture mouse.
 ## Screenshot mode (no player):  godot --path godot -- --shots=<folder>
 ## Subset:  godot --path godot -- --ids=bench,crate   (normally passed by `ag zoo`)
 
-const GAP_M := 1.5
+const GAP_M := 1.5      # between assets in a row
+const ROW_GAP_M := 4.0  # walking room between the deepest assets of neighbouring rows
+const GROUP_COLOR := Color(1.0, 0.78, 0.45)
 const PLAYER := preload("res://zoo/player.gd")
 
 var _shots_dir := ""
@@ -42,41 +45,69 @@ func _ready() -> void:
 			_glow_known = true
 	_build_environment()
 	_build_ground()
-	_add_height_reference(Vector3(-1.5, 0, 0))
 
+	# One row per group (assets/<group>.yaml), rows stacked away from the player along -z, groups in
+	# manifest order. A manifest written before groups existed has no "group" key: everything is one row.
 	var manifest: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json"))
-	var spots: Array = []
-	var x := 0.0
+	var group_order: Array = []
+	var rows := {}  # group -> [entry, ...]
 	for entry in manifest:
 		if not only_ids.is_empty() and not only_ids.has(entry["id"]):
 			continue
-		var packed := load("res://assets/%s.glb" % entry["id"]) as PackedScene
-		if packed == null:
-			push_error("zoo: %s is not imported" % entry["id"])
-			continue
-		var dims: Dictionary = entry["dims_m"]
-		var width: float = dims["x"]
-		var height: float = dims["z_up"]
-		x += width / 2.0
-		var asset := packed.instantiate() as Node3D
-		asset.position = Vector3(x, 0, 0)
-		add_child(asset)
-		var state: String = _status.get(entry["id"], "")
-		var text := "%s\n%.2f m" % [entry["id"], entry["size_m"]]
-		if state != "":
-			text += "\n[%s]" % state
-		_add_label(text, Vector3(x, height + 0.35, 0), STATUS_COLORS.get(state, Color.WHITE))
-		spots.append({"id": entry["id"], "pos": asset.position, "height": height,
-				"size": maxf(width, maxf(height, float(dims["y"])))})
-		x += width / 2.0 + GAP_M
+		var group: String = entry.get("group", "")
+		if not rows.has(group):
+			rows[group] = []
+			group_order.append(group)
+		rows[group].append(entry)
+
+	var spots: Array = []
+	var row_z := 0.0
+	var prev_depth := 0.0
+	var longest := 0.0
+	var labelled: bool = group_order.size() > 1 or (group_order.size() == 1 and group_order[0] != "")
+	for r in group_order.size():
+		var entries: Array = rows[group_order[r]]
+		var depth := 0.0
+		for entry in entries:
+			depth = maxf(depth, float(entry["dims_m"]["y"]))
+		if r > 0:
+			row_z -= prev_depth / 2.0 + ROW_GAP_M + depth / 2.0
+		prev_depth = depth
+		_add_height_reference(Vector3(-1.5, 0, row_z))
+		if labelled:
+			_add_label(String(group_order[r]).capitalize(), Vector3(-3.6, 1.6, row_z), GROUP_COLOR, 110)
+		var x := 0.0
+		for entry in entries:
+			var packed := load("res://assets/%s.glb" % entry["id"]) as PackedScene
+			if packed == null:
+				push_error("zoo: %s is not imported" % entry["id"])
+				continue
+			var dims: Dictionary = entry["dims_m"]
+			var width: float = dims["x"]
+			var height: float = dims["z_up"]
+			x += width / 2.0
+			var asset := packed.instantiate() as Node3D
+			asset.position = Vector3(x, 0, row_z)
+			add_child(asset)
+			var state: String = _status.get(entry["id"], "")
+			var text := "%s\n%.2f m" % [entry["id"], entry["size_m"]]
+			if state != "":
+				text += "\n[%s]" % state
+			_add_label(text, Vector3(x, height + 0.35, row_z), STATUS_COLORS.get(state, Color.WHITE))
+			spots.append({"id": entry["id"], "pos": asset.position, "height": height,
+					"size": maxf(width, maxf(height, float(dims["y"])))})
+			x += width / 2.0 + GAP_M
+		longest = maxf(longest, x)
 
 	if _shots_dir == "":
 		var player := CharacterBody3D.new()
 		player.set_script(PLAYER)
-		player.position = Vector3(x / 2.0, 0.05, 7.0)
+		# in front of the first row, facing down the rows (the player looks along -z by default)
+		var first_len: float = longest if group_order.is_empty() else _row_length(rows[group_order[0]])
+		player.position = Vector3(first_len / 2.0, 0.05, 7.0)
 		add_child(player)
 	else:
-		_take_shots(spots, x)
+		_take_shots(spots, longest, row_z)
 
 
 func _build_environment() -> void:
@@ -183,12 +214,19 @@ func _add_part(parent: Node3D, mesh: Mesh, material: Material, at: Vector3, tilt
 	parent.add_child(part)
 
 
-func _add_label(text: String, at: Vector3, color := Color.WHITE) -> void:
+func _row_length(entries: Array) -> float:
+	var x := 0.0
+	for entry in entries:
+		x += float(entry["dims_m"]["x"]) + GAP_M
+	return x
+
+
+func _add_label(text: String, at: Vector3, color := Color.WHITE, font_size := 40) -> void:
 	var label := Label3D.new()
 	label.text = text
 	label.modulate = color
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 40
+	label.font_size = font_size
 	label.pixel_size = 0.004
 	label.outline_size = 10
 	label.position = at
@@ -207,7 +245,7 @@ func _save(camera_name: String) -> void:
 	print("SHOT %s %s" % [path, "ok" if err == OK else "error %d" % err])
 
 
-func _take_shots(spots: Array, row_length: float) -> void:
+func _take_shots(spots: Array, row_length: float, last_row_z: float) -> void:
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
 	var camera := Camera3D.new()
 	camera.fov = 60
@@ -215,8 +253,12 @@ func _take_shots(spots: Array, row_length: float) -> void:
 	camera.make_current()
 	await _wait_frames(90)  # let SDFGI settle
 
-	camera.position = Vector3(row_length / 2.0, 3.2, row_length * 0.62 + 3.0)
-	camera.look_at(Vector3(row_length / 2.0, 1.0, 0))
+	# Overview from in front and above, far enough back to take in the longest row; raised more the
+	# deeper the rows go, so the back rows show over the front ones.
+	var depth := -last_row_z
+	var mid_z := last_row_z / 2.0
+	camera.position = Vector3(row_length / 2.0, 3.2 + depth * 0.6, row_length * 0.62 + 3.0 + depth * 0.3)
+	camera.look_at(Vector3(row_length / 2.0, 1.0, mid_z))
 	await _wait_frames(40)
 	await _save("00_overview")
 
