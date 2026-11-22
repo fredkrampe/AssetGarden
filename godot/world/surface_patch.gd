@@ -20,6 +20,10 @@ const SHADER := preload("res://world/ground.gdshader")
 	set(v):
 		layer = v
 		_rebuild()
+@export var ruts := true:  ## dirt only: two wheel ruts along the patch's length (off for footpaths)
+	set(v):
+		ruts = v
+		_rebuild()
 
 var _mesh: MeshInstance3D
 
@@ -42,4 +46,6 @@ func _rebuild() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("kind", int(kind))
+	mat.set_shader_parameter("patch_width", size.x)
+	mat.set_shader_parameter("rut_strength", 0.25 if ruts else 0.0)
 	_mesh.material_override = mat

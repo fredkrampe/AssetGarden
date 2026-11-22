@@ -4,11 +4,15 @@ shader_type spatial;
 
 uniform int kind = 0;
 uniform float stone_size = 0.22;  // cobble spacing, metres
+uniform float patch_width = 6.0;  // metres across the patch (set by surface_patch.gd), for the wheel ruts
+uniform float rut_strength = 0.25;  // dirt roads: how dark the two wheel ruts are (0 = none, e.g. footpaths)
 
 varying vec3 world_pos;
+varying vec2 local_uv;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_uv = UV;  // u runs across the patch, v along it: ruts follow the patch however it is turned
 }
 
 float hash(vec2 p) {
@@ -73,9 +77,10 @@ void fragment() {
 	} else if (kind == 2) {
 		float n = fbm(p * 1.3);
 		col = mix(vec3(0.16, 0.115, 0.075), vec3(0.25, 0.19, 0.12), n);
-		// two wheel ruts along the road's length (the road runs along z in its own frame: use world x)
-		float rut = 1.0 - smoothstep(0.15, 0.35, abs(abs(fract(p.x / 6.0 + 0.5) - 0.5) * 6.0 - 0.8));
-		col *= 1.0 - 0.25 * rut;
+		// two wheel ruts 0.8 m either side of the patch's centre line, running along its length
+		float across = abs(local_uv.x - 0.5) * patch_width;
+		float rut = 1.0 - smoothstep(0.15, 0.35, abs(across - 0.8));
+		col *= 1.0 - rut_strength * rut;
 		col *= 0.85 + 0.3 * fbm(p * 9.0);
 		col = mix(col, vec3(0.13, 0.17, 0.07), smoothstep(0.65, 0.85, fbm(p * 0.8 + 3.0)) * 0.4);  // tufts of grass
 	} else {

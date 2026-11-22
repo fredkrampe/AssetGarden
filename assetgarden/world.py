@@ -1,23 +1,22 @@
-"""The world map (world.yaml) and its sections (godot/world/sections/<name>.tscn).
+"""The world map (world.yaml) and its sections (godot/world/sections/<name>.yaml, see sections.py).
 
-`ag world` validates the map, checks that every asset a section uses is in the Godot project, writes
-godot/world/world.json for the Godot side, and opens the world. Connector matching between neighbours is
+`ag world` validates the map, checks that every asset a section uses is in the Godot project, builds each
+section's .tscn from its YAML, writes godot/world/world.json for the Godot side, and opens the world. Connector matching between neighbours is
 checked in Godot (godot/world/world.gd), which can read the section scenes. Conventions: docs/sections.md.
 """
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
+from . import sections
 from .manifest import NAME_RE, ROOT
 
 GODOT_WORLD = ROOT / "godot" / "world"
 SECTIONS_DIR = GODOT_WORLD / "sections"
-ASSET_REF = re.compile(r'path="res://assets/([a-z0-9_]+)\.glb"')
 
 
 class SectionEntry(BaseModel):
@@ -49,28 +48,60 @@ def load_world(root: Path = ROOT) -> World:
 
 
 def section_file(name: str, sections_dir: Path = SECTIONS_DIR) -> Path:
-    return sections_dir / f"{name}.tscn"
+    """The section's source, <name>.yaml (its scene, <name>.tscn, is built from it)."""
+    return sections_dir / f"{name}.yaml"
 
 
-def asset_refs(tscn: Path) -> list[str]:
-    """Asset ids a section scene instances (from its res://assets/<id>.glb references)."""
-    return sorted(set(ASSET_REF.findall(tscn.read_text("utf-8"))))
+def asset_refs(path: Path) -> list[str]:
+    """Asset ids a section places."""
+    return sorted({p.id for p in sections.load(path).props})
 
 
 def problems(world: World, imported: set[str], known: set[str], sections_dir: Path = SECTIONS_DIR) -> list[str]:
-    """What stops the world from opening: missing section scenes, unknown or unimported assets."""
+    """What stops the world from opening: missing or invalid sections, unknown or unimported assets."""
     out = []
     for s in world.sections:
         f = section_file(s.name, sections_dir)
         if not f.exists():
-            out.append(f"{s.name}: no scene at {f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}")
+            out.append(f"{s.name}: no section file at {f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}"
+                       f" (`ag edit {s.name}` starts one)")
             continue
-        for a in asset_refs(f):
+        try:
+            sec = sections.load(f)
+        except Exception as e:
+            out.append(f"{s.name}: {f.name}: {e}")
+            continue
+        if sec.name != s.name:
+            out.append(f"{s.name}: {f.name} says name: {sec.name}")
+        for a in sorted({p.id for p in sec.props}):
             if a not in known:
                 out.append(f"{s.name}: uses {a}, which is not in assets/*.yaml (renamed or removed?)")
             elif a not in imported:
                 out.append(f"{s.name}: uses {a}, which is not imported yet (`ag run --only {a}`)")
     return out
+
+
+def warnings(world: World, sections_dir: Path = SECTIONS_DIR) -> list[str]:
+    """Things worth fixing that do not stop the world opening (connector off the edge, no walk path)."""
+    out = []
+    for s in world.sections:
+        f = section_file(s.name, sections_dir)
+        if f.exists():
+            out += [f"{s.name}: {msg}" for msg in sections.load(f).problems()]
+    return out
+
+
+def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
+    """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written."""
+    written = []
+    for s in world.sections:
+        src = section_file(s.name, sections_dir)
+        dest = src.with_suffix(".tscn")
+        text = sections.build_tscn(sections.load(src))
+        if not dest.exists() or dest.read_text("utf-8") != text:
+            dest.write_text(text, "utf-8")
+            written.append(dest)
+    return written
 
 
 def write_json(world: World, dest: Path = GODOT_WORLD / "world.json") -> None:
@@ -80,17 +111,18 @@ def write_json(world: World, dest: Path = GODOT_WORLD / "world.json") -> None:
 
 
 def rename_asset_refs(old: str, new: str, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
-    """Point every section at an asset's new id (called by `ag rename`). Returns the files changed."""
+    """Point every section at an asset's new id (called by `ag rename`). Returns the files changed.
+    The scenes pick the change up when `ag world` next builds them."""
     changed = []
     if not sections_dir.is_dir():
         return changed
-    pat = re.compile(rf'res://assets/{re.escape(old)}\.glb"')
-    for f in sorted(sections_dir.glob("*.tscn")):
-        text = f.read_text("utf-8")
-        new_text = pat.sub(f'res://assets/{new}.glb"', text)
-        new_text = re.sub(rf'id="a_{re.escape(old)}"', f'id="a_{new}"', new_text)
-        new_text = re.sub(rf'ExtResource\("a_{re.escape(old)}"\)', f'ExtResource("a_{new}")', new_text)
-        if new_text != text:
-            f.write_text(new_text, "utf-8")
-            changed.append(f)
+    for f in sorted(sections_dir.glob("*.yaml")):
+        sec = sections.load(f)
+        if not any(p.id == old for p in sec.props):
+            continue
+        for p in sec.props:
+            if p.id == old:
+                p.id = new
+        sections.save(sec, f)
+        changed.append(f)
     return changed

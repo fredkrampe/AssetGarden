@@ -321,7 +321,11 @@ def world(
     if found:
         raise typer.Exit(1)
     worldmap.write_json(w)
-    console.print(f"world: {len(names)} section(s): {', '.join(names)}")
+    built = worldmap.build_scenes(w)
+    console.print(f"world: {len(names)} section(s): {', '.join(names)}"
+                  + (f"; rebuilt {', '.join(f.stem for f in built)}" if built else ""))
+    for msg in worldmap.warnings(w):
+        console.print(f"[yellow]{msg}[/]")
     if check:
         return
     args = [f"--section={section}"] if section else []
@@ -334,6 +338,34 @@ def world(
         raise typer.Exit(0 if res.ok else 1)
     console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N day/night, Esc release mouse.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+
+
+@app.command(name="edit")
+def edit_cmd(
+    section: Annotated[str, typer.Argument(help="The section to edit, as named in world.yaml.")],
+    port: Annotated[int, typer.Option(help="Port for the editor page (the next free one is used if taken).")] = 8765,
+    browser: Annotated[bool, typer.Option("--browser/--no-browser", help="Open the page in the browser.")] = True,
+):
+    """Edit a section from above in the browser: drag props, buildings, roads and the walk path.
+
+    Saving writes godot/world/sections/<section>.yaml and rebuilds its scene; "Walk it" opens it in Godot.
+    A section listed in world.yaml without a file yet starts empty. Ctrl+C stops the editor.
+
+    Examples:  ag edit mill_road   |   ag edit market_lane --port 9000
+    """
+    from . import editor
+    from .stages.godot_import import GODOT_PROJECT, godot_exe
+
+    project = load_project()
+    try:
+        cmd = [godot_exe(project.config), "--path", str(GODOT_PROJECT)]
+    except Exception:
+        cmd = None
+    try:
+        ed = editor.Editor(section, cmd, {a.id: a.group for a in project.assets})
+    except ValueError as e:
+        raise typer.BadParameter(str(e))
+    editor.serve(ed, port, browser)
 
 
 @app.command(name="review")

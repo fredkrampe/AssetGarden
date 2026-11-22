@@ -1,0 +1,324 @@
+"""A world section as data: godot/world/sections/<name>.yaml, and the Godot scene built from it.
+
+The YAML is the source. `ag edit <name>` edits it in a top-view editor in the browser; it can also be edited by
+hand. `ag world` (and every save in the editor) builds godot/world/sections/<name>.tscn from it: ground patches
+along each road and path (plus a patch at each bend), placeholder buildings, the props, the connectors and the
+walk path. Do not edit the .tscn; it is rebuilt.
+
+Frame: the tile is centred on the origin, x runs east and z south, both from -24 to +24 m. `turn` is degrees
+about the vertical; 0 faces south (+z, like the assets in the zoo), 90 east, -90 west, 180 north.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from .manifest import NAME_RE
+
+TILE_M = 48.0
+HALF = TILE_M / 2
+KINDS = {"grass": 0, "cobbles": 1, "dirt": 2}
+STYLES = {"plaster": 0, "timber": 1, "stone": 2}
+HEX_RE = r"^#[0-9a-fA-F]{6}$"
+
+Point = tuple[float, float]
+
+
+class Surface(BaseModel):
+    """A road, path or paved area: a band `width` metres wide along `points`."""
+    name: str = Field(pattern=NAME_RE)
+    kind: Literal["grass", "cobbles", "dirt"] = "dirt"
+    width: float = Field(gt=0)
+    ruts: bool = True  # dirt only: two wheel ruts along it (off for footpaths)
+    points: list[Point] = Field(min_length=2)
+
+
+class Building(BaseModel):
+    """A placeholder house (godot/world/house_placeholder.gd). Its front, with the door, faces `turn`."""
+    name: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
+    at: Point
+    turn: float = 0.0
+    size: tuple[float, float, float] = (8, 6, 8)  # width, wall height, depth
+    style: Literal["plaster", "timber", "stone"] = "plaster"
+    wall: str = Field("#d1c4a8", pattern=HEX_RE)
+    roof: str = Field("#733326", pattern=HEX_RE)
+    trim: str = Field("#40614d", pattern=HEX_RE)
+    roof_height: float | None = None
+    door_offset: float | None = Field(None, ge=-0.5, le=0.5)
+    chimney: bool = False
+    shop_front: bool = False
+    awning: str | None = Field(None, pattern=HEX_RE)
+
+
+class Prop(BaseModel):
+    """An asset (by id) placed at (x, z), turned `turn` degrees, scaled `scale` (1 = as built), its base `y`
+    metres above the ground (0 = standing on it; more when it rests on another prop, e.g. a stacked bale)."""
+    id: str = Field(pattern=NAME_RE)
+    x: float
+    z: float
+    turn: float = 0.0
+    scale: float = Field(1.0, gt=0)
+    y: float = 0.0
+
+
+class Connector(BaseModel):
+    """Where a road or path leaves the tile: on the edge, at the road's centre line."""
+    name: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
+    at: Point
+    width: float = Field(gt=0)
+    kind: str = "road"
+
+    def edge(self) -> str:
+        x, z = self.at
+        for name, value in (("north", -z), ("south", z), ("east", x), ("west", -x)):
+            if abs(value - HALF) <= 0.05:
+                return name
+        return ""
+
+
+class Section(BaseModel):
+    name: str = Field(pattern=NAME_RE)
+    theme: str = ""
+    surfaces: list[Surface] = []
+    buildings: list[Building] = []
+    props: list[Prop] = []
+    connectors: list[Connector] = []
+    walk: list[Point] = []  # the path the walker strolls, from connector to connector
+
+    @field_validator("props", mode="before")
+    @classmethod
+    def _props_from_rows(cls, v):
+        # props are written compactly, one row each: [id, x, z, turn], [id, x, z, turn, scale]
+        # or [id, x, z, turn, scale, y]
+        out = []
+        for row in v or []:
+            if isinstance(row, (list, tuple)):
+                if not 3 <= len(row) <= 6:
+                    raise ValueError(f"prop {row}: expected [id, x, z, turn], [id, x, z, turn, scale] "
+                                     "or [id, x, z, turn, scale, y]")
+                out.append(dict(zip(("id", "x", "z", "turn", "scale", "y"), row)))
+            else:
+                out.append(row)
+        return out
+
+    @model_validator(mode="after")
+    def _check(self) -> "Section":
+        for label, names in (("building", [b.name for b in self.buildings]),
+                             ("surface", [s.name for s in self.surfaces]),
+                             ("connector", [c.name for c in self.connectors])):
+            dupes = sorted({n for n in names if names.count(n) > 1})
+            if dupes:
+                raise ValueError(f"{label} name used twice: {dupes}")
+        return self
+
+    def problems(self) -> list[str]:
+        """What is wrong with the section on its own (not fatal for editing, but shown by `ag world`)."""
+        out = []
+        for c in self.connectors:
+            if not c.edge():
+                out.append(f"connector {c.name} at {list(c.at)} is not on the tile edge (x or z = +-{HALF:g})")
+        if len(self.walk) < 2:
+            out.append("no walk path (needs at least two points)")
+        return out
+
+
+# ---------------------------------------------------------------------------------------------------- files
+
+def load(path: Path) -> Section:
+    return Section(**(yaml.safe_load(path.read_text("utf-8")) or {}))
+
+
+def _n(v: float) -> str:
+    s = f"{v:.3f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def _pt(p) -> str:
+    return f"[{_n(p[0])}, {_n(p[1])}]"
+
+
+def _pts(ps) -> str:
+    return "[" + ", ".join(_pt(p) for p in ps) + "]"
+
+
+def _q(s: str) -> str:
+    return yaml.safe_dump(s, default_style=None).strip().removesuffix("...").strip() if s else "''"
+
+
+def dump(section: Section) -> str:
+    """The section as tidy YAML: one line per prop, short flow lists for points."""
+    s = section
+    lines = [f"# Section {s.name}: edit with `ag edit {s.name}` (or by hand). `ag world` builds {s.name}.tscn from it.",
+             "# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.",
+             f"name: {s.name}", f"theme: {_q(s.theme)}", "", "surfaces:" if s.surfaces else "surfaces: []"]
+    for f in s.surfaces:
+        lines += [f"- name: {f.name}", f"  kind: {f.kind}", f"  width: {_n(f.width)}"]
+        if not f.ruts:
+            lines.append("  ruts: false")
+        lines.append(f"  points: {_pts(f.points)}")
+    lines += ["", "buildings:" if s.buildings else "buildings: []"]
+    for b in s.buildings:
+        lines += [f"- name: {b.name}", f"  at: {_pt(b.at)}", f"  turn: {_n(b.turn)}",
+                  f"  size: [{', '.join(_n(v) for v in b.size)}]", f"  style: {b.style}",
+                  f"  wall: '{b.wall}'", f"  roof: '{b.roof}'", f"  trim: '{b.trim}'"]
+        for key in ("roof_height", "door_offset"):
+            if getattr(b, key) is not None:
+                lines.append(f"  {key}: {_n(getattr(b, key))}")
+        for key in ("chimney", "shop_front"):
+            if getattr(b, key):
+                lines.append(f"  {key}: true")
+        if b.awning:
+            lines.append(f"  awning: '{b.awning}'")
+    lines += ["", "# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)",
+              "props:" if s.props else "props: []"]
+    for p in s.props:
+        row = [p.id, _n(p.x), _n(p.z), _n(p.turn)]
+        if p.y:
+            row += [_n(p.scale), _n(p.y)]
+        elif p.scale != 1:
+            row.append(_n(p.scale))
+        lines.append(f"- [{', '.join(row)}]")
+    lines += ["", "connectors:" if s.connectors else "connectors: []"]
+    for c in s.connectors:
+        lines.append(f"- {{name: {c.name}, at: {_pt(c.at)}, width: {_n(c.width)}, kind: {c.kind}}}")
+    lines += ["", f"walk: {_pts(s.walk)}", ""]
+    return "\n".join(lines)
+
+
+def save(section: Section, path: Path) -> None:
+    path.write_text(dump(section), "utf-8")
+
+
+# ---------------------------------------------------------------------------------------------- the scene
+
+def _g(v: float) -> str:
+    return f"{v:.4g}" if abs(v) > 1e-9 else "0"
+
+
+def _xform(x: float, z: float, turn: float, scale: float = 1.0, y: float = 0.0) -> str:
+    # Godot's text format lists the basis row by row; a turn of t about y is rows (c,0,s), (0,1,0), (-s,0,c).
+    r = math.radians(turn)
+    c, s = math.cos(r) * scale, math.sin(r) * scale
+    return f"Transform3D({_g(c)}, 0, {_g(s)}, 0, {_g(scale)}, 0, {_g(-s)}, 0, {_g(c)}, {_g(x)}, {_g(y)}, {_g(z)})"
+
+
+def _color(hex_: str) -> str:
+    r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"Color({r:.3g}, {g:.3g}, {b:.3g}, 1)"
+
+
+def _camel(name: str) -> str:
+    return "".join(w.capitalize() for w in name.split("_")) or "Surface"
+
+
+def patches(surface: Surface, overlap: float = 1.0):
+    """Rectangles that lay `surface` on the ground: one per straight stretch (lengthened by overlap/2 at each
+    bend so neighbours meet) and one at each bend, turned halfway, filling its outside corner.
+    Yields (kind, x, z, turn, width, length) with kind "stretch" or "bend"."""
+    pts = surface.points
+    angles = []
+    for i, ((ax, az), (bx, bz)) in enumerate(zip(pts, pts[1:])):
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz)
+        if length < 1e-6:
+            continue
+        ang = math.degrees(math.atan2(dx, dz))
+        angles.append(ang)
+        pre = overlap / 2 if i > 0 else 0.0
+        post = overlap / 2 if i < len(pts) - 2 else 0.0
+        ux, uz = dx / length, dz / length
+        cx = (ax + bx) / 2 + ux * (post - pre) / 2
+        cz = (az + bz) / 2 + uz * (post - pre) / 2
+        yield "stretch", cx, cz, ang, surface.width, length + pre + post
+    for (px, pz), a, b in zip(pts[1:-1], angles, angles[1:]):
+        d = (b - a + 180) % 360 - 180  # the short way round between the two directions
+        yield "bend", px, pz, a + d / 2, surface.width, surface.width / 2
+
+
+def _curve(points: list[Point]) -> list[str]:
+    pts = [(x, 0.0, z) for x, z in points]
+    vec = []
+    for k, p in enumerate(pts):
+        if 0 < k < len(pts) - 1:
+            t = [(pts[k + 1][j] - pts[k - 1][j]) / 6.0 for j in range(3)]
+        else:
+            t = [0.0] * 3
+        vec += [-t[0], -t[1], -t[2], t[0], t[1], t[2], *p]
+    return ['[sub_resource type="Curve3D" id="walk_curve"]', "_data = {",
+            f'"points": PackedVector3Array({", ".join(_g(v) for v in vec)}),',
+            f'"tilts": PackedFloat32Array({", ".join("0" for _ in pts)})', "}", f"point_count = {len(pts)}"]
+
+
+def build_tscn(s: Section) -> str:
+    """The Godot scene for a section (see the module docstring)."""
+    ids = sorted({p.id for p in s.props})
+    out = ["[gd_scene format=3]", "",
+           f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",
+           '[ext_resource type="Script" path="res://world/section.gd" id="section"]',
+           '[ext_resource type="Script" path="res://world/surface_patch.gd" id="patch"]',
+           '[ext_resource type="Script" path="res://world/house_placeholder.gd" id="house"]']
+    out += [f'[ext_resource type="PackedScene" path="res://assets/{i}.glb" id="a_{i}"]' for i in ids]
+    if len(s.walk) >= 2:
+        out += [""] + _curve(s.walk)
+
+    out += ["", f'[node name="{_camel(s.name)}" type="Node3D"]', 'script = ExtResource("section")',
+            f'section_name = "{s.name}"', f'theme = "{s.theme}"']
+
+    out += ["", '[node name="Ground" type="Node3D" parent="."]',
+            "", '[node name="Grass" type="Node3D" parent="Ground"]', f"transform = {_xform(0, 0, 0)}",
+            'script = ExtResource("patch")', f"size = Vector2({_g(TILE_M)}, {_g(TILE_M)})", "kind = 0", "layer = 0"]
+    for i, surface in enumerate(s.surfaces):
+        base = _camel(surface.name)
+        n_stretch = n_bend = 0
+        for kind, x, z, turn, w, length in patches(surface):
+            if kind == "stretch":
+                n_stretch += 1
+                name, layer = f"{base}{n_stretch}", 2 * i + 2  # later surfaces lie on top of earlier ones
+            else:
+                n_bend += 1
+                name, layer = f"{base}Bend{n_bend}", 2 * i + 1
+            out += ["", f'[node name="{name}" type="Node3D" parent="Ground"]', f"transform = {_xform(x, z, turn)}",
+                    'script = ExtResource("patch")', f"size = Vector2({_g(w)}, {_g(length)})",
+                    f"kind = {KINDS[surface.kind]}", f"layer = {layer}"]
+            if surface.kind == "dirt" and not surface.ruts:
+                out.append("ruts = false")
+
+    out += ["", '[node name="Buildings" type="Node3D" parent="."]']
+    for b in s.buildings:
+        out += ["", f'[node name="{b.name}" type="Node3D" parent="Buildings"]', f"transform = {_xform(*b.at, b.turn)}",
+                'script = ExtResource("house")', f"size = Vector3({', '.join(_g(v) for v in b.size)})",
+                f"style = {STYLES[b.style]}", f"wall_color = {_color(b.wall)}", f"roof_color = {_color(b.roof)}",
+                f"trim_color = {_color(b.trim)}"]
+        if b.roof_height is not None:
+            out.append(f"roof_height = {_g(b.roof_height)}")
+        if b.door_offset is not None:
+            out.append(f"door_offset = {_g(b.door_offset)}")
+        if b.chimney:
+            out.append("chimney = true")
+        if b.shop_front:
+            out.append("shop_front = true")
+        if b.awning:
+            out.append(f"awning_color = {_color(b.awning)}")
+
+    out += ["", '[node name="Props" type="Node3D" parent="."]']
+    seen: dict[str, int] = {}
+    for p in s.props:
+        seen[p.id] = seen.get(p.id, 0) + 1
+        name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
+        out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
+                f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y)}"]
+
+    out += ["", '[node name="Connectors" type="Node3D" parent="."]']
+    for c in s.connectors:
+        out += ["", f'[node name="{c.name}" type="Marker3D" parent="Connectors"]', f"transform = {_xform(*c.at, 0)}",
+                f"metadata/width = {float(c.width)}", f'metadata/kind = "{c.kind}"']
+
+    out += ["", '[node name="WalkPath" type="Path3D" parent="."]']
+    if len(s.walk) >= 2:
+        out.append('curve = SubResource("walk_curve")')
+    out.append("")
+    return "\n".join(out)

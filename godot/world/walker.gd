@@ -2,10 +2,11 @@ extends CharacterBody3D
 ## First-person walker for the world. Strolls along a Path3D on its own (auto mode) at a walking pace with a
 ## gentle head bob; the mouse looks around and the view drifts back ahead when you leave it. Pressing any of
 ## WASD takes over (manual mode, like the zoo player); P goes back to strolling from the nearest point on
-## the path. At the end of the path it turns round and walks back.
+## the nearest path. At the end of a path it carries on into the connected section's path (asked of
+## `world`, see world.gd continue_from); where the road really ends it turns round and walks back.
 ## Physical key codes throughout, so the project needs no input map.
 
-const STROLL_SPEED := 1.3
+const STROLL_SPEED := 1.1
 const WALK_SPEED := 3.0
 const RUN_SPEED := 7.0
 const JUMP_SPEED := 4.5
@@ -18,6 +19,7 @@ const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drif
 const END_PAUSE_S := 1.5
 
 var path: Path3D  # set before adding to the tree
+var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
 
 var _camera: Camera3D
@@ -88,9 +90,17 @@ func _stroll(delta: float) -> void:
 		speed = 0.0
 	_offset += _dir * speed * delta
 	if _offset >= length or _offset <= 0.0:
+		var overshoot := (_offset - length) if _offset >= length else -_offset
 		_offset = clampf(_offset, 0.0, length)
-		_dir = -_dir
-		_pause = END_PAUSE_S
+		var next: Dictionary = world.continue_from(path, _path_point(_offset)) if world != null else {}
+		if next.is_empty():  # the road ends here: turn round
+			_dir = -_dir
+			_pause = END_PAUSE_S
+		else:  # walk on into the connected section
+			path = next["path"]
+			_dir = next["dir"]
+			length = path.curve.get_baked_length()
+			_offset = clampf(next["offset"] + _dir * overshoot, 0.0, length)
 
 	var target := _path_point(_offset)
 	var to_target := target - global_position
@@ -146,6 +156,8 @@ func _go_manual() -> void:
 
 
 func _go_auto() -> void:
+	if world != null:  # you may have walked into another section by hand
+		path = world.nearest_path(global_position, path)
 	var local := path.to_local(global_position)
 	_offset = path.curve.get_closest_offset(local)
 	auto = true

@@ -10,6 +10,7 @@ extends Node3D
 const WALKER := preload("res://world/walker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const TILE_M := 48.0
+const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
 
@@ -59,8 +60,40 @@ func _ready() -> void:
 	var walker := CharacterBody3D.new()
 	walker.set_script(WALKER)
 	walker.path = start.walk_path()
+	walker.world = self
 	add_child(walker)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
+
+
+## Where to walk on from the end of `path` at `point`: another section's walk path that starts or ends
+## there (connected sections' paths meet at their shared connector). Returns {path, offset, dir}, walking
+## away from the meeting point, or {} when the road ends here.
+func continue_from(path: Path3D, point: Vector3) -> Dictionary:
+	for grid in _sections:
+		var other: Path3D = _sections[grid].walk_path()
+		if other == null or other == path or other.curve == null or other.curve.point_count < 2:
+			continue
+		var length := other.curve.get_baked_length()
+		if other.to_global(other.curve.sample_baked(0.0)).distance_to(point) < JOIN_M:
+			return {"path": other, "offset": 0.0, "dir": 1.0}
+		if other.to_global(other.curve.sample_baked(length)).distance_to(point) < JOIN_M:
+			return {"path": other, "offset": length, "dir": -1.0}
+	return {}
+
+
+## The walk path closest to `point` (for resuming the stroll after walking somewhere by hand).
+func nearest_path(point: Vector3, fallback: Path3D) -> Path3D:
+	var best := fallback
+	var best_d := INF
+	for grid in _sections:
+		var p: Path3D = _sections[grid].walk_path()
+		if p == null or p.curve == null or p.curve.point_count < 2:
+			continue
+		var d := p.to_global(p.curve.get_closest_point(p.to_local(point))).distance_to(point)
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
 
 
 ## Every connector must meet a matching one (same offset and width, opposite edge) when a neighbour
@@ -85,6 +118,16 @@ func _check_connections() -> void:
 				push_warning("world: %s connector %s (%s edge, offset %.1f m, %.1f m wide) has no matching connector in %s"
 						% [section.section_name, c["name"], c["edge"], c["offset"], c["width"], neighbour.section_name])
 	print("world: connections %s" % ("ok" if problems == 0 else "%d problem(s)" % problems))
+	# where the walker goes at each end of each walk path
+	for grid in _sections:
+		var section: Node3D = _sections[grid]
+		var path: Path3D = section.walk_path()
+		if path == null or path.curve == null or path.curve.point_count < 2:
+			continue
+		for end in [["start", 0.0], ["end", path.curve.get_baked_length()]]:
+			var next := continue_from(path, path.to_global(path.curve.sample_baked(end[1])))
+			var where := "turns round" if next.is_empty() else "walks on into %s" % next["path"].get_parent().section_name
+			print("world: %s path %s: %s" % [section.section_name, end[0], where])
 
 
 func _build_environment() -> void:

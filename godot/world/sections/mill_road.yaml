@@ -1,0 +1,96 @@
+# Section mill_road: edit with `ag edit mill_road` (or by hand). `ag world` builds mill_road.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: mill_road
+theme: countryside
+
+surfaces:
+- name: footpath
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[5.5, -4.5], [4.5, 8], [3, 16], [3, 24]]
+- name: road
+  kind: dirt
+  width: 6
+  points: [[0, -24], [0, -14], [3.5, -7], [9, 0], [16, 4.5], [24, 6]]
+- name: path_1
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[-9.85, -15.35], [-2.5, -15.35]]
+- name: path_2
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[-18.6, -9.3], [-9.3, -15.5]]
+
+buildings:
+- name: Farmhouse
+  at: [13, -15]
+  turn: -90
+  size: [9, 5.5, 8]
+  style: timber
+  wall: '#ebe0c7'
+  roof: '#6b5433'
+  trim: '#594026'
+  chimney: true
+- name: Barn
+  at: [18, -5]
+  turn: -90
+  size: [7, 5, 6]
+  style: plaster
+  wall: '#8c402e'
+  roof: '#4c4742'
+  trim: '#4c3826'
+  roof_height: 3
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [well_stone, 7, -17, -90]
+- [churn_milk, 8.2, -12.6, 0]
+- [churn_milk, 8.7, -12.1, 0]
+- [beehive_skep, 18.65, -15.9, 0]
+- [ladder_step, 18, -9.4, 0]
+- [wheelbarrow, 11, -8.6, 30]
+- [log_pile_01, 18.6, -13, 90]
+- [windmill, -12, -6, 90]
+- [cart_hand, -4.45, -12.95, 70]
+- [hay_bale_01, -4.6, -3.9, 10]
+- [fire_pit, -4, 3, 0]
+- [stump_01, -5.65, 3.05, 0]
+- [stump_01, -3, 4.7, 0]
+- [stump_01, -4.6, 1.3, 0]
+- [hay_bale_01, -5.45, -3.85, -175]
+- [hay_bale_01, -6.45, -3.75, 0]
+- [hay_bale_01, -2.2, 13.8, 80]
+- [hay_bale_01, -4.8, -4.2, 65, 1, 0.473]
+- [scarecrow, -1.65, 11.9, 90]
+- [pumpkin_pile_01, 0.55, 19.15, 0]
+- [pumpkin_pile_01, -1.1, 19.15, 40]
+- [signpost_crossroads, 2.6, -2.6, 90]
+- [tree_oak_ancient, 14.1, 12.45, 0]
+- [rock_crystal_01, 7.2, 4.4, 30]
+- [shrub_01, -16.15, -4.9, 0]
+- [shrub_01, 0.4, 16.3, 0]
+- [shrub_01, 8, 13.2, 0]
+- [shrub_01, -16.15, -7.4, 0]
+- [shrub_01, 22, -2, 0]
+- [shrub_01, -4.5, -17.8, 0]
+- [stump_01, -6.45, 19.25, 0]
+- [stump_01, 8, 20.3, 0]
+- [shrub_01, 7.85, 14.75, 3]
+- [shrub_01, 7.95, 16.5, 3]
+- [lantern_mote, -4.5, -12.95, 1, 1, 0.999]
+- [shrub_01, 22.4, -3.95, 102]
+- [shrub_01, 22.4, -5.5, 63]
+- [hay_bale_01, -5.75, -3.65, 66, 1, 0.473]
+- [shrub_01, -4.65, -18.95, 161]
+- [shrub_01, -4.55, -20.6, 88]
+- [tree_oak_ancient, 13.8, 18.6, 55]
+
+connectors:
+- {name: North, at: [0, -24], width: 6, kind: road}
+- {name: East, at: [24, 6], width: 6, kind: road}
+- {name: South, at: [3, 24], width: 2, kind: path}
+
+walk: [[0, -24], [0, -14], [3.5, -7], [9, 0], [16, 4.5], [24, 6]]

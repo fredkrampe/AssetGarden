@@ -5,3 +5,4 @@ __pycache__/
 godot/.godot/
 godot/assets/
 godot/world/world.json
+godot/world/sections/*.tscn

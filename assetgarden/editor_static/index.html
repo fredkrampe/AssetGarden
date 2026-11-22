@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Section editor</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<aside id="palette">
+  <h2>Assets</h2>
+  <input id="filter" type="search" placeholder="filter assets…">
+  <div id="assets"></div>
+  <p class="hint">Drag an asset onto the map, or click it and then click the map (Shift keeps placing).</p>
+</aside>
+<main>
+  <header>
+    <strong id="title">…</strong>
+    <span id="file"></span>
+    <span class="spacer"></span>
+    <button id="undo" title="Ctrl+Z">Undo</button>
+    <button id="redo" title="Ctrl+Y">Redo</button>
+    <label title="G"><input type="checkbox" id="snap"> snap 0.5 m</label>
+    <button id="save" title="Ctrl+S">Save</button>
+    <button id="walk" title="Save and open in Godot">Walk it</button>
+  </header>
+  <div id="stage"><canvas id="map"></canvas></div>
+  <footer><span id="cursor"></span><span id="status"></span></footer>
+</main>
+<aside id="side">
+  <h2>Add</h2>
+  <div class="row">
+    <button data-add="building">Building</button>
+    <button data-add="road">Road</button>
+    <button data-add="path">Path</button>
+    <button data-add="connector">Connector</button>
+  </div>
+  <h2 id="inspect-title">Selection</h2>
+  <div id="inspector"><p class="hint">Click something on the map.</p></div>
+  <h2>Problems</h2>
+  <ul id="problems"></ul>
+  <h2>Keys</h2>
+  <dl class="keys">
+    <dt>drag</dt><dd>move; on empty ground: box select</dd>
+    <dt>Shift+click</dt><dd>add to selection</dd>
+    <dt>R / Shift+R</dt><dd>turn 15° / back</dd>
+    <dt>Alt+wheel</dt><dd>turn 5°</dd>
+    <dt>arrows</dt><dd>nudge 0.1 m (Shift 1 m)</dd>
+    <dt>stack</dt><dd>drop a prop onto another (up to 2 m tall) and it rests on top; the pile moves with its base</dd>
+    <dt>Ctrl+D</dt><dd>duplicate</dd>
+    <dt>Del</dt><dd>delete</dd>
+    <dt>wheel</dt><dd>zoom</dd>
+    <dt>right drag</dt><dd>pan</dd>
+    <dt>F</dt><dd>show whole tile</dd>
+    <dt>roads, walk</dt><dd>select, then drag the points; double-click the line adds a point, double-click a point removes it</dd>
+    <dt>Ctrl+S</dt><dd>save</dd>
+  </dl>
+</aside>
+<script src="editor.js"></script>
+</body>
+</html>

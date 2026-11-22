@@ -1,0 +1,172 @@
+"""`ag edit <section>`: a top-view section editor in the browser, served from this machine only.
+
+The page (assetgarden/editor_static/) loads the section's YAML as JSON, together with the imported assets'
+footprints and the neighbouring sections (drawn faintly beyond the tile edge). Saving validates the section,
+writes godot/world/sections/<name>.yaml and rebuilds <name>.tscn. "Walk it" saves and opens the section in
+Godot.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import threading
+import webbrowser
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from . import sections
+from . import world as worldmap
+from .manifest import ROOT
+
+STATIC = Path(__file__).parent / "editor_static"
+MANIFEST = ROOT / "godot" / "assets" / "manifest.json"
+STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+
+
+def section_json(sec: sections.Section) -> dict:
+    return json.loads(sec.model_dump_json())
+
+
+def asset_catalogue(known: dict[str, str]) -> list[dict]:
+    """Imported assets with their footprint in metres: w across (x), d front to back (z), h tall."""
+    if not MANIFEST.exists():
+        return []
+    out = []
+    for e in json.loads(MANIFEST.read_text("utf-8")):
+        dims = e.get("dims_m") or {}
+        s = e.get("size_m", 1.0)
+        out.append({"id": e["id"], "group": e.get("group") or known.get(e["id"], ""), "category": e.get("category", ""),
+                    "w": dims.get("x", s), "d": dims.get("y", s), "h": dims.get("z_up", s)})
+    return sorted(out, key=lambda a: (a["group"], a["id"]))
+
+
+class Editor:
+    def __init__(self, name: str, godot_cmd: list[str] | None, known: dict[str, str]):
+        self.name = name
+        self.godot_cmd = godot_cmd
+        self.known = known
+        self.world = worldmap.load_world()
+        entry = next((s for s in self.world.sections if s.name == name), None)
+        if entry is None:
+            raise ValueError(f"{name} is not in world.yaml; add it there (with its grid cell) first")
+        self.grid = entry.grid
+        self.path = worldmap.section_file(name)
+
+    def load(self) -> sections.Section:
+        if self.path.exists():
+            return sections.load(self.path)
+        return sections.Section(name=self.name)  # a new, empty section
+
+    def neighbours(self) -> list[dict]:
+        out = []
+        for edge, (dx, dy) in STEP.items():
+            cell = (self.grid[0] + dx, self.grid[1] + dy)
+            other = next((s for s in self.world.sections if tuple(s.grid) == cell), None)
+            if other is None:
+                continue
+            f = worldmap.section_file(other.name)
+            data = section_json(sections.load(f)) if f.exists() else None
+            # offset of the neighbour's origin in this section's frame (rows run north, which is -z)
+            out.append({"edge": edge, "name": other.name, "offset": [dx * sections.TILE_M, -dy * sections.TILE_M],
+                        "section": data})
+        return out
+
+    def state(self) -> dict:
+        return {"section": section_json(self.load()), "assets": asset_catalogue(self.known),
+                "neighbours": self.neighbours(), "tile": sections.TILE_M, "file": str(self.path.relative_to(ROOT)),
+                "can_walk": self.godot_cmd is not None}
+
+    def save(self, data: dict) -> dict:
+        sec = sections.Section(**data)
+        if sec.name != self.name:
+            raise ValueError(f"name must stay {self.name}")
+        sections.save(sec, self.path)
+        self.path.with_suffix(".tscn").write_text(sections.build_tscn(sec), "utf-8")
+        catalogue = {a["id"] for a in asset_catalogue(self.known)}
+        problems = sec.problems() + [f"{i} is not imported" for i in sorted({p.id for p in sec.props} - catalogue)]
+        return {"ok": True, "problems": problems}
+
+    def walk(self) -> None:
+        worldmap.write_json(self.world)
+        worldmap.build_scenes(self.world)
+        subprocess.Popen([*self.godot_cmd, "res://world/world.tscn", "--", f"--section={self.name}"])
+
+
+def make_handler(editor: Editor):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # quiet
+            pass
+
+        def _send(self, status, body: bytes, ctype: str):
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, status, obj):
+            self._send(status, json.dumps(obj).encode("utf-8"), "application/json")
+
+        def do_GET(self):
+            if self.path == "/api/state":
+                try:
+                    return self._json(HTTPStatus.OK, editor.state())
+                except Exception as e:
+                    return self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(e)})
+            name = "index.html" if self.path in ("/", "/index.html") else self.path.lstrip("/")
+            f = STATIC / name
+            if "/" in name or "\\" in name or not f.is_file():
+                return self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
+            self._send(HTTPStatus.OK, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
+
+        def do_POST(self):
+            # only same-origin requests (the page itself); refuses posts from other sites open in the browser
+            origin = self.headers.get("Origin")
+            if origin and origin != f"http://{self.headers.get('Host')}":
+                return self._json(HTTPStatus.FORBIDDEN, {"error": "cross-origin request refused"})
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+                if self.path == "/api/save":
+                    return self._json(HTTPStatus.OK, editor.save(data))
+                if self.path == "/api/walk":
+                    if editor.godot_cmd is None:
+                        raise ValueError("Godot is not configured")
+                    result = editor.save(data)
+                    editor.walk()
+                    return self._json(HTTPStatus.OK, result)
+                return self._json(HTTPStatus.NOT_FOUND, {"error": "unknown"})
+            except ValidationError as e:
+                msgs = [f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors()]
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": "; ".join(msgs)})
+            except Exception as e:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": str(e)})
+
+    return Handler
+
+
+def serve(editor: Editor, port: int = 8765, open_browser: bool = True) -> None:
+    server = None
+    for p in range(port, port + 20):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", p), make_handler(editor))
+            break
+        except OSError:
+            continue
+    if server is None:
+        raise RuntimeError(f"no free port from {port}")
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"editing {editor.name} at {url}  (Ctrl+C to stop)", flush=True)
+    if open_browser:
+        threading.Timer(0.5, webbrowser.open, (url,)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

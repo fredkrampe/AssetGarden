@@ -112,7 +112,7 @@ def make_plan(project: Project, old: str, new: str, yaml_path: Path | None = Non
 
     delete_dirs = [d / sub for d, _ in folders for sub in ("clean", "qa") if (d / sub).exists()]
     gf = godot_files(GODOT_PROJECT / "assets", old, ids)
-    sections = [f for f in sorted(world.SECTIONS_DIR.glob("*.tscn")) if old in world.asset_refs(f)]         if world.SECTIONS_DIR.is_dir() else []
+    sections = [f for f in sorted(world.SECTIONS_DIR.glob("*.yaml")) if old in world.asset_refs(f)]         if world.SECTIONS_DIR.is_dir() else []
     return Plan(old, new, hits[0], yaml_path, folders, delete_dirs, gf, sections)
 
 
