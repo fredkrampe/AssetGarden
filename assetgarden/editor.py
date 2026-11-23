@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import footprint, sections
+from . import footprint, foreground, sections
 from . import world as worldmap
 from .manifest import ROOT
 
@@ -97,7 +97,8 @@ class Editor:
     def walk(self) -> None:
         worldmap.write_json(self.world)
         worldmap.build_scenes(self.world)
-        subprocess.Popen([*self.godot_cmd, "res://world/world.tscn", "--", f"--section={self.name}"])
+        proc = subprocess.Popen([*self.godot_cmd, "res://world/world.tscn", "--", f"--section={self.name}"])
+        foreground.bring_to_front_later(proc.pid)  # otherwise it opens behind the browser
 
 
 def make_handler(editor: Editor):

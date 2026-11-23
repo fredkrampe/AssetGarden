@@ -26,7 +26,7 @@ surfaces:
 
 buildings:
 - name: Farmhouse
-  at: [13, -15]
+  at: [12.65, -15.6]
   turn: -90
   size: [9, 5.5, 8]
   style: timber
@@ -49,10 +49,11 @@ props:
 - [well_stone, 7, -17, -90]
 - [churn_milk, 8.2, -12.6, 0]
 - [churn_milk, 8.7, -12.1, 0]
-- [beehive_skep, 18.65, -15.9, 0]
+- [beehive_skep, 5.15, -17, 0]
 - [ladder_step, 18, -9.4, 0]
 - [wheelbarrow, 11, -8.6, 30]
 - [log_pile_01, 18.6, -13, 90]
+- [windmill, -12, -6, 90]
 - [cart_hand, -4.45, -12.95, 70]
 - [hay_bale_01, -4.6, -3.9, 10]
 - [fire_pit, -4, 3, 0]
@@ -112,7 +113,7 @@ props:
 - [stump_01, -10.641, 4.102, -11.5, 1.05]
 - [stump_01, -9.46, 0.652, -15.4, 1.07]
 - [stump_01, -8.349, -0.833, 0.8, 1.09]
-- [tree_oak_ancient, -13.639, 10.388, 54.3, 1.01]
+- [tree_oak_ancient, -13.639, 10.388, -5.7, 1.01]
 - [stump_01, -10.061, 5.613, 8.2, 1.09]
 - [shrub_01, -17.689, 6.286, 15.1, 1.07]
 - [shrub_01, -19.943, 6.855, -3.5]
@@ -140,10 +141,10 @@ props:
 - [stump_01, -4.436, -1.78, -18.2, 1.07]
 - [statue_lion, -9.369, -1.469, 17.4, 1.07]
 - [tree_oak_ancient, -16.686, -19.297, 18.2, 0.97]
-- [tree_oak_ancient, -5.6, 9.45, 72.8, 0.9]
+- [tree_oak_ancient, -5.6, 9.45, -2.2, 0.9]
 - [tree_oak_ancient, -10.05, 15.7, 12.3, 0.9]
 - [tree_oak_ancient, -11, 3.1, 15, 0.99]
-- [tree_oak_ancient, -12.65, -5.55, -13.9, 0.91]
+- [tree_oak_ancient, -15.9, 0.15, -13.9, 0.91]
 - [windmill, -6.95, -7.6, 98.4]
 - [shrub_01, -11.1, -6.5, 17.8]
 - [shrub_01, -11.1, -9, 7.7]
@@ -156,12 +157,9 @@ props:
 - [stump_01, -9.7, -5.65, -13.2, 0.93]
 - [statue_lion, -4.3, -3.05, 14.6, 1.07]
 - [tree_oak_ancient, -10.85, -1.45, 3.7, 0.91]
-- [tree_oak_ancient, 2.292, 1.332, 38.5]
-- [tree_oak_ancient, -1.495, -4.794, -1.3, 0.99]
-- [tree_oak_ancient, 1.497, 9.641, -151.8, 0.98]
-- [tree_oak_ancient, 9.097, 6.737, 136.7, 0.96]
-- [tree_oak_ancient, 15.6, 9.35, 68.8, 1.01]
-- [tree_oak_ancient, -14.9, 1.15, -5.7, 0.91]
+- [tree_oak_ancient, 1.4, 0.1, 26.8, 0.9]
+- [tree_oak_ancient, 1, 4.9, -17.4, 0.9]
+- [shrub_01, 2.5, 6.2, 13.6]
 
 connectors:
 - {name: North, at: [0, -24], width: 6, kind: road}
