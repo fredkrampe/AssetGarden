@@ -158,10 +158,14 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 
 ## Adding a section
 
-1. Pick a name (lowercase, underscores) and a free grid cell next to an existing section.
-2. Add it to `world.yaml` with its grid cell.
-3. `ag edit <name>` starts it empty. Put connectors where it meets its neighbours (shown beyond the edges),
-   lay the roads, draw the walk path from connector to connector, then buildings and props. Save.
+1. Pick a name (lowercase, underscores) and the section it joins.
+2. `ag new <name> --next-to <section> --side east` (or west, north, south; `-d` for a description, `--theme`
+   for its main asset group). This adds it to `world.yaml` on the grid cell on that side, and writes its YAML
+   with a connector facing each of the neighbour's connectors on the shared edge (same offset, width and
+   kind), so the roads meet.
+3. `ag edit <name>`: lay the roads from those connectors, add connectors where it leaves on other edges,
+   draw the walk path from connector to connector, then buildings and props (the scatter brush for woods).
+   Save.
 4. `ag world --check`, then `ag world <name>`.
 5. `ag world <name> --shots` renders an overview and views along the walk path to `<data_root>/qa/world/<name>/`.
 
@@ -170,4 +174,5 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 | name | grid | what it is | connectors |
 |---|---|---|---|
 | `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m), south (road, 6 m) |
-| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard, a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m), south (path, 2 m) |
+| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard, a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m) |
+| `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m) |

@@ -126,3 +126,46 @@ def rename_asset_refs(old: str, new: str, sections_dir: Path = SECTIONS_DIR) -> 
         sections.save(sec, f)
         changed.append(f)
     return changed
+
+
+# ------------------------------------------------------------------------------------------- new sections
+SIDES = {"east": (1, 0), "west": (-1, 0), "north": (0, 1), "south": (0, -1)}  # grid steps; rows run north
+OPPOSITE = {"east": "west", "west": "east", "north": "south", "south": "north"}
+
+
+def new_section(world: World, name: str, next_to: str, side: str, theme: str = "",
+                sections_dir: Path = SECTIONS_DIR) -> tuple[SectionEntry, sections.Section]:
+    """A new, empty section on `side` of `next_to`, with a connector facing each of the neighbour's
+    connectors on the shared edge (same offset, width and kind), so the roads meet. Nothing is written."""
+    if any(s.name == name for s in world.sections) or section_file(name, sections_dir).exists():
+        raise ValueError(f"there is already a section called {name}")
+    base = next((s for s in world.sections if s.name == next_to), None)
+    if base is None:
+        raise ValueError(f"no section {next_to!r} in world.yaml")
+    if side not in SIDES:
+        raise ValueError(f"side must be one of {', '.join(SIDES)}")
+    dx, dy = SIDES[side]
+    grid = (base.grid[0] + dx, base.grid[1] + dy)
+    taken = next((s.name for s in world.sections if tuple(s.grid) == grid), None)
+    if taken:
+        raise ValueError(f"grid {list(grid)} ({side} of {next_to}) is taken by {taken}")
+    connectors = []
+    f = section_file(next_to, sections_dir)
+    if f.exists():
+        for c in sections.load(f).connectors:
+            if c.edge() != side:
+                continue
+            x, z = c.at
+            at = (-x, z) if side in ("east", "west") else (x, -z)  # the same point, seen from the new tile
+            connectors.append(sections.Connector(name=OPPOSITE[side].capitalize() + (c.name if c.name.lower() != side else ""),
+                                                 at=at, width=c.width, kind=c.kind))
+    return SectionEntry(name=name, grid=grid), sections.Section(name=name, theme=theme, connectors=connectors)
+
+
+def add_to_world_yaml(entry: SectionEntry, root: Path = ROOT) -> None:
+    """Append the section to world.yaml as one line, keeping the file's comments and layout."""
+    path = root / "world.yaml"
+    text = path.read_text("utf-8")
+    desc = entry.description.replace('"', "'")
+    line = f'  - {{ name: {entry.name}, grid: [{entry.grid[0]}, {entry.grid[1]}], description: "{desc}" }}\n'
+    path.write_text(text + ("" if text.endswith("\n") else "\n") + line, "utf-8")

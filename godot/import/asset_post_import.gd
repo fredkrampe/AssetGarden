@@ -154,9 +154,9 @@ func _add_shadow_stand_in(visible: MeshInstance3D, geo: Array) -> void:
 	var stand_in := MeshInstance3D.new()
 	stand_in.name = String(visible.name) + "_shadow"
 	stand_in.mesh = im.get_mesh()
-	# alpha-cut leaves need their material for the shadow's holes; solid meshes cast a plain shadow
+	# alpha-cut leaves need their texture for the shadow's holes; solid meshes cast a plain shadow
 	if String(visible.name).ends_with("_foliage"):
-		stand_in.material_override = visible.mesh.surface_get_material(0)
+		stand_in.material_override = _cutout_material(visible.mesh.surface_get_material(0))
 	stand_in.transform = visible.transform
 	stand_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	stand_in.lod_bias = SHADOW_LOD_BIAS
@@ -164,3 +164,16 @@ func _add_shadow_stand_in(visible: MeshInstance3D, geo: Array) -> void:
 	visible.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visible.add_sibling(stand_in)
 	stand_in.owner = visible.owner
+
+
+## Just enough of a leaf material to cut the leaf shapes out of a shadow: its albedo texture and alpha
+## threshold, no normal map (the stand-in has no tangents) and no lighting.
+func _cutout_material(src: Material) -> Material:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	if src is BaseMaterial3D:
+		m.albedo_texture = (src as BaseMaterial3D).albedo_texture
+		m.alpha_scissor_threshold = (src as BaseMaterial3D).alpha_scissor_threshold
+	return m

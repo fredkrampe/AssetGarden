@@ -30,6 +30,7 @@ app = typer.Typer(
         "Groups are the files in assets/ (assets/street.yaml is group street); tags are the `tags:` lists on entries.\n\n"
         "compare A B:  side-by-side QA numbers for two assets, then the zoo on both (--no-zoo to skip)\n\n"
         "world SECTION:  walk the world (or one section) in first person; --check, --shots\n\n"
+        "new NAME --next-to SECTION --side SIDE:  start a section beside another; -d DESCRIPTION, --theme\n\n"
         "bench SECTION:  render numbers for a section (default: a generated dense woods tile); --scale\n\n"
         "VIEW is one of: all, new, latest, pending, approved, rejected (zoo defaults to all, review to new)"
     ),
@@ -388,6 +389,35 @@ def bench(
         st, fmt = r[key], (",.2f" if key.endswith("_ms") else ",.0f")
         console.print(f"  {label:<14} avg {st['avg']:>12{fmt}}   p95 {st['p95']:>12{fmt}}   max {st['max']:>12{fmt}}")
     console.print(f"  video memory   {r['video_mem_mb']:,g} MB      (full numbers: {out})")
+
+
+@app.command(name="new")
+def new_cmd(
+    name: Annotated[str, typer.Argument(help="The new section's name (lowercase, underscores).")],
+    next_to: Annotated[str, typer.Option("--next-to", help="An existing section it joins.")],
+    side: Annotated[str, typer.Option("--side", help="Which side of --next-to: east, west, north or south.")],
+    description: Annotated[str, typer.Option("--description", "-d", help="One line for world.yaml.")] = "",
+    theme: Annotated[str, typer.Option(help="Main asset group(s) it draws on, e.g. woods.")] = "",
+):
+    """Start a section beside an existing one: adds it to world.yaml on the right grid cell and writes its
+    YAML with connectors facing the neighbour's, so the roads meet. Then lay it out with `ag edit NAME`.
+
+    Example:  ag new east_woods --next-to mill_road --side east --theme woods -d "Woodland with a track"
+    """
+    from . import world as worldmap
+
+    w = worldmap.load_world()
+    try:
+        entry, sec = worldmap.new_section(w, name, next_to, side, theme)
+    except ValueError as e:
+        raise typer.BadParameter(str(e))
+    entry.description = description
+    from . import sections as secmod
+    secmod.save(sec, worldmap.section_file(name))
+    worldmap.add_to_world_yaml(entry)
+    joins = ", ".join(f"{c.name} ({c.kind}, {c.width:g} m)" for c in sec.connectors) or "no connectors on that edge"
+    console.print(f"{name}: grid {list(entry.grid)}, {side} of {next_to}; joins it at {joins}")
+    console.print(f"next: `ag edit {name}` to lay out roads, the walk path and props")
 
 
 @app.command(name="edit")
