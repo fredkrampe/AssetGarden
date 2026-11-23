@@ -91,13 +91,27 @@ def warnings(world: World, sections_dir: Path = SECTIONS_DIR) -> list[str]:
     return out
 
 
+GRID_STEPS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}  # rows run north
+
+
+def neighbour_themes(world: World, name: str, sections_dir: Path = SECTIONS_DIR) -> dict[str, str]:
+    """{edge: theme} of the sections next to `name` (edges with no section are left out)."""
+    me = next(s for s in world.sections if s.name == name)
+    out = {}
+    for edge, (dx, dy) in GRID_STEPS.items():
+        other = next((s for s in world.sections if tuple(s.grid) == (me.grid[0] + dx, me.grid[1] + dy)), None)
+        if other is not None and section_file(other.name, sections_dir).exists():
+            out[edge] = sections.load(section_file(other.name, sections_dir)).theme
+    return out
+
+
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
     """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written."""
     written = []
     for s in world.sections:
         src = section_file(s.name, sections_dir)
         dest = src.with_suffix(".tscn")
-        text = sections.build_tscn(sections.load(src))
+        text = sections.build_tscn(sections.load(src), neighbour_themes(world, s.name, sections_dir))
         if not dest.exists() or dest.read_text("utf-8") != text:
             dest.write_text(text, "utf-8")
             written.append(dest)

@@ -16,7 +16,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
-| `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road |
+| `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
+| `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers) scattered by theme and drawn as MultiMeshes |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -107,8 +108,30 @@ Opens the section from above in the browser (served from this machine only; Ctrl
 - **Bending roads**: lay them as a chain of rotated surface patches, one per straight stretch, plus a short
   patch at each bend to fill its outside corner. Dirt ruts follow each patch, so they follow the bend;
   footpaths set `ruts = false`.
-- **Node layout** of the built scene: `Ground` (surface patches; grass first, roads on top with a higher
-  `layer`), `Buildings`, `Props` (instanced `res://assets/<id>.glb`), `Connectors`, `WalkPath`.
+- **Node layout** of the built scene: `Ground` (surface patches; grass or woods floor first, roads on top
+  with a higher `layer`), `Buildings`, `Props` (instanced `res://assets/<id>.glb`), `GroundCover` (woods
+  only), `Connectors`, `WalkPath`.
+
+## Woods floor and ground cover
+
+A section whose `theme` includes `woods` gets both of these when it is built; nothing goes in its YAML.
+
+- **Woods floor.** The tile's base patch is drawn as dark earth under drifts of fallen leaves, with moss and
+  thin grass in patches (`ground.gdshader`, kind 3) instead of lawn. Towards a neighbour that is not woods
+  (East Woods' west edge, beside Mill Road) it fades to grass over about 10 m along a ragged line, so the
+  edge of the wood is not ruler-straight. An edge with no neighbour stays woods floor.
+- **Ground cover.** `cover.py` scatters grass tufts (`grass_tuft_01`, `grass_tuft_02`) and drifts of bluebells
+  (`flowers_wild_01`). Cover keeps off roads (0.3 m from the edge) and out from under props (half the prop's
+  size, at most 1.2 m), and grass thins under the trees. It is seeded by the section's name, so a section
+  always gets the same cover, and it moves when you move a road or a prop. East Woods gets about 1,100 plants.
+  To change the mix or the densities, edit `MIXES` in `cover.py`. Another theme (say, meadow tufts for
+  countryside) is one more entry there.
+- **Drawn cheaply.** `ground_cover.gd` draws each cover asset as MultiMeshes, one per 12 m chunk, so a
+  thousand tufts cost a few dozen draw calls and far chunks are culled. For a plant made of parts it draws only
+  the leaf cards and skips the soil clump: about 180 triangles a tuft instead of 1,700. Cover casts no shadow
+  and is not drawn beyond about 30 m. `ag bench` shows no measurable cost (see the table below).
+- Cover assets that are not imported yet are left out, so a new cover asset appears once `ag run` has
+  imported it.
 
 ## Placing assets
 
@@ -152,6 +175,8 @@ frame times, so watch the triangles and draw calls too. Numbers on an RTX 4090 a
 | `bench_woods` after | 2.7 M / 6.0 M | 256 | 1.54 / 2.24 |
 | `mill_road` before | 2.3 M / 8.7 M | 143 | 0.91 / 1.82 |
 | `mill_road` after | 2.1 M / 6.8 M | 146 | 0.88 / 1.68 |
+| `bench_woods` with ground cover (about 950 plants) | 2.7 M / 6.0 M | 270 | 1.53 / 2.23 |
+| `east_woods` with ground cover (about 1,100 plants) | 2.1 M / 4.6 M | 232 | 1.21 / 1.76 |
 
 Changing the import script does not re-import assets that are already imported. To apply it to all of them,
 delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.

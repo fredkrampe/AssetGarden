@@ -83,3 +83,31 @@ assets:
   - { id: stones_01, category: prop_small, size_m: 1.0, prompt: "loose scatter of a dozen small mossy grey stones on the ground" }
   - { id: log_fallen, category: prop_large, size_m: 4.5, prompt: "long fallen tree trunk lying on the ground, rotting bark with moss and a broken jagged end" }
   - { id: mushrooms_01, category: prop_small, size_m: 0.4, prompt: "small cluster of brown woodland toadstool mushrooms on a bit of moss" }
+  # -------------------------------------------------------------------------------------- ground cover
+  # Scattered by the thousand over woods sections (sections.py ground_cover), drawn as MultiMeshes: keep them
+  # tiny (a few hundred triangles each) and under 0.6 m so they cast no shadow.
+  - { id: grass_tuft_01, category: prop_small, size_m: 0.45, prompt: "small tuft of wild woodland grass",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark forest soil with grass roots, no grass blades, plain background" },
+        { name: blades, kind: foliage, cards: 90, card_size_m: 0.14, rng_seed: 31, lobe_units: m,
+          lobes: [[0, 0, 0.15, 0.09, 0.09, 0.12, 1.0]],
+          prompt: "a few long thin green grass blades growing upward, seen from the side" } ] }
+  - { id: grass_tuft_02, category: prop_small, size_m: 0.55, prompt: "wispy tuft of tall woodland grass with seed heads",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark forest soil with grass roots, no grass blades, plain background" },
+        { name: blades, kind: foliage, cards: 80, card_size_m: 0.17, rng_seed: 32, lobe_units: m,
+          lobes: [[0, 0, 0.22, 0.12, 0.12, 0.2, 1.0]],
+          prompt: "a few tall thin pale green grass stems with feathery seed heads, seen from the side" } ] }
+  - { id: flowers_wild_01, category: prop_small, size_m: 0.4, prompt: "small clump of bluebells in flower",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark forest soil with a few strap-shaped green leaves lying on it, plain background" },
+        { name: flowers, kind: foliage, cards: 60, card_size_m: 0.12, rng_seed: 33, lobe_units: m,
+          lobes: [[0, 0, 0.16, 0.1, 0.1, 0.12, 1.0]],
+          prompt: "single bluebell stem with a row of nodding violet-blue bell flowers and a narrow green leaf, seen from the side" } ] }
+  # moss_01 is not in the cover mix: it came out as a flat slab with black holes, and the woods floor shader
+  # already paints moss. Kept for now; re-roll it (status: rejected) before using it.
+  - { id: moss_01, category: prop_small, size_m: 0.7, tri_budget: 400,
+      prompt: "low flat cushion of bright green moss on the ground, a soft rounded mound, no stones, plain background" }

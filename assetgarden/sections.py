@@ -2,8 +2,8 @@
 
 The YAML is the source. `ag edit <name>` edits it in a top-view editor in the browser; it can also be edited by
 hand. `ag world` (and every save in the editor) builds godot/world/sections/<name>.tscn from it: ground patches
-along each road and path (plus a patch at each bend), placeholder buildings, the props, the connectors and the
-walk path. Do not edit the .tscn; it is rebuilt.
+along each road and path (plus a patch at each bend), placeholder buildings, the props, the ground cover its
+theme scatters (cover.py), the connectors and the walk path. Do not edit the .tscn; it is rebuilt.
 
 Frame: the tile is centred on the origin, x runs east and z south, both from -24 to +24 m. `turn` is degrees
 about the vertical; 0 faces south (+z, like the assets in the zoo), 90 east, -90 west, 180 north.
@@ -22,6 +22,8 @@ from .manifest import NAME_RE
 TILE_M = 48.0
 HALF = TILE_M / 2
 KINDS = {"grass": 0, "cobbles": 1, "dirt": 2}
+WOODS_FLOOR = 3  # surface_patch.gd Kind.WOODS: the ground of a woods section (not a surface kind)
+EDGES = ("north", "east", "south", "west")  # the order of surface_patch.gd grass_edges
 STYLES = {"plaster": 0, "timber": 1, "stone": 2}
 HEX_RE = r"^#[0-9a-fA-F]{6}$"
 
@@ -253,14 +255,24 @@ def _curve(points: list[Point]) -> list[str]:
             f'"tilts": PackedFloat32Array({", ".join("0" for _ in pts)})', "}", f"point_count = {len(pts)}"]
 
 
-def build_tscn(s: Section) -> str:
-    """The Godot scene for a section (see the module docstring)."""
-    ids = sorted({p.id for p in s.props})
+def is_woods(theme: str) -> bool:
+    return "woods" in (t.strip() for t in theme.split(","))
+
+
+def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
+               sizes: dict[str, float] | None = None) -> str:
+    """The Godot scene for a section (see the module docstring). `neighbour_themes` ({edge: theme} of the
+    sections next to it) lets a woods floor fade to grass towards a neighbour that is not woods; `sizes`
+    (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props."""
+    from . import cover
+    scatter = cover.scatter(s, sizes)
+    ids = sorted({p.id for p in s.props} | set(scatter))
     out = ["[gd_scene format=3]", "",
            f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",
            '[ext_resource type="Script" path="res://world/section.gd" id="section"]',
            '[ext_resource type="Script" path="res://world/surface_patch.gd" id="patch"]',
-           '[ext_resource type="Script" path="res://world/house_placeholder.gd" id="house"]']
+           '[ext_resource type="Script" path="res://world/house_placeholder.gd" id="house"]',
+           '[ext_resource type="Script" path="res://world/ground_cover.gd" id="cover"]']
     out += [f'[ext_resource type="PackedScene" path="res://assets/{i}.glb" id="a_{i}"]' for i in ids]
     if len(s.walk) >= 2:
         out += [""] + _curve(s.walk)
@@ -270,7 +282,13 @@ def build_tscn(s: Section) -> str:
 
     out += ["", '[node name="Ground" type="Node3D" parent="."]',
             "", '[node name="Grass" type="Node3D" parent="Ground"]', f"transform = {_xform(0, 0, 0)}",
-            'script = ExtResource("patch")', f"size = Vector2({_g(TILE_M)}, {_g(TILE_M)})", "kind = 0", "layer = 0"]
+            'script = ExtResource("patch")', f"size = Vector2({_g(TILE_M)}, {_g(TILE_M)})",
+            f"kind = {WOODS_FLOOR if is_woods(s.theme) else 0}", "layer = 0"]
+    if is_woods(s.theme):
+        edges = [1 if t is not None and not is_woods(t) else 0
+                 for t in (dict(neighbour_themes or {}).get(e) for e in EDGES)]
+        if any(edges):
+            out.append(f"grass_edges = Vector4({', '.join(map(str, edges))})")
     for i, surface in enumerate(s.surfaces):
         base = _camel(surface.name)
         n_stretch = n_bend = 0
@@ -311,6 +329,12 @@ def build_tscn(s: Section) -> str:
         name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
         out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
                 f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y)}"]
+
+    if scatter:
+        out += ["", '[node name="GroundCover" type="Node3D" parent="."]', 'script = ExtResource("cover")',
+                "assets = [" + ", ".join(f'ExtResource("a_{i}")' for i in scatter) + "]",
+                "points = [" + ", ".join("PackedFloat32Array(" + ", ".join(_g(v) for pt in pts for v in pt) + ")"
+                                         for pts in scatter.values()) + "]"]
 
     out += ["", '[node name="Connectors" type="Node3D" parent="."]']
     for c in s.connectors:
