@@ -89,8 +89,9 @@ class Editor:
         if sec.name != self.name:
             raise ValueError(f"name must stay {self.name}")
         sections.save(sec, self.path)
-        self.path.with_suffix(".tscn").write_text(
-            sections.build_tscn(sec, worldmap.neighbour_themes(self.world, self.name)), "utf-8")
+        loaded = worldmap.load_sections(self.world)
+        loaded[self.name] = sec
+        self.path.with_suffix(".tscn").write_text(worldmap.scene_text(self.world, self.name, loaded), "utf-8")
         catalogue = {a["id"] for a in asset_catalogue(self.known)}
         problems = sec.problems() + [f"{i} is not imported" for i in sorted({p.id for p in sec.props} - catalogue)]
         return {"ok": True, "problems": problems}

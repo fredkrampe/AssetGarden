@@ -10,25 +10,37 @@ extends Node3D
 ##   Connectors  Marker3D per road or path leaving the tile, placed ON the tile edge at the path's centre line,
 ##               with metadata `width` (metres) and `kind` ("road", "path", ...)
 ##   WalkPath    Path3D the auto-walker follows, from one connector to another
+##
+## `heights` is the ground: one height per metre, GRID_N x GRID_N, row by row from the north edge, west to east
+## (assetgarden/terrain.py). Ground patches drape over it and the collision floor is made from it. Empty: flat.
 
 const TILE_M := 48.0
 const EDGE_TOLERANCE := 0.05
+const GRID_N := 49  # height samples along each side (one per metre, both edges included)
 
 @export var section_name := ""
 @export var theme := ""  ## main asset group(s) it draws on, e.g. "street, market"
+@export var heights := PackedFloat32Array()  ## the ground, see above
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	# One collision floor for the whole tile; ground patches are visual only.
+	# One collision floor for the whole tile, made from the same heights; ground patches are visual only.
 	var body := StaticBody3D.new()
 	body.name = "Floor"
 	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(TILE_M, 1.0, TILE_M)
-	shape.shape = box
-	shape.position.y = -0.5
+	if heights.size() == GRID_N * GRID_N:
+		var hm := HeightMapShape3D.new()  # spaced 1 m and centred on the shape, like the grid
+		hm.map_width = GRID_N
+		hm.map_depth = GRID_N
+		hm.map_data = heights
+		shape.shape = hm
+	else:
+		var box := BoxShape3D.new()
+		box.size = Vector3(TILE_M, 1.0, TILE_M)
+		shape.shape = box
+		shape.position.y = -0.5
 	body.add_child(shape)
 	add_child(body)
 	for problem in check():
@@ -64,6 +76,24 @@ func connectors() -> Array:
 		out.append({"name": m.name, "edge": edge, "offset": offset, "width": float(m.get_meta("width", 0.0)),
 				"kind": String(m.get_meta("kind", "")), "global": m.global_position})
 	return out
+
+
+## Ground height at (x, z) in the section's frame: bilinear between the grid samples, which is how the ground
+## mesh and the collision floor are shaped too. 0 where there are no heights.
+func height_at(x: float, z: float) -> float:
+	if heights.size() != GRID_N * GRID_N:
+		return 0.0
+	var gx := clampf(x + TILE_M / 2.0, 0.0, GRID_N - 1.0)
+	var gz := clampf(z + TILE_M / 2.0, 0.0, GRID_N - 1.0)
+	var i := mini(int(gx), GRID_N - 2)
+	var j := mini(int(gz), GRID_N - 2)
+	var fx := gx - i
+	var fz := gz - j
+	var a := heights[j * GRID_N + i]
+	var b := heights[j * GRID_N + i + 1]
+	var c := heights[(j + 1) * GRID_N + i]
+	var d := heights[(j + 1) * GRID_N + i + 1]
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fz)
 
 
 func walk_path() -> Path3D:

@@ -45,7 +45,8 @@ func _ready() -> void:
 		world = {"sections": [{"name": scene, "grid": [0, 0]}]}
 	var start: Node3D = null
 	for entry in world["sections"]:
-		if only != "" and entry["name"] != only:
+		# screenshots load the whole world (neighbours, seams and views show) and start at the section asked for
+		if only != "" and entry["name"] != only and shots_dir == "":
 			continue
 		var packed := load("res://world/sections/%s.tscn" % entry["name"]) as PackedScene
 		if packed == null:
@@ -56,13 +57,15 @@ func _ready() -> void:
 		section.position = Vector3(grid.x * TILE_M, 0, -grid.y * TILE_M)  # rows run north, which is -z
 		add_child(section)
 		_sections[grid] = section
-		if start == null:
+		if start == null or entry["name"] == only:
 			start = section
 	if start == null:
 		push_error("world: no sections to show")
 		get_tree().quit(1)
 		return
 	_check_connections()
+	if scene == "":
+		_build_far_terrain(world.get("far_terrain", {}))
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
@@ -172,17 +175,80 @@ func _build_environment() -> void:
 
 
 func _build_surroundings() -> void:
-	# Grass beyond the built tiles (just below them), and a floor you cannot fall through anywhere.
-	var far := Node3D.new()
-	far.set_script(PATCH)
-	far.size = Vector2(800, 800)
-	far.kind = 0
-	far.layer = 0
-	far.position.y = -0.03
-	add_child(far)
+	# A floor you cannot fall through anywhere, well below the lowest valley. The land beyond the built tiles is
+	# _build_far_terrain (flat grass instead when a single scene is loaded with --scene, e.g. by ag bench).
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	shape.shape = WorldBoundaryShape3D.new()
+	body.position.y = -500.0
+	body.add_child(shape)
+	add_child(body)
+	var args := " ".join(OS.get_cmdline_user_args())
+	if args.contains("--scene="):
+		var far := Node3D.new()
+		far.set_script(PATCH)
+		far.size = Vector2(800, 800)
+		far.kind = 0
+		far.layer = 0
+		far.position.y = -0.03
+		add_child(far)
+
+
+## The hills round the built world, from world.json's far_terrain (assetgarden/world.py far_terrain): a coarse
+## grass-covered mesh with holes where the loaded sections lie (their own ground is finer, and their skirts
+## close the seam). Its grid lines fall on the tile edges.
+func _build_far_terrain(far: Dictionary) -> void:
+	if far.is_empty():
+		return
+	var x0: float = far["origin"][0]
+	var z0: float = far["origin"][1]
+	var step: float = far["step"]
+	var nx := int(far["count"][0])
+	var nz := int(far["count"][1])
+	var hs: Array = far["heights"]
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for j in nz:
+		for i in nx:
+			verts.append(Vector3(x0 + i * step, hs[j * nx + i], z0 + j * step))
+			var l: float = hs[j * nx + maxi(i - 1, 0)]
+			var r: float = hs[j * nx + mini(i + 1, nx - 1)]
+			var u: float = hs[maxi(j - 1, 0) * nx + i]
+			var d: float = hs[mini(j + 1, nz - 1) * nx + i]
+			normals.append(Vector3(l - r, 2.0 * step, u - d).normalized())
+	var idx := PackedInt32Array()
+	for j in nz - 1:
+		for i in nx - 1:
+			var centre := Vector3(x0 + (i + 0.5) * step, 0.0, z0 + (j + 0.5) * step)
+			var grid := Vector2i(roundi(centre.x / TILE_M), -roundi(centre.z / TILE_M))
+			if _sections.has(grid):
+				continue
+			var a := j * nx + i
+			idx.append_array([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/ground.gdshader")
+	mat.set_shader_parameter("kind", 0)
+	var mi := MeshInstance3D.new()
+	mi.name = "FarTerrain"
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	var body := StaticBody3D.new()  # so you can walk out onto the hills
+	var shape := CollisionShape3D.new()
+	var tris := ConcavePolygonShape3D.new()
+	var faces := PackedVector3Array()
+	for k in idx:
+		faces.append(verts[k])
+	tris.set_faces(faces)
+	shape.shape = tris
 	body.add_child(shape)
 	add_child(body)
 

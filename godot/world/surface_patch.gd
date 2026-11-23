@@ -1,12 +1,20 @@
 @tool
 extends Node3D
-## A flat rectangle of ground (grass, cobbles, dirt or woods floor), centred on this node. Visual only: the section
+## A rectangle of ground (grass, cobbles, dirt or woods floor), centred on this node. Visual only: the section
 ## supplies one collision floor for the whole tile. Patches drawn later in the tree sit a hair higher,
 ## so a road laid over grass wins without z-fighting.
+##
+## Inside a section with heights (section.gd) the patch drapes over the ground: a vertex every metre, each at
+## the ground's height. The tile's base patch has a vertex exactly on every height sample, so it IS the
+## ground; roads lie a couple of centimetres above it. `skirt` hangs a strip down from the edges, so no gap
+## shows where the tile meets the coarser hills beyond the built world.
 
 enum Kind { GRASS, COBBLES, DIRT, WOODS }
 
 const SHADER := preload("res://world/ground.gdshader")
+const STEP_M := 1.0        # vertex spacing when draped
+const DRAPE_LIFT_M := 0.02 # roads over the base: clears the small difference between two grids
+const SKIRT_M := 3.0
 
 @export var size := Vector2(4, 4):
 	set(v):
@@ -24,10 +32,13 @@ const SHADER := preload("res://world/ground.gdshader")
 	set(v):
 		ruts = v
 		_rebuild()
-
 @export var grass_edges := Vector4.ZERO:  ## woods floor only: 1 = fade to grass towards north, east, south, west
 	set(v):
 		grass_edges = v
+		_rebuild()
+@export var skirt := false:  ## hang a strip down from the edges (the tile's base patch)
+	set(v):
+		skirt = v
 		_rebuild()
 
 var _mesh: MeshInstance3D
@@ -43,10 +54,15 @@ func _rebuild() -> void:
 	if _mesh == null:
 		_mesh = MeshInstance3D.new()
 		add_child(_mesh, false, Node.INTERNAL_MODE_FRONT)
-	var plane := PlaneMesh.new()
-	plane.size = size
-	_mesh.mesh = plane
-	_mesh.position.y = 0.005 * layer
+	var section := _section()
+	if section != null and section.heights.size() > 0:
+		_mesh.mesh = _draped(section)
+		_mesh.position.y = 0.0
+	else:
+		var plane := PlaneMesh.new()
+		plane.size = size
+		_mesh.mesh = plane
+		_mesh.position.y = 0.005 * layer
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
@@ -56,3 +72,88 @@ func _rebuild() -> void:
 	mat.set_shader_parameter("grass_edges", grass_edges)
 	mat.set_shader_parameter("rut_strength", 0.25 if ruts else 0.0)
 	_mesh.material_override = mat
+
+
+## The section this patch lies in (the nearest ancestor with height_at), or null.
+func _section() -> Node:
+	var n := get_parent()
+	while n != null:
+		if n.has_method("height_at"):
+			return n
+		n = n.get_parent()
+	return null
+
+
+## This patch's transform in the section's frame.
+func _to_section(section: Node) -> Transform3D:
+	var t := transform
+	var n := get_parent()
+	while n != null and n != section:
+		if n is Node3D:
+			t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
+func _draped(section: Node) -> ArrayMesh:
+	var xf := _to_section(section)
+	var inv := xf.affine_inverse()
+	var nx := maxi(1, ceili(size.x / STEP_M))
+	var nz := maxi(1, ceili(size.y / STEP_M))
+	var lift := 0.005 * layer + (DRAPE_LIFT_M if layer > 0 else 0.0)
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for j in nz + 1:
+		for i in nx + 1:
+			var local := Vector3(-size.x / 2.0 + size.x * i / nx, 0.0, -size.y / 2.0 + size.y * j / nz)
+			var p := xf * local
+			p.y = section.height_at(p.x, p.z) + lift
+			verts.append(inv * p)
+			var n := Vector3(section.height_at(p.x - 0.5, p.z) - section.height_at(p.x + 0.5, p.z), 1.0,
+					section.height_at(p.x, p.z - 0.5) - section.height_at(p.x, p.z + 0.5)).normalized()
+			normals.append((inv.basis * n).normalized())
+			uvs.append(Vector2(float(i) / nx, float(j) / nz))
+	var idx := PackedInt32Array()
+	for j in nz:
+		for i in nx:
+			var a := j * (nx + 1) + i
+			idx.append_array([a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1])  # clockwise seen from above
+	if skirt:
+		_add_skirt(verts, normals, uvs, idx, nx, nz)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## A strip SKIRT_M deep under each edge, facing both ways.
+func _add_skirt(verts: PackedVector3Array, normals: PackedVector3Array, uvs: PackedVector2Array,
+		idx: PackedInt32Array, nx: int, nz: int) -> void:
+	var rings: Array = []
+	for i in nx + 1:
+		rings.append(i)                       # north edge, west to east
+	for j in range(1, nz + 1):
+		rings.append(j * (nx + 1) + nx)       # east edge, north to south
+	for i in range(nx - 1, -1, -1):
+		rings.append(nz * (nx + 1) + i)       # south edge, east to west
+	for j in range(nz - 1, -1, -1):
+		rings.append(j * (nx + 1))            # west edge, south to north
+	for k in rings.size() - 1:
+		var a: int = rings[k]
+		var b: int = rings[k + 1]
+		var base := verts.size()
+		for v in [a, b]:
+			verts.append(verts[v])
+			verts.append(verts[v] - Vector3(0, SKIRT_M, 0))
+			normals.append(normals[v])
+			normals.append(normals[v])
+			uvs.append(uvs[v])
+			uvs.append(uvs[v])
+		idx.append_array([base, base + 2, base + 1, base + 2, base + 3, base + 1])
+		idx.append_array([base, base + 1, base + 2, base + 2, base + 1, base + 3])

@@ -59,7 +59,8 @@ func _add_asset(packed: PackedScene, pts: PackedFloat32Array) -> void:
 			for k in chunks[key]:
 				var s: float = pts[k + 3]
 				var basis := Basis(Vector3.UP, deg_to_rad(pts[k + 2])).scaled(Vector3(s, s, s))
-				var at := Transform3D(basis, Vector3(pts[k], 0.0, pts[k + 1]) - centre)
+				var ground := _height(pts[k], pts[k + 1])
+				var at := Transform3D(basis, Vector3(pts[k], ground, pts[k + 1]) - centre)
 				mm.set_instance_transform(n, at * local)
 				n += 1
 			var mmi := MultiMeshInstance3D.new()
@@ -74,6 +75,12 @@ func _add_asset(packed: PackedScene, pts: PackedFloat32Array) -> void:
 				mmi.visibility_range_end_margin = mi.visibility_range_end_margin
 			add_child(mmi, false, Node.INTERNAL_MODE_FRONT)
 	scene.free()
+
+
+## Ground height under (x, z), from the section this cover belongs to (flat if it has no heights).
+func _height(x: float, z: float) -> float:
+	var section := get_parent()
+	return section.height_at(x, z) if section != null and section.has_method("height_at") else 0.0
 
 
 func _to_root(node: Node3D, root: Node) -> Transform3D:

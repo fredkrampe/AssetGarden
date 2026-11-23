@@ -4,6 +4,60 @@
 # grid: [column, row]. Columns run east (+x in Godot), rows run north (-z in Godot).
 # Neighbouring sections must have matching connectors on their shared edge; `ag world` checks this.
 tile_m: 48
+# The lie of the land (assetgarden/terrain.py, docs/sections.md "Hills and terrain"). heights: [column, row, metres]
+# or [column, row, metres, relief]: the ground height at the centre of that grid cell, with or without a section
+# on it; a smooth surface passes through them all. Cells not listed are at `base`. relief: how high the rolling
+# bumps on top are (metres), everywhere unless a cell sets its own. Roads and building plots are levelled.
+terrain:
+  base: 0
+  relief: 1.5
+  heights:
+    # the built world: a flat village, rolling farmland, woods climbing east
+    - [0, 0, 0, 0.3]      # market_lane
+    - [0, -1, 1.5, 1.2]   # mill_road
+    - [1, -1, 6, 2.2]     # east_woods
+    # round it: a wooded hill east, a hollow south-west (a lake one day), rising ground north
+    - [2, -1, 16, 3]
+    - [2, -2, 12, 3]
+    - [1, -2, 5]
+    - [2, 0, 10]
+    - [1, 0, 3]
+    - [-1, 0, 2]
+    - [-1, -1, 1]
+    - [-1, -2, -5, 0.5]
+    - [0, -2, -2, 1]
+    - [0, 1, 1, 0.5]
+    # hills on the horizon: each spread over a few cells, so it rises over a few hundred metres, not one tile
+    - [4, -1, 22, 4]
+    - [5, -1, 26, 4]
+    - [4, -2, 18, 4]
+    - [5, -2, 20, 4]
+    - [5, 1, 20, 4]
+    - [6, 1, 24, 4]
+    - [-4, 2, 16, 3]
+    - [-5, 2, 20, 3]
+    - [-5, 3, 18, 3]
+    - [-5, -2, 14, 3]
+    - [-6, -2, 18, 3]
+    - [-2, -6, 18, 3]
+    - [-1, -6, 15, 3]
+    - [3, -6, 22, 4]
+    - [4, -6, 26, 4]
+    - [0, 6, 16, 3]
+    - [-3, 6, 20, 3]
+    # a mountain far to the east: a broad base, a summit ridge
+    - [8, -2, 35, 6]
+    - [8, 1, 30, 6]
+    - [9, -2, 60, 8]
+    - [9, -1, 80, 8]
+    - [9, 0, 70, 8]
+    - [10, -1, 120, 10]
+    - [10, 0, 105, 10]
+    - [10, -2, 85, 10]
+    - [11, -1, 95, 10]
+    - [11, 0, 80, 10]
+    - [8, -1, 40, 6]
+    - [8, 0, 38, 6]
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }

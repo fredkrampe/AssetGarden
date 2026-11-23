@@ -8,7 +8,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 
 | file | what it is |
 |---|---|
-| `world.yaml` | the map: each section's name and grid position |
+| `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
+| `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots |
 | `godot/world/sections/<name>.yaml` | one section as data: roads and paths, buildings, props, connectors, walk path. **The source**; edit it with `ag edit <name>` or by hand |
 | `godot/world/sections/<name>.tscn` | the Godot scene built from the YAML by `ag world` and by every save in the editor. Do not edit; not in git |
 | `assetgarden/sections.py` | the section data model and the scene builder |
@@ -94,7 +95,9 @@ Opens the section from above in the browser (served from this machine only; Ctrl
   big for one tile (a town square, a lake) becomes a 2 x 2 group of sections that connect to each other.
 - **Compass**: north is -z, south is +z, east is +x, west is -x. In `world.yaml`, `grid: [column, row]`:
   columns run east, rows run north.
-- **Ground level is y = 0** everywhere along the edges, so neighbours meet without a step.
+- **The ground comes from the terrain** (see Hills and terrain below), one height function for the whole world,
+  so neighbours meet without a step. Positions in a section's YAML are x and z only; `y` on a prop is its
+  height above the ground.
 - **Connectors** mark every road or path that leaves the tile: a `Marker3D` under `Connectors`, placed exactly
   on the edge (x or z = +-24) at the centre line of the road, with metadata `width` (metres) and `kind`
   (`road`, `path`, ...). Two neighbouring sections connect when their connectors on the shared edge have the
@@ -111,6 +114,44 @@ Opens the section from above in the browser (served from this machine only; Ctrl
 - **Node layout** of the built scene: `Ground` (surface patches; grass or woods floor first, roads on top
   with a higher `layer`), `Buildings`, `Props` (instanced `res://assets/<id>.glb`), `GroundCover` (woods
   only), `Connectors`, `WalkPath`.
+
+## Hills and terrain
+
+The ground is not flat: `assetgarden/terrain.py` gives its height everywhere, and `ag world` builds each
+section on it. You shape the land in `world.yaml`, not in the sections:
+
+```yaml
+terrain:
+  base: 0          # height of every grid cell not listed
+  relief: 1.5      # height of the rolling bumps everywhere (metres)
+  heights:         # [column, row, metres] or [column, row, metres, relief]
+    - [0, 0, 0, 0.3]     # market_lane: flat village
+    - [1, -1, 6, 2.2]    # east_woods: higher, and rougher
+    - [10, -1, 120, 10]  # a mountain top, far east; cells need no section
+```
+
+- **Tile heights**: each entry is the ground height at the centre of that grid cell, with or without a section
+  on it. A smooth surface passes through all of them, so a high cell is a hilltop and a low one a valley.
+  The slope between two cells is spread over their 48 m spacing. A mountain needs several cells around its
+  summit stepping up, or it comes out as a cone (see the one in `world.yaml`).
+- **Relief** adds rolling bumps a few metres across on top. Give a village cell a small relief (0.3) and a
+  rugged hill a big one; it blends smoothly between cells.
+- **Levelling**: every road and path is level across its width (it still climbs and falls along its length),
+  with a shoulder before the ground eases back to the hills over 6 m. Every building stands on a level plot
+  with 1.5 m to spare, easing back over 5 m. Roads in neighbouring sections are levelled too, so the levelling
+  matches across tile edges.
+- **In the scene**: the section's root holds the heights on a 1 m grid (`heights`, 49 x 49). The ground patches
+  drape over it (the base patch has a vertex on every sample, and roads lie 2 cm above it), the collision floor
+  is a height map of the same grid, and props, buildings, connectors, the walk path and the ground cover are
+  set on it. The base patch hangs a 3 m skirt from its edges.
+- **Beyond the built world**: `world.json` holds the same land on a 12 m grid, 720 m out past the built tiles.
+  `world.gd` draws it as grassy hills (with collision, so you can walk out onto them), leaving holes where the
+  sections lie. That is where the hills and the mountain on the horizon come from.
+- **Not yet**: water. A valley cell below `base` (the hollow south-west of Mill Road) is where a lake will go.
+  The editor (`ag edit`) still shows the section from above, without contours.
+
+The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
+`ag bench` measures sections on their own (`--scene`), without the hills beyond.
 
 ## Woods floor and ground cover
 
@@ -193,6 +234,7 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
    Save.
 4. `ag world --check`, then `ag world <name>`.
 5. `ag world <name> --shots` renders an overview and views along the walk path to `<data_root>/qa/world/<name>/`.
+   It loads the whole world, so the neighbours, the seams between tiles and the views beyond show too.
 
 ## Sections
 

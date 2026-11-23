@@ -241,8 +241,8 @@ def patches(surface: Surface, overlap: float = 1.0):
         yield "bend", px, pz, a + d / 2, surface.width, surface.width / 2
 
 
-def _curve(points: list[Point]) -> list[str]:
-    pts = [(x, 0.0, z) for x, z in points]
+def _curve(points: list[Point], y=lambda x, z: 0.0) -> list[str]:
+    pts = [(x, y(x, z), z) for x, z in points]
     vec = []
     for k, p in enumerate(pts):
         if 0 < k < len(pts) - 1:
@@ -260,10 +260,12 @@ def is_woods(theme: str) -> bool:
 
 
 def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
-               sizes: dict[str, float] | None = None) -> str:
+               sizes: dict[str, float] | None = None, tile_ground=None) -> str:
     """The Godot scene for a section (see the module docstring). `neighbour_themes` ({edge: theme} of the
     sections next to it) lets a woods floor fade to grass towards a neighbour that is not woods; `sizes`
-    (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props."""
+    (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props;
+    `tile_ground` (terrain.TileGround) gives the section its hills: without it the ground is flat at 0."""
+    y = tile_ground.at if tile_ground is not None else (lambda x, z: 0.0)
     from . import cover
     scatter = cover.scatter(s, sizes)
     ids = sorted({p.id for p in s.props} | set(scatter))
@@ -275,15 +277,17 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
            '[ext_resource type="Script" path="res://world/ground_cover.gd" id="cover"]']
     out += [f'[ext_resource type="PackedScene" path="res://assets/{i}.glb" id="a_{i}"]' for i in ids]
     if len(s.walk) >= 2:
-        out += [""] + _curve(s.walk)
+        out += [""] + _curve(s.walk, y)
 
     out += ["", f'[node name="{_camel(s.name)}" type="Node3D"]', 'script = ExtResource("section")',
             f'section_name = "{s.name}"', f'theme = "{s.theme}"']
+    if tile_ground is not None:
+        out.append("heights = PackedFloat32Array(" + ", ".join(f"{h:.2f}" for h in tile_ground.heights) + ")")
 
     out += ["", '[node name="Ground" type="Node3D" parent="."]',
             "", '[node name="Grass" type="Node3D" parent="Ground"]', f"transform = {_xform(0, 0, 0)}",
             'script = ExtResource("patch")', f"size = Vector2({_g(TILE_M)}, {_g(TILE_M)})",
-            f"kind = {WOODS_FLOOR if is_woods(s.theme) else 0}", "layer = 0"]
+            f"kind = {WOODS_FLOOR if is_woods(s.theme) else 0}", "layer = 0", "skirt = true"]
     if is_woods(s.theme):
         edges = [1 if t is not None and not is_woods(t) else 0
                  for t in (dict(neighbour_themes or {}).get(e) for e in EDGES)]
@@ -307,7 +311,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
 
     out += ["", '[node name="Buildings" type="Node3D" parent="."]']
     for b in s.buildings:
-        out += ["", f'[node name="{b.name}" type="Node3D" parent="Buildings"]', f"transform = {_xform(*b.at, b.turn)}",
+        out += ["", f'[node name="{b.name}" type="Node3D" parent="Buildings"]', f"transform = {_xform(*b.at, b.turn, y=y(*b.at))}",
                 'script = ExtResource("house")', f"size = Vector3({', '.join(_g(v) for v in b.size)})",
                 f"style = {STYLES[b.style]}", f"wall_color = {_color(b.wall)}", f"roof_color = {_color(b.roof)}",
                 f"trim_color = {_color(b.trim)}"]
@@ -328,7 +332,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
         seen[p.id] = seen.get(p.id, 0) + 1
         name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
         out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
-                f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y)}"]
+                f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y + y(p.x, p.z))}"]
 
     if scatter:
         out += ["", '[node name="GroundCover" type="Node3D" parent="."]', 'script = ExtResource("cover")',
@@ -338,7 +342,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
 
     out += ["", '[node name="Connectors" type="Node3D" parent="."]']
     for c in s.connectors:
-        out += ["", f'[node name="{c.name}" type="Marker3D" parent="Connectors"]', f"transform = {_xform(*c.at, 0)}",
+        out += ["", f'[node name="{c.name}" type="Marker3D" parent="Connectors"]', f"transform = {_xform(*c.at, 0, y=y(*c.at))}",
                 f"metadata/width = {float(c.width)}", f'metadata/kind = "{c.kind}"']
 
     out += ["", '[node name="WalkPath" type="Path3D" parent="."]']

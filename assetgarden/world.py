@@ -12,7 +12,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
-from . import sections
+from . import sections, terrain
+from .terrain import Terrain
 from .manifest import NAME_RE, ROOT
 
 GODOT_WORLD = ROOT / "godot" / "world"
@@ -27,6 +28,7 @@ class SectionEntry(BaseModel):
 
 class World(BaseModel):
     tile_m: float = 48.0
+    terrain: Terrain = Terrain()
     sections: list[SectionEntry]
 
     @model_validator(mode="after")
@@ -92,35 +94,88 @@ def warnings(world: World, sections_dir: Path = SECTIONS_DIR) -> list[str]:
 
 
 GRID_STEPS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}  # rows run north
+FAR_STEP_M = 12.0     # the hills beyond the built world: one height every 12 m (tile edges fall on the grid)...
+FAR_REACH_M = 720.0   # ...out to this far past the built world's edge
 
 
-def neighbour_themes(world: World, name: str, sections_dir: Path = SECTIONS_DIR) -> dict[str, str]:
+def origin(entry: SectionEntry) -> tuple[float, float]:
+    """A section's centre in Godot's world frame (rows run north, which is -z)."""
+    return entry.grid[0] * sections.TILE_M, -entry.grid[1] * sections.TILE_M
+
+
+def load_sections(world: World, sections_dir: Path = SECTIONS_DIR) -> dict[str, sections.Section]:
+    """The sections in world.yaml that have a file, by name."""
+    out = {}
+    for s in world.sections:
+        f = section_file(s.name, sections_dir)
+        if f.exists():
+            out[s.name] = sections.load(f)
+    return out
+
+
+def neighbour_themes(world: World, name: str, loaded: dict[str, sections.Section]) -> dict[str, str]:
     """{edge: theme} of the sections next to `name` (edges with no section are left out)."""
     me = next(s for s in world.sections if s.name == name)
     out = {}
     for edge, (dx, dy) in GRID_STEPS.items():
         other = next((s for s in world.sections if tuple(s.grid) == (me.grid[0] + dx, me.grid[1] + dy)), None)
-        if other is not None and section_file(other.name, sections_dir).exists():
-            out[edge] = sections.load(section_file(other.name, sections_dir)).theme
+        if other is not None and other.name in loaded:
+            out[edge] = loaded[other.name].theme
     return out
+
+
+def terrain_world(world: World, loaded: dict[str, sections.Section]) -> terrain.World:
+    """The world's height function, levelled under every section's roads and buildings."""
+    lv = []
+    for s in world.sections:
+        if s.name in loaded:
+            lv += terrain.levellers_for(loaded[s.name], origin(s))
+    return terrain.World(world.terrain, lv)
+
+
+def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
+               ground: terrain.World | None = None) -> str:
+    """The .tscn for section `name` (its data from `loaded`, which may hold an unsaved edit)."""
+    entry = next(s for s in world.sections if s.name == name)
+    ground = ground or terrain_world(world, loaded)
+    return sections.build_tscn(loaded[name], neighbour_themes(world, name, loaded),
+                               tile_ground=terrain.sample_tile(ground, origin(entry)))
 
 
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
     """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written."""
     written = []
+    loaded = load_sections(world, sections_dir)
+    ground = terrain_world(world, loaded)
     for s in world.sections:
-        src = section_file(s.name, sections_dir)
-        dest = src.with_suffix(".tscn")
-        text = sections.build_tscn(sections.load(src), neighbour_themes(world, s.name, sections_dir))
+        if s.name not in loaded:
+            continue
+        dest = section_file(s.name, sections_dir).with_suffix(".tscn")
+        text = scene_text(world, s.name, loaded, ground)
         if not dest.exists() or dest.read_text("utf-8") != text:
             dest.write_text(text, "utf-8")
             written.append(dest)
     return written
 
 
-def write_json(world: World, dest: Path = GODOT_WORLD / "world.json") -> None:
+def far_terrain(world: World, ground: terrain.World) -> dict:
+    """Heights for the land round the built world, on a FAR_STEP_M grid, for world.gd: {origin [x, z] of the
+    north-west corner, step, count [x, z], heights row by row from the north}."""
+    xs = [origin(s)[0] for s in world.sections] or [0.0]
+    zs = [origin(s)[1] for s in world.sections] or [0.0]
+    half = sections.TILE_M / 2
+    x0, x1 = min(xs) - half - FAR_REACH_M, max(xs) + half + FAR_REACH_M
+    z0, z1 = min(zs) - half - FAR_REACH_M, max(zs) + half + FAR_REACH_M
+    nx, nz = int(round((x1 - x0) / FAR_STEP_M)) + 1, int(round((z1 - z0) / FAR_STEP_M)) + 1
+    hs = [round(ground.natural(x0 + i * FAR_STEP_M, z0 + j * FAR_STEP_M), 2) for j in range(nz) for i in range(nx)]
+    return {"origin": [x0, z0], "step": FAR_STEP_M, "count": [nx, nz], "heights": hs}
+
+
+def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_dir: Path = SECTIONS_DIR) -> None:
+    ground = terrain_world(world, load_sections(world, sections_dir))
     data = {"tile_m": world.tile_m,
-            "sections": [{"name": s.name, "grid": list(s.grid), "description": s.description} for s in world.sections]}
+            "sections": [{"name": s.name, "grid": list(s.grid), "description": s.description} for s in world.sections],
+            "far_terrain": far_terrain(world, ground)}
     dest.write_text(json.dumps(data, indent=2), "utf-8")
 
 
