@@ -1,0 +1,85 @@
+# Woods and wild countryside: forest trees, bushes, ferns, rocks, fallen wood.
+# Trees are split like tree_oak_ancient (landmarks.yaml): a trunk mesh plus alpha-cut leaf cards. Forest trees
+# are seen by the hundred, so they get lighter budgets than the landmark oak (trunk 12-16k triangles, 2048
+# texture, about half the cards). Lobes are fractions of the trunk's height: [cx, cy, cz, rx, ry, rz, weight].
+assets:
+  # ---------------------------------------------------------------------------------------------- trees
+  - { id: tree_oak_01, category: prop_large, size_m: 9, prompt: "mature broad oak tree with a sturdy trunk and a full rounded leafy crown",
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 7, tri_budget: 16000,
+          prompt: "sturdy oak tree trunk with rough bark, forking at mid height into four thick spreading limbs ending in short blunt stubs, bare, no twigs, no thin branches, no leaves, nothing white, plain background" },
+        { name: leaves, kind: foliage, cards: 3200, card_size_m: 0.6, rng_seed: 11,
+          lobes: [[0, 0, 1.0, 0.36, 0.36, 0.24, 1.0], [0.36, 0.05, 0.84, 0.28, 0.28, 0.2, 0.9], [-0.34, -0.06, 0.86, 0.28, 0.28, 0.2, 0.9],
+                  [0.04, 0.34, 0.82, 0.26, 0.26, 0.2, 0.8], [-0.04, -0.34, 0.84, 0.26, 0.26, 0.2, 0.8]],
+          prompt: "leafy oak branch sprig with a dense cluster of green oak leaves" } ] }
+  - { id: tree_oak_02, category: prop_large, size_m: 6, prompt: "young oak tree with a slim trunk and a small open leafy crown",
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 5, tri_budget: 12000,
+          prompt: "young slim oak sapling trunk, straight, branching near the top into a few thin upward limbs ending in stubs, bare bark, no twigs, no leaves" },
+        { name: leaves, kind: foliage, cards: 2000, card_size_m: 0.5, rng_seed: 12,
+          lobes: [[0, 0, 0.95, 0.3, 0.3, 0.24, 1.0], [0.24, 0.1, 0.8, 0.22, 0.22, 0.18, 0.7], [-0.22, -0.1, 0.82, 0.22, 0.22, 0.18, 0.7]],
+          prompt: "leafy oak branch sprig with a dense cluster of green oak leaves" } ] }
+  - { id: tree_birch_01, category: prop_large, size_m: 10, prompt: "tall slender silver birch tree with a white trunk and a light airy crown",
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 9, tri_budget: 12000,
+          prompt: "tall slender white silver birch tree trunk with black bark markings, splitting high up into a few thin upward branches ending in stubs, bare, no twigs, no leaves" },
+        { name: leaves, kind: foliage, cards: 2400, card_size_m: 0.45, rng_seed: 13,
+          lobes: [[0, 0, 0.88, 0.2, 0.2, 0.2, 1.0], [0.14, 0.08, 0.72, 0.17, 0.17, 0.16, 0.7], [-0.12, -0.1, 0.76, 0.17, 0.17, 0.16, 0.7],
+                  [0.02, -0.14, 0.62, 0.14, 0.14, 0.12, 0.4]],
+          prompt: "birch twig with small light green triangular serrated leaves" } ] }
+  - { id: tree_birch_02, category: prop_large, size_m: 8, prompt: "pair of slender silver birch trunks growing from one base with a light crown",
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 7.5, tri_budget: 12000,
+          prompt: "two slender white silver birch trunks with black markings growing from one root base and leaning apart in a narrow V, thin branch stubs near the tops, bare, no twigs, no leaves" },
+        { name: leaves, kind: foliage, cards: 2400, card_size_m: 0.45, rng_seed: 14,
+          lobes: [[0.22, 0, 0.86, 0.18, 0.18, 0.2, 1.0], [-0.22, 0, 0.86, 0.18, 0.18, 0.2, 1.0], [0, 0.05, 0.72, 0.16, 0.16, 0.14, 0.5]],
+          prompt: "birch twig with small light green triangular serrated leaves" } ] }
+  - { id: tree_fir_01, category: prop_large, size_m: 12, prompt: "tall dark green fir tree, a narrow cone of needled branches",
+      # a cone of stacked lobes, widest near the bottom, on a straight trunk with branch stumps all the way up
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 12, tri_budget: 12000,
+          prompt: "tall straight conifer tree trunk tapering to a thin point, with many short bare branch stumps sticking out all the way up, rough brown bark, no needles" },
+        { name: needles, kind: foliage, cards: 5400, card_size_m: 0.55, rng_seed: 15,
+          lobes: [[0, 0, 0.27, 0.22, 0.22, 0.13, 1.0], [0, 0, 0.4, 0.19, 0.19, 0.13, 0.9], [0, 0, 0.53, 0.15, 0.15, 0.12, 0.75],
+                  [0, 0, 0.66, 0.11, 0.11, 0.11, 0.55], [0, 0, 0.79, 0.075, 0.075, 0.09, 0.35], [0, 0, 0.91, 0.04, 0.04, 0.07, 0.15]],
+          prompt: "flat spray of a spruce fir branch densely covered in short needles, deep dark forest green, natural pine green, not blue" } ] }
+  - { id: tree_fir_02, category: prop_large, size_m: 8, prompt: "young fir tree, a full dark green cone of needled branches down to the ground",
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 8, tri_budget: 10000,
+          prompt: "straight young conifer trunk tapering to a point, dark brown bark, only tiny knobbly branch stubs flush with the trunk, nothing sticking out, no branches, no needles" },
+        { name: needles, kind: foliage, cards: 4500, card_size_m: 0.5, rng_seed: 16,
+          lobes: [[0, 0, 0.16, 0.32, 0.32, 0.14, 1.0], [0, 0, 0.32, 0.27, 0.27, 0.14, 0.9], [0, 0, 0.49, 0.22, 0.22, 0.13, 0.75],
+                  [0, 0, 0.65, 0.17, 0.17, 0.12, 0.5], [0, 0, 0.8, 0.11, 0.11, 0.1, 0.3], [0, 0, 0.93, 0.035, 0.035, 0.07, 0.1]],
+          prompt: "flat spray of a spruce fir branch densely covered in short needles, deep dark forest green, natural pine green, not blue" } ] }
+  - { id: tree_dead_01, category: prop_large, size_m: 5, tri_budget: 20000, status: pending,
+      prompt: "broken dead tree snag, a thick twisted grey weathered trunk snapped off with a jagged top, three short thick broken-off limbs, peeling bark, no twigs, no thin branches, plain background" }
+  # --------------------------------------------------------------------------------------- undergrowth
+  - { id: bush_01, category: prop_large, size_m: 2.2, prompt: "wild hazel bush, a loose clump of leafy upright stems",
+      parts: [
+        { name: stems, kind: mesh, category: prop_medium, size_m: 1.6,
+          prompt: "clump of a dozen thin bare woody hazel stems growing upward and outward from one root, no leaves, no twigs" },
+        { name: leaves, kind: foliage, cards: 1800, card_size_m: 0.3, rng_seed: 21,
+          lobes: [[0, 0, 0.85, 0.5, 0.5, 0.3, 1.0], [0.35, 0.15, 0.6, 0.35, 0.35, 0.28, 0.7], [-0.3, -0.2, 0.6, 0.35, 0.35, 0.28, 0.7]],
+          prompt: "hazel twig with broad round serrated green leaves" } ] }
+  - { id: bush_02, category: prop_medium, size_m: 1.4, prompt: "low dense spreading bramble bush with dark green leaves",
+      parts: [
+        { name: stems, kind: mesh, category: prop_medium, size_m: 1.0,
+          prompt: "low mound of arching thorny bare bramble canes on a patch of soil, no leaves" },
+        { name: leaves, kind: foliage, cards: 1600, card_size_m: 0.2, rng_seed: 22,
+          lobes: [[0, 0, 0.6, 0.7, 0.7, 0.35, 1.0], [0.4, 0.2, 0.4, 0.4, 0.4, 0.25, 0.6], [-0.4, -0.2, 0.4, 0.4, 0.4, 0.25, 0.6]],
+          prompt: "bramble stem with dark green serrated leaves in groups of three" } ] }
+  - { id: fern_01, category: prop_small, size_m: 1.0, prompt: "clump of green woodland fern fronds",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.4,
+          prompt: "small mound of dark forest soil and leaf litter with a few short curled fern stalks, no fronds" },
+        { name: fronds, kind: foliage, cards: 260, card_size_m: 0.45, rng_seed: 23, lobe_units: m,
+          lobes: [[0, 0, 0.3, 0.45, 0.45, 0.2, 1.0]],
+          prompt: "single long green fern frond with many small leaflets, seen flat from above" } ] }
+  # ------------------------------------------------------------------------------------- rocks and wood
+  - { id: boulder_01, category: prop_large, size_m: 2.2, prompt: "large rounded grey granite boulder with patches of green moss and lichen" }
+  - { id: boulder_02, category: prop_medium, size_m: 1.4, prompt: "low flat-topped weathered grey stone boulder with moss on top" }
+  - { id: boulder_03, category: prop_large, size_m: 2.0, status: pending,
+      prompt: "cluster of three rough natural grey granite rocks of different sizes resting together, angular weathered faces, patches of moss, no holes, no craters" }
+  - { id: stones_01, category: prop_small, size_m: 1.0, prompt: "loose scatter of a dozen small mossy grey stones on the ground" }
+  - { id: log_fallen, category: prop_large, size_m: 4.5, prompt: "long fallen tree trunk lying on the ground, rotting bark with moss and a broken jagged end" }
+  - { id: mushrooms_01, category: prop_small, size_m: 0.4, prompt: "small cluster of brown woodland toadstool mushrooms on a bit of moss" }

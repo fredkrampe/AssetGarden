@@ -78,6 +78,11 @@ def _part_texture_check(project, a) -> list[dict]:
                         "; ".join(f"{n} has {t}px (asset {own}px): may look softer than the rest" for n, t in low))}]
 
 
+def _mesh_maps(textures: dict) -> list[int]:
+    """Sizes of a multi-part asset's baked mesh maps: not the foliage atlas or its flat orm/normal maps."""
+    return [s[0] for n, s in textures.items() if not n.endswith("_atlas") and "_foliage_" not in n]
+
+
 def _checks(asset, cat, m: dict, fallback: bool = False, clean: dict | None = None) -> list[dict]:
     """Hard checks (fail = asset is not game-ready) and informational warnings."""
     longest = max(m["dims_m"].values())
@@ -92,8 +97,8 @@ def _checks(asset, cat, m: dict, fallback: bool = False, clean: dict | None = No
          "ok": abs(m["base_z_m"]) <= PIVOT_TOLERANCE_M and m["pivot_offset_xy_m"] <= PIVOT_TOLERANCE_M,
          "detail": f"base z {m['base_z_m']:g} m, xy offset {m['pivot_offset_xy_m']:g} m"},
         {"name": "PBR textures", "level": "fail",
-         # multi-part assets also carry a foliage atlas and tiny flat maps; the main maps must be full size
-         "ok": len(m["textures"]) >= 3 and (max(s[0] for s in m["textures"].values()) == cat.texture if asset.parts
+         # multi-part assets also carry a foliage atlas (always 2048) and tiny flat maps; the mesh maps must be full size
+         "ok": len(m["textures"]) >= 3 and (max(_mesh_maps(m["textures"]), default=0) >= cat.texture if asset.parts
                                               else all(s[0] == cat.texture for s in m["textures"].values())),
          "detail": f"{len(m['textures'])} maps at {'/'.join(sorted({str(s[0]) for s in m['textures'].values()})) or '-'} px"},
         {"name": "collision hull", "level": "fail", "ok": m["collision_faces"] > 0,
