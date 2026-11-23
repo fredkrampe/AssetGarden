@@ -41,7 +41,7 @@ buildings:
   roof: '#6b5433'
   trim: '#594026'
   chimney: true           # also: roof_height, door_offset (-0.5..0.5), shop_front, awning
-props:                    # [asset id, x, z, turn] or [asset id, x, z, turn, scale]
+props:                    # [asset id, x, z, turn], [.., scale] or [.., scale, y]; y = base height when stacked
 - [well_stone, 7, -17, -90]
 connectors:
 - {name: North, at: [0, -24], width: 6, kind: road}
@@ -56,7 +56,8 @@ The editor rewrites the file in this layout when it saves, so comments added by 
 Opens the section from above in the browser (served from this machine only; Ctrl+C in the terminal stops it).
 
 - **Palette** (left): every imported asset by group, with its footprint. Drag one onto the map, or click it
-  and click the map (Shift keeps placing). New props get a small random turn, so repeats don't line up.
+  and click the map (Shift keeps placing). New props get a random turn and size (the "turn ±" and "size ± %"
+  settings), so repeats don't line up.
 - **Map**: props drawn as their real footprint with a triangle on the front, buildings with roof, door and
   name, roads and paths, connectors (orange), the walk path (dashed, arrow shows its direction), and the
   neighbouring sections faintly beyond the edges. Props that crowd the walk path are outlined red.
@@ -66,6 +67,22 @@ Opens the section from above in the browser (served from this machine only; Ctrl
 - **Roads, paths and the walk path**: select one, then drag its points. Double-click the line to add a point,
   double-click a point to remove it. Line ends and connectors snap onto the tile edge. "Walk along it" copies
   a road's points to the walk path.
+- **Base and canopy**: each prop is drawn filled where it meets the ground (measured from the .glb: the lowest
+  10% of its height, so a tree's trunk, a bench's legs) and, if its whole box is much bigger (a tree's canopy,
+  a shrub, a table top), with a faint dashed outline around that. Clicking picks bases first, so a shrub under
+  a canopy can still be selected. The walk-path warning and the brush's road, building and edge checks use the
+  base; the brush spaces props halfway between base and canopy, so canopies overlap a little.
+- **Stacking**: drop a prop onto another one up to 2 m tall and solid to the ground (a bale, crate, barrel) and
+  it rests on its top (shrubs, trees and tables carry nothing; props over 2 m tall never stack);
+  moving the bottom prop carries the pile. The inspector's height field and "Put on the ground" adjust it.
+- **Scatter brush** (B): click assets in the palette to load it (several are mixed at random), then drag or
+  hold on the map to scatter them. Each dab tries `density` random spots in the circle (radius: slider or
+  `[` `]`) and skips any that would come closer than `gap` to another prop, or (when ticked) sit on a road,
+  against a building or on the walk path. Ctrl+drag erases the brush's assets in the circle (any prop if none
+  is loaded). One stroke is one undo step.
+- **Vary** (V): new random turn (around the current one) and size for the selected props. The brush, single
+  placement, duplicate and Vary all use the same "turn ±" (180 = any direction) and "size ± %" settings,
+  which the browser remembers.
 - **Inspector** (right): exact values for the selection; for a prop, the asset can be swapped (its `_NN`
   variants are listed first). Add buildings, roads, paths and connectors with the buttons at the top.
 - **Save** (Ctrl+S) writes the YAML and rebuilds the scene; **Walk it** saves and opens the section in Godot.

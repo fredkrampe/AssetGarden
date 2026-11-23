@@ -62,10 +62,23 @@ function distToLine(px, pz, pts) {
   }
   return [best, seg];
 }
+// the whole box of a prop (a tree's canopy), [width, depth]
 function footprint(p) {
   const a = assets[p.id];
   const s = p.scale || 1;
   return a ? [a.w * s, a.d * s] : [1, 1];
+}
+// where it meets the ground (a tree's trunk): {x, z} centre in the world, w, d
+function baseOf(p) {
+  const a = assets[p.id];
+  const s = p.scale || 1;
+  if (!a) return { x: p.x, z: p.z, w: 1, d: 1 };
+  const [ox, oz] = rotate(a.bx * s, a.bz * s, p.turn);
+  return { x: p.x + ox, z: p.z + oz, w: a.bw * s, d: a.bd * s };
+}
+// solid all the way down (a bale, a crate) rather than standing on a trunk or legs (a tree, a shrub, a table)
+function isSolid(a) {
+  return !!a && a.bw * a.bd >= 0.6 * a.w * a.d;
 }
 function insideRotRect(px, pz, cx, cz, w, d, turn) {
   // world -> local is the inverse turn
@@ -75,7 +88,7 @@ function insideRotRect(px, pz, cx, cz, w, d, turn) {
 
 // ----------------------------------------------------------------------------------------------- stacking
 // A prop whose centre lands on another prop rests on its top (y = that prop's y + height), so bales pile up.
-// Only low props carry others: trees and tall things have a wide footprint you would not stand a bale on.
+// Only low, solid props carry others (not a shrub's or tree's canopy), and tall props (a tree) never stack.
 const STACK_MAX_H = 2;
 
 function propTop(q) {
@@ -85,9 +98,11 @@ function propTop(q) {
 // the height a prop at its (x, z) would rest at, on the props in `under` (indices), or 0 on the ground
 function restHeight(p, under) {
   let y = 0;
+  const pa = assets[p.id];
+  if (pa && pa.h * (p.scale || 1) > STACK_MAX_H) return 0;
   for (const j of under) {
     const q = sec.props[j];
-    if (propTop(q) - (q.y || 0) > STACK_MAX_H) continue;
+    if (propTop(q) - (q.y || 0) > STACK_MAX_H || !isSolid(assets[q.id])) continue;
     const [w, d] = footprint(q);
     if (insideRotRect(p.x, p.z, q.x, q.z, w, d, q.turn)) y = Math.max(y, propTop(q));
   }
@@ -287,10 +302,27 @@ function drawBuilding(b, alpha, selected) {
 }
 
 function drawProp(p, alpha, selected, warn) {
-  const [w, d] = footprint(p);
   const a = assets[p.id];
   const color = a ? GROUP_COLOR[a.group] || "#ccc" : "#f33";
-  inFrame(p.x, p.z, p.turn, () => {
+  if (a && !isSolid(a)) {
+    // canopy (or table top, ...): a faint dashed outline; the filled box below is where it stands
+    const [cw, cd] = footprint(p);
+    inFrame(p.x, p.z, p.turn, () => {
+      ctx.globalAlpha = alpha * (selected ? 0.25 : 0.12);
+      ctx.fillStyle = color;
+      ctx.fillRect(-cw / 2, -cd / 2, cw, cd);
+      ctx.globalAlpha = alpha * (selected ? 0.9 : 0.5);
+      ctx.setLineDash([4 * devicePixelRatio / view.k, 3 * devicePixelRatio / view.k]);
+      ctx.lineWidth = 1 / view.k * devicePixelRatio;
+      ctx.strokeStyle = selected ? "#fff" : color;
+      ctx.strokeRect(-cw / 2, -cd / 2, cw, cd);
+      ctx.setLineDash([]);
+    });
+    ctx.globalAlpha = 1;
+  }
+  const b = baseOf(p);
+  const w = b.w, d = b.d;
+  inFrame(b.x, b.z, p.turn, () => {
     if (p.y > 0) {  // a shadow, so a stacked prop stands out from the one under it
       ctx.globalAlpha = alpha * 0.5;
       ctx.fillStyle = "#000";
@@ -357,9 +389,9 @@ function walkWarnings() {
   const out = new Set();
   if (sec.walk.length < 2) return out;
   sec.props.forEach((p, i) => {
-    const [w, d] = footprint(p);
-    const [dist] = distToLine(p.x, p.z, sec.walk);
-    if (dist < Math.min(w, d) / 2 + 0.5) out.add(i);
+    const b = baseOf(p);
+    const [dist] = distToLine(b.x, b.z, sec.walk);
+    if (dist < Math.min(b.w, b.d) / 2 + 0.5) out.add(i);
   });
   return out;
 }
@@ -456,6 +488,16 @@ function draw() {
     ctx.strokeRect(ax, az, bx - ax, bz - az);
     ctx.setLineDash([]);
   }
+  if (brushOn) {
+    const [sx, sz] = toScreen(mouse.x, mouse.z);
+    ctx.beginPath();
+    ctx.arc(sx, sz, opt.radius * view.k, 0, 2 * Math.PI);
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.5 * devicePixelRatio;
+    ctx.strokeStyle = mouse.erase ? "#ff6b6b" : "#fff";
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (armed && assets[armed]) {
     const p = { id: armed, x: snapV(mouse.x), z: snapV(mouse.z), turn: 0, scale: 1 };
     p.y = restHeight(p, sec.props.map((_, i) => i));
@@ -516,9 +558,13 @@ function hitItem(x, z) {
   }
   const order = propOrder();
   for (let k = order.length - 1; k >= 0; k--) {
+    const i = order[k], p = sec.props[i], b = baseOf(p);
+    if (insideRotRect(x, z, b.x, b.z, Math.max(b.w, 2 * r), Math.max(b.d, 2 * r), p.turn)) return { t: "prop", i };
+  }
+  for (let k = order.length - 1; k >= 0; k--) {
     const i = order[k], p = sec.props[i];
     const [w, d] = footprint(p);
-    if (insideRotRect(x, z, p.x, p.z, Math.max(w, 2 * r), Math.max(d, 2 * r), p.turn)) return { t: "prop", i };
+    if (insideRotRect(x, z, p.x, p.z, w, d, p.turn)) return { t: "prop", i };
   }
   for (let i = sec.buildings.length - 1; i >= 0; i--) {
     const b = sec.buildings[i];
@@ -646,7 +692,7 @@ function duplicateSelection() {
   for (const s of items) {
     const o = clone(itemOf(s));
     const list = listOf(s.t);
-    if (s.t === "prop") { o.x = snapV(o.x + 1); o.z = snapV(o.z + 1); o.turn = normTurn(o.turn + jitter(12)); }
+    if (s.t === "prop") { o.x = snapV(o.x + 1); o.z = snapV(o.z + 1); o.turn = variedTurn(o.turn); }
     if (s.t === "building") { o.at = [o.at[0] + 2, o.at[1] + 2]; o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
     if (s.t === "surface") { o.points = o.points.map(([x, z]) => [x + 2, z + 2]); o.name = uniqueName(o.name.replace(/_\d+$/, ""), list, "_"); }
     if (s.t === "connector") { o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
@@ -659,13 +705,127 @@ function duplicateSelection() {
   changed();
 }
 
-function jitter(range) {
-  return Math.round((Math.random() * 2 - 1) * range);
+// ------------------------------------------------------------------------------- scatter brush, variation
+// Settings shared by the brush, single placement, duplicate and "Vary": kept in the browser between visits.
+
+const opt = Object.assign(
+  { radius: 3, gap: 0.3, density: 4, turnVar: 20, sizeVar: 10, avoidRoads: true, avoidBuildings: true, avoidWalk: true },
+  JSON.parse(localStorage.getItem("ag-editor-opt") || "{}"));
+let brushOn = false;
+let brushSet = [];   // the asset ids the brush scatters, picked in the palette while the brush is on
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+function variedTurn(base) {
+  return normTurn((base || 0) + (opt.turnVar >= 180 ? rnd(-180, 180) : rnd(-opt.turnVar, opt.turnVar)));
+}
+function variedScale() {
+  return Math.round((1 + rnd(-opt.sizeVar, opt.sizeVar) / 100) * 100) / 100;
+}
+// a prop as circles: its base (trunk, legs) and, for spacing it from other props, halfway between its base
+// and its whole box, so canopies may overlap a little but trunks don't crowd
+function baseRadius(id, scale) {
+  const a = assets[id];
+  return a ? ((a.bw + a.bd) / 4) * scale : 0.5;
+}
+function radiusOf(id, scale) {
+  const a = assets[id];
+  return a ? (((a.w + a.d) / 4) * scale + baseRadius(id, scale)) / 2 : 0.5;
+}
+// would a prop at (x, z) crowd something the brush should keep clear of? r: its spacing radius, rb: its base
+function blocked(x, z, r, rb) {
+  if (Math.abs(x) > HALF - rb || Math.abs(z) > HALF - rb) return true;
+  for (const p of sec.props) {
+    if (Math.hypot(p.x - x, p.z - z) < r + radiusOf(p.id, p.scale || 1) + opt.gap) return true;
+  }
+  r = rb;
+  if (opt.avoidBuildings) {
+    for (const b of sec.buildings) {
+      if (insideRotRect(x, z, b.at[0], b.at[1], b.size[0] + 2 * r + 0.4, b.size[2] + 2 * r + 0.4, b.turn)) return true;
+    }
+  }
+  if (opt.avoidRoads) {
+    for (const f of sec.surfaces) if (f.kind !== "grass" && distToLine(x, z, f.points)[0] < f.width / 2 + r) return true;
+  }
+  if (opt.avoidWalk && sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] < r + 0.5) return true;
+  return false;
+}
+// one dab of the brush: `density` tries at random spots in the circle; the crowded ones are skipped
+function stamp(cx, cz) {
+  let added = 0;
+  for (let n = 0; n < opt.density; n++) {
+    const id = brushSet[Math.floor(Math.random() * brushSet.length)];
+    const scale = variedScale();
+    const r = radiusOf(id, scale), rb = baseRadius(id, scale);
+    const ang = rnd(0, 2 * Math.PI), dist = opt.radius * Math.sqrt(Math.random());
+    const x = fix(cx + Math.cos(ang) * dist), z = fix(cz + Math.sin(ang) * dist);
+    if (blocked(x, z, r, rb)) continue;
+    sec.props.push({ id, x, z, turn: variedTurn(0), scale, y: 0 });
+    added++;
+  }
+  return added;
+}
+// remove the props in the circle: only the brush's assets when some are picked, otherwise any
+function erase(cx, cz) {
+  const only = new Set(brushSet);
+  const before = sec.props.length;
+  sec.props = sec.props.filter((p) => !(Math.hypot(p.x - cx, p.z - cz) <= opt.radius && (!only.size || only.has(p.id))));
+  return before - sec.props.length;
+}
+function brushStep(x, z, force) {
+  if (!force && Math.hypot(x - drag.lx, z - drag.lz) < opt.radius * 0.35) return;
+  drag.lx = x; drag.lz = z;
+  drag.n += drag.erase ? erase(x, z) : stamp(x, z);
+  changed(true);
+}
+function setBrush(on) {
+  brushOn = on;
+  if (on) { armed = null; sel = []; selPoint = null; }
+  $("brush").classList.toggle("on", on);
+  canvas.style.cursor = on ? "crosshair" : "default";
+  buildPalette();
+  brushHint();
+  changed();
+}
+function brushHint() {
+  $("brush-hint").textContent = !brushOn
+    ? "Turn and size variation also apply to props you place, duplicate or vary (V)."
+    : brushSet.length
+      ? `Scattering ${brushSet.join(", ")}. Drag (or hold) to scatter, Ctrl+drag to erase these. Click palette assets to add or remove them.`
+      : "Click assets in the palette to load the brush (several mix). Ctrl+drag erases any prop.";
+}
+// new turn and size for the selected props (turn varies around its current value); piles on them follow
+function varySelection() {
+  if (!sel.some((s) => s.t === "prop")) { status("select some props to vary", "error"); return; }
+  checkpoint();
+  const c = carry();
+  sel.filter((s) => s.t === "prop").forEach((s) => {
+    const p = sec.props[s.i];
+    p.turn = variedTurn(p.turn);
+    p.scale = variedScale();
+  });
+  settle(c.moving, c.origY);
+  changed();
+}
+function bindOptions() {
+  for (const key of Object.keys(opt)) {
+    const el = $("o-" + key);
+    if (!el) continue;
+    const out = el.parentElement.querySelector("output");
+    const show = () => { if (out) out.textContent = el.value; };
+    if (el.type === "checkbox") el.checked = opt[key];
+    else { el.value = opt[key]; show(); }
+    el.oninput = () => {
+      opt[key] = el.type === "checkbox" ? el.checked : Number(el.value);
+      show();
+      localStorage.setItem("ag-editor-opt", JSON.stringify(opt));
+      draw();
+    };
+  }
 }
 
 function placeAsset(id, x, z) {
   checkpoint();
-  const p = { id, x: snapV(x), z: snapV(z), turn: normTurn(jitter(15)), scale: 1, y: 0 };
+  const p = { id, x: snapV(x), z: snapV(z), turn: variedTurn(0), scale: variedScale(), y: 0 };
   p.y = restHeight(p, sec.props.map((_, i) => i));
   sec.props.push(p);
   sel = [{ t: "prop", i: sec.props.length - 1 }];
@@ -708,6 +868,16 @@ canvas.addEventListener("mousedown", (e) => {
     return;
   }
   if (e.button !== 0) return;
+  if (brushOn) {
+    const eraseMode = e.ctrlKey || e.metaKey || e.altKey;
+    if (!eraseMode && !brushSet.length) { status("click assets in the palette to load the brush", "error"); return; }
+    checkpoint();
+    sel = []; selPoint = null;
+    drag = { kind: "brush", erase: eraseMode, n: 0, lx: x, lz: z };
+    brushStep(x, z, true);
+    drag.timer = setInterval(() => drag && drag.kind === "brush" && brushStep(mouse.x, mouse.z, true), 150);
+    return;
+  }
   if (armed) {
     placeAsset(armed, x, z);
     if (!e.shiftKey) disarm();
@@ -745,9 +915,11 @@ window.addEventListener("mousemove", (e) => {
   const r = canvas.getBoundingClientRect();
   const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   [mouse.x, mouse.z] = eventWorld(e);
+  mouse.erase = e.ctrlKey || e.metaKey || e.altKey;
   if (inside || drag) $("cursor").textContent = `x ${mouse.x.toFixed(1)}  z ${mouse.z.toFixed(1)}`;
   if (!drag) {
     if (!inside) return;
+    if (brushOn) { canvas.style.cursor = "crosshair"; draw(); return; }
     const h = hitPoint(mouse.x, mouse.z) ? null : hitItem(mouse.x, mouse.z);
     const changedHover = JSON.stringify(h) !== JSON.stringify(hover);
     hover = h;
@@ -766,6 +938,9 @@ window.addEventListener("mousemove", (e) => {
     pts[selPoint.p] = [fix(x), fix(z)];
     changed(true);
     return;
+  } else if (drag.kind === "brush") {
+    brushStep(mouse.x, mouse.z);
+    return;
   } else if (drag.kind === "move") {
     const dx = mouse.x - drag.x0, dz = mouse.z - drag.z0;
     if (!drag.moved && Math.hypot(dx, dz) * view.k < 3) return;
@@ -780,6 +955,14 @@ window.addEventListener("mousemove", (e) => {
 
 window.addEventListener("mouseup", () => {
   if (!drag) return;
+  if (drag.kind === "brush") {
+    clearInterval(drag.timer);
+    if (!drag.n) undoStack.pop();
+    else status(`${drag.erase ? "erased" : "scattered"} ${drag.n} prop(s)`, "ok");
+    drag = null;
+    changed();
+    return;
+  }
   if (drag.kind === "box") {
     const x0 = Math.min(drag.x0, mouse.x), x1 = Math.max(drag.x0, mouse.x);
     const z0 = Math.min(drag.z0, mouse.z), z1 = Math.max(drag.z0, mouse.z);
@@ -863,7 +1046,9 @@ window.addEventListener("keydown", (e) => {
   const step = e.shiftKey ? 1 : 0.1;
   switch (e.key) {
     case "Delete": case "Backspace": deleteSelection(); break;
-    case "Escape": disarm(); sel = []; selPoint = null; changed(); break;
+    case "Escape": disarm(); if (brushOn) setBrush(false); sel = []; selPoint = null; changed(); break;
+    case "[": opt.radius = Math.max(0.5, opt.radius - 0.5); bindOptions(); draw(); break;
+    case "]": opt.radius = Math.min(12, opt.radius + 0.5); bindOptions(); draw(); break;
     case "ArrowLeft": nudge(-step, 0); break;
     case "ArrowRight": nudge(step, 0); break;
     case "ArrowUp": nudge(0, -step); break;
@@ -871,6 +1056,8 @@ window.addEventListener("keydown", (e) => {
     default:
       if (k === "r") turnSelection(e.shiftKey ? -15 : 15);
       else if (k === "f") frameTile();
+      else if (k === "b") setBrush(!brushOn);
+      else if (k === "v") varySelection();
       else if (k === "g") { snap = !snap; $("snap").checked = snap; }
       else return;
   }
@@ -898,12 +1085,19 @@ function buildPalette() {
     items.className = "items";
     for (const a of shown) {
       const el = document.createElement("div");
-      el.className = "asset" + (armed === a.id ? " armed" : "");
+      el.className = "asset" + ((brushOn ? brushSet.includes(a.id) : armed === a.id) ? " armed" : "");
       el.draggable = true;
       el.innerHTML = `<span>${a.id}</span><small>${a.w.toFixed(1)}×${a.d.toFixed(1)}</small>`;
       el.title = `${a.id}: ${a.w.toFixed(2)} m wide, ${a.d.toFixed(2)} m deep, ${a.h.toFixed(2)} m tall`;
       el.ondragstart = (e) => e.dataTransfer.setData("text/plain", a.id);
-      el.onclick = () => { armed = armed === a.id ? null : a.id; buildPalette(); draw(); };
+      el.onclick = () => {
+        if (brushOn) {
+          brushSet = brushSet.includes(a.id) ? brushSet.filter((i) => i !== a.id) : [...brushSet, a.id];
+          brushHint();
+        } else armed = armed === a.id ? null : a.id;
+        buildPalette();
+        draw();
+      };
       items.appendChild(el);
     }
     div.append(head, items);
@@ -977,7 +1171,8 @@ function inspector() {
   buttons.className = "buttons";
   if (sel.length > 1) {
     title.textContent = `${sel.length} selected`;
-    buttons.append(button("Turn 15°", () => turnSelection(15)), button("Duplicate", duplicateSelection),
+    buttons.append(button("Turn 15°", () => turnSelection(15)), button("Vary", varySelection),
+      button("Duplicate", duplicateSelection),
       button("Delete", deleteSelection));
     box.append(buttons);
     return;
@@ -1070,7 +1265,8 @@ function inspector() {
 
 function cleaned() {
   const s = clone(sec);
-  s.props = s.props.map((p) => ({ ...p, x: fix(p.x), z: fix(p.z), turn: normTurn(p.turn) }));
+  s.props = s.props.map((p) => ({ ...p, x: fix(p.x), z: fix(p.z), turn: normTurn(p.turn), scale: fix(p.scale),
+                                   y: fix(p.y || 0) }));
   return s;
 }
 
@@ -1143,6 +1339,10 @@ $("walk").onclick = walk;
 $("undo").onclick = undo;
 $("redo").onclick = redo;
 $("snap").onchange = (e) => (snap = e.target.checked);
+$("brush").onclick = () => setBrush(!brushOn);
+$("vary").onclick = varySelection;
+bindOptions();
+brushHint();
 document.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => add(b.dataset.add)));
 window.addEventListener("resize", resize);
 window.addEventListener("beforeunload", (e) => { if (sec && dirty()) e.preventDefault(); });

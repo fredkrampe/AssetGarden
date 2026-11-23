@@ -34,6 +34,24 @@
     <button data-add="path">Path</button>
     <button data-add="connector">Connector</button>
   </div>
+  <h2>Scatter &amp; vary</h2>
+  <div class="row">
+    <button id="brush" title="B">Scatter brush</button>
+    <button id="vary" title="V: new turn and size for the selected props">Vary selection</button>
+  </div>
+  <div class="opts">
+    <label>radius m <input type="range" id="o-radius" min="0.5" max="12" step="0.5"><output></output></label>
+    <label title="clear space between scattered props (negative: canopies and edges overlap more)">gap m <input type="range" id="o-gap" min="-2" max="3" step="0.1"><output></output></label>
+    <label title="tries per dab">density <input type="range" id="o-density" min="1" max="12" step="1"><output></output></label>
+    <label title="180 = any direction">turn ± <input type="range" id="o-turnVar" min="0" max="180" step="5"><output></output></label>
+    <label>size ± % <input type="range" id="o-sizeVar" min="0" max="50" step="5"><output></output></label>
+    <span class="checks">
+      <label><input type="checkbox" id="o-avoidRoads"> off roads</label>
+      <label><input type="checkbox" id="o-avoidBuildings"> off buildings</label>
+      <label><input type="checkbox" id="o-avoidWalk"> off walk</label>
+    </span>
+  </div>
+  <p class="hint" id="brush-hint"></p>
   <h2 id="inspect-title">Selection</h2>
   <div id="inspector"><p class="hint">Click something on the map.</p></div>
   <h2>Problems</h2>
@@ -46,6 +64,8 @@
     <dt>Alt+wheel</dt><dd>turn 5°</dd>
     <dt>arrows</dt><dd>nudge 0.1 m (Shift 1 m)</dd>
     <dt>stack</dt><dd>drop a prop onto another (up to 2 m tall) and it rests on top; the pile moves with its base</dd>
+    <dt>B</dt><dd>scatter brush on / off; Ctrl+drag erases; [ ] radius</dd>
+    <dt>V</dt><dd>vary turn and size of the selection</dd>
     <dt>Ctrl+D</dt><dd>duplicate</dd>
     <dt>Del</dt><dd>delete</dd>
     <dt>wheel</dt><dd>zoom</dd>

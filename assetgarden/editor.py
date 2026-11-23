@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import sections
+from . import footprint, sections
 from . import world as worldmap
 from .manifest import ROOT
 
@@ -32,15 +32,19 @@ def section_json(sec: sections.Section) -> dict:
 
 
 def asset_catalogue(known: dict[str, str]) -> list[dict]:
-    """Imported assets with their footprint in metres: w across (x), d front to back (z), h tall."""
+    """Imported assets with their size in metres: w across (x), d front to back (z), h tall, and the base where
+    they meet the ground (bw x bd, centred at bx, bz; a tree's trunk rather than its canopy)."""
     if not MANIFEST.exists():
         return []
     out = []
     for e in json.loads(MANIFEST.read_text("utf-8")):
         dims = e.get("dims_m") or {}
         s = e.get("size_m", 1.0)
-        out.append({"id": e["id"], "group": e.get("group") or known.get(e["id"], ""), "category": e.get("category", ""),
-                    "w": dims.get("x", s), "d": dims.get("y", s), "h": dims.get("z_up", s)})
+        a = {"id": e["id"], "group": e.get("group") or known.get(e["id"], ""), "category": e.get("category", ""),
+             "w": dims.get("x", s), "d": dims.get("y", s), "h": dims.get("z_up", s)}
+        base = footprint.cached_base(MANIFEST.parent / f"{e['id']}.glb")
+        a.update(base or {"bw": a["w"], "bd": a["d"], "bx": 0.0, "bz": 0.0})
+        out.append(a)
     return sorted(out, key=lambda a: (a["group"], a["id"]))
 
 
