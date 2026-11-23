@@ -30,6 +30,7 @@ app = typer.Typer(
         "Groups are the files in assets/ (assets/street.yaml is group street); tags are the `tags:` lists on entries.\n\n"
         "compare A B:  side-by-side QA numbers for two assets, then the zoo on both (--no-zoo to skip)\n\n"
         "world SECTION:  walk the world (or one section) in first person; --check, --shots\n\n"
+        "bench SECTION:  render numbers for a section (default: a generated dense woods tile); --scale\n\n"
         "VIEW is one of: all, new, latest, pending, approved, rejected (zoo defaults to all, review to new)"
     ),
 )
@@ -338,6 +339,55 @@ def world(
         raise typer.Exit(0 if res.ok else 1)
     console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N day/night, Esc release mouse.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+
+
+@app.command()
+def bench(
+    section: Annotated[Optional[str], typer.Argument(help="A section from world.yaml; default: a generated dense woods tile.")] = None,
+    scale: Annotated[float, typer.Option(help="Generated woods only: scale the number of props; 1 (about 480) fills the tile, below 1 thins it.")] = 1.0,
+):
+    """Measure how a section renders: a camera walks its path in Godot (vsync off) and reports frame times,
+    draw calls, triangles and objects drawn. Without a section it benches a generated dense woods tile.
+
+    Examples:  ag bench   |   ag bench --scale 2   |   ag bench mill_road
+    """
+    from pathlib import Path
+
+    from . import bench as benchmod
+    from . import world as worldmap
+    from .stages.godot_import import run_godot
+
+    project = load_project()
+    cfg = project.config
+    if section is None:
+        missing = sorted({i for ids, _, _ in benchmod.WOODS_MIX for i in ids} - _imported_ids())
+        if missing:
+            raise typer.BadParameter(f"not imported into Godot yet: {', '.join(missing)}")
+        n, _ = benchmod.write_stress_scene(scale)
+        name = benchmod.BENCH_NAME
+        console.print(f"bench: generated {name} with {n} props")
+    else:
+        w = worldmap.load_world()
+        if section not in [s.name for s in w.sections]:
+            raise typer.BadParameter(f"unknown section {section!r}")
+        worldmap.write_json(w)
+        worldmap.build_scenes(w)
+        name = section
+    out = Path(cfg.data_root) / "qa" / "bench" / f"{name}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)
+    res = run_godot(cfg, ["res://world/world.tscn", "--", f"--scene={name}", f"--bench={out.as_posix()}"],
+                    Path(cfg.data_root) / "logs" / "godot_bench.log", timeout_min=5)
+    if not out.exists():
+        console.print(f"[red]bench failed[/] ({res.killed or res.returncode}); see {Path(cfg.data_root) / 'logs' / 'godot_bench.log'}")
+        raise typer.Exit(1)
+    r = benchmod.summary(out)
+    console.print(f"{r['section']}: {r['props']} props, {r['frames']} frames at {r['resolution'][0]}x{r['resolution'][1]} on {r['gpu']}")
+    for key, label in (("frame_ms", "frame ms"), ("cpu_ms", "render CPU ms"), ("gpu_ms", "render GPU ms"),
+                       ("draw_calls", "draw calls"), ("triangles", "triangles"), ("objects", "objects")):
+        st, fmt = r[key], (",.2f" if key.endswith("_ms") else ",.0f")
+        console.print(f"  {label:<14} avg {st['avg']:>12{fmt}}   p95 {st['p95']:>12{fmt}}   max {st['max']:>12{fmt}}")
+    console.print(f"  video memory   {r['video_mem_mb']:,g} MB      (full numbers: {out})")
 
 
 @app.command(name="edit")

@@ -5,6 +5,8 @@ extends Node3D
 ##
 ## Args (after `--`):  --section=NAME  only that section (and the walker starts on it)
 ##                     --shots=DIR     render screenshots along the walk path and quit
+##                     --scene=NAME    show only res://world/sections/NAME.tscn, even if not in world.json
+##                     --bench=FILE    fly a camera along the walk path, write render numbers to FILE, quit
 ## Keys: walker keys (see walker.gd), N day/night.
 
 const WALKER := preload("res://world/walker.gd")
@@ -23,16 +25,24 @@ var _sections := {}  # Vector2i grid -> section node
 func _ready() -> void:
 	var only := ""
 	var shots_dir := ""
+	var scene := ""
+	var bench_file := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--section="):
 			only = arg.substr(10)
 		elif arg.begins_with("--shots="):
 			shots_dir = arg.substr(8)
+		elif arg.begins_with("--scene="):
+			scene = arg.substr(8)
+		elif arg.begins_with("--bench="):
+			bench_file = arg.substr(8)
 
 	_build_environment()
 	_build_surroundings()
 
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/world.json"))
+	if scene != "":
+		world = {"sections": [{"name": scene, "grid": [0, 0]}]}
 	var start: Node3D = null
 	for entry in world["sections"]:
 		if only != "" and entry["name"] != only:
@@ -56,6 +66,9 @@ func _ready() -> void:
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
+		return
+	if bench_file != "":
+		_bench(start, bench_file)
 		return
 	var walker := CharacterBody3D.new()
 	walker.set_script(WALKER)
@@ -152,7 +165,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, -35, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
+	sun.directional_shadow_max_distance = 50.0  # the fog hides what is further; nearer shadows get the resolution
 	add_child(sun)
 	_env = env
 	_sun = sun
@@ -195,6 +208,71 @@ func _take_shots(section: Node3D, dir: String) -> void:
 		await _frames(40)
 		await _save(dir, "%02d_walk_%d" % [i + 1, int(stops[i] * 100)])
 	get_tree().quit()
+
+
+## Walk a camera along the path at a brisk pace (vsync off) and record, per frame: frame time, the CPU
+## and GPU render times, and what was drawn. Writes a JSON summary to `file` and quits.
+func _bench(section: Node3D, file: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var camera := Camera3D.new()
+	camera.fov = 75
+	add_child(camera)
+	camera.make_current()
+	var path: Path3D = section.walk_path()
+	var length := path.curve.get_baked_length()
+	camera.position = path.to_global(path.curve.sample_baked(0.0)) + Vector3(0, 1.7, 0)
+	await _frames(150)  # shaders compiled, SDFGI settled
+	var speed := 3.0
+	var frame_ms: Array[float] = []
+	var cpu_ms: Array[float] = []
+	var gpu_ms: Array[float] = []
+	var calls: Array[float] = []
+	var tris: Array[float] = []
+	var objects: Array[float] = []
+	var at := 0.0
+	var last := Time.get_ticks_usec()
+	while at < length:
+		var p := path.to_global(path.curve.sample_baked(at))
+		var ahead := path.to_global(path.curve.sample_baked(minf(length, at + 4.0)))
+		camera.position = p + Vector3(0, 1.7, 0)
+		if ahead.distance_to(p) > 0.1:
+			camera.look_at(ahead + Vector3(0, 1.6, 0))
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		var dt := (now - last) / 1000.0
+		last = now
+		at += speed * minf(dt, 50.0) / 1000.0
+		frame_ms.append(dt)
+		cpu_ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+		gpu_ms.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		calls.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		tris.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		objects.append(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
+	var props := section.get_node("Props").get_child_count() if section.has_node("Props") else 0
+	var out := {"section": section.section_name, "props": props, "frames": frame_ms.size(),
+			"resolution": [get_viewport().size.x, get_viewport().size.y],
+			"gpu": RenderingServer.get_video_adapter_name(),
+			"frame_ms": _stats(frame_ms), "cpu_ms": _stats(cpu_ms), "gpu_ms": _stats(gpu_ms),
+			"draw_calls": _stats(calls), "triangles": _stats(tris), "objects": _stats(objects),
+			"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1)}
+	var f := FileAccess.open(file, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "  "))
+	f.close()
+	print("BENCH %s" % file)
+	get_tree().quit()
+
+
+static func _stats(values: Array[float]) -> Dictionary:
+	var sorted := values.duplicate()
+	sorted.sort()
+	var total := 0.0
+	for v in values:
+		total += v
+	var n := maxi(sorted.size(), 1)
+	return {"avg": snappedf(total / n, 0.01), "p95": snappedf(sorted[mini(int(n * 0.95), n - 1)], 0.01),
+			"max": snappedf(sorted[n - 1], 0.01)}
 
 
 func _frames(count: int) -> void:

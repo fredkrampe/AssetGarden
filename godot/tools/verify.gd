@@ -59,6 +59,8 @@ func _check(entry: Dictionary) -> Dictionary:
 		meshes.append(scene)
 	for node in meshes:
 		var mi := node as MeshInstance3D
+		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue  # shadow stand-in added on import (import/asset_post_import.gd), not part of the asset's look
 		var box := _to_root(mi, scene) * mi.get_aabb()
 		bounds = box if first else bounds.merge(box)
 		first = false

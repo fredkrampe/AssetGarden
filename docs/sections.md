@@ -124,6 +124,38 @@ Opens the section from above in the browser (served from this machine only; Ctrl
   `ag rename` updates the section files that place the renamed asset.
 - For things placed many times, prefer the `_NN` families (`crate_01`, `shrub_01`), so variants can be swapped in.
 
+## Dense sections and render cost
+
+A wood of a few hundred trees is fine, because each asset is made cheaper to draw when it is imported into
+Godot (`godot/import/asset_post_import.gd`). Sections and the editor don't change:
+
+- **Shadows come from stand-ins.** Each visible mesh stops casting shadows and gets a hidden shadow-only
+  copy instead. For solid meshes the copy has its texture seams welded shut, so Godot can simplify it (the
+  visible image-to-3D meshes get few or no simplified versions, because of their many seams), and it is
+  biased to its coarse versions. For leaf cards it is a third of the cards, each enlarged, so the crown
+  throws about the same shade. Before this, shadows were about 70% of the triangles drawn in a dense wood.
+- **Small props cast no shadow** (longest side under 0.6 m: stones, mushrooms) and are not drawn beyond
+  30 m; props under 1.6 m are not drawn beyond 60 m. Bigger ones stay until the fog hides them.
+- The sun's shadows reach 50 m (`world.gd`); the fog hides what is further.
+
+Godot already draws identical props in batches by itself, so there is no need to merge them by hand.
+
+**Measure with `ag bench`.** A camera walks the section's path in Godot with vsync off, and the command reports
+frame time, render CPU and GPU time, draw calls, triangles and objects (average, 95th percentile and worst).
+Without a section name it benches `bench_woods`, a generated dense woods tile (about 480 props, seeded so
+every run is the same). The tile is full at that density, so `--scale` below 1 thins it; above 1 it adds little. It is never added to `world.yaml`. A fast GPU flatters the
+frame times, so watch the triangles and draw calls too. Numbers on an RTX 4090 at 1280x720:
+
+| | triangles (avg / p95) | draw calls (avg) | GPU ms (avg / p95) |
+|---|---|---|---|
+| `bench_woods` before | 5.1 M / 14.1 M | 213 | 1.59 / 2.62 |
+| `bench_woods` after | 2.7 M / 6.0 M | 256 | 1.54 / 2.24 |
+| `mill_road` before | 2.3 M / 8.7 M | 143 | 0.91 / 1.82 |
+| `mill_road` after | 2.1 M / 6.8 M | 146 | 0.88 / 1.68 |
+
+Changing the import script does not re-import assets that are already imported. To apply it to all of them,
+delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
+
 ## Adding a section
 
 1. Pick a name (lowercase, underscores) and a free grid cell next to an existing section.
