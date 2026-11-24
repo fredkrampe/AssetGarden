@@ -13,6 +13,10 @@ section samples it, and neighbouring tiles therefore always meet without a step.
   and each building stands on a level plot. The ground eases back to the hills over a few metres.
   Roads of the neighbouring tiles are levelled too, so the levelling matches across tile edges.
 
+- **Lakes** (`terrain.lakes`): a water level and a cell in the basin. The water fills the hollow round that cell
+  up to the level (found by flooding outward on a 2 m grid); it must be enclosed by higher ground, or the
+  lake would spill and `ag world` says so.
+
 `ag world` samples the function on a 1 m grid for each section (sections.build_tscn puts it in the scene:
 the ground mesh, the collision floor and the props all follow it) and on a coarse grid for the hills beyond
 the built world (world.json). Conventions: docs/sections.md.
@@ -30,9 +34,21 @@ GRID_STEP_M = 1.0                      # section height grid: one sample per met
 GRID_N = int(TILE_M / GRID_STEP_M) + 1  # ...49 x 49 per tile, edges included (shared with the neighbours)
 RELIEF_WAVE_M = 42.0                   # size of the rolling bumps
 ROAD_SHOULDER_M = 0.75                 # level ground beside a road's edge...
-ROAD_EASE_M = 6.0                      # ...then back to the hills over this distance
+ROAD_EASE_M = 6.0                      # ...then back to the hills over this distance (narrower roads: less, see ease)
 PLOT_MARGIN_M = 1.5                    # level ground round a building...
 PLOT_EASE_M = 5.0                      # ...easing back over this distance
+
+
+LAKE_STEP_M = 2.0       # flood-fill grid for finding a lake's extent
+LAKE_REACH_M = 300.0    # a lake that reaches this far from its cell spills: refuse it
+WADE_DEPTH_M = 0.5      # the walker wades at most this deep (a hidden floor under the water)
+
+
+class Lake(BaseModel):
+    """A body of water: `level` (metres) and `at`, a grid cell [column, row] whose centre is under water."""
+    name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    at: tuple[int, int]
+    level: float
 
 
 class Terrain(BaseModel):
@@ -40,6 +56,7 @@ class Terrain(BaseModel):
     base: float = 0.0
     relief: float = Field(1.5, ge=0)
     heights: list[tuple[int, int, float] | tuple[int, int, float, float]] = []
+    lakes: list[Lake] = []
 
     @field_validator("heights")
     @classmethod
@@ -94,6 +111,8 @@ class Leveller:
     kind: str                           # "road" or "plot"
     points: list[tuple[float, float]]   # road: centre line, world frame
     half_w: float = 0.0                 # road: half width
+    shoulder: float = ROAD_SHOULDER_M   # road: level ground beside it...
+    ease: float = ROAD_EASE_M           # ...then back to the hills over this distance
     centre: tuple[float, float] = (0, 0)  # plot
     axes: tuple[tuple[float, float], tuple[float, float]] = ((1, 0), (0, 1))  # plot: unit width / depth axes
     half: tuple[float, float] = (0, 0)  # plot: half width, half depth
@@ -142,7 +161,7 @@ class World:
     def _pull(self, lv: Leveller, x: float, z: float) -> tuple[float, float]:
         """(weight 0..1, level height) that `lv` pulls the ground at (x, z) towards."""
         if lv.kind == "road":
-            reach = lv.half_w + ROAD_SHOULDER_M + ROAD_EASE_M
+            reach = lv.half_w + lv.shoulder + lv.ease
             best, qx, qz = math.inf, 0.0, 0.0
             for (ax, az), (bx, bz) in zip(lv.points, lv.points[1:]):
                 if min(ax, bx) - reach > x or max(ax, bx) + reach < x or min(az, bz) - reach > z or max(az, bz) + reach < z:
@@ -156,7 +175,7 @@ class World:
                     best, qx, qz = d, px, pz
             if best >= reach:
                 return 0.0, 0.0
-            w = 1.0 - _smooth((best - lv.half_w - ROAD_SHOULDER_M) / ROAD_EASE_M)
+            w = 1.0 - _smooth((best - lv.half_w - lv.shoulder) / lv.ease)
             return w, self.natural(qx, qz)
         # plot: distance outside the rectangle
         rx, rz = x - lv.centre[0], z - lv.centre[1]
@@ -173,7 +192,9 @@ def levellers_for(section, origin: tuple[float, float]) -> list[Leveller]:
     ox, oz = origin
     out = []
     for s in section.surfaces:
-        out.append(Leveller("road", [(ox + x, oz + z) for x, z in s.points], half_w=s.width / 2))
+        # a footpath disturbs less ground than a cart road: shoulder and ease grow with the width, up to a 6 m road's
+        out.append(Leveller("road", [(ox + x, oz + z) for x, z in s.points], half_w=s.width / 2,
+                            shoulder=min(ROAD_SHOULDER_M, s.width / 8), ease=min(ROAD_EASE_M, 1.5 * s.width)))
     for b in section.buildings:
         r = math.radians(b.turn)
         # a building's width runs along its local x, its depth along z; turned like _xform in sections.py
@@ -209,3 +230,53 @@ def sample_tile(world: World, origin: tuple[float, float]) -> TileGround:
         for i in range(GRID_N):
             hs.append(round(world.height(ox - HALF + i * GRID_STEP_M, oz + z), 3))
     return TileGround(hs)
+
+
+# ------------------------------------------------------------------------------------------------ lakes
+
+@dataclass
+class LakeArea:
+    """Where a lake lies: its level and the box (world frame, x0, z0, x1, z1) round everything it floods."""
+    name: str
+    level: float
+    rect: tuple[float, float, float, float]
+
+    def covers(self, x: float, z: float) -> bool:
+        x0, z0, x1, z1 = self.rect
+        return x0 <= x <= x1 and z0 <= z <= z1
+
+
+def flood(world: World, lake: Lake) -> LakeArea:
+    """Flood outward from the lake's cell over ground below its level. Raises ValueError if the cell is dry
+    or the water spills further than LAKE_REACH_M (the basin is not closed)."""
+    sx, sz = lake.at[0] * TILE_M, -lake.at[1] * TILE_M
+    if world.height(sx, sz) >= lake.level:
+        raise ValueError(f"lake {lake.name}: the ground at the centre of cell {list(lake.at)} "
+                         f"({world.height(sx, sz):.1f} m) is not below its level ({lake.level:g} m)")
+    reach = int(LAKE_REACH_M / LAKE_STEP_M)
+    seen = {(0, 0)}
+    todo = [(0, 0)]
+    while todo:
+        i, j = todo.pop()
+        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if (a, b) in seen:
+                continue
+            if world.height(sx + a * LAKE_STEP_M, sz + b * LAKE_STEP_M) < lake.level:
+                if max(abs(a), abs(b)) >= reach:
+                    raise ValueError(f"lake {lake.name} spills: the ground round cell {list(lake.at)} does not rise "
+                                     f"above {lake.level:g} m within {LAKE_REACH_M:g} m (raise the cells round it, "
+                                     "or lower the level)")
+                seen.add((a, b))
+                todo.append((a, b))
+    xs = [i for i, _ in seen]
+    zs = [j for _, j in seen]
+    pad = LAKE_STEP_M * 1.5  # the shore lies between the last wet and the first dry sample
+    return LakeArea(lake.name, lake.level, (sx + min(xs) * LAKE_STEP_M - pad, sz + min(zs) * LAKE_STEP_M - pad,
+                                           sx + max(xs) * LAKE_STEP_M + pad, sz + max(zs) * LAKE_STEP_M + pad))
+
+
+def water_level(lakes: list[LakeArea], x: float, z: float) -> float | None:
+    """The water surface over (x, z) in the world frame (if any lake's box covers it), else None.
+    Whether it is wet there is ground < level."""
+    levels = [lk.level for lk in lakes if lk.covers(x, z)]
+    return max(levels) if levels else None

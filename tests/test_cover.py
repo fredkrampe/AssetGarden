@@ -26,7 +26,7 @@ class CoverTest(unittest.TestCase):
     def test_keeps_off_roads_and_props(self):
         pts = [p for ps in cover.scatter(woods(), SIZES, ALL).values() for p in ps]
         self.assertGreater(len(pts), 500)
-        for x, z, _, _ in pts:
+        for x, z, _, _, _ in pts:
             self.assertGreaterEqual(abs(z), 3 + cover.ROAD_MARGIN_M)
             self.assertGreaterEqual(math.hypot(x - 10, z - 10), cover.MAX_CLEAR_M)
             self.assertGreaterEqual(math.hypot(x + 10, z + 10), 1.1)
@@ -52,3 +52,24 @@ class CoverTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaterCoverTest(unittest.TestCase):
+    def test_reeds_at_the_edge_lilies_on_deep_water_grass_on_land(self):
+        sec = woods(surfaces=[], props=[])
+        ground = lambda x, z: x / 4  # rises east: water (level 0) to the west
+        water = lambda x, z: 0.0
+        avail = ALL | {"reeds_01", "water_lily_01"}
+        out = cover.scatter(sec, SIZES, avail, ground=ground, water=water)
+        for x, z, _, _, lift in out["reeds_01"]:
+            self.assertTrue(cover.SHORE_DEPTH_M[0] <= -ground(x, z) <= cover.SHORE_DEPTH_M[1])
+            self.assertEqual(lift, 0)
+        self.assertTrue(out["water_lily_01"])
+        for x, z, _, _, lift in out["water_lily_01"]:
+            self.assertAlmostEqual(ground(x, z) + lift, 0.0, places=2)  # floats at the surface
+        for x, z, *_ in out["grass_tuft_01"]:
+            self.assertGreater(ground(x, z), cover.DRY_M - 0.01)
+
+    def test_no_water_no_water_plants(self):
+        out = cover.scatter(woods(), SIZES, ALL | {"reeds_01", "water_lily_01"})
+        self.assertNotIn("reeds_01", out)

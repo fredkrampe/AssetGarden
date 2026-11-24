@@ -11,7 +11,9 @@ extends Node3D
 
 const WALKER := preload("res://world/walker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
+const WATER := preload("res://world/water.gdshader")
 const TILE_M := 48.0
+const FAR_TUCK_M := 0.6
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
@@ -65,7 +67,8 @@ func _ready() -> void:
 		return
 	_check_connections()
 	if scene == "":
-		_build_far_terrain(world.get("far_terrain", {}))
+		_build_far_terrain(world.get("far_terrain", {}), world.get("lakes", []))
+		_build_lakes(world.get("lakes", []))
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
@@ -195,9 +198,11 @@ func _build_surroundings() -> void:
 
 
 ## The hills round the built world, from world.json's far_terrain (assetgarden/world.py far_terrain): a coarse
-## grass-covered mesh with holes where the loaded sections lie (their own ground is finer, and their skirts
-## close the seam). Its grid lines fall on the tile edges.
-func _build_far_terrain(far: Dictionary) -> void:
+## grass-covered mesh with holes where the loaded sections lie. Its grid lines fall on the tile edges, and along
+## them it is tucked FAR_TUCK_M down: the tile's edge follows the ground every metre, this mesh only every 12 m,
+## so without the tuck it would stand above the tile edge in places and leave a sliver of sky; tucked, the
+## tile's skirt closes the seam.
+func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 	if far.is_empty():
 		return
 	var x0: float = far["origin"][0]
@@ -210,7 +215,10 @@ func _build_far_terrain(far: Dictionary) -> void:
 	var normals := PackedVector3Array()
 	for j in nz:
 		for i in nx:
-			verts.append(Vector3(x0 + i * step, hs[j * nx + i], z0 + j * step))
+			var v := Vector3(x0 + i * step, hs[j * nx + i], z0 + j * step)
+			if _touches_section(v):
+				v.y -= FAR_TUCK_M
+			verts.append(v)
 			var l: float = hs[j * nx + maxi(i - 1, 0)]
 			var r: float = hs[j * nx + mini(i + 1, nx - 1)]
 			var u: float = hs[maxi(j - 1, 0) * nx + i]
@@ -235,6 +243,10 @@ func _build_far_terrain(far: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/ground.gdshader")
 	mat.set_shader_parameter("kind", 0)
+	var lake_data := PackedFloat32Array()
+	for lake in lakes:
+		lake_data.append_array(PackedFloat32Array([lake["rect"][0], lake["rect"][1], lake["rect"][2], lake["rect"][3], lake["level"]]))
+	PATCH.set_lakes(mat, lake_data)
 	var mi := MeshInstance3D.new()
 	mi.name = "FarTerrain"
 	mi.mesh = mesh
@@ -251,6 +263,48 @@ func _build_far_terrain(far: Dictionary) -> void:
 	shape.shape = tris
 	body.add_child(shape)
 	add_child(body)
+
+
+## True if (x, z) is on the edge of a loaded section's tile (or inside it).
+func _touches_section(v: Vector3) -> bool:
+	for dx in [-1.0, 1.0]:
+		for dz in [-1.0, 1.0]:
+			if _sections.has(Vector2i(roundi((v.x + dx) / TILE_M), -roundi((v.z + dz) / TILE_M))):
+				return true
+	return false
+
+
+## Each lake (world.json, from world.yaml terrain.lakes): a water surface over the box it floods, at its level
+## (the ground hides it wherever the ground is higher), and a hidden floor wade_depth under the surface, so the
+## walker can wade in but never deeper than that.
+func _build_lakes(lakes: Array) -> void:
+	for lake in lakes:
+		var r: Array = lake["rect"]
+		var level: float = lake["level"]
+		var size := Vector2(r[2] - r[0], r[3] - r[1])
+		var centre := Vector3((r[0] + r[2]) / 2.0, level, (r[1] + r[3]) / 2.0)
+		var plane := PlaneMesh.new()
+		plane.size = size
+		plane.subdivide_width = int(size.x / 4.0)
+		plane.subdivide_depth = int(size.y / 4.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = WATER
+		var mi := MeshInstance3D.new()
+		mi.name = "Lake_%s" % lake["name"]
+		mi.mesh = plane
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = centre
+		add_child(mi)
+		var body := StaticBody3D.new()
+		body.name = "LakeFloor_%s" % lake["name"]
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(size.x, 1.0, size.y)
+		shape.shape = box
+		body.position = centre - Vector3(0, float(lake["wade_depth"]) + 0.5, 0)
+		body.add_child(shape)
+		add_child(body)
 
 
 func _take_shots(section: Node3D, dir: String) -> void:

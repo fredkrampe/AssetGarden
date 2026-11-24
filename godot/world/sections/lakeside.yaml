@@ -1,0 +1,51 @@
+# Section lakeside: edit with `ag edit lakeside` (or by hand). `ag world` builds lakeside.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: lakeside
+theme: countryside
+
+surfaces:
+- name: footpath
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[3, -24], [2, -17], [-0.5, -10], [-2, -3], [-1.5, 3], [1, 10], [4, 17], [6, 24]]
+- name: jetty_path
+  kind: dirt
+  width: 1.4
+  ruts: false
+  points: [[-1.9, 0.4], [-6.9, 0.5]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [tree_birch_01, -10, -20, 30]
+- [tree_oak_01, 13, -14, -40, 0.95]
+- [tree_birch_02, -6.5, 17, 120]
+- [tree_oak_02, 15, 9, 15]
+- [tree_oak_01, 19, -1, 80, 0.85]
+- [tree_birch_01, 10, 20, -60, 0.9]
+- [tree_fir_02, 20, 19, 0, 0.9]
+- [bush_01, 8, -20, 10]
+- [bush_02, -4.5, -15, 70]
+- [bush_02, -3.5, 12, -20]
+- [bush_01, 11, 3, 140, 0.9]
+- [boulder_02, -6, -9, 25]
+- [stones_01, -7.5, 6, 0]
+- [stones_01, -9.5, -13, 90]
+- [log_fallen, 8, 15.5, 30]
+- [bench_park, 0.8, -6, -90]
+- [table_picnic, 7.5, -6, 10]
+- [stump_01, 6, -12, 0]
+- [fern_01, 12, -11, 0]
+- [fern_01, 14.5, -16, 40]
+- [fern_01, 9, 18, 0]
+- [mushrooms_01, 13, -12.5, 0]
+- [jetty_01, -10.1, 0.5, 0, 1, -0.43]
+- [boat_row, -11, 3.3, 95, 1, 0.47]
+
+connectors:
+- {name: North, at: [3, -24], width: 2, kind: path}
+- {name: South, at: [6, 24], width: 2, kind: path}
+
+walk: [[3, -24], [2, -17], [-0.5, -10], [-2, -3], [-1.5, 3], [1, 10], [4, 17], [6, 24]]

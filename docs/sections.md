@@ -9,7 +9,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | file | what it is |
 |---|---|
 | `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
-| `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots |
+| `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes |
+| `godot/world/water.gdshader` | lake water: ripples, what lies under it showing through, darker with depth |
 | `godot/world/sections/<name>.yaml` | one section as data: roads and paths, buildings, props, connectors, walk path. **The source**; edit it with `ag edit <name>` or by hand |
 | `godot/world/sections/<name>.tscn` | the Godot scene built from the YAML by `ag world` and by every save in the editor. Do not edit; not in git |
 | `assetgarden/sections.py` | the section data model and the scene builder |
@@ -137,18 +138,46 @@ terrain:
 - **Relief** adds rolling bumps a few metres across on top. Give a village cell a small relief (0.3) and a
   rugged hill a big one; it blends smoothly between cells.
 - **Levelling**: every road and path is level across its width (it still climbs and falls along its length),
-  with a shoulder before the ground eases back to the hills over 6 m. Every building stands on a level plot
+  with a shoulder before the ground eases back to the hills: over 6 m beside a 6 m road, less beside a
+  narrower one (1.5 times its width: 3 m for a 2 m footpath). Every building stands on a level plot
   with 1.5 m to spare, easing back over 5 m. Roads in neighbouring sections are levelled too, so the levelling
   matches across tile edges.
 - **In the scene**: the section's root holds the heights on a 1 m grid (`heights`, 49 x 49). The ground patches
-  drape over it (the base patch has a vertex on every sample, and roads lie 2 cm above it), the collision floor
+  drape over it (the base patch has a vertex on every sample, and roads lie 4 cm or more above it), the collision floor
   is a height map of the same grid, and props, buildings, connectors, the walk path and the ground cover are
   set on it. The base patch hangs a 3 m skirt from its edges.
 - **Beyond the built world**: `world.json` holds the same land on a 12 m grid, 720 m out past the built tiles.
   `world.gd` draws it as grassy hills (with collision, so you can walk out onto them), leaving holes where the
   sections lie. That is where the hills and the mountain on the horizon come from.
-- **Not yet**: water. A valley cell below `base` (the hollow south-west of Mill Road) is where a lake will go.
-  The editor (`ag edit`) still shows the section from above, without contours.
+- **In the editor** (`ag edit`) the ground is shaded from the north-west, with a contour line every metre
+  (every 5 m bolder), lakes in blue, and the ground height under the cursor in the footer. It shows the ground
+  as last saved: levelling round a road you have just moved appears when you save.
+- **Tucked seams**: the hills beyond are tucked 0.6 m down along the edges of the built tiles, so the coarse
+  mesh never stands above a tile's edge and leaves a sliver of sky.
+
+## Lakes
+
+```yaml
+terrain:
+  lakes:
+    - { name: mill_pond, at: [-1, -2], level: -1.0 }   # a grid cell under water, and the water level
+```
+
+- **The water fills the hollow** round the cell's centre up to `level`, found by flooding outward on a 2 m grid
+  wherever the ground is lower. Shape the hollow with `heights`: a low cell with higher cells all round it.
+  `ag world` refuses a lake whose cell is not under water, or that spills (finds no shore within 300 m), and
+  says which.
+- **In Godot** (`world.gd`) each lake is a water surface over the box it floods, at its level; the ground
+  hides it wherever it is higher. Under the water and along a damp edge the ground turns to mud. A hidden floor
+  0.5 m under the surface lets the walker wade in but never deeper, so stepping off the jetty is harmless.
+- **Shore and water cover** (`cover.py`, `WATER_MIX`): in any section a lake reaches into, whatever its theme,
+  reeds grow in clumps along the edge (from 0.15 m above the water to 0.45 m deep) and water lilies float
+  where it is 0.6 to 3 m deep. Land cover stays out of the water.
+- **Props over water** (a jetty, a moored boat) stand on the lake bed like any prop, so give them a `y` that
+  puts them right: the jetty's deck about 0.2 m above the water, a boat's base just under it. `y` is measured
+  from the ground under the prop, so re-check it if you reshape the hollow or change the level.
+- **Not measured by `ag bench`**, which loads a section alone, without the lakes. The water is one surface per
+  lake and reads the screen once a frame.
 
 The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
 `ag bench` measures sections on their own (`--scene`), without the hills beyond.
@@ -241,5 +270,6 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 | name | grid | what it is | connectors |
 |---|---|---|---|
 | `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m), south (road, 6 m) |
-| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard, a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m) |
+| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard, a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside) |
 | `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m) |
+| `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank | north (path, 2 m, to mill_road), south (path, 2 m) |

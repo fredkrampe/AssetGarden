@@ -260,14 +260,18 @@ def is_woods(theme: str) -> bool:
 
 
 def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
-               sizes: dict[str, float] | None = None, tile_ground=None) -> str:
+               sizes: dict[str, float] | None = None, tile_ground=None, lakes=(), origin=(0.0, 0.0)) -> str:
     """The Godot scene for a section (see the module docstring). `neighbour_themes` ({edge: theme} of the
     sections next to it) lets a woods floor fade to grass towards a neighbour that is not woods; `sizes`
     (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props;
-    `tile_ground` (terrain.TileGround) gives the section its hills: without it the ground is flat at 0."""
+    `tile_ground` (terrain.TileGround) gives the section its hills: without it the ground is flat at 0.
+    `lakes` (terrain.LakeArea, world frame) with the section's `origin` (its centre, world frame) give it water."""
     y = tile_ground.at if tile_ground is not None else (lambda x, z: 0.0)
-    from . import cover
-    scatter = cover.scatter(s, sizes)
+    from . import cover, terrain
+    ox, oz = origin
+    near = [lk for lk in lakes if lk.rect[0] < ox + HALF and lk.rect[2] > ox - HALF
+            and lk.rect[1] < oz + HALF and lk.rect[3] > oz - HALF]
+    scatter = cover.scatter(s, sizes, ground=y, water=lambda x, z: terrain.water_level(near, ox + x, oz + z))
     ids = sorted({p.id for p in s.props} | set(scatter))
     out = ["[gd_scene format=3]", "",
            f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",
@@ -283,6 +287,8 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
             f'section_name = "{s.name}"', f'theme = "{s.theme}"']
     if tile_ground is not None:
         out.append("heights = PackedFloat32Array(" + ", ".join(f"{h:.2f}" for h in tile_ground.heights) + ")")
+    if near:  # lake boxes and levels, world frame: the ground shader turns to mud under the water
+        out.append("lakes = PackedFloat32Array(" + ", ".join(_g(v) for lk in near for v in (*lk.rect, lk.level)) + ")")
 
     out += ["", '[node name="Ground" type="Node3D" parent="."]',
             "", '[node name="Grass" type="Node3D" parent="Ground"]', f"transform = {_xform(0, 0, 0)}",

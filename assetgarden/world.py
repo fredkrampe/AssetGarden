@@ -60,8 +60,18 @@ def asset_refs(path: Path) -> list[str]:
 
 
 def problems(world: World, imported: set[str], known: set[str], sections_dir: Path = SECTIONS_DIR) -> list[str]:
-    """What stops the world from opening: missing or invalid sections, unknown or unimported assets."""
+    """What stops the world from opening: missing or invalid sections, unknown or unimported assets, lakes
+    that are dry or spill."""
     out = []
+    try:
+        ground = terrain_world(world, load_sections(world, sections_dir))
+        for lk in world.terrain.lakes:
+            try:
+                terrain.flood(ground, lk)
+            except ValueError as e:
+                out.append(f"world.yaml: {e}")
+    except Exception:
+        pass  # a section file that does not load: reported below
     for s in world.sections:
         f = section_file(s.name, sections_dir)
         if not f.exists():
@@ -133,13 +143,20 @@ def terrain_world(world: World, loaded: dict[str, sections.Section]) -> terrain.
     return terrain.World(world.terrain, lv)
 
 
+def lake_areas(world: World, ground: terrain.World) -> list[terrain.LakeArea]:
+    """Where each lake in world.yaml lies (raises ValueError for a dry or spilling lake; `problems` reports it)."""
+    return [terrain.flood(ground, lk) for lk in world.terrain.lakes]
+
+
 def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
-               ground: terrain.World | None = None) -> str:
+               ground: terrain.World | None = None, lakes: list[terrain.LakeArea] | None = None) -> str:
     """The .tscn for section `name` (its data from `loaded`, which may hold an unsaved edit)."""
     entry = next(s for s in world.sections if s.name == name)
     ground = ground or terrain_world(world, loaded)
+    lakes = lake_areas(world, ground) if lakes is None else lakes
     return sections.build_tscn(loaded[name], neighbour_themes(world, name, loaded),
-                               tile_ground=terrain.sample_tile(ground, origin(entry)))
+                               tile_ground=terrain.sample_tile(ground, origin(entry)),
+                               lakes=lakes, origin=origin(entry))
 
 
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
@@ -147,11 +164,12 @@ def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
     written = []
     loaded = load_sections(world, sections_dir)
     ground = terrain_world(world, loaded)
+    lakes = lake_areas(world, ground)
     for s in world.sections:
         if s.name not in loaded:
             continue
         dest = section_file(s.name, sections_dir).with_suffix(".tscn")
-        text = scene_text(world, s.name, loaded, ground)
+        text = scene_text(world, s.name, loaded, ground, lakes)
         if not dest.exists() or dest.read_text("utf-8") != text:
             dest.write_text(text, "utf-8")
             written.append(dest)
@@ -175,7 +193,9 @@ def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_d
     ground = terrain_world(world, load_sections(world, sections_dir))
     data = {"tile_m": world.tile_m,
             "sections": [{"name": s.name, "grid": list(s.grid), "description": s.description} for s in world.sections],
-            "far_terrain": far_terrain(world, ground)}
+            "far_terrain": far_terrain(world, ground),
+            "lakes": [{"name": lk.name, "level": lk.level, "rect": list(lk.rect), "wade_depth": terrain.WADE_DEPTH_M}
+                      for lk in lake_areas(world, ground)]}
     dest.write_text(json.dumps(data, indent=2), "utf-8")
 
 

@@ -11,6 +11,8 @@ let TILE = 48, HALF = 24;
 let sec = null;            // the section being edited
 let assets = {};           // id -> {id, group, w, d, h}
 let neighbours = [];
+let ground = null;      // {n, heights, water}: the tile's ground as `ag world` builds it (refreshed on save)
+let groundImage = null; // the ground shaded from the north-west, water blue, one pixel per metre
 let view = { cx: 0, cz: 0, k: 14 };   // centre (m) and scale (px per m)
 let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"walk", i}
 let selPoint = null;       // {owner: "surface"|"walk", i, p} handle picked within a selected line
@@ -241,6 +243,100 @@ function inFrame(x, z, turn, fn) {
   ctx.restore();
 }
 
+// The ground's relief: shading from the north-west, water in blue, contour lines every metre (every 5 m bolder).
+function setGround(g) {
+  ground = g;
+  groundImage = null;
+  if (!g) return;
+  const n = g.n, h = g.heights;
+  const img = document.createElement("canvas");
+  img.width = n; img.height = n;
+  const c = img.getContext("2d");
+  const data = c.createImageData(n, n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const k = j * n + i;
+      const dx = h[j * n + Math.min(i + 1, n - 1)] - h[j * n + Math.max(i - 1, 0)];
+      const dz = h[Math.min(j + 1, n - 1) * n + i] - h[Math.max(j - 1, 0) * n + i];
+      const shade = Math.max(0.55, Math.min(1.35, 1 - (dx + dz) * 0.35));  // lit from the north-west
+      const w = g.water[k];
+      let rgb;
+      if (w !== null && h[k] < w) {
+        const d = Math.min(1, (w - h[k]) / 3);
+        rgb = [40 - 25 * d, 95 - 45 * d, 130 - 40 * d];
+      } else {
+        rgb = [77 * shade, 106 * shade, 48 * shade];
+      }
+      data.data.set([...rgb, 255], k * 4);
+    }
+  }
+  c.putImageData(data, 0, 0);
+  groundImage = img;
+}
+
+function contours() {
+  // marching squares over the 1 m grid; returns [[level, [[x0, z0, x1, z1], ...]], ...]
+  const n = ground.n, h = ground.heights;
+  const lo = Math.floor(Math.min(...h)), hi = Math.ceil(Math.max(...h));
+  const out = [];
+  for (let lv = lo; lv <= hi; lv++) {
+    const segs = [];
+    for (let j = 0; j < n - 1; j++) {
+      for (let i = 0; i < n - 1; i++) {
+        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [a, b, h[b * n + a]]);
+        const pts = [];
+        for (let e = 0; e < 4; e++) {
+          const [ax, az, av] = c[e], [bx, bz, bv] = c[(e + 1) % 4];
+          if ((av < lv) !== (bv < lv)) {
+            const t = (lv - av) / (bv - av);
+            pts.push([ax + (bx - ax) * t - HALF, az + (bz - az) * t - HALF]);
+          }
+        }
+        if (pts.length === 2) segs.push([...pts[0], ...pts[1]]);
+        if (pts.length === 4) segs.push([...pts[0], ...pts[1]], [...pts[2], ...pts[3]]);
+      }
+    }
+    out.push([lv, segs]);
+  }
+  return out;
+}
+
+function drawGround(tx, tz) {
+  if (!groundImage) return;
+  const n = ground.n;
+  // the image's pixels are the samples; stretch it so pixel centres land on the 1 m grid points
+  ctx.imageSmoothingEnabled = true;
+  const px = view.k * TILE / (n - 1);
+  ctx.drawImage(groundImage, tx - px / 2, tz - px / 2, n * px, n * px);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(tx, tz, TILE * view.k, TILE * view.k);
+  ctx.clip();
+  for (const [lv, segs] of contours()) {
+    ctx.beginPath();
+    for (const [x0, z0, x1, z1] of segs) {
+      const [ax, az] = toScreen(x0, z0), [bx, bz] = toScreen(x1, z1);
+      ctx.moveTo(ax, az); ctx.lineTo(bx, bz);
+    }
+    const bold = lv % 5 === 0;
+    ctx.strokeStyle = bold ? "rgba(255,240,200,.45)" : "rgba(255,240,200,.18)";
+    ctx.lineWidth = (bold ? 1.5 : 1) * devicePixelRatio;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ground height at (x, z), bilinear on the grid like Godot (null when there is no ground data)
+function groundAt(x, z) {
+  if (!ground) return null;
+  const n = ground.n, h = ground.heights;
+  const gx = Math.max(0, Math.min(n - 1, x + HALF)), gz = Math.max(0, Math.min(n - 1, z + HALF));
+  const i = Math.min(Math.floor(gx), n - 2), j = Math.min(Math.floor(gz), n - 2);
+  const fx = gx - i, fz = gz - j;
+  const a = h[j * n + i], b = h[j * n + i + 1], c = h[(j + 1) * n + i], d = h[(j + 1) * n + i + 1];
+  return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
+}
+
 function drawSurfaces(s, alpha) {
   for (const f of s.surfaces) {
     ctx.globalAlpha = alpha;
@@ -432,6 +528,7 @@ function draw() {
   const [tx, tz] = toScreen(-HALF, -HALF);
   ctx.fillStyle = "#4d6a30";
   ctx.fillRect(tx, tz, TILE * view.k, TILE * view.k);
+  drawGround(tx, tz);
 
   neighbours.forEach(drawNeighbour);
 
@@ -916,7 +1013,10 @@ window.addEventListener("mousemove", (e) => {
   const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
   [mouse.x, mouse.z] = eventWorld(e);
   mouse.erase = e.ctrlKey || e.metaKey || e.altKey;
-  if (inside || drag) $("cursor").textContent = `x ${mouse.x.toFixed(1)}  z ${mouse.z.toFixed(1)}`;
+  if (inside || drag) {
+    const g = groundAt(mouse.x, mouse.z);
+    $("cursor").textContent = `x ${mouse.x.toFixed(1)}  z ${mouse.z.toFixed(1)}` + (g === null ? "" : `  ground ${g.toFixed(1)} m`);
+  }
   if (!drag) {
     if (!inside) return;
     if (brushOn) { canvas.style.cursor = "crosshair"; draw(); return; }
@@ -1295,6 +1395,7 @@ async function save() {
     const r = await post("/api/save");
     savedJSON = JSON.stringify(sec);
     showProblems(r.problems);
+    if (r.ground) { setGround(r.ground); draw(); }
     status(`saved ${new Date().toLocaleTimeString()}`, "ok");
     changed(true);
   } catch (err) {
@@ -1324,6 +1425,7 @@ async function load() {
   savedJSON = JSON.stringify(sec);
   assets = Object.fromEntries(data.assets.map((a) => [a.id, a]));
   neighbours = data.neighbours;
+  setGround(data.ground);
   $("title").textContent = sec.name;
   $("file").textContent = data.file;
   $("walk").disabled = !data.can_walk;

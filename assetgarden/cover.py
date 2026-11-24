@@ -4,7 +4,9 @@ the scene, seeded by the section's name, so the same section always gets the sam
 drawn as MultiMeshes (godot/world/ground_cover.gd), a few thousand instances in a handful of draw calls.
 
 Cover keeps off roads and paths and out from under the props, gathers into clearings (grass needs light),
-and wildflowers grow in drifts rather than evenly.
+and wildflowers grow in drifts rather than evenly. Wherever a lake reaches into a section, whatever its theme,
+reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX); the other
+cover stays out of the water.
 """
 from __future__ import annotations
 
@@ -25,10 +27,20 @@ MIXES: dict[str, list[tuple[str, float, str]]] = {
         ("flowers_wild_01", 0.06, "drifts"),
     ],
 }
+# by water depth (metres below the surface; negative = above it), in any section a lake reaches into:
+#   "shore": the shallows and the wet margin; "water": floating on deeper water
+WATER_MIX: list[tuple[str, float, str]] = [
+    ("reeds_01", 0.12, "shore"),
+    ("water_lily_01", 0.25, "water"),
+]
+SHORE_DEPTH_M = (-0.15, 0.45)
+LILY_DEPTH_M = (0.6, 3.0)
+DRY_M = 0.1           # land cover keeps this far above the water
 ROAD_MARGIN_M = 0.3   # keep this far off a road's edge
-MAX_CLEAR_M = 1.2     # props keep cover off out to half their size, at most this (a tree keeps it off its trunk)
+MAX_CLEAR_M = 1.2     # props keep cover off out to half their size; a tree only this far (its trunk, not its crown)
 TREE_SHADE_M = 4.0    # "open" cover thins within this distance of a tree
 DRIFT_R_M = 2.5       # spread of a wildflower drift
+REED_CLUMP_M = 1.2    # spread of a clump of reeds
 
 
 @lru_cache(maxsize=1)
@@ -60,22 +72,34 @@ def _seg_dist(x: float, z: float, a, b) -> float:
     return math.hypot(x - ax - t * dx, z - az - t * dz)
 
 
-def scatter(section, sizes: dict[str, float] | None = None,
-            available: set[str] | None = None) -> dict[str, list[tuple[float, float, float, float]]]:
-    """{asset id: [(x, z, turn, scale), ...]} for the section's theme; {} if the theme has no cover.
+def scatter(section, sizes: dict[str, float] | None = None, available: set[str] | None = None,
+            ground=None, water=None) -> dict[str, list[tuple[float, float, float, float, float]]]:
+    """{asset id: [(x, z, turn, scale, lift), ...]} for the section's theme and its water; {} if none.
+    `lift` raises an instance above the ground (lilies float at the surface). `ground(x, z)` and `water(x, z)`
+    (the water level there, or None) are in the section's frame; without them the section is flat and dry.
     Only assets in `available` (default: those imported into Godot) are scattered."""
     available = imported() if available is None else available
-    mix = [m for m in mix_for(section.theme) if m[0] in available]
+    ground = ground or (lambda x, z: 0.0)
+    water = water or (lambda x, z: None)
+
+    def depth(x: float, z: float) -> float | None:
+        lv = water(x, z)
+        return None if lv is None else lv - ground(x, z)
+
+    wet_tile = any((d := depth(x, z)) is not None and d > SHORE_DEPTH_M[0]
+                   for x in range(-24, 25, 4) for z in range(-24, 25, 4))
+    mix = [m for m in mix_for(section.theme) + (WATER_MIX if wet_tile else []) if m[0] in available]
     if not mix:
         return {}
     sizes = asset_sizes() if sizes is None else sizes
     rnd = random.Random(zlib.crc32(section.name.encode()))
     roads = [(s.width / 2 + ROAD_MARGIN_M, list(zip(s.points, s.points[1:]))) for s in section.surfaces]
-    clear = [(p.x, p.z, min(sizes.get(p.id, 1.0) * p.scale / 2, MAX_CLEAR_M)) for p in section.props]
+    clear = [(p.x, p.z, sizes.get(p.id, 1.0) * p.scale / 2) for p in section.props]
+    clear = [(x, z, min(r, MAX_CLEAR_M) if p.id.startswith("tree_") else r) for (x, z, r), p in zip(clear, section.props)]
     trees = [(p.x, p.z) for p in section.props if p.id.startswith("tree_")]
 
     # a coarse grid of the props, so each candidate checks only its neighbours
-    cell = 2 * MAX_CLEAR_M
+    cell = max([2 * MAX_CLEAR_M] + [2 * r for _, _, r in clear])
     grid: dict[tuple[int, int], list] = {}
     for c in clear:
         grid.setdefault((int(c[0] // cell), int(c[1] // cell)), []).append(c)
@@ -97,22 +121,41 @@ def scatter(section, sizes: dict[str, float] | None = None,
         return 0.25 + 0.75 * min(1.0, d / TREE_SHADE_M)
 
     area = (2 * HALF) ** 2
-    out: dict[str, list[tuple[float, float, float, float]]] = {}
+    out: dict[str, list[tuple[float, float, float, float, float]]] = {}
     for asset_id, per_m2, spread in mix:
         want = round(per_m2 * area)
-        pts: list[tuple[float, float, float, float]] = []
+        pts: list[tuple[float, float, float, float, float]] = []
         if spread == "drifts":
             centres = [(rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)) for _ in range(max(1, want // 12))]
+        if spread == "shore":  # reeds in clumps along the edge, gaps between them to see the water through
+            band = [(x, z) for x, z in ((rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)) for _ in range(4000))
+                    if (d := depth(x, z)) is not None and SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1]]
+            centres = band[:max(1, want // 25)]
         for _ in range(want):
-            if spread == "drifts":
+            if spread == "shore" and centres:
+                cx, cz = rnd.choice(centres)
+                x, z = rnd.gauss(cx, REED_CLUMP_M), rnd.gauss(cz, REED_CLUMP_M)
+            elif spread == "drifts":
                 cx, cz = rnd.choice(centres)
                 x, z = rnd.gauss(cx, DRIFT_R_M), rnd.gauss(cz, DRIFT_R_M)
-            else:  # "open"
+            else:  # "open", "shore", "water"
                 x, z = rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)
             if max(abs(x), abs(z)) > HALF - 0.05 or not free(x, z):  # inside the tile, also once rounded
                 continue
+            d = depth(x, z)
+            lift = 0.0
+            if spread == "shore":
+                if d is None or not SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1]:
+                    continue
+            elif spread == "water":
+                if d is None or not LILY_DEPTH_M[0] <= d <= LILY_DEPTH_M[1]:
+                    continue
+                lift = d
+            elif d is not None and d > -DRY_M:
+                continue  # land cover stays out of the water
             if spread == "open" and rnd.random() > openness(x, z):
                 continue
-            pts.append((round(x, 2), round(z, 2), round(rnd.uniform(-180, 180), 1), round(rnd.uniform(0.8, 1.25), 2)))
+            pts.append((round(x, 2), round(z, 2), round(rnd.uniform(-180, 180), 1), round(rnd.uniform(0.8, 1.25), 2),
+                        round(lift, 3)))
         out[asset_id] = pts
     return out

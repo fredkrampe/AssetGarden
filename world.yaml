@@ -11,6 +11,8 @@ tile_m: 48
 terrain:
   base: 0
   relief: 1.5
+  lakes:
+    - { name: mill_pond, at: [-1, -2], level: -1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -24,8 +26,14 @@ terrain:
     - [1, 0, 3]
     - [-1, 0, 2]
     - [-1, -1, 1]
-    - [-1, -2, -5, 0.5]
-    - [0, -2, -2, 1]
+    - [-1, -2, -6, 0.4]   # the mill pond's basin
+    - [0, -2, 0, 0.8]     # lakeside
+    - [-2, -2, 2]
+    - [-2, -3, 3]
+    - [-1, -3, 2]
+    - [0, -3, 1.5]
+    - [-2, -1, 2]
+    - [1, -3, 4]
     - [0, 1, 1, 0.5]
     # hills on the horizon: each spread over a few cells, so it rises over a few hundred metres, not one tile
     - [4, -1, 22, 4]
@@ -62,3 +70,4 @@ sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
   - { name: east_woods, grid: [1, -1], description: "Woodland east of the mill: a dirt track runs straight through from Mill Road" }
+  - { name: lakeside, grid: [0, -2], description: "Mill pond: the footpath from Mill Road winds down past a jetty on the east shore of the pond" }

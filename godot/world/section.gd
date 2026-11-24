@@ -21,6 +21,7 @@ const GRID_N := 49  # height samples along each side (one per metre, both edges 
 @export var section_name := ""
 @export var theme := ""  ## main asset group(s) it draws on, e.g. "street, market"
 @export var heights := PackedFloat32Array()  ## the ground, see above
+@export var lakes := PackedFloat32Array()  ## lakes reaching into the tile: x0, z0, x1, z1, level per lake (world frame)
 
 
 func _ready() -> void:

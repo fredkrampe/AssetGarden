@@ -10,6 +10,11 @@ uniform float rut_strength = 0.25;  // dirt roads: how dark the two wheel ruts a
 uniform vec4 grass_edges = vec4(0.0);  // woods floor: 1 = fade to grass towards that edge (north, east, south, west)
 uniform float edge_fade_m = 10.0;  // ...over this many metres
 uniform vec2 patch_size = vec2(48.0);  // metres (set by surface_patch.gd)
+// lakes near this patch (world frame): box x0, z0, x1, z1 and water level. Under the water and along the edge
+// the ground turns to wet mud.
+uniform int lake_count = 0;
+uniform vec4 lake_rect[4];
+uniform float lake_level[4];
 
 varying vec3 world_pos;
 varying vec2 local_uv;
@@ -139,6 +144,19 @@ void fragment() {
 		rough = mix(0.95, 0.9, t);
 	} else {
 		col = grass(p);
+	}
+	for (int i = 0; i < 4; i++) {
+		if (i >= lake_count) {
+			break;
+		}
+		vec4 r = lake_rect[i];
+		if (p.x >= r.x && p.x <= r.z && p.y >= r.y && p.y <= r.w) {
+			float depth = lake_level[i] - world_pos.y;
+			vec3 mud = mix(vec3(0.09, 0.075, 0.05), vec3(0.15, 0.13, 0.09), fbm(p * 2.0 + 31.0));
+			col = mix(col, col * 0.6, smoothstep(-0.6, -0.05, depth));  // damp ground along the edge
+			col = mix(col, mud, smoothstep(-0.1, 0.25, depth));
+			rough = mix(rough, 0.85, smoothstep(-0.4, 0.0, depth));
+		}
 	}
 	ALBEDO = col;
 	ROUGHNESS = rough;

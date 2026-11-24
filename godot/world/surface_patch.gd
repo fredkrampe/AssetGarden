@@ -13,7 +13,7 @@ enum Kind { GRASS, COBBLES, DIRT, WOODS }
 
 const SHADER := preload("res://world/ground.gdshader")
 const STEP_M := 1.0        # vertex spacing when draped
-const DRAPE_LIFT_M := 0.02 # roads over the base: clears the small difference between two grids
+const DRAPE_LIFT_M := 0.04 # roads over the base: clears the small difference between two grids
 const SKIRT_M := 3.0
 
 @export var size := Vector2(4, 4):
@@ -71,7 +71,24 @@ func _rebuild() -> void:
 	mat.set_shader_parameter("patch_size", size)
 	mat.set_shader_parameter("grass_edges", grass_edges)
 	mat.set_shader_parameter("rut_strength", 0.25 if ruts else 0.0)
+	if section != null:
+		set_lakes(mat, section.lakes)
 	_mesh.material_override = mat
+
+
+## Give a ground material the lakes (x0, z0, x1, z1, level, ... in the world frame), up to four.
+static func set_lakes(mat: ShaderMaterial, lakes: PackedFloat32Array) -> void:
+	var rects: Array[Vector4] = []
+	var levels: Array[float] = []
+	for k in range(0, mini(lakes.size(), 20) - 4, 5):
+		rects.append(Vector4(lakes[k], lakes[k + 1], lakes[k + 2], lakes[k + 3]))
+		levels.append(lakes[k + 4])
+	while rects.size() < 4:
+		rects.append(Vector4.ZERO)
+		levels.append(0.0)
+	mat.set_shader_parameter("lake_count", mini(lakes.size() / 5, 4))
+	mat.set_shader_parameter("lake_rect", rects)
+	mat.set_shader_parameter("lake_level", levels)
 
 
 ## The section this patch lies in (the nearest ancestor with height_at), or null.
@@ -100,7 +117,7 @@ func _draped(section: Node) -> ArrayMesh:
 	var inv := xf.affine_inverse()
 	var nx := maxi(1, ceili(size.x / STEP_M))
 	var nz := maxi(1, ceili(size.y / STEP_M))
-	var lift := 0.005 * layer + (DRAPE_LIFT_M if layer > 0 else 0.0)
+	var lift := (DRAPE_LIFT_M + 0.01 * layer) if layer > 0 else 0.0  # later layers clear earlier ones
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()

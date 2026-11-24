@@ -71,5 +71,37 @@ class TerrainTest(unittest.TestCase):
         self.assertAlmostEqual(g.at(-23.5, -24), (g.heights[0] + g.heights[1]) / 2)
 
 
+
+class LakeTest(unittest.TestCase):
+    def basin(self, level):
+        t = Terrain(base=2, relief=0, heights=[(0, 0, -4)], lakes=[{"name": "pond", "at": (0, 0), "level": level}])
+        return terrain.World(t), t.lakes[0]
+
+    def test_floods_the_hollow(self):
+        w, lake = self.basin(-1.0)
+        area = terrain.flood(w, lake)
+        x0, z0, x1, z1 = area.rect
+        self.assertTrue(x0 < 0 < x1 and z0 < 0 < z1)
+        self.assertLess(x1 - x0, 96)  # stays in the hollow
+        self.assertAlmostEqual(x1 - x0, z1 - z0, delta=terrain.LAKE_STEP_M * 2)  # a round hollow: a square box
+        self.assertEqual(terrain.water_level([area], 0, 0), -1.0)
+        self.assertIsNone(terrain.water_level([area], 200, 0))
+
+    def test_spilling_and_dry_lakes_are_refused(self):
+        w, lake = self.basin(2.5)  # above the surrounding ground: spills
+        with self.assertRaisesRegex(ValueError, "spills"):
+            terrain.flood(w, lake)
+        w, lake = self.basin(-5.0)  # below the bottom of the hollow
+        with self.assertRaisesRegex(ValueError, "not below"):
+            terrain.flood(w, lake)
+
+    def test_footpaths_level_less_ground_than_roads(self):
+        path = Section(name="a", surfaces=[Surface(name="p", width=2, points=[(-24, 0), (24, 0)])])
+        lv = terrain.levellers_for(path, (0, 0))[0]
+        self.assertLess(lv.ease, terrain.ROAD_EASE_M)
+        road = Section(name="a", surfaces=[Surface(name="r", width=6, points=[(-24, 0), (24, 0)])])
+        self.assertEqual(terrain.levellers_for(road, (0, 0))[0].ease, terrain.ROAD_EASE_M)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ Each `*.yaml` file in this folder is one **group** of assets, named after the fi
 | `mystic`      | magical things: glowing plants, runes, crystals, spirit lights       |
 | `landmarks`   | big set pieces: towers, windmills, bridges, arches, the ancient tree |
 | `woods`       | forest and wild land: trees, bushes, ferns, boulders, fallen logs   |
+| `waterside`   | lakes and ponds: reeds, water lilies (ground cover), a jetty        |
 
 - **Moving an asset to another group** means moving its entry (with any comment lines above it) to the other
   file. Nothing gets rebuilt: the group feeds no hash, and the files in the Godot project keep their names.

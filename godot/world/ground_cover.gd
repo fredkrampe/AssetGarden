@@ -1,7 +1,8 @@
 @tool
 extends Node3D
 ## Ground cover for a section: thousands of small plants drawn as MultiMeshes. `ag world` fills in `assets`
-## (one PackedScene per cover asset) and `points` (for each asset: x, z, turn in degrees, scale, repeated),
+## (one PackedScene per cover asset) and `points` (for each asset: x, z, turn in degrees, scale, lift above the
+## ground (water lilies float at the surface), repeated),
 ## scattered by assetgarden/cover.py; see docs/sections.md.
 ##
 ## Plants made of parts are drawn as their leaf cards only (see _add_asset).
@@ -12,6 +13,7 @@ extends Node3D
 
 const CHUNK_M := 12.0
 const TILE_M := 48.0
+const STRIDE := 5  # floats per instance in `points`
 
 @export var assets: Array = []
 @export var points: Array = []
@@ -38,7 +40,7 @@ func _add_asset(packed: PackedScene, pts: PackedFloat32Array) -> void:
 		meshes = cards
 	# instances grouped by chunk
 	var chunks := {}
-	for k in range(0, pts.size() - 3, 4):
+	for k in range(0, pts.size() - 4, STRIDE):
 		var key := Vector2i(floori((pts[k] + TILE_M / 2.0) / CHUNK_M), floori((pts[k + 1] + TILE_M / 2.0) / CHUNK_M))
 		if not chunks.has(key):
 			chunks[key] = []
@@ -59,7 +61,7 @@ func _add_asset(packed: PackedScene, pts: PackedFloat32Array) -> void:
 			for k in chunks[key]:
 				var s: float = pts[k + 3]
 				var basis := Basis(Vector3.UP, deg_to_rad(pts[k + 2])).scaled(Vector3(s, s, s))
-				var ground := _height(pts[k], pts[k + 1])
+				var ground := _height(pts[k], pts[k + 1]) + pts[k + 4]
 				var at := Transform3D(basis, Vector3(pts[k], ground, pts[k + 1]) - centre)
 				mm.set_instance_transform(n, at * local)
 				n += 1

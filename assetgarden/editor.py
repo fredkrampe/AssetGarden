@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import footprint, foreground, sections
+from . import footprint, foreground, sections, terrain
 from . import world as worldmap
 from .manifest import ROOT
 
@@ -79,10 +79,28 @@ class Editor:
                         "section": data})
         return out
 
+    def ground(self, sec: sections.Section | None = None) -> dict:
+        """The section's ground for the editor: heights on the 1 m grid (row by row from the north edge) and the
+        water level over each sample (None where there is no lake), as `ag world` builds them."""
+        loaded = worldmap.load_sections(self.world)
+        loaded[self.name] = sec or self.load()
+        world = worldmap.terrain_world(self.world, loaded)
+        entry = next(s for s in self.world.sections if s.name == self.name)
+        ox, oz = worldmap.origin(entry)
+        try:
+            lakes = worldmap.lake_areas(self.world, world)
+        except ValueError:
+            lakes = []  # a spilling lake: `ag world` reports it
+        tile = terrain.sample_tile(world, (ox, oz))
+        n = terrain.GRID_N
+        water = [terrain.water_level(lakes, ox - sections.HALF + i, oz - sections.HALF + j)
+                 for j in range(n) for i in range(n)]
+        return {"n": n, "heights": tile.heights, "water": water}
+
     def state(self) -> dict:
         return {"section": section_json(self.load()), "assets": asset_catalogue(self.known),
                 "neighbours": self.neighbours(), "tile": sections.TILE_M, "file": str(self.path.relative_to(ROOT)),
-                "can_walk": self.godot_cmd is not None}
+                "can_walk": self.godot_cmd is not None, "ground": self.ground()}
 
     def save(self, data: dict) -> dict:
         sec = sections.Section(**data)
@@ -94,7 +112,7 @@ class Editor:
         self.path.with_suffix(".tscn").write_text(worldmap.scene_text(self.world, self.name, loaded), "utf-8")
         catalogue = {a["id"] for a in asset_catalogue(self.known)}
         problems = sec.problems() + [f"{i} is not imported" for i in sorted({p.id for p in sec.props} - catalogue)]
-        return {"ok": True, "problems": problems}
+        return {"ok": True, "problems": problems, "ground": self.ground(sec)}
 
     def walk(self) -> None:
         worldmap.write_json(self.world)

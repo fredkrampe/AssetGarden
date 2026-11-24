@@ -1,0 +1,15 @@
+# Group: waterside. Lakes and ponds: reeds, water lilies, a jetty.
+# Reeds and lilies are ground cover (assetgarden/cover.py), scattered by water depth along every lake shore;
+# the jetty is placed by hand. Field reference and how groups work: assets/README.md.
+assets:
+  - { id: reeds_01, category: prop_small, size_m: 1.6, prompt: "clump of tall green reeds with brown cattail heads at the water's edge",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.25, tri_budget: 300,
+          prompt: "small flat clump of wet dark mud with reed roots, no stems, plain background" },
+        { name: stems, kind: foliage, cards: 70, card_size_m: 0.3, rng_seed: 41, lobe_units: m,
+          lobes: [[0, 0, 0.7, 0.16, 0.16, 0.55, 1.0]],
+          prompt: "a few tall thin straight green reed stems with long narrow leaves and one brown cattail seed head, seen from the side" } ] }
+  - { id: water_lily_01, category: prop_small, size_m: 0.9, tri_budget: 600,
+      prompt: "a few round flat green water lily pads floating together with one white water lily flower, low and flat, plain background" }
+  - { id: jetty_01, category: prop_large, size_m: 6, tri_budget: 20000,
+      prompt: "short straight weathered wooden jetty, a plank walkway on sturdy wooden posts, no railings, no boat, plain background" }
