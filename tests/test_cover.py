@@ -50,10 +50,6 @@ class CoverTest(unittest.TestCase):
         self.assertIn("kind = 0", plain)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class WaterCoverTest(unittest.TestCase):
     def test_reeds_at_the_edge_lilies_on_deep_water_grass_on_land(self):
         sec = woods(surfaces=[], props=[])
@@ -87,3 +83,21 @@ class BuildingCoverTest(unittest.TestCase):
             dx, dz = x - 5, z + 5
             inside = abs(dx * c - dz * s) < 5 and abs(dx * s + dz * c) < 4
             self.assertFalse(inside, (x, z))
+
+
+class VergeCoverTest(unittest.TestCase):
+    def test_lines_both_sides_of_the_road(self):
+        pts = cover.scatter(woods(props=[]), SIZES, ALL | {"flowers_foxglove_01"})["flowers_foxglove_01"]
+        self.assertGreater(len(pts), 10)
+        for x, z, *_ in pts:
+            self.assertTrue(3 + cover.ROAD_MARGIN_M <= abs(z) <= 3 + cover.VERGE_M + 1e-6, (x, z))
+        self.assertTrue(any(z > 0 for _, z, *_ in pts) and any(z < 0 for _, z, *_ in pts))
+
+    def test_no_roads_no_verge(self):
+        out = cover.scatter(woods(surfaces=[]), SIZES, ALL | {"flowers_foxglove_01"})
+        self.assertNotIn("flowers_foxglove_01", out)
+        self.assertIn("grass_tuft_01", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

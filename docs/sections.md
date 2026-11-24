@@ -19,7 +19,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
-| `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, reeds, lilies) scattered by theme and drawn as MultiMeshes |
+| `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -191,12 +191,20 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
   thin grass in patches (`ground.gdshader`, kind 3) instead of lawn. Towards a neighbour that is not woods
   (East Woods' west edge, beside Mill Road) it fades to grass over about 10 m along a ragged line, so the
   edge of the wood is not ruler-straight. An edge with no neighbour stays woods floor.
-- **Ground cover.** `cover.py` scatters grass tufts (`grass_tuft_01`, `grass_tuft_02`) and drifts of bluebells
-  (`flowers_wild_01`) in woods, and in countryside grass tufts with drifts of buttercups (`flowers_meadow_01`)
-  and daisies (`flowers_daisy_01`). Cover keeps off roads (0.3 m from the edge), out of buildings (0.3 m from
-  their walls) and out from under props (half the prop's size, at most 1.2 m under trees), and grass thins
-  under the trees. It is seeded by the section's name, so a section
-  always gets the same cover, and it moves when you move a road or a prop. East Woods gets about 1,100 plants.
+- **Ground cover.** `cover.py` scatters, by theme:
+  - woods: grass tufts (`grass_tuft_01`, `grass_tuft_02`), drifts of bluebells (`flowers_wild_01`), and
+    foxgloves (`flowers_foxglove_01`) along the track;
+  - countryside: grass tufts, drifts of buttercups (`flowers_meadow_01`), daisies (`flowers_daisy_01`), red
+    clover (`flowers_clover_01`) and poppies (`flowers_poppy_01`), and cow parsley (`flowers_parsley_01`) along
+    the roads and paths.
+
+  Verge plants grow in loose groups within 2.5 m of a road's edge, on both sides; their density is per square
+  metre of that strip, so a section with more road gets more of them.
+
+  Cover keeps off roads (0.3 m from the edge), out of buildings (0.3 m from their walls) and out from under
+  props (half the prop's size, at most 1.2 m under trees), and grass thins under the trees. It is seeded by
+  the section's name, so a section always gets the same cover, and it moves when you move a road or a prop.
+  East Woods gets about 1,100 plants.
   To change the mix or the densities, edit `MIXES` in `cover.py`; another theme is one more entry there.
 - **Meadow grass.** The grass ground (`ground.gdshader`) mixes lush and pale grass in broad swathes, with
   patches of clover, dry straw and worn earth and a grain of blades, so open grass does not read as lawn.
@@ -206,7 +214,7 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
   thousand tufts cost a few dozen draw calls and far chunks are culled. For a plant made of parts it draws only
   the leaf cards and skips the soil clump: about 180 triangles a tuft instead of 1,700. Cover casts no shadow
   and is not drawn beyond about 30 m. `ag bench` shows no measurable cost in East Woods (see the table below);
-  meadow cover on Mill Road adds about 50 draw calls and 0.1 ms of GPU time on average.
+  meadow cover on Mill Road (seven kinds) adds about 75 draw calls and 0.1 ms of GPU time on average.
 - Cover assets that are not imported yet are left out, so a new cover asset appears once `ag run` has
   imported it.
 

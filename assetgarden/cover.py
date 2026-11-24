@@ -4,7 +4,8 @@ the scene, seeded by the section's name, so the same section always gets the sam
 drawn as MultiMeshes (godot/world/ground_cover.gd), a few thousand instances in a handful of draw calls.
 
 Cover keeps off roads and paths, buildings, and out from under the props, gathers into clearings (grass needs light),
-and wildflowers grow in drifts rather than evenly. Wherever a lake reaches into a section, whatever its theme,
+wildflowers grow in drifts rather than evenly, and taller plants (cow parsley, foxgloves) line the verges of
+the roads and paths. Wherever a lake reaches into a section, whatever its theme,
 reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX); the other
 cover stays out of the water.
 """
@@ -20,17 +21,23 @@ HALF = 24.0
 # theme -> (asset id, instances per square metre, how it spreads). Spreads:
 #   "open":   thicker away from trees (grass in the clearings and along the track, thin under the canopy)
 #   "drifts": in a few patches a few metres across
+#   "verge":  in loose groups along the roads and paths, within VERGE_M of their edge; the density is per
+#             square metre of that strip, not of the whole tile
 MIXES: dict[str, list[tuple[str, float, str]]] = {
     "woods": [
         ("grass_tuft_01", 1.0, "open"),
         ("grass_tuft_02", 0.3, "open"),
         ("flowers_wild_01", 0.06, "drifts"),
+        ("flowers_foxglove_01", 0.2, "verge"),
     ],
     "countryside": [  # fields, verges, the village's corners
         ("grass_tuft_01", 0.35, "open"),
         ("grass_tuft_02", 0.25, "open"),
-        ("flowers_meadow_01", 0.10, "drifts"),
-        ("flowers_daisy_01", 0.10, "drifts"),
+        ("flowers_meadow_01", 0.08, "drifts"),
+        ("flowers_daisy_01", 0.08, "drifts"),
+        ("flowers_clover_01", 0.10, "drifts"),
+        ("flowers_poppy_01", 0.05, "drifts"),
+        ("flowers_parsley_01", 0.25, "verge"),
     ],
 }
 # by water depth (metres below the surface; negative = above it), in any section a lake reaches into:
@@ -48,6 +55,8 @@ MAX_CLEAR_M = 1.2     # props keep cover off out to half their size; a tree only
 TREE_SHADE_M = 4.0    # "open" cover thins within this distance of a tree
 DRIFT_R_M = 2.5       # spread of a wildflower drift
 REED_CLUMP_M = 1.2    # spread of a clump of reeds
+VERGE_M = 2.5         # verge plants grow out to this far beyond a road's edge...
+VERGE_GROUP_M = 1.5   # ...in groups spread this far along it
 
 
 @lru_cache(maxsize=1)
@@ -101,6 +110,8 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
     sizes = asset_sizes() if sizes is None else sizes
     rnd = random.Random(zlib.crc32(section.name.encode()))
     roads = [(s.width / 2 + ROAD_MARGIN_M, list(zip(s.points, s.points[1:]))) for s in section.surfaces]
+    verges = [(a, b, hw, math.dist(a, b)) for hw, segs in roads for a, b in segs if a != b]
+    verge_len = sum(v[3] for v in verges)
     clear = [(p.x, p.z, sizes.get(p.id, 1.0) * p.scale / 2) for p in section.props]
     clear = [(x, z, min(r, MAX_CLEAR_M) if p.id.startswith("tree_") else r) for (x, z, r), p in zip(clear, section.props)]
     trees = [(p.x, p.z) for p in section.props if p.id.startswith("tree_")]
@@ -139,7 +150,21 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
     area = (2 * HALF) ** 2
     out: dict[str, list[tuple[float, float, float, float, float]]] = {}
     for asset_id, per_m2, spread in mix:
-        want = round(per_m2 * area)
+        if spread == "verge":
+            if not verges:
+                continue
+            want = round(per_m2 * verge_len * 2 * (VERGE_M - ROAD_MARGIN_M))
+            # group centres: (segment, distance along it, side), placed by length so long roads get more
+            centres = []
+            for _ in range(max(1, want // 6)):
+                r = rnd.uniform(0, verge_len)
+                for v in verges:
+                    if r <= v[3]:
+                        break
+                    r -= v[3]
+                centres.append((v, r, rnd.choice((-1, 1))))
+        else:
+            want = round(per_m2 * area)
         pts: list[tuple[float, float, float, float, float]] = []
         if spread == "drifts":
             centres = [(rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)) for _ in range(max(1, want // 12))]
@@ -154,6 +179,12 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
             elif spread == "drifts":
                 cx, cz = rnd.choice(centres)
                 x, z = rnd.gauss(cx, DRIFT_R_M), rnd.gauss(cz, DRIFT_R_M)
+            elif spread == "verge":
+                ((ax, az), (bx, bz), hw, L), along, side = rnd.choice(centres)
+                t = min(1.0, max(0.0, (along + rnd.gauss(0, VERGE_GROUP_M)) / L))
+                off = side * (hw + rnd.uniform(0.0, VERGE_M - ROAD_MARGIN_M))
+                ux, uz = (bx - ax) / L, (bz - az) / L
+                x, z = ax + (bx - ax) * t - uz * off, az + (bz - az) * t + ux * off
             else:  # "open", "shore", "water"
                 x, z = rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)
             if max(abs(x), abs(z)) > HALF - 0.05 or not free(x, z):  # inside the tile, also once rounded

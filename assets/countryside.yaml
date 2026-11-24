@@ -52,3 +52,25 @@ assets:
         { name: flowers, kind: foliage, cards: 50, card_size_m: 0.09, rng_seed: 52, lobe_units: m,
           lobes: [[0, 0, 0.1, 0.1, 0.1, 0.07, 1.0]],
           prompt: "single short daisy stem with one white daisy flower with a yellow centre, seen from the side" } ] }
+  - { id: flowers_poppy_01, category: prop_small, size_m: 0.45, prompt: "small clump of red field poppies",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark soil with a few jagged grey-green leaves lying on it, plain background" },
+        { name: flowers, kind: foliage, cards: 45, card_size_m: 0.13, rng_seed: 53, lobe_units: m,
+          lobes: [[0, 0, 0.2, 0.12, 0.12, 0.14, 1.0]],
+          prompt: "single thin hairy poppy stem with one bright scarlet red poppy flower with a black centre, seen from the side" } ] }
+  - { id: flowers_clover_01, category: prop_small, size_m: 0.2, prompt: "low patch of flowering red clover",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark soil with a few three-part clover leaves lying on it, plain background" },
+        { name: flowers, kind: foliage, cards: 50, card_size_m: 0.08, rng_seed: 54, lobe_units: m,
+          lobes: [[0, 0, 0.06, 0.1, 0.1, 0.05, 1.0]],
+          prompt: "single short clover stem with one round pinkish-purple clover flower head and a three-part green leaf, seen from the side" } ] }
+  # along roads and paths (the "verge" spread in cover.py)
+  - { id: flowers_parsley_01, category: prop_small, size_m: 0.8, prompt: "clump of cow parsley in flower",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark soil with a few feathery fern-like green leaves lying on it, plain background" },
+        { name: flowers, kind: foliage, cards: 45, card_size_m: 0.22, rng_seed: 55, lobe_units: m,
+          lobes: [[0, 0, 0.35, 0.15, 0.15, 0.3, 1.0]],
+          prompt: "single tall cow parsley stem topped with a flat lacy umbrella of tiny white flowers, feathery leaves lower down, seen from the side" } ] }
