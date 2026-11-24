@@ -56,7 +56,7 @@ def section_file(name: str, sections_dir: Path = SECTIONS_DIR) -> Path:
 
 def asset_refs(path: Path) -> list[str]:
     """Asset ids a section places."""
-    return sorted({p.id for p in sections.load(path).props})
+    return sorted(sections.load(path).asset_ids())
 
 
 def problems(world: World, imported: set[str], known: set[str], sections_dir: Path = SECTIONS_DIR) -> list[str]:
@@ -85,7 +85,7 @@ def problems(world: World, imported: set[str], known: set[str], sections_dir: Pa
             continue
         if sec.name != s.name:
             out.append(f"{s.name}: {f.name} says name: {sec.name}")
-        for a in sorted({p.id for p in sec.props}):
+        for a in sorted(sec.asset_ids()):
             if a not in known:
                 out.append(f"{s.name}: uses {a}, which is not in assets/*.yaml (renamed or removed?)")
             elif a not in imported:

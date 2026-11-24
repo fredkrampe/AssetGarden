@@ -14,8 +14,8 @@ let neighbours = [];
 let ground = null;      // {n, heights, water}: the tile's ground as `ag world` builds it (refreshed on save)
 let groundImage = null; // the ground shaded from the north-west, water blue, one pixel per metre
 let view = { cx: 0, cz: 0, k: 14 };   // centre (m) and scale (px per m)
-let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"walk", i}
-let selPoint = null;       // {owner: "surface"|"walk", i, p} handle picked within a selected line
+let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"boundary"|"walk", i}
+let selPoint = null;       // {owner: "surface"|"boundary"|"walk", i, p} handle picked within a selected line
 let armed = null;          // asset id waiting to be placed by a click
 let drag = null;           // current mouse gesture
 let hover = null;
@@ -25,6 +25,9 @@ let snap = false;
 let mouse = { x: 0, z: 0 };
 
 const SURFACE_COLOR = { dirt: "#8b6b45", cobbles: "#8e8b82", grass: "#5f7f3c" };
+// hedges, walls and fences (sections.py BOUNDARY_KINDS): colour and thickness in metres; a gate leaves GATE_M
+const BOUNDARY_STYLE = { hedge: ["#2f5524", 1.0], wall: ["#9a968c", 0.6], fence: ["#7a5a36", 0.2] };
+const GATE_M = 3.0;
 const GROUP_COLOR = {
   street: "#6aa6d8", market: "#e0a24a", countryside: "#b8c95a", garden: "#6fd08a", mystic: "#b48ae0",
   landmarks: "#e07a6a",
@@ -171,7 +174,15 @@ function valid(s) {
   return list && s.i < list.length;
 }
 function listOf(t) {
-  return { prop: sec.props, building: sec.buildings, connector: sec.connectors, surface: sec.surfaces }[t];
+  return { prop: sec.props, building: sec.buildings, connector: sec.connectors, surface: sec.surfaces,
+           boundary: sec.boundaries }[t];
+}
+function isLine(t) {
+  return t === "surface" || t === "boundary" || t === "walk";
+}
+// the points of a line (a road or path, a boundary, the walk path) by its type and index
+function linePoints(t, i) {
+  return t === "walk" ? sec.walk : listOf(t)[i].points;
 }
 function itemOf(s) {
   return s.t === "walk" ? sec.walk : listOf(s.t)[s.i];
@@ -351,6 +362,45 @@ function drawSurfaces(s, alpha) {
   ctx.globalAlpha = 1;
 }
 
+// the point d metres along a line and the direction there
+function along(pts, d) {
+  for (let k = 0; k < pts.length - 1; k++) {
+    const [ax, az] = pts[k], [bx, bz] = pts[k + 1];
+    const l = Math.hypot(bx - ax, bz - az);
+    if (d <= l || k === pts.length - 2) {
+      const t = l ? Math.min(1, Math.max(0, d / l)) : 0;
+      return [[ax + (bx - ax) * t, az + (bz - az) * t], [(bx - ax) / (l || 1), (bz - az) / (l || 1)]];
+    }
+    d -= l;
+  }
+  return [pts[0], [1, 0]];
+}
+
+function lineLength(pts) {
+  let l = 0;
+  for (let k = 0; k < pts.length - 1; k++) l += Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
+  return l;
+}
+
+function drawBoundaries(s, alpha, selected) {
+  (s.boundaries || []).forEach((b, i) => {
+    const [color, w] = BOUNDARY_STYLE[b.kind] || ["#888", 0.5];
+    ctx.globalAlpha = alpha;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "butt";
+    const px = Math.max(w * view.k, 2 * devicePixelRatio);
+    line(b.points, px, color, b.kind === "fence" ? [6 * devicePixelRatio, 3 * devicePixelRatio] : undefined);
+    if (selected && selected(i)) line(b.points, 1.5 * devicePixelRatio, "#fff", [4, 4]);
+    for (const g of b.gates || []) {  // a gate: the gap in the line, with the gate across it
+      const [[x, z], [ux, uz]] = along(b.points, g);
+      const h = GATE_M / 2;
+      line([[x - ux * h, z - uz * h], [x + ux * h, z + uz * h]], px + 2 * devicePixelRatio, "#6f8f4a");
+      line([[x - ux * h, z - uz * h], [x + ux * h, z + uz * h]], 3 * devicePixelRatio, "#d8b77a");
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
 function offsetLine(pts, d) {
   // parallel line d metres to the right (for the wheel ruts), mitred at the joints
   return pts.map((p, i) => {
@@ -507,9 +557,11 @@ function drawNeighbour(n) {
   const s = clone(n.section);
   const move = (p) => [p[0] + ox, p[1] + oz];
   s.surfaces.forEach((f) => (f.points = f.points.map(move)));
+  (s.boundaries || []).forEach((b) => (b.points = b.points.map(move)));
   ctx.fillStyle = "rgba(95,127,60,.35)";
   ctx.fillRect(sx, sz, box[2] * view.k, box[3] * view.k);
   drawSurfaces(s, 0.45);
+  drawBoundaries(s, 0.45);
   s.buildings.forEach((b) => drawBuilding({ ...b, at: move(b.at) }, 0.4, false));
   s.props.forEach((p) => drawProp({ ...p, x: p.x + ox, z: p.z + oz }, 0.4, false, false));
   s.connectors.forEach((c) => drawConnector({ ...c, at: move(c.at) }, 0.5, false));
@@ -548,6 +600,7 @@ function draw() {
   }
 
   drawSurfaces(sec, 1);
+  drawBoundaries(sec, 1, (i) => isSel("boundary", i));
   const warn = walkWarnings();
   sec.buildings.forEach((b, i) => drawBuilding(b, 1, isSel("building", i)));
   propOrder().forEach((i) => drawProp(sec.props[i], 1, isSel("prop", i), warn.has(i)));
@@ -574,6 +627,7 @@ function draw() {
   // point handles of selected lines
   sel.forEach((s) => {
     if (s.t === "surface") drawHandles(sec.surfaces[s.i].points, "#ffd75e");
+    if (s.t === "boundary") drawHandles(sec.boundaries[s.i].points, "#b6f08a");
     if (s.t === "walk") drawHandles(sec.walk, "#9fd8ff");
   });
 
@@ -632,14 +686,14 @@ function isSel(t, i) {
 // ------------------------------------------------------------------------------------------ hit testing
 
 function itemPoints(sp) {
-  return sp.owner === "walk" ? sec.walk : sec.surfaces[sp.i].points;
+  return linePoints(sp.owner, sp.i);
 }
 
 function hitPoint(x, z) {
   const r = 8 * devicePixelRatio / view.k;
   for (const s of sel) {
-    const pts = s.t === "walk" ? sec.walk : s.t === "surface" ? sec.surfaces[s.i].points : null;
-    if (!pts) continue;
+    if (!isLine(s.t)) continue;
+    const pts = linePoints(s.t, s.i);
     for (let p = 0; p < pts.length; p++) {
       if (Math.hypot(pts[p][0] - x, pts[p][1] - z) <= r) return { owner: s.t, i: s.i, p };
     }
@@ -668,6 +722,10 @@ function hitItem(x, z) {
     if (insideRotRect(x, z, b.at[0], b.at[1], b.size[0], b.size[2], b.turn)) return { t: "building", i };
   }
   if (sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] <= Math.max(r, 0.4)) return { t: "walk" };
+  for (let i = sec.boundaries.length - 1; i >= 0; i--) {
+    const b = sec.boundaries[i];
+    if (distToLine(x, z, b.points)[0] <= Math.max(r, (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2)) return { t: "boundary", i };
+  }
   for (let i = sec.surfaces.length - 1; i >= 0; i--) {
     const f = sec.surfaces[i];
     if (distToLine(x, z, f.points)[0] <= f.width / 2) return { t: "surface", i };
@@ -702,9 +760,9 @@ function moveItem(s, orig, dx, dz) {
     if (Math.abs(Math.abs(x) - HALF) < Math.abs(Math.abs(z) - HALF)) x = Math.sign(x || 1) * HALF;
     else z = Math.sign(z || 1) * HALF;
     sec.connectors[s.i].at = [Math.max(-HALF, Math.min(HALF, x)), Math.max(-HALF, Math.min(HALF, z))];
-  } else if (s.t === "surface" || s.t === "walk") {
+  } else if (isLine(s.t)) {
     const pts = orig.points || orig;
-    const target = s.t === "walk" ? sec.walk : sec.surfaces[s.i].points;
+    const target = linePoints(s.t, s.i);
     pts.forEach((p, k) => (target[k] = [snapV(p[0] + dx), snapV(p[1] + dz)]));
   }
 }
@@ -764,7 +822,7 @@ function deleteSelection() {
   }
   if (!sel.length) return;
   checkpoint();
-  for (const t of ["prop", "building", "connector", "surface"]) {
+  for (const t of ["prop", "building", "connector", "surface", "boundary"]) {
     const idx = sel.filter((s) => s.t === t).map((s) => s.i).sort((a, b) => b - a);
     idx.forEach((i) => listOf(t).splice(i, 1));
   }
@@ -782,7 +840,7 @@ function uniqueName(base, list, sep) {
 }
 
 function duplicateSelection() {
-  const items = sel.filter((s) => ["prop", "building", "connector", "surface"].includes(s.t));
+  const items = sel.filter((s) => ["prop", "building", "connector", "surface", "boundary"].includes(s.t));
   if (!items.length) return;
   checkpoint();
   const fresh = [];
@@ -791,7 +849,7 @@ function duplicateSelection() {
     const list = listOf(s.t);
     if (s.t === "prop") { o.x = snapV(o.x + 1); o.z = snapV(o.z + 1); o.turn = variedTurn(o.turn); }
     if (s.t === "building") { o.at = [o.at[0] + 2, o.at[1] + 2]; o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
-    if (s.t === "surface") { o.points = o.points.map(([x, z]) => [x + 2, z + 2]); o.name = uniqueName(o.name.replace(/_\d+$/, ""), list, "_"); }
+    if (s.t === "surface" || s.t === "boundary") { o.points = o.points.map(([x, z]) => [x + 2, z + 2]); o.name = uniqueName(o.name.replace(/_\d+$/, ""), list, "_"); }
     if (s.t === "connector") { o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
     list.push(o);
     fresh.push({ t: s.t, i: list.length - 1 });
@@ -842,6 +900,7 @@ function blocked(x, z, r, rb) {
   }
   if (opt.avoidRoads) {
     for (const f of sec.surfaces) if (f.kind !== "grass" && distToLine(x, z, f.points)[0] < f.width / 2 + r) return true;
+    for (const b of sec.boundaries) if (distToLine(x, z, b.points)[0] < (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2 + r) return true;
   }
   if (opt.avoidWalk && sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] < r + 0.5) return true;
   return false;
@@ -942,6 +1001,10 @@ function add(kind) {
     sec.surfaces.push({ name: uniqueName(kind, sec.surfaces, "_"), kind: "dirt", width: road ? 6 : 2, ruts: road,
       points: [[cx - 6, cz], [cx + 6, cz]] });
     sel = [{ t: "surface", i: sec.surfaces.length - 1 }];
+  } else if (kind === "boundary") {
+    sec.boundaries.push({ name: uniqueName("hedge", sec.boundaries, "_"), kind: "hedge",
+      points: [[cx - 8, cz], [cx + 8, cz]], gates: [] });
+    sel = [{ t: "boundary", i: sec.boundaries.length - 1 }];
   } else if (kind === "connector") {
     sec.connectors.push({ name: uniqueName("Edge", sec.connectors, ""), at: [0, -HALF], width: 6, kind: "road" });
     sel = [{ t: "connector", i: sec.connectors.length - 1 }];
@@ -1088,10 +1151,10 @@ canvas.addEventListener("dblclick", (e) => {
   }
   // insert a point into a selected line, on the segment nearest the click
   for (const s of sel) {
-    if (s.t !== "surface" && s.t !== "walk") continue;
-    const pts = s.t === "walk" ? sec.walk : sec.surfaces[s.i].points;
+    if (!isLine(s.t)) continue;
+    const pts = linePoints(s.t, s.i);
     const [d, seg] = distToLine(x, z, pts);
-    const reach = s.t === "walk" ? 1 : sec.surfaces[s.i].width / 2 + 0.5;
+    const reach = s.t === "walk" ? 1 : s.t === "boundary" ? 1.2 : sec.surfaces[s.i].width / 2 + 0.5;
     if (seg >= 0 && d <= reach) {
       checkpoint();
       pts.splice(seg + 1, 0, [snapV(x), snapV(z)]);
@@ -1339,6 +1402,23 @@ function inspector() {
     if (later) buttons.append(button("Bring to top", () => {
       checkpoint(); sec.surfaces.push(sec.surfaces.splice(s.i, 1)[0]); sel = [{ t: "surface", i: sec.surfaces.length - 1 }]; changed();
     }));
+  } else if (s.t === "boundary") {
+    title.textContent = "Hedge / wall / fence";
+    const len = lineLength(o.points);
+    box.append(
+      field("name", textInput(o.name, (v) => (o.name = v))),
+      field("kind", selectInput(o.kind, ["hedge", "wall", "fence"], (v) => (o.kind = v))),
+      field("gates m", textInput((o.gates || []).join(", "), (v) => {
+        o.gates = v.split(/[ ,]+/).filter(Boolean).map(Number).filter((g) => isFinite(g)).map((g) => fix(g));
+      })),
+    );
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = `${o.points.length} points, ${len.toFixed(1)} m. Gates: metres along the line from its first point to ` +
+      `each gate's middle (a gate is ${GATE_M} m wide). Drag the points; double-click the line to add one, a point to remove it.`;
+    box.append(p);
+    buttons.append(button("Gate in the middle", () => { checkpoint(); o.gates = [...(o.gates || []), fix(len / 2)].sort((a, b) => a - b); changed(); }),
+      button("Reverse", () => { checkpoint(); o.points.reverse(); o.gates = (o.gates || []).map((g) => fix(len - g)).sort((a, b) => a - b); changed(); }));
   } else if (s.t === "connector") {
     title.textContent = "Connector";
     box.append(

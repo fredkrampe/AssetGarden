@@ -2,7 +2,8 @@
 
 The YAML is the source. `ag edit <name>` edits it in a top-view editor in the browser; it can also be edited by
 hand. `ag world` (and every save in the editor) builds godot/world/sections/<name>.tscn from it: ground patches
-along each road and path (plus a patch at each bend), placeholder buildings, the props, the ground cover its
+along each road and path (plus a patch at each bend), placeholder buildings, the props, the hedges, walls and
+fences laid along each boundary line, the ground cover its
 theme scatters (cover.py), the connectors and the walk path. Do not edit the .tscn; it is rebuilt.
 
 Frame: the tile is centred on the origin, x runs east and z south, both from -24 to +24 m. `turn` is degrees
@@ -26,6 +27,15 @@ WOODS_FLOOR = 3  # surface_patch.gd Kind.WOODS: the ground of a woods section (n
 EDGES = ("north", "east", "south", "west")  # the order of surface_patch.gd grass_edges
 STYLES = {"plaster": 0, "timber": 1, "stone": 2}
 HEX_RE = r"^#[0-9a-fA-F]{6}$"
+# boundary kind -> (segment asset, its length along the line, thickness across it, how far it sinks into the
+# ground). Segments are laid end to end along the line, each stretched a little so a whole number fill a leg.
+BOUNDARY_KINDS = {
+    "hedge": ("hedge_01", 2.0, 1.0, 0.2),  # sunk to bury most of its grass bank
+    "wall": ("wall_stone_01", 2.0, 0.6, 0.05),
+    "fence": ("fence_rail_01", 2.5, 0.2, 0.05),
+}
+GATE_ASSET, GATE_M = "gate_field_01", 3.0
+SEGMENT_OVERLAP = 1.02  # neighbouring segments overlap 2% so no chink of light shows between them
 
 Point = tuple[float, float]
 
@@ -37,6 +47,18 @@ class Surface(BaseModel):
     width: float = Field(gt=0)
     ruts: bool = True  # dirt only: two wheel ruts along it (off for footpaths)
     points: list[Point] = Field(min_length=2)
+
+
+class Boundary(BaseModel):
+    """A hedge, dry-stone wall or post-and-rail fence along `points`, with a field gate at each distance in
+    `gates` (metres along the line from its first point, to the gate's middle)."""
+    name: str = Field(pattern=NAME_RE)
+    kind: Literal["hedge", "wall", "fence"] = "hedge"
+    points: list[Point] = Field(min_length=2)
+    gates: list[float] = []
+
+    def length(self) -> float:
+        return sum(math.dist(a, b) for a, b in zip(self.points, self.points[1:]))
 
 
 class Building(BaseModel):
@@ -86,6 +108,7 @@ class Section(BaseModel):
     name: str = Field(pattern=NAME_RE)
     theme: str = ""
     surfaces: list[Surface] = []
+    boundaries: list[Boundary] = []
     buildings: list[Building] = []
     props: list[Prop] = []
     connectors: list[Connector] = []
@@ -111,6 +134,7 @@ class Section(BaseModel):
     def _check(self) -> "Section":
         for label, names in (("building", [b.name for b in self.buildings]),
                              ("surface", [s.name for s in self.surfaces]),
+                             ("boundary", [b.name for b in self.boundaries]),
                              ("connector", [c.name for c in self.connectors])):
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:
@@ -125,7 +149,16 @@ class Section(BaseModel):
                 out.append(f"connector {c.name} at {list(c.at)} is not on the tile edge (x or z = +-{HALF:g})")
         if len(self.walk) < 2:
             out.append("no walk path (needs at least two points)")
+        for b in self.boundaries:
+            for g in b.gates:
+                if not GATE_M / 2 <= g <= b.length() - GATE_M / 2:
+                    out.append(f"boundary {b.name}: gate at {g:g} m does not fit on its {b.length():.1f} m line")
         return out
+
+    def asset_ids(self) -> set[str]:
+        """Every asset the section places: its props and its boundaries' segments and gates."""
+        ids = {p.id for p in self.props} | {BOUNDARY_KINDS[b.kind][0] for b in self.boundaries}
+        return ids | ({GATE_ASSET} if any(b.gates for b in self.boundaries) else set())
 
 
 # ---------------------------------------------------------------------------------------------------- files
@@ -162,6 +195,12 @@ def dump(section: Section) -> str:
         if not f.ruts:
             lines.append("  ruts: false")
         lines.append(f"  points: {_pts(f.points)}")
+    if s.boundaries:  # hedges, walls and fences (left out of files that have none)
+        lines += ["", "boundaries:"]
+        for b in s.boundaries:
+            lines += [f"- name: {b.name}", f"  kind: {b.kind}", f"  points: {_pts(b.points)}"]
+            if b.gates:
+                lines.append(f"  gates: [{', '.join(_n(g) for g in b.gates)}]")
     lines += ["", "buildings:" if s.buildings else "buildings: []"]
     for b in s.buildings:
         lines += [f"- name: {b.name}", f"  at: {_pt(b.at)}", f"  turn: {_n(b.turn)}",
@@ -206,6 +245,47 @@ def _xform(x: float, z: float, turn: float, scale: float = 1.0, y: float = 0.0) 
     r = math.radians(turn)
     c, s = math.cos(r) * scale, math.sin(r) * scale
     return f"Transform3D({_g(c)}, 0, {_g(s)}, 0, {_g(scale)}, 0, {_g(-s)}, 0, {_g(c)}, {_g(x)}, {_g(y)}, {_g(z)})"
+
+
+def _xform_stretched(x: float, z: float, turn: float, stretch: float, y: float = 0.0) -> str:
+    # as _xform, but stretched `stretch` times along the asset's own x (along a boundary line)
+    r = math.radians(turn)
+    c, s = math.cos(r), math.sin(r)
+    return (f"Transform3D({_g(c * stretch)}, 0, {_g(s)}, 0, 1, 0, {_g(-s * stretch)}, 0, {_g(c)}, "
+            f"{_g(x)}, {_g(y)}, {_g(z)})")
+
+
+def boundary_pieces(b: Boundary) -> list[tuple[str, float, float, float, float]]:
+    """The assets that make up a boundary: (asset id, x, z, turn, stretch along its x). Each straight leg is
+    filled with a whole number of segments, stretched to fit and overlapping a little; a gate leaves a gap
+    GATE_M wide, with the gate in it. A piece of leg shorter than a third of a segment is left empty."""
+    asset, seg, _, _ = BOUNDARY_KINDS[b.kind]
+    legs, start = [], 0.0
+    for a, c in zip(b.points, b.points[1:]):
+        length = math.dist(a, c)
+        if length > 1e-6:
+            legs.append((a, ((c[0] - a[0]) / length, (c[1] - a[1]) / length), start, length))
+            start += length
+    gaps = sorted((g - GATE_M / 2, g + GATE_M / 2) for g in b.gates)
+    out = []
+    for (ax, az), (ux, uz), s0, length in legs:
+        # an asset's own x runs along the line: a turn of t sends it to (cos t, -sin t)
+        turn = math.degrees(math.atan2(-uz, ux))
+        free = [(s0, s0 + length)]
+        for g0, g1 in gaps:
+            free = [iv for i0, i1 in free for iv in ((i0, min(i1, g0)), (max(i0, g1), i1)) if iv[1] - iv[0] > 1e-6]
+        for i0, i1 in free:
+            span = i1 - i0
+            if span < seg / 3:
+                continue
+            n = max(1, round(span / seg))
+            for k in range(n):
+                d = i0 + span / n * (k + 0.5) - s0
+                out.append((asset, ax + ux * d, az + uz * d, turn, span / n / seg * SEGMENT_OVERLAP))
+        for g in b.gates:
+            if s0 <= g < s0 + length:
+                out.append((GATE_ASSET, ax + ux * (g - s0), az + uz * (g - s0), turn, 1.0))
+    return out
 
 
 def _color(hex_: str) -> str:
@@ -272,7 +352,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
     near = [lk for lk in lakes if lk.rect[0] < ox + HALF and lk.rect[2] > ox - HALF
             and lk.rect[1] < oz + HALF and lk.rect[3] > oz - HALF]
     scatter = cover.scatter(s, sizes, ground=y, water=lambda x, z: terrain.water_level(near, ox + x, oz + z))
-    ids = sorted({p.id for p in s.props} | set(scatter))
+    ids = sorted(s.asset_ids() | set(scatter))
     out = ["[gd_scene format=3]", "",
            f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",
            '[ext_resource type="Script" path="res://world/section.gd" id="section"]',
@@ -339,6 +419,21 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
         name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
         out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
                 f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y + y(p.x, p.z))}"]
+
+    if s.boundaries:
+        out += ["", '[node name="Boundaries" type="Node3D" parent="."]']
+        for b in s.boundaries:
+            sink = BOUNDARY_KINDS[b.kind][3]
+            seg_n = gate_n = 0
+            for asset, x, z, turn, stretch in boundary_pieces(b):
+                if asset == GATE_ASSET:
+                    gate_n += 1
+                    name, gy = f"{_camel(b.name)}Gate{gate_n}", y(x, z)
+                else:
+                    seg_n += 1
+                    name, gy = f"{_camel(b.name)}{seg_n}", y(x, z) - sink
+                out += ["", f'[node name="{name}" parent="Boundaries" instance=ExtResource("a_{asset}")]',
+                        f"transform = {_xform_stretched(x, z, turn, stretch, gy)}"]
 
     if scatter:
         out += ["", '[node name="GroundCover" type="Node3D" parent="."]', 'script = ExtResource("cover")',

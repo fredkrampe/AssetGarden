@@ -74,3 +74,18 @@ assets:
         { name: flowers, kind: foliage, cards: 45, card_size_m: 0.22, rng_seed: 55, lobe_units: m,
           lobes: [[0, 0, 0.35, 0.15, 0.15, 0.3, 1.0]],
           prompt: "single tall cow parsley stem topped with a flat lacy umbrella of tiny white flowers, feathery leaves lower down, seen from the side" } ] }
+  # field boundaries: segments laid end to end along a section's `boundaries` lines (sections.py BOUNDARY_KINDS).
+  # Each runs along x (its length is size_m) and faces +z across the line.
+  - { id: hedge_01, category: prop_medium, size_m: 2.0, prompt: "short straight stretch of thick hawthorn hedge",
+      parts: [
+        { name: bank, kind: mesh, category: prop_medium, size_m: 2.0, tri_budget: 1500,
+          prompt: "long low straight bank of earth covered in short grass, a narrow ridge about two metres long, plain background" },
+        { name: leaves, kind: foliage, cards: 280, card_size_m: 0.3, rng_seed: 61, lobe_units: m,
+          lobes: [[-0.55, 0, 0.75, 0.3, 0.35, 0.6, 1.0], [0, 0, 0.78, 0.3, 0.35, 0.62, 1.0], [0.55, 0, 0.75, 0.3, 0.35, 0.6, 1.0]],
+          prompt: "dense cluster of small glossy dark green hawthorn leaves on thin twigs, a few white blossoms" } ] }
+  - { id: wall_stone_01, category: prop_medium, size_m: 2.0,
+      prompt: "short straight section of dry stone field wall, rough grey stones stacked without mortar, a row of upright capstones along the top, about one metre high, seen from the front" }
+  - { id: fence_rail_01, category: prop_medium, size_m: 2.5,
+      prompt: "straight section of rustic wooden post and rail fence, two thick square posts with three split wooden rails between them, weathered grey timber, seen from the front" }
+  - { id: gate_field_01, category: prop_medium, size_m: 3.0,
+      prompt: "closed wooden five-bar farm gate hung between two square wooden gateposts, weathered timber with a diagonal brace, seen from the front" }

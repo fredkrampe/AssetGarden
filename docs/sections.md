@@ -21,6 +21,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
+| `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -35,6 +36,11 @@ surfaces:                 # drawn in order, later ones on top
   kind: dirt              # dirt, cobbles or grass
   width: 6
   points: [[0, -24], [0, -14], [3.5, -7], [9, 0]]   # centre line; a patch per stretch plus one at each bend
+boundaries:               # hedges, dry-stone walls and fences (left out when there are none)
+- name: yard_wall
+  kind: wall              # hedge, wall or fence
+  points: [[4.5, -24], [4.5, -15.5], [7.3, -9.4]]
+  gates: [5]              # metres along the line to the middle of each field gate (3 m wide)
 buildings:
 - name: Farmhouse
   at: [13, -15]
@@ -68,7 +74,10 @@ Opens the section from above in the browser (served from this machine only; Ctrl
 - **Select** by clicking, Shift+click to add, or drag a box on empty ground. **Move** by dragging or with the
   arrow keys (0.1 m, Shift 1 m). **Turn** with R / Shift+R (15 degrees) or Alt+wheel (5 degrees).
   Ctrl+D duplicates, Del deletes, Ctrl+Z / Ctrl+Y undo and redo, G snaps to 0.5 m.
-- **Roads, paths and the walk path**: select one, then drag its points. Double-click the line to add a point,
+- **Hedges, walls and fences**: "Hedge / wall" adds one; pick its kind and type its gates (metres along the
+  line) in the inspector, or "Gate in the middle". Drawn as a dark green band (hedge), grey (wall) or dashed
+  brown (fence), each as thick as the real thing, with gates as pale bars across a gap.
+- **Roads, paths, boundaries and the walk path**: select one, then drag its points. Double-click the line to add a point,
   double-click a point to remove it. Line ends and connectors snap onto the tile edge. "Walk along it" copies
   a road's points to the walk path.
 - **Base and canopy**: each prop is drawn filled where it meets the ground (measured from the .glb: the lowest
@@ -204,6 +213,32 @@ Set up in `world.gd` (`_build_environment`), the same for every section:
 The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
 `ag bench` measures sections on their own (`--scene`), without the hills beyond.
 
+## Hedges, walls and fences
+
+A section's `boundaries` are lines, like roads, along which `ag world` lays a field boundary
+(`sections.py`, `BOUNDARY_KINDS`):
+
+| kind | segment asset | segment | thick |
+|---|---|---|---|
+| `hedge` | `hedge_01` (earth bank and leaf cards) | 2 m | 1 m |
+| `wall` | `wall_stone_01` | 2 m | 0.6 m |
+| `fence` | `fence_rail_01` (post and rail) | 2.5 m | 0.2 m |
+
+- **Laying**: each straight leg gets a whole number of segments, stretched along the line to fit and
+  overlapping 2% so no light shows between them. Each stands on the ground at its middle, sunk a little so its
+  ends don't float on a slope (a hedge 0.2 m, which buries most of its grass bank); a leg that turns sharply
+  leaves a small notch at the corner.
+- **Cost**: Mill Road's wall and hedge (17 segments and two gates) add about 150,000 triangles and 7 draw
+  calls on `ag bench`, with no change in GPU time. A wall segment is 15,000 triangles; Godot's simplified
+  versions take over with distance.
+- **Gates**: `gates` lists the distances along the line (from its first point) to the middle of each
+  `gate_field_01`; the boundary leaves a 3 m gap there. `ag world` warns about a gate that does not fit on
+  the line. Gates are closed and solid: the walker goes round by the roads and paths.
+- **Ground cover** keeps off a boundary like a road (half its thickness plus 0.3 m) and the verge plants (cow
+  parsley, foxgloves) grow along its foot.
+- The segments are listed in `BOUNDARY_KINDS`, not in the section, so `ag rename` does not follow them: rename
+  `hedge_01` and the table needs changing too.
+
 ## Woods floor and ground cover
 
 A section whose `theme` includes `woods` gets both of these when it is built, and one whose theme includes
@@ -312,6 +347,6 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 | name | grid | what it is | connectors |
 |---|---|---|---|
 | `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m), south (road, 6 m) |
-| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard, a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside) |
+| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard behind a dry-stone wall and a hedge (each with a field gate), a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside) |
 | `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m) |
-| `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank | north (path, 2 m, to mill_road), south (path, 2 m) |
+| `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank, a post-and-rail paddock fence with a gate east of the path | north (path, 2 m, to mill_road), south (path, 2 m) |

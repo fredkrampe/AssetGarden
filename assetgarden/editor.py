@@ -111,7 +111,7 @@ class Editor:
         loaded[self.name] = sec
         self.path.with_suffix(".tscn").write_text(worldmap.scene_text(self.world, self.name, loaded), "utf-8")
         catalogue = {a["id"] for a in asset_catalogue(self.known)}
-        problems = sec.problems() + [f"{i} is not imported" for i in sorted({p.id for p in sec.props} - catalogue)]
+        problems = sec.problems() + [f"{i} is not imported" for i in sorted(sec.asset_ids() - catalogue)]
         return {"ok": True, "problems": problems, "ground": self.ground(sec)}
 
     def walk(self) -> None:

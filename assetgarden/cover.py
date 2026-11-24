@@ -3,9 +3,9 @@ them by hand. They are not in the section's YAML: `sections.build_tscn` scatters
 the scene, seeded by the section's name, so the same section always gets the same cover. In Godot they are
 drawn as MultiMeshes (godot/world/ground_cover.gd), a few thousand instances in a handful of draw calls.
 
-Cover keeps off roads and paths, buildings, and out from under the props, gathers into clearings (grass needs light),
+Cover keeps off roads and paths, hedges, walls and fences, buildings, and out from under the props, gathers into clearings (grass needs light),
 wildflowers grow in drifts rather than evenly, and taller plants (cow parsley, foxgloves) line the verges of
-the roads and paths. Wherever a lake reaches into a section, whatever its theme,
+the roads and paths and grow at the foot of hedges, walls and fences. Wherever a lake reaches into a section, whatever its theme,
 reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX); the other
 cover stays out of the water.
 """
@@ -16,13 +16,15 @@ import random
 import zlib
 from functools import lru_cache
 
+from .sections import BOUNDARY_KINDS
+
 HALF = 24.0
 
 # theme -> (asset id, instances per square metre, how it spreads). Spreads:
 #   "open":   thicker away from trees (grass in the clearings and along the track, thin under the canopy)
 #   "drifts": in a few patches a few metres across
-#   "verge":  in loose groups along the roads and paths, within VERGE_M of their edge; the density is per
-#             square metre of that strip, not of the whole tile
+#   "verge":  in loose groups along the roads and paths and the boundaries (hedges, walls, fences), within
+#             VERGE_M of their edge; the density is per square metre of that strip, not of the whole tile
 MIXES: dict[str, list[tuple[str, float, str]]] = {
     "woods": [
         ("grass_tuft_01", 1.0, "open"),
@@ -110,6 +112,8 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
     sizes = asset_sizes() if sizes is None else sizes
     rnd = random.Random(zlib.crc32(section.name.encode()))
     roads = [(s.width / 2 + ROAD_MARGIN_M, list(zip(s.points, s.points[1:]))) for s in section.surfaces]
+    roads += [(BOUNDARY_KINDS[b.kind][2] / 2 + ROAD_MARGIN_M, list(zip(b.points, b.points[1:])))
+              for b in section.boundaries]
     verges = [(a, b, hw, math.dist(a, b)) for hw, segs in roads for a, b in segs if a != b]
     verge_len = sum(v[3] for v in verges)
     clear = [(p.x, p.z, sizes.get(p.id, 1.0) * p.scale / 2) for p in section.props]
