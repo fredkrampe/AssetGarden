@@ -37,7 +37,7 @@ MIXES: dict[str, list[tuple[str, float, str]]] = {
         ("flowers_daisy_01", 0.08, "drifts"),
         ("flowers_clover_01", 0.10, "drifts"),
         ("flowers_poppy_01", 0.05, "drifts"),
-        ("flowers_parsley_01", 0.25, "verge"),
+        ("flowers_parsley_01", 0.12, "verge"),
     ],
 }
 # by water depth (metres below the surface; negative = above it), in any section a lake reaches into:

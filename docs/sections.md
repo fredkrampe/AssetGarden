@@ -17,6 +17,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `assetgarden/editor.py`, `assetgarden/editor_static/` | the top-view editor (`ag edit`) |
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
+| `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
@@ -178,6 +179,27 @@ terrain:
   from the ground under the prop, so re-check it if you reshape the hollow or change the level.
 - **Not measured by `ag bench`**, which loads a section alone, without the lakes. The water is one surface per
   lake and reads the screen once a frame.
+
+## Sky and light
+
+Set up in `world.gd` (`_build_environment`), the same for every section:
+
+- **Late-morning sun**, warm (`light_color` 1.0, 0.93, 0.82), 38 degrees up in the south-east, so shadows are
+  long enough to model the ground. N toggles night.
+- **The sky** (`sky.gdshader`) is deep blue overhead and pale and hazy at the horizon, with the sun's disc and a
+  glow round it, and fair-weather clouds lit on the side towards the sun. `cloud_cover` (0 clear to 1
+  overcast) and `cloud_scale` set the clouds. They stand still: a sky that moves with `TIME` makes Godot
+  re-render the ambient light every frame.
+- **Shade** is lit by the sky, mixed a quarter with a neutral grey (`ambient_light_sky_contribution`) so it
+  is not too blue.
+- **Haze**: exponential fog the colour of the horizon fades the edge of the built world, brighter and warmer
+  looking towards the sun, and a little thicker below 0 m (`FOG_HEIGHT_M`), so it lies in the low ground round
+  the pond.
+- **AgX tonemapping** at exposure 1.4, with contrast and saturation raised 8%. AgX needs more exposure than
+  Filmic; at 1.1 the shade was near black.
+- **Cost**: about 0.05 to 0.1 ms of GPU time on `ag bench` (RTX 4090).
+- Shapes in the sky and on the grass come from gradient noise: value noise, stretched for contrast, shows its
+  grid as blocks and streaks.
 
 The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
 `ag bench` measures sections on their own (`--scene`), without the hills beyond.

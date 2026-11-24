@@ -12,8 +12,10 @@ extends Node3D
 const WALKER := preload("res://world/walker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const WATER := preload("res://world/water.gdshader")
+const SKY := preload("res://world/sky.gdshader")
 const TILE_M := 48.0
 const FAR_TUCK_M := 0.6
+const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
@@ -149,27 +151,46 @@ func _check_connections() -> void:
 			print("world: %s path %s: %s" % [section.section_name, end[0], where])
 
 
+## Late-morning light: a warm sun fairly low in the south-east, a blue sky with fair-weather clouds
+## (sky.gdshader) that lights the shade a cooler blue, haze that thickens in the low ground round the pond
+## and fades the edge of the built world, and AgX tonemapping with a little contrast.
 func _build_environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = SKY
+	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.4
+	env.ambient_light_energy = 1.4  # the shade lit by the sky, not left near-black...
+	env.ambient_light_sky_contribution = 0.75  # ...and partly by a neutral light, so it is not too blue
+	env.ambient_light_color = Color(0.62, 0.62, 0.58)
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.08
 	env.sdfgi_enabled = true
 	env.ssao_enabled = true
 	env.glow_enabled = true
-	env.fog_enabled = true  # light haze so the edge of the built world fades instead of stopping
-	env.fog_light_color = Color(0.75, 0.80, 0.88)
-	env.fog_density = 0.003
-	env.fog_aerial_perspective = 0.5
+	env.fog_enabled = true  # haze, so the edge of the built world fades instead of stopping
+	env.fog_light_color = Color(0.70, 0.76, 0.84)  # the sky's horizon
+	env.fog_density = 0.0022
+	env.fog_aerial_perspective = 0.6
+	env.fog_sky_affect = 0.25
+	env.fog_sun_scatter = 0.12  # brighter, warmer haze looking towards the sun
+	env.fog_height = FOG_HEIGHT_M  # thicker below this: mist lies in the hollows
+	env.fog_height_density = 0.06
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.rotation_degrees = Vector3(-38, -35, 0)
+	sun.light_color = Color(1.0, 0.93, 0.82)
+	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 50.0  # the fog hides what is further; nearer shadows get the resolution
 	add_child(sun)
@@ -410,6 +431,6 @@ func _save(dir: String, name: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		_night = not _night
-		_sun.light_energy = 0.03 if _night else 1.0
+		_sun.light_energy = 0.03 if _night else 1.15
 		_env.background_energy_multiplier = 0.04 if _night else 1.0
-		_env.ambient_light_energy = 0.3 if _night else 1.0
+		_env.ambient_light_energy = 0.3 if _night else 1.4
