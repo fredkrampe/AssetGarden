@@ -37,3 +37,18 @@ assets:
           prompt: "a low circular fire pit ring made of rough grey stones stacked in a single ring, bare ash and dirt in the middle, nothing inside the ring" },
         { name: logs, kind: mesh, category: prop_medium, size_m: 0.7, tri_budget: 5000, offset: [0, 0, 0.05],
           prompt: "a small stack of charred black firewood logs crossed over each other, a log pile on its own" } ] }
+  # ground cover for fields and verges: scattered by assetgarden/cover.py (countryside mix), drawn as MultiMeshes
+  - { id: flowers_meadow_01, category: prop_small, size_m: 0.35, prompt: "small clump of buttercups in flower",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of dark soil with a few round green leaves lying on it, plain background" },
+        { name: flowers, kind: foliage, cards: 60, card_size_m: 0.11, rng_seed: 51, lobe_units: m,
+          lobes: [[0, 0, 0.15, 0.1, 0.1, 0.11, 1.0]],
+          prompt: "single thin buttercup stem with two small glossy bright yellow cup flowers and a few narrow green leaves, seen from the side" } ] }
+  - { id: flowers_daisy_01, category: prop_small, size_m: 0.25, prompt: "small clump of white daisies",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat rosette of round green daisy leaves on dark soil, plain background" },
+        { name: flowers, kind: foliage, cards: 50, card_size_m: 0.09, rng_seed: 52, lobe_units: m,
+          lobes: [[0, 0, 0.1, 0.1, 0.1, 0.07, 1.0]],
+          prompt: "single short daisy stem with one white daisy flower with a yellow centre, seen from the side" } ] }

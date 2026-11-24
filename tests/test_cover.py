@@ -34,7 +34,7 @@ class CoverTest(unittest.TestCase):
 
     def test_theme_and_imported(self):
         self.assertEqual(cover.scatter(woods(theme="street"), SIZES, ALL), {})
-        self.assertEqual(set(cover.scatter(woods(theme="countryside, woods"), SIZES, ALL)),
+        self.assertEqual(set(cover.scatter(woods(theme="street, woods"), SIZES, ALL)),  # first theme with a mix
                          {"grass_tuft_01", "grass_tuft_02", "flowers_wild_01"})
         self.assertEqual(set(cover.scatter(woods(), SIZES, {"flowers_wild_01"})), {"flowers_wild_01"})
 
@@ -44,7 +44,7 @@ class CoverTest(unittest.TestCase):
         self.assertIn("grass_edges = Vector4(0, 0, 0, 1)", text)  # north, east, south, west
         if cover.imported() >= {m[0] for m in cover.MIXES["woods"]}:
             self.assertIn('[node name="GroundCover"', text)
-        plain = sections.build_tscn(woods(theme="countryside"), {}, SIZES)
+        plain = sections.build_tscn(woods(theme="street"), {}, SIZES)
         self.assertNotIn("GroundCover", plain)
         self.assertNotIn("grass_edges", plain)
         self.assertIn("kind = 0", plain)
@@ -73,3 +73,17 @@ class WaterCoverTest(unittest.TestCase):
     def test_no_water_no_water_plants(self):
         out = cover.scatter(woods(), SIZES, ALL | {"reeds_01", "water_lily_01"})
         self.assertNotIn("reeds_01", out)
+
+
+class BuildingCoverTest(unittest.TestCase):
+    def test_keeps_out_of_buildings(self):
+        from assetgarden.sections import Building
+        sec = woods(theme="countryside", props=[], surfaces=[],
+                    buildings=[Building(name="Barn", at=(5, -5), turn=30, size=(10, 6, 8))])
+        pts = [p for ps in cover.scatter(sec, SIZES, ALL | {"flowers_meadow_01", "flowers_daisy_01"}).values() for p in ps]
+        self.assertGreater(len(pts), 300)
+        c, s = math.cos(math.radians(30)), math.sin(math.radians(30))
+        for x, z, *_ in pts:
+            dx, dz = x - 5, z + 5
+            inside = abs(dx * c - dz * s) < 5 and abs(dx * s + dz * c) < 4
+            self.assertFalse(inside, (x, z))

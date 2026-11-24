@@ -50,11 +50,46 @@ float fbm(vec2 p) {
 	return v;
 }
 
+// Gradient noise, about -0.7..0.7: smoother than value noise, with no creases along the cell edges.
+float gnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = dot(hash2(i) * 2.0 - 1.0, f);
+	float b = dot(hash2(i + vec2(1, 0)) * 2.0 - 1.0, f - vec2(1, 0));
+	float c = dot(hash2(i + vec2(0, 1)) * 2.0 - 1.0, f - vec2(0, 1));
+	float d = dot(hash2(i + vec2(1, 1)) * 2.0 - 1.0, f - vec2(1, 1));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+// Soft rounded patches, 0..1 spread evenly enough that thresholds on it give clear patches (plain fbm stays
+// close to 0.5): gradient noise, each octave turned, the point nudged by a coarser noise so edges wander.
+float patches(vec2 p) {
+	p += vec2(gnoise(p * 0.4 + 3.1), gnoise(p * 0.4 + 8.7)) * 1.5;
+	float v = 0.0;
+	float a = 0.5;
+	mat2 turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+	for (int i = 0; i < 4; i++) {
+		v += a * gnoise(p);
+		p = turn * p * 2.03;
+		a *= 0.5;
+	}
+	return clamp(v * 1.6 + 0.5, 0.0, 1.0);
+}
+
+// Meadow grass: broad swathes of lusher and paler green, darker patches of clover, sun-dried straw, a few
+// worn spots where the earth shows, and fine streaks of blades.
 vec3 grass(vec2 p) {
-	float n = fbm(p * 0.35);
-	vec3 col = mix(vec3(0.07, 0.12, 0.035), vec3(0.13, 0.19, 0.055), n);
-	col = mix(col, vec3(0.19, 0.17, 0.08), smoothstep(0.62, 0.8, fbm(p * 0.9 + 17.0)) * 0.5);
-	return col * (0.85 + 0.3 * fbm(p * 7.0));
+	float broad = patches(p * 0.05 + 41.0);
+	float n = patches(p * 0.3);
+	vec3 lush = vec3(0.055, 0.11, 0.03);
+	vec3 pale = vec3(0.17, 0.19, 0.065);
+	vec3 col = mix(lush, pale, clamp(broad * 0.75 + n * 0.45 - 0.2, 0.0, 1.0));
+	col = mix(col, vec3(0.045, 0.095, 0.045), smoothstep(0.45, 0.85, patches(p * 0.7 + 7.0)) * 0.6);   // clover
+	col = mix(col, vec3(0.22, 0.19, 0.09), smoothstep(0.55, 0.95, patches(p * 0.9 + 17.0)) * 0.5);    // dry straw
+	col = mix(col, vec3(0.15, 0.115, 0.07), smoothstep(0.72, 1.0, patches(p * 0.5 + 53.0)) * 0.6); // worn earth
+	float blades = fbm(vec2(p.x * 9.0, p.y * 3.5)) * 0.6 + fbm(vec2(p.x * 3.5, p.y * 9.0) + 5.0) * 0.4;
+	return col * (0.8 + 0.4 * blades);
 }
 
 // Dark earth under a mat of fallen leaves, with cushions of moss and the odd patch of thin grass.

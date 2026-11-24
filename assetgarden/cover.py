@@ -3,7 +3,7 @@ them by hand. They are not in the section's YAML: `sections.build_tscn` scatters
 the scene, seeded by the section's name, so the same section always gets the same cover. In Godot they are
 drawn as MultiMeshes (godot/world/ground_cover.gd), a few thousand instances in a handful of draw calls.
 
-Cover keeps off roads and paths and out from under the props, gathers into clearings (grass needs light),
+Cover keeps off roads and paths, buildings, and out from under the props, gathers into clearings (grass needs light),
 and wildflowers grow in drifts rather than evenly. Wherever a lake reaches into a section, whatever its theme,
 reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX); the other
 cover stays out of the water.
@@ -26,6 +26,12 @@ MIXES: dict[str, list[tuple[str, float, str]]] = {
         ("grass_tuft_02", 0.3, "open"),
         ("flowers_wild_01", 0.06, "drifts"),
     ],
+    "countryside": [  # fields, verges, the village's corners
+        ("grass_tuft_01", 0.35, "open"),
+        ("grass_tuft_02", 0.25, "open"),
+        ("flowers_meadow_01", 0.10, "drifts"),
+        ("flowers_daisy_01", 0.10, "drifts"),
+    ],
 }
 # by water depth (metres below the surface; negative = above it), in any section a lake reaches into:
 #   "shore": the shallows and the wet margin; "water": floating on deeper water
@@ -36,7 +42,8 @@ WATER_MIX: list[tuple[str, float, str]] = [
 SHORE_DEPTH_M = (-0.15, 0.45)
 LILY_DEPTH_M = (0.6, 3.0)
 DRY_M = 0.1           # land cover keeps this far above the water
-ROAD_MARGIN_M = 0.3   # keep this far off a road's edge
+ROAD_MARGIN_M = 0.3   # keep this far off a road's edge...
+WALL_MARGIN_M = 0.3   # ...and a building's walls
 MAX_CLEAR_M = 1.2     # props keep cover off out to half their size; a tree only this far (its trunk, not its crown)
 TREE_SHADE_M = 4.0    # "open" cover thins within this distance of a tree
 DRIFT_R_M = 2.5       # spread of a wildflower drift
@@ -97,6 +104,11 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
     clear = [(p.x, p.z, sizes.get(p.id, 1.0) * p.scale / 2) for p in section.props]
     clear = [(x, z, min(r, MAX_CLEAR_M) if p.id.startswith("tree_") else r) for (x, z, r), p in zip(clear, section.props)]
     trees = [(p.x, p.z) for p in section.props if p.id.startswith("tree_")]
+    houses = []  # (x, z, cos, sin, half width, half depth), turned like sections._xform
+    for b in section.buildings:
+        r = math.radians(b.turn)
+        houses.append((b.at[0], b.at[1], math.cos(r), math.sin(r),
+                       b.size[0] / 2 + WALL_MARGIN_M, b.size[2] / 2 + WALL_MARGIN_M))
 
     # a coarse grid of the props, so each candidate checks only its neighbours
     cell = max([2 * MAX_CLEAR_M] + [2 * r for _, _, r in clear])
@@ -105,6 +117,10 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
         grid.setdefault((int(c[0] // cell), int(c[1] // cell)), []).append(c)
 
     def free(x: float, z: float) -> bool:
+        for bx, bz, c, s_, hw, hd in houses:
+            dx, dz = x - bx, z - bz
+            if abs(dx * c - dz * s_) < hw and abs(dx * s_ + dz * c) < hd:
+                return False
         for hw, segs in roads:
             if any(_seg_dist(x, z, a, b) < hw for a, b in segs):
                 return False

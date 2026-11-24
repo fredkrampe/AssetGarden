@@ -19,7 +19,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
-| `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers) scattered by theme and drawn as MultiMeshes |
+| `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -184,22 +184,29 @@ The walker climbs anything up to Godot's 45 degree floor limit, so keep the slop
 
 ## Woods floor and ground cover
 
-A section whose `theme` includes `woods` gets both of these when it is built; nothing goes in its YAML.
+A section whose `theme` includes `woods` gets both of these when it is built, and one whose theme includes
+`countryside` gets meadow cover; nothing goes in its YAML.
 
 - **Woods floor.** The tile's base patch is drawn as dark earth under drifts of fallen leaves, with moss and
   thin grass in patches (`ground.gdshader`, kind 3) instead of lawn. Towards a neighbour that is not woods
   (East Woods' west edge, beside Mill Road) it fades to grass over about 10 m along a ragged line, so the
   edge of the wood is not ruler-straight. An edge with no neighbour stays woods floor.
 - **Ground cover.** `cover.py` scatters grass tufts (`grass_tuft_01`, `grass_tuft_02`) and drifts of bluebells
-  (`flowers_wild_01`). Cover keeps off roads (0.3 m from the edge) and out from under props (half the prop's
-  size, at most 1.2 m), and grass thins under the trees. It is seeded by the section's name, so a section
+  (`flowers_wild_01`) in woods, and in countryside grass tufts with drifts of buttercups (`flowers_meadow_01`)
+  and daisies (`flowers_daisy_01`). Cover keeps off roads (0.3 m from the edge), out of buildings (0.3 m from
+  their walls) and out from under props (half the prop's size, at most 1.2 m under trees), and grass thins
+  under the trees. It is seeded by the section's name, so a section
   always gets the same cover, and it moves when you move a road or a prop. East Woods gets about 1,100 plants.
-  To change the mix or the densities, edit `MIXES` in `cover.py`. Another theme (say, meadow tufts for
-  countryside) is one more entry there.
+  To change the mix or the densities, edit `MIXES` in `cover.py`; another theme is one more entry there.
+- **Meadow grass.** The grass ground (`ground.gdshader`) mixes lush and pale grass in broad swathes, with
+  patches of clover, dry straw and worn earth and a grain of blades, so open grass does not read as lawn.
+  The patches come from gradient noise (`patches()`): value noise, stretched for contrast, shows its grid as
+  straight-edged facets.
 - **Drawn cheaply.** `ground_cover.gd` draws each cover asset as MultiMeshes, one per 12 m chunk, so a
   thousand tufts cost a few dozen draw calls and far chunks are culled. For a plant made of parts it draws only
   the leaf cards and skips the soil clump: about 180 triangles a tuft instead of 1,700. Cover casts no shadow
-  and is not drawn beyond about 30 m. `ag bench` shows no measurable cost (see the table below).
+  and is not drawn beyond about 30 m. `ag bench` shows no measurable cost in East Woods (see the table below);
+  meadow cover on Mill Road adds about 50 draw calls and 0.1 ms of GPU time on average.
 - Cover assets that are not imported yet are left out, so a new cover asset appears once `ag run` has
   imported it.
 
@@ -229,6 +236,11 @@ Godot (`godot/import/asset_post_import.gd`). Sections and the editor don't chang
   throws about the same shade. Before this, shadows were about 70% of the triangles drawn in a dense wood.
 - **Small props cast no shadow** (longest side under 0.6 m: stones, mushrooms) and are not drawn beyond
   30 m; props under 1.6 m are not drawn beyond 60 m. Bigger ones stay until the fog hides them.
+- **Leaf cards keep their leaves at a distance.** Mipmapping averages a card's alpha, so thin needles fade
+  below the cut-off far away and a fir thins to speckles against the sky. Leaf cards (meshes named
+  `*_foliage`) cut at 0.3 instead of 0.5 and use alpha to coverage, so their edges stay soft with MSAA.
+  Changing the import script does not re-import assets: delete `godot/.godot/imported/*.glb-*` and run
+  `ag import --force`.
 - The sun's shadows reach 50 m (`world.gd`); the fog hides what is further.
 
 Godot already draws identical props in batches by itself, so there is no need to merge them by hand.

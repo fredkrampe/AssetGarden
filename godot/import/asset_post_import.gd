@@ -13,6 +13,10 @@ extends EditorScenePostImport
 ##   texture, so a solid mesh's stand-in has its seams welded shut and then simplifies well (Godot picks its
 ##   LODs by distance as usual). Leaf cards ("*_foliage") get one too: every SHADOW_KEEP-th card, enlarged
 ##   so the crown throws about the same shade.
+## - Leaf cards keep their leaves at a distance: their cut-out threshold is FOLIAGE_ALPHA_CUT, not glTF's 0.5.
+##   Mipmaps average a card's alpha, so thin leaves (fir needles) fade below 0.5 in the small mips and a far
+##   tree loses most of them; at 0.3 the share of leaf drawn stays about the same at every distance. Edges are
+##   smoothed with alpha to coverage (the project uses MSAA).
 ## - Small props cast no shadow, and small and medium props are not drawn beyond a distance by size
 ##   (VIEW_RANGES); big ones (trees, carts) stay until the fog hides them.
 
@@ -22,6 +26,7 @@ const SHADOW_LOD_BIAS := 0.2         # stand-ins drop to coarser LODs 5x sooner:
 const NO_SHADOW_BELOW_M := 0.6        # longest side under this: no shadow
 const VIEW_RANGES := [[0.6, 30.0], [1.6, 60.0]]  # [longest side under (m), not drawn beyond (m)]
 const VIEW_MARGIN_M := 4.0            # hysteresis, so a prop at the limit doesn't flicker
+const FOLIAGE_ALPHA_CUT := 0.3        # leaf cards: cut-out threshold (see above)
 
 
 func _post_import(scene: Node) -> Object:
@@ -39,6 +44,8 @@ func _post_import(scene: Node) -> Object:
 		var mesh_instance := node as MeshInstance3D
 		# Static props contribute to and receive global illumination (SDFGI).
 		mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+		if String(mesh_instance.name).ends_with("_foliage"):
+			_keep_leaves(mesh_instance.mesh)
 		if size < NO_SHADOW_BELOW_M:
 			mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif String(mesh_instance.name).ends_with("_foliage"):
@@ -53,6 +60,15 @@ func _post_import(scene: Node) -> Object:
 	scene.set_meta("assetgarden_source", source)
 	scene.set_meta("assetgarden_view_end_m", view_end)
 	return scene
+
+
+## Leaf-card materials: a lower cut-out threshold and alpha to coverage, so far trees keep their leaves.
+func _keep_leaves(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		if mat != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+			mat.alpha_scissor_threshold = FOLIAGE_ALPHA_CUT
+			mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
 
 
 ## Longest side of the visible meshes' combined box, metres.
