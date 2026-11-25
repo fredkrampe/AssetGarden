@@ -296,13 +296,16 @@ def world(
     section: Annotated[Optional[str], typer.Argument(help="Only this section (as named in world.yaml); default: the whole world.")] = None,
     check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
+    hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
 ):
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
-    N toggles day/night, G changes the wind, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+    N hurries on to the next part of the day, T stops the clock, G changes the wind, Esc releases the mouse. Conventions for building sections: docs/sections.md.
 
-    Examples:  ag world   |   ag world market_lane   |   ag world --check
+    The time of day runs on its own, an hour a minute.
+
+    Examples:  ag world   |   ag world market_lane   |   ag world --check   |   ag world --hour 5.5
     """
     import subprocess
     from pathlib import Path
@@ -332,14 +335,16 @@ def world(
     if check:
         return
     args = [f"--section={section}"] if section else []
+    if hour is not None:
+        args.append(f"--hour={hour}")
     cfg = project.config
     if shots:
-        out = Path(cfg.data_root) / "qa" / "world" / (section or "all")
+        out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else ""))
         res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
-    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N day/night, Esc release mouse.")
+    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
 
 

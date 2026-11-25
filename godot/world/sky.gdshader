@@ -1,6 +1,9 @@
 // The sky (world.gd _build_environment): deep blue overhead fading to a pale hazy horizon, the sun as a
-// disc with a soft glow round it, and fair-weather clouds, lit on the side towards the sun. The clouds stand
-// still: a sky that moves with TIME would re-render the ambient light every frame.
+// disc with a soft glow round it, and fair-weather clouds, lit on the side towards the sun. From dusk to
+// first light the moon (its light is not one the sky sees, so it comes in as moon_dir and moon_light), and
+// at night stars. The colours follow the time of day
+// (world.gd _set_light, from daylight.gd), changed only now and then: the clouds stand still, as a sky that
+// moves with TIME would re-render the ambient light every frame.
 shader_type sky;
 
 uniform vec3 zenith_color : source_color = vec3(0.30, 0.48, 0.78);
@@ -11,6 +14,28 @@ uniform float cloud_cover = 0.55;  // 0 clear .. 1 overcast
 uniform float cloud_scale = 1.4;
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.98, 0.95);
 uniform vec3 cloud_shade : source_color = vec3(0.58, 0.63, 0.72);
+uniform float stars = 0.0;  // 0 none .. 1 a clear night's
+uniform vec3 moon_dir = vec3(0.0, 0.64, 0.77);
+uniform vec3 moon_light = vec3(0.0);  // its colour times its energy
+uniform float sky_energy = 1.0;  // the environment's background_energy_multiplier: the sun or moon and the stars
+                                 // stay bright when it dims the sky
+
+float hash3(vec3 p) {
+	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+// points of light on a grid of cells over the sky, about one in sixty cells holding a star
+float starfield(vec3 d) {
+	vec3 p = d * 260.0;
+	vec3 cell = floor(p);
+	float r = hash3(cell);
+	if (r < 0.984) {
+		return 0.0;
+	}
+	vec3 centre = cell + 0.5 + (vec3(hash3(cell + 1.7), hash3(cell + 3.1), hash3(cell + 5.3)) - 0.5) * 0.5;
+	float bright = (r - 0.984) / 0.016;  // 0..1: a few bright stars, many faint ones
+	return smoothstep(0.32, 0.0, length(p - centre)) * (0.15 + bright * bright);
+}
 
 vec2 hash2(vec2 p) {
 	return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453);
@@ -47,11 +72,14 @@ void sky() {
 	vec3 col = mix(horizon_color, zenith_color, pow(clamp(h, 0.0, 1.0), 0.45));
 	col = mix(col, ground_color, smoothstep(0.0, -0.08, h));
 
-	vec3 sun_dir = LIGHT0_DIRECTION;
-	vec3 sun_col = LIGHT0_COLOR * LIGHT0_ENERGY;
+	vec3 sun_dir = LIGHT0_ENABLED ? LIGHT0_DIRECTION : vec3(0.0, -1.0, 0.0);
+	vec3 sun_col = LIGHT0_ENABLED ? LIGHT0_COLOR * LIGHT0_ENERGY : vec3(0.0);
 	float s = max(dot(d, sun_dir), 0.0);
 	col += sun_col * (pow(s, 12.0) * 0.18 + pow(s, 200.0) * 0.5);  // haze glow round the sun
+	float m = max(dot(d, moon_dir), 0.0);
+	col += moon_light * pow(m, 60.0) * 0.6;  // and round the moon
 
+	float clear = 1.0;  // how much of the sky behind shows through the clouds
 	if (h > 0.0) {
 		// clouds on a flat layer overhead: further off they crowd together towards the horizon
 		vec2 uv = d.xz / (h + 0.08) * cloud_scale;
@@ -64,10 +92,18 @@ void sky() {
 		c *= smoothstep(0.0, 0.12, h);  // thin out into the haze at the horizon
 		col = mix(col, cloud, c * 0.92);
 		s *= 1.0 - c;  // clouds hide the sun
+		m *= 1.0 - c;  // and the moon
+		clear = 1.0 - c;
 	}
 	float disc = smoothstep(cos(radians(sun_size_deg)), cos(radians(sun_size_deg * 0.7)), s);
 	if (!AT_CUBEMAP_PASS) {
-		col += sun_col * disc * 30.0;  // the disc itself only in the view, not in the ambient light
+		float lift = 1.0 / max(sky_energy, 0.02);
+		col += sun_col * disc * 30.0 * lift;  // the disc itself only in the view, not in the ambient light
+		float moon_disc = smoothstep(cos(radians(0.9)), cos(radians(0.75)), m);
+		col += moon_light * moon_disc * 12.0 * lift;
+		if (stars > 0.0 && h > 0.0) {
+			col += vec3(0.9, 0.93, 1.0) * starfield(d) * stars * clear * smoothstep(0.0, 0.25, h) * 2.0 * lift;
+		}
 	}
 	COLOR = col;
 }

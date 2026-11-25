@@ -9,10 +9,16 @@ extends Node3D
 ##                     --bench=FILE    fly a camera along the walk path, write render numbers to FILE, quit
 ##                                     (with --scene that section alone, otherwise the whole world, starting
 ##                                     on --section's path)
-## Keys: walker keys (see walker.gd), N day/night, G the wind (a breeze, blustery, still).
+##                     --hour=H        the time of day to start at (0-24, default START_H); screenshots and
+##                                     benches keep the clock stopped there
+## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
+## night), T stops or starts the clock, G the wind (a breeze, blustery, still).
+##
+## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night).
 
 const WALKER := preload("res://world/walker.gd")
 const AMBIENCE := preload("res://world/ambience.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -23,10 +29,21 @@ const WINDS := [1.0, 2.0, 0.0]  # G steps through these wind_strength values (wi
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
+const START_H := 14.67  # early afternoon: the sun 38 degrees up in the south-west
+const HOUR_S := 60.0  # real seconds per hour of the day
+const NIGHT_PACE := 2.0  # the night (moonlit hours) passes this much faster
+const PARTS_H := [5.4, 9.0, 14.67, 19.8, 22.5]  # where N stops: sunrise, morning, afternoon, sunset, night
+const HURRY_H := 1.5  # hours per second while N hurries on
+const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
 
 var _env: Environment
 var _sun: DirectionalLight3D
-var _night := false
+var _moon: DirectionalLight3D
+var _sky_mat: ShaderMaterial
+var hour := START_H  # the time of day, 0-24 (ambience.gd listens)
+var clock_runs := true
+var _hurry_to := -1.0  # N: the hour being hurried on to, or -1
+var _lit_h := -100.0  # the hour the light was last set for
 var _wind := 0  # index into WINDS
 var _sections := {}  # Vector2i grid -> section node
 
@@ -46,8 +63,12 @@ func _ready() -> void:
 			scene = arg.substr(8)
 		elif arg.begins_with("--bench="):
 			bench_file = arg.substr(8)
+		elif arg.begins_with("--hour="):
+			hour = fposmod(arg.substr(7).to_float(), 24.0)
+	clock_runs = shots_dir == "" and bench_file == ""
 
 	_build_environment()
+	_set_light()
 	_build_surroundings()
 
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/world.json"))
@@ -162,15 +183,17 @@ func _check_connections() -> void:
 			print("world: %s path %s: %s" % [section.section_name, end[0], where])
 
 
-## Late-morning light: a warm sun fairly low in the south-east, a blue sky with fair-weather clouds
+## The light: the sun and, from dusk to first light, the moon (two directional lights), a blue sky with fair-weather clouds
 ## (sky.gdshader) that lights the shade a cooler blue, haze that thickens in the low ground round the pond
-## and fades the edge of the built world, and AgX tonemapping with a little contrast.
+## and fades the edge of the built world, and AgX tonemapping with a little contrast. What changes with the
+## time of day is set in _set_light, from daylight.gd.
 func _build_environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = SKY
 	sky.sky_material = sky_mat
+	_sky_mat = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -199,14 +222,18 @@ func _build_environment() -> void:
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, -35, 0)
-	sun.light_color = Color(1.0, 0.93, 0.82)
-	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 50.0  # the fog hides what is further; nearer shadows get the resolution
 	add_child(sun)
+	var moon := DirectionalLight3D.new()
+	moon.light_color = DAYLIGHT.MOON_COLOR
+	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 50.0
+	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY  # the sky draws the moon itself (moon_dir)
+	add_child(moon)
 	_env = env
 	_sun = sun
+	_moon = moon
 
 
 func _build_surroundings() -> void:
@@ -494,7 +521,68 @@ func _unhandled_input(event: InputEvent) -> void:
 		_wind = (_wind + 1) % WINDS.size()
 		RenderingServer.global_shader_parameter_set("wind_strength", WINDS[_wind])
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
-		_night = not _night
-		_sun.light_energy = 0.03 if _night else 1.15
-		_env.background_energy_multiplier = 0.04 if _night else 1.0
-		_env.ambient_light_energy = 0.3 if _night else 1.4
+		var from := _hurry_to if _hurry_to >= 0.0 else hour
+		_hurry_to = _next_part(from)
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		clock_runs = not clock_runs
+		print("world: the clock %s at %s" % ["runs" if clock_runs else "stops", clock()])
+
+
+func _process(delta: float) -> void:
+	if _hurry_to >= 0.0:
+		var left := fposmod(_hurry_to - hour, 24.0)
+		if HURRY_H * delta >= left:
+			hour = _hurry_to
+			_hurry_to = -1.0
+			print("world: %s" % clock())
+		else:
+			hour = fposmod(hour + HURRY_H * delta, 24.0)
+	elif clock_runs:
+		var pace := NIGHT_PACE if DAYLIGHT.light(hour)["sun"] <= 0.0 else 1.0
+		hour = fposmod(hour + delta / HOUR_S * pace, 24.0)
+	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H:
+		_set_light()
+
+
+## The time of day as on a clock, e.g. "14:40".
+func clock() -> String:
+	var minutes := int(hour * 60.0) % 1440
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
+
+
+func _next_part(after: float) -> float:
+	for h in PARTS_H:
+		if h > after + 0.01:
+			return h
+	return PARTS_H[0]
+
+
+## The sun and moon, sky, shade and haze for the time of day (daylight.gd). A light that is out is hidden,
+## so its shadows cost nothing.
+func _set_light() -> void:
+	_lit_h = hour
+	var l := DAYLIGHT.light(hour)
+	var sun_dir: Vector3 = l["sun_dir"]
+	var moon_dir: Vector3 = l["moon_dir"]
+	_sun.basis = Basis.looking_at(-sun_dir, Vector3.UP)  # a directional light shines along its -z
+	_sun.light_energy = l["sun"]
+	_sun.light_color = l["sun_color"]
+	_sun.visible = l["sun"] > 0.001
+	_moon.basis = Basis.looking_at(-moon_dir, Vector3.UP)
+	_moon.light_energy = l["moon"]
+	_moon.visible = l["moon"] > 0.001
+	_sky_mat.set_shader_parameter("moon_dir", moon_dir)
+	_sky_mat.set_shader_parameter("moon_light", Vector3(DAYLIGHT.MOON_COLOR.r, DAYLIGHT.MOON_COLOR.g,
+			DAYLIGHT.MOON_COLOR.b) * l["moon"])
+	_env.background_energy_multiplier = l["sky"]
+	_env.ambient_light_energy = l["ambient"]
+	_env.fog_light_color = l["fog"]
+	_env.fog_light_energy = l["fog_energy"]
+	_env.fog_density = l["haze"]
+	_env.fog_height_density = l["mist"]
+	_sky_mat.set_shader_parameter("zenith_color", l["zenith"])
+	_sky_mat.set_shader_parameter("horizon_color", l["horizon"])
+	_sky_mat.set_shader_parameter("cloud_lit", l["cloud_lit"])
+	_sky_mat.set_shader_parameter("cloud_shade", l["cloud_shade"])
+	_sky_mat.set_shader_parameter("stars", l["stars"])
+	_sky_mat.set_shader_parameter("sky_energy", l["sky"])

@@ -2,8 +2,11 @@ extends Node
 ## The world's ambient sound, placed from what the world already holds (no section lists its sounds):
 ##
 ## - Birds: each section's theme picks its birdsong (THEME_BIRDS; woods or fields). It plays at full level
-##   inside the section and fades out over FADE_M beyond its edge, so neighbours crossfade. Day only.
-## - Crickets at night instead, quieter in the woods.
+##   inside the section and fades out over FADE_M beyond its edge, so neighbours crossfade.
+## - The dawn chorus, from before sunrise, wherever there is birdsong (fuller in the woods).
+## - Crickets at night, quieter in the woods.
+## - Owls call now and then at night from the woods round about, up in the trees.
+## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound).
 ## - Wind: follows the wind setting (G in world.gd: still, a breeze, blustery), sheltered in the woods.
 ## - Brooks: one sound per stream, kept at the point on the stream nearest the listener, so it is heard from
 ##   the water and grows louder as you near it. A stream crossing several sections is one stream (its parts
@@ -13,11 +16,14 @@ extends Node
 ## The sound files: sounds.gd. Levels are below, in dB.
 
 const SOUNDS := preload("res://world/sounds.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const THEME_BIRDS := {"woods": "birds_woods", "countryside": "birds_fields", "street": "birds_fields",
 		"market": "birds_fields"}
 const FADE_M := 16.0  # a section's birds fade out over this far beyond its edge
 const TILE_M := 48.0
-const LEVEL_DB := {"birds_woods": -9.0, "birds_fields": -11.0, "crickets": -15.0, "wind": -15.0}
+const LEVEL_DB := {"birds_woods": -9.0, "birds_fields": -11.0, "dawn_chorus": -8.0, "crickets": -15.0,
+		"wind": -15.0}
+const FIELDS_CHORUS := 0.6  # the dawn chorus out in the open, against in the woods
 const WIND_GAIN := {0.0: 0.0, 1.0: 0.5, 2.0: 1.0}  # by wind_strength: still, a breeze (-6 dB), blustery
 const WOODS_WIND := 0.45  # how much of the wind gets in under the trees
 const BROOK_DB := 2.0
@@ -25,14 +31,19 @@ const BROOK_UNIT_M := 3.0  # the brook is at BROOK_DB this far from the water, q
 const BROOK_MAX_M := 45.0
 const CALLS := {"sheep": "sheep", "cow": "cow"}  # prop name prefix -> sound
 const CALL_EVERY_S := Vector2(12.0, 45.0)
+const OWL_EVERY_S := Vector2(20.0, 60.0)
+const OWL_DB := -4.0
+const OWL_FROM_M := Vector2(18.0, 45.0)  # how far off an owl calls from
 const SMOOTH := 1.5  # levels follow their targets at this rate (per second)
 
-var world: Node3D  # world.gd: its sections, wind setting and night
+var world: Node3D  # world.gd: its sections, wind setting and time of day
 
 var _beds := {}  # sound id -> AudioStreamPlayer (non-positional, looping)
 var _gain := {}  # sound id -> current linear gain
 var _brooks := {}  # stream name -> {"player": AudioStreamPlayer3D, "nodes": [stream_water nodes]}
 var _calls := []  # [AudioStreamPlayer3D, seconds until its next call]
+var _owl: AudioStreamPlayer3D
+var _owl_in := 0.0  # seconds until an owl may call
 
 
 func _ready() -> void:
@@ -49,6 +60,15 @@ func _ready() -> void:
 		_gain[id] = 0.0
 	_find_brooks()
 	_find_animals()
+	var hoot := SOUNDS.stream("owl")
+	if hoot != null:
+		_owl = AudioStreamPlayer3D.new()
+		_owl.stream = hoot
+		_owl.volume_db = OWL_DB
+		_owl.unit_size = 10.0
+		_owl.max_distance = 120.0
+		add_child(_owl)
+		_owl_in = randf_range(3.0, OWL_EVERY_S.x)
 
 
 func _find_brooks() -> void:
@@ -116,11 +136,13 @@ func _process(delta: float) -> void:
 		if is_woods:
 			woods = maxf(woods, w)
 		crickets = maxf(crickets, w * (0.5 if is_woods else 1.0))
-	var night: bool = world._night
-	var target := {"crickets": crickets if night else 0.0,
-			"wind": WIND_GAIN.get(world.WINDS[world._wind], 0.5) * lerpf(1.0, WOODS_WIND, woods)}
+	var now: Dictionary = DAYLIGHT.sound(world.hour)
+	var target := {"crickets": crickets * now["crickets"],
+			"wind": WIND_GAIN.get(world.WINDS[world._wind], 0.5) * lerpf(1.0, WOODS_WIND, woods),
+			"dawn_chorus": now["chorus"] * maxf(birds.get("birds_woods", 0.0),
+					birds.get("birds_fields", 0.0) * FIELDS_CHORUS)}
 	for id in ["birds_woods", "birds_fields"]:
-		target[id] = 0.0 if night else birds.get(id, 0.0)
+		target[id] = birds.get(id, 0.0) * now["birds"]
 	var k := clampf(SMOOTH * delta, 0.0, 1.0)
 	for id in _beds:
 		_gain[id] = lerpf(_gain[id], target.get(id, 0.0), k)
@@ -130,12 +152,27 @@ func _process(delta: float) -> void:
 		var b: Dictionary = _brooks[name]
 		b["player"].global_position = _nearest_on_stream(b["nodes"], at)
 
+	_owl_in -= delta
+	if _owl != null and _owl_in <= 0.0:
+		_owl_in = randf_range(OWL_EVERY_S.x, OWL_EVERY_S.y)
+		if randf() < now["owls"] and woods > 0.0 and not _owl.playing:
+			_owl_call(at)
+
 	for c in _calls:
 		c[1] -= delta
 		if c[1] <= 0.0:
 			c[0].pitch_scale = randf_range(0.9, 1.1)
 			c[0].play()
 			c[1] = randf_range(CALL_EVERY_S.x, CALL_EVERY_S.y)
+
+
+## An owl calls from up in a tree somewhere round `at` (in whichever direction: you are in or near woods).
+func _owl_call(at: Vector3) -> void:
+	var a := randf() * TAU
+	var d := randf_range(OWL_FROM_M.x, OWL_FROM_M.y)
+	_owl.global_position = at + Vector3(cos(a) * d, randf_range(6.0, 10.0), sin(a) * d)
+	_owl.pitch_scale = randf_range(0.94, 1.06)
+	_owl.play()
 
 
 ## 1 inside the section's tile, falling to 0 at FADE_M beyond its edge.

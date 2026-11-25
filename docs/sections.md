@@ -17,14 +17,15 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `assetgarden/sections.py` | the section data model and the scene builder |
 | `assetgarden/editor.py`, `assetgarden/editor_static/` | the top-view editor (`ag edit`) |
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
-| `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
+| `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker, runs the clock |
+| `godot/world/daylight.gd` | the time of day: the sun's path, and the light, sky, haze and wildlife by hour (see Sky and light) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
-| `assetgarden/sounds.py`, `sounds/`, `godot/world/ambience.gd` | ambient sound: synthesized loops or your recordings, placed by theme, stream and wind (see Sound) |
+| `assetgarden/sounds.py`, `sounds/`, `godot/world/ambience.gd` | ambient sound: synthesized loops or your recordings, placed by theme, stream, wind and time of day (see Sound) |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -239,17 +240,35 @@ streams:
 
 ## Sky and light
 
-Set up in `world.gd` (`_build_environment`), the same for every section:
+Set up in `world.gd` (`_build_environment`), the same for every section, and changing through the day:
 
-- **Late-morning sun**, warm (`light_color` 1.0, 0.93, 0.82), 38 degrees up in the south-east, so shadows are
-  long enough to model the ground. N toggles night.
+- **The time of day** runs on its own, an hour a minute (`HOUR_S`), twice as fast through the night
+  (`NIGHT_PACE`). It starts at 14:40, early afternoon (`START_H`), or `ag world --hour H`. N hurries on to
+  the next part of the day (sunrise 5:24, morning 9:00, afternoon 14:40, sunset 19:48, night 22:30); T stops or
+  starts the clock. Screenshots and benches keep the clock stopped (at 14:40 unless `--hour` says otherwise).
+- **The sun** (`daylight.gd`) rises in the north-east at 5:00, stands 42 degrees up in the south half way
+  through the day and sets in the north-west at 20:00: a summer's day. At 14:40 it is warm
+  (`light_color` 1.0, 0.93, 0.82), 38 degrees up in the south-west, so shadows are long enough to model the
+  ground.
+- **Light by hour**: `daylight.gd` `LIGHT_KEYS` hold keyframes for night, first light (4:24), sunrise
+  (5:24), morning (7:00), day (9:00 to 17:30), golden evening (19:00), sunset (19:48) and dusk (20:36), blended
+  in between. Each sets the sun's energy and colour, the sky's colours and brightness, the shade, and the
+  haze's colour, light and density. The mist in the hollows thickens a little round sunrise. Pink and orange
+  horizons and warm, low sun at either end of the day; at night the sky is a dim, deep blue with stars.
+- **The moon**: a second, faint, cool light from the south-south-east, 40 degrees up, from dusk to first
+  light. At twilight it stands for the glow of the sky, so the land is not left black under a bright sky.
+  The two lights overlap at dawn and dusk; a light that is out is hidden, so its shadows cost nothing.
+- **Relighting** happens when the time has moved 0.02 h (about once a second), not every frame: each change
+  re-renders the sky's ambient light. Neither costs anything measurable.
 - **The sky** (`sky.gdshader`) is deep blue overhead and pale and hazy at the horizon, with the sun's disc and a
-  glow round it, and fair-weather clouds lit on the side towards the sun. `cloud_cover` (0 clear to 1
+  glow round it, and fair-weather clouds lit on the side towards the sun. The moon has a disc and a glow too,
+  and stars come out at night (behind the clouds, not in the ambient light). The sun, moon and stars stay
+  bright when the whole sky is dimmed at night (`sky_energy`). `cloud_cover` (0 clear to 1
   overcast) and `cloud_scale` set the clouds. They stand still: a sky that moves with `TIME` makes Godot
   re-render the ambient light every frame.
 - **Shade** is lit by the sky, mixed a quarter with a neutral grey (`ambient_light_sky_contribution`) so it
   is not too blue.
-- **Haze**: exponential fog the colour of the horizon fades the edge of the built world, brighter and warmer
+- **Haze**: exponential fog the colour of the horizon (by day) fades the edge of the built world, brighter and warmer
   looking towards the sun, and a little thicker below 0 m (`FOG_HEIGHT_M`), so it lies in the low ground round
   the pond.
 - **AgX tonemapping** at exposure 1.4, with contrast and saturation raised 8%. AgX needs more exposure than
@@ -291,8 +310,15 @@ what the world already has.
   - woods: `birds_woods` (blackbirds, a robin, a wren, a great tit, a distant wood pigeon);
   - countryside, street and market: `birds_fields` (a skylark, sparrows, a blackbird, a great tit).
   The birdsong plays at full level inside the section and fades out over 16 m beyond its edge, so
-  neighbouring sections crossfade. Birds sing only by day.
-- **Crickets** play at night (N) in place of the birds, at half level in the woods.
+  neighbouring sections crossfade.
+- **The time of day** sets how loud the birds, the dawn chorus, the crickets and the owls are
+  (`daylight.gd` `SOUND_KEYS`). The birds start before first light and are full from 7:30. They are quieter
+  in the early afternoon, sing again in the evening and stop by 21:12.
+- **The dawn chorus** (`dawn_chorus`): from about 4:20 to 7:30, a busy, echoing chorus of many birds over
+  each section's own birdsong. It is fullest in the woods (60% in the open).
+- **Crickets** play from dusk to dawn, at half level in the woods.
+- **Owls** (`owl`, a tawny owl's "hoo... hu-hu-hoooo"): at night, now and then (every 20 to 60 s), one calls
+  from up in a tree 18 to 45 m away, when you are in or near the woods.
 - **Wind** follows the wind setting (G): silent when still, -6 dB for a breeze, full when blustery. Under
   the trees it is held to 45%.
 - **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
@@ -309,7 +335,7 @@ what the world already has.
   3. The topmost ground patch: dirt roads and stream beds, cobbles, grass paths.
   4. Otherwise the section's ground: leaves in woods, grass elsewhere.
   Hurrying is louder (up to +3 dB at a run), strolling softer.
-- **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`) and `footsteps.gd` (`VOLUME` for all footsteps, 0.6; `LEVEL_DB` per surface). Screenshots
+- **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`, `OWL_DB`) and `footsteps.gd` (`VOLUME` for all footsteps, 0.6; `LEVEL_DB` per surface). Screenshots
   and benches are silent.
 
 **Where the sounds come from**: `ag sounds` writes them into `godot/sounds/`. `ag world` and the editor's
@@ -317,7 +343,8 @@ what the world already has.
 - By default each sound is synthesized in Python (`assetgarden/sounds.py`, numpy) as a seamless loop
   from a fixed seed. The brook is many small rising bubbles over a quiet rush. The wind is gusting bands of
   noise with leaves rustling in the gusts. The birds are whistled, trilled and warbled phrases with a
-  touch of reverb. The crickets are steady chirps. Each footstep is a heel and a softer toe, made of a low
+  touch of reverb; the dawn chorus is a dozen of them with little rest and more echo. The owl is a soft,
+  low hoot and then a quavering one (one call, not a loop). The crickets are steady chirps. Each footstep is a heel and a softer toe, made of a low
   thud with a crunch of grains (grass, grit, leaves), a hard click and ring (stone), a hollow knock (wood),
   or a splash with bubbles (water); a surface's file holds eight varied steps.
 - To use a recording instead, put it in `sounds/` (in the repository) as `<id>.ogg` or `<id>.wav`; the

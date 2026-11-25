@@ -287,6 +287,16 @@ def birds_fields(seed: int = 41, secs: float = 60.0) -> np.ndarray:
                   decay_s=0.5, mix=0.12)
 
 
+def dawn_chorus(seed: int = 47, secs: float = 60.0) -> np.ndarray:
+    """The dawn chorus, from before sunrise: many blackbirds, robins and thrushes near and far, wrens, great
+    tits and a skylark, all singing at once and with little rest, in a wide, echoing space."""
+    return chorus(seed, secs, [(whistler, 0.95, (1, 4)), (whistler, 0.7, (1, 5)), (whistler, 0.5, (2, 5)),
+                               (whistler, 0.35, (1, 4)), (whistler, 0.25, (2, 6)), (whistler, 0.18, (1, 5)),
+                               (trill, 0.6, (3, 8)), (trill, 0.3, (3, 9)), (two_note, 0.45, (4, 10)),
+                               (two_note, 0.25, (5, 12)), (skylark, 0.2, (2, 6)), (pigeon, 0.25, (10, 20))],
+                  decay_s=1.6, mix=0.35)
+
+
 def crickets(seed: int = 53, secs: float = 24.0) -> np.ndarray:
     """A summer night in the grass: crickets chirping, each at its own steady rate, and a distant trill."""
     rng = np.random.default_rng(seed)
@@ -309,6 +319,29 @@ def crickets(seed: int = 53, secs: float = 24.0) -> np.ndarray:
     far = np.sin(2 * np.pi * trill_f * t) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * t)))
     far = lowpass(far, 4500) * 0.08 * envelope(rng, n, 8, 2, 0.3, 1.0)
     return reverb(rng, out + far, 0.6, 0.15)
+
+
+def owl(seed: int = 71) -> np.ndarray:
+    """A tawny owl calling (one call, not a loop): a long, soft hoot, a pause, then a quavering
+    "hoo, hu-hu-hoooo"."""
+    rng = np.random.default_rng(seed)
+    f = 640.0
+    harm = ((1, 1.0), (2, 0.18), (3, 0.04))
+
+    def hoot(secs, f0, f1, quaver=0.0):
+        x = tone(glide(f0, f1, secs, 18, quaver, 0.6), harmonics=harm, attack_s=0.04, release_s=min(0.2, secs / 3))
+        return x * (1 + quaver * 8 * np.sin(np.linspace(0, 2 * np.pi * 18 * secs, x.size)))
+
+    call = sequence([(hoot(0.55, f * 1.02, f * 0.94), rng.uniform(2.2, 3.0)),
+                     (hoot(0.16, f * 0.98, f * 0.96), 0.12), (hoot(0.12, f, f * 0.97), 0.06),
+                     (hoot(0.12, f, f * 0.97), 0.06), (hoot(0.9, f * 1.03, f * 0.92, 0.012), 0.0)])
+    # room for the echo to die away: the reverb (and filter) wrap round the end, as they do for the loops
+    call = np.concatenate([np.zeros(int(0.05 * SR)), call, np.zeros(int(3.0 * SR))])
+    x = reverb(rng, lowpass(call, 3000), 1.4, 0.35)
+    fade = int(0.05 * SR)
+    x[:fade] *= np.linspace(0, 1, fade)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return x
 
 
 # -- footsteps -----------------------------------------------------------------------------------------------
@@ -460,8 +493,9 @@ def step_wade(seed: int = 67, secs: float | None = None) -> np.ndarray:
 
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade}
+CALLS = {"owl": owl}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
-         "crickets": crickets, **STEP_SOUNDS}
+         "dawn_chorus": dawn_chorus, "crickets": crickets, **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)"}
 

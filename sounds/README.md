@@ -7,9 +7,11 @@ A file here replaces the synthesized sound of the same name. Name it `<id>.ogg` 
 |---|---|---|
 | `brook` | a shallow stream babbling over stones | along every stream, loudest at the water |
 | `wind` | wind in the open | everywhere, with the wind setting (G); quieter in the woods |
-| `birds_woods` | woodland birdsong | in woods sections, by day |
-| `birds_fields` | farmland birdsong | in countryside, street and market sections, by day |
-| `crickets` | crickets at night | everywhere at night (N), quieter in the woods |
+| `birds_woods` | woodland birdsong | in woods sections, from before first light to dusk |
+| `birds_fields` | farmland birdsong | in countryside, street and market sections, from before first light to dusk |
+| `dawn_chorus` | the dawn chorus: many birds at once | wherever there are birds, about 4:20 to 7:30; fullest in the woods |
+| `crickets` | crickets at night | everywhere from dusk to dawn, quieter in the woods |
+| `owl` | one tawny owl call | now and then at night, from the trees, in or near the woods |
 | `sheep` | one sheep's bleat | now and then from each sheep; silent until you supply it |
 | `cow` | one cow's moo | now and then from each cow; silent until you supply it |
 
@@ -29,6 +31,6 @@ A footstep file holds several steps, one every 0.6 s, each starting at the begin
 one is picked at random for each step. Supply footsteps as 16-bit WAV to get them cut up like that: any
 other file is played whole as a single step.
 
-All but `sheep`, `cow` and the footsteps loop, so their files must loop seamlessly (the end runs straight
+All but `sheep`, `cow`, `owl` and the footsteps loop, so their files must loop seamlessly (the end runs straight
 into the start).
 Mono is best for `brook`, `sheep` and `cow`, which are placed in the world. Godot plays Ogg Vorbis and WAV.

@@ -12,7 +12,7 @@ from assetgarden import sounds
 class Synthesis(unittest.TestCase):
     def test_every_sound_loops_cleanly(self):
         for sid, make in sounds.SYNTH.items():
-            if sid in sounds.STEP_SOUNDS:
+            if sid in sounds.STEP_SOUNDS or sid in sounds.CALLS:
                 continue
             x = make(secs=12.0)  # long enough for every bird to have sung
             self.assertEqual(x.size, 12 * sounds.SR, sid)
@@ -34,6 +34,14 @@ class Synthesis(unittest.TestCase):
                 # it starts near the slot's start and has died away before the next begins
                 self.assertLess(np.argmax(part > loudest * 0.1), int(0.02 * sounds.SR), f"{sid} step {k}")
                 self.assertLess(part[-int(0.005 * sounds.SR):].max(), loudest * 0.01, f"{sid} step {k}")
+
+    def test_calls_start_and_end_in_silence(self):
+        for sid, make in sounds.CALLS.items():
+            x = make()
+            loudest = np.abs(x).max()
+            self.assertGreater(loudest, 0, sid)
+            self.assertLess(abs(x[0]), loudest * 0.01, sid)
+            self.assertLess(np.abs(x[-int(0.05 * sounds.SR):]).max(), loudest * 0.02, sid)
 
     def test_same_seed_same_sound(self):
         np.testing.assert_array_equal(sounds.brook(secs=1.0), sounds.brook(secs=1.0))
