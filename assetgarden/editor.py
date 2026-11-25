@@ -48,6 +48,11 @@ def asset_catalogue(known: dict[str, str]) -> list[dict]:
     return sorted(out, key=lambda a: (a["group"], a["id"]))
 
 
+
+def _wettest(a: float | None, b: float | None) -> float | None:
+    """The higher of two water levels, either of which may be None."""
+    return b if a is None else a if b is None else max(a, b)
+
 class Editor:
     def __init__(self, name: str, godot_cmd: list[str] | None, known: dict[str, str]):
         self.name = name
@@ -81,7 +86,7 @@ class Editor:
 
     def ground(self, sec: sections.Section | None = None) -> dict:
         """The section's ground for the editor: heights on the 1 m grid (row by row from the north edge) and the
-        water level over each sample (None where there is no lake), as `ag world` builds them."""
+        water level over each sample (None where there is no lake or stream), as `ag world` builds them."""
         loaded = worldmap.load_sections(self.world)
         loaded[self.name] = sec or self.load()
         world = worldmap.terrain_world(self.world, loaded)
@@ -93,7 +98,8 @@ class Editor:
             lakes = []  # a spilling lake: `ag world` reports it
         tile = terrain.sample_tile(world, (ox, oz))
         n = terrain.GRID_N
-        water = [terrain.water_level(lakes, ox - sections.HALF + i, oz - sections.HALF + j)
+        water = [_wettest(terrain.water_level(lakes, ox - sections.HALF + i, oz - sections.HALF + j),
+                          world.stream_level(ox - sections.HALF + i, oz - sections.HALF + j))
                  for j in range(n) for i in range(n)]
         return {"n": n, "heights": tile.heights, "water": water}
 

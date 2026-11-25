@@ -135,12 +135,13 @@ def neighbour_themes(world: World, name: str, loaded: dict[str, sections.Section
 
 
 def terrain_world(world: World, loaded: dict[str, sections.Section]) -> terrain.World:
-    """The world's height function, levelled under every section's roads and buildings."""
-    lv = []
+    """The world's height function, levelled under every section's roads and buildings and cut by its streams."""
+    lv, streams = [], []
     for s in world.sections:
         if s.name in loaded:
             lv += terrain.levellers_for(loaded[s.name], origin(s))
-    return terrain.World(world.terrain, lv)
+            streams += terrain.streams_for(loaded[s.name], origin(s))
+    return terrain.World(world.terrain, lv, streams)
 
 
 def lake_areas(world: World, ground: terrain.World) -> list[terrain.LakeArea]:
@@ -156,7 +157,7 @@ def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
     lakes = lake_areas(world, ground) if lakes is None else lakes
     return sections.build_tscn(loaded[name], neighbour_themes(world, name, loaded),
                                tile_ground=terrain.sample_tile(ground, origin(entry)),
-                               lakes=lakes, origin=origin(entry))
+                               lakes=lakes, origin=origin(entry), streams=ground.beds)
 
 
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:

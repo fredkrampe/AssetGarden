@@ -61,6 +61,15 @@ class Boundary(BaseModel):
         return sum(math.dist(a, b) for a, b in zip(self.points, self.points[1:]))
 
 
+class Stream(BaseModel):
+    """A stream flowing along `points` from the first to the last, in a bed `width` metres wide cut into the
+    ground (terrain.py: it always runs downhill, with banks either side). A stream that runs on into the next
+    section continues there as another stream starting where this one leaves the tile."""
+    name: str = Field(pattern=NAME_RE)
+    width: float = Field(1.4, gt=0)
+    points: list[Point] = Field(min_length=2)
+
+
 class Building(BaseModel):
     """A placeholder house (godot/world/house_placeholder.gd). Its front, with the door, faces `turn`."""
     name: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -109,6 +118,7 @@ class Section(BaseModel):
     theme: str = ""
     surfaces: list[Surface] = []
     boundaries: list[Boundary] = []
+    streams: list[Stream] = []
     buildings: list[Building] = []
     props: list[Prop] = []
     connectors: list[Connector] = []
@@ -135,6 +145,7 @@ class Section(BaseModel):
         for label, names in (("building", [b.name for b in self.buildings]),
                              ("surface", [s.name for s in self.surfaces]),
                              ("boundary", [b.name for b in self.boundaries]),
+                             ("stream", [st.name for st in self.streams]),
                              ("connector", [c.name for c in self.connectors])):
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:
@@ -201,6 +212,10 @@ def dump(section: Section) -> str:
             lines += [f"- name: {b.name}", f"  kind: {b.kind}", f"  points: {_pts(b.points)}"]
             if b.gates:
                 lines.append(f"  gates: [{', '.join(_n(g) for g in b.gates)}]")
+    if s.streams:  # left out of files that have none
+        lines += ["", "streams:"]
+        for st in s.streams:
+            lines += [f"- name: {st.name}", f"  width: {_n(st.width)}", f"  points: {_pts(st.points)}"]
     lines += ["", "buildings:" if s.buildings else "buildings: []"]
     for b in s.buildings:
         lines += [f"- name: {b.name}", f"  at: {_pt(b.at)}", f"  turn: {_n(b.turn)}",
@@ -340,18 +355,33 @@ def is_woods(theme: str) -> bool:
 
 
 def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
-               sizes: dict[str, float] | None = None, tile_ground=None, lakes=(), origin=(0.0, 0.0)) -> str:
+               sizes: dict[str, float] | None = None, tile_ground=None, lakes=(), origin=(0.0, 0.0),
+               streams=()) -> str:
     """The Godot scene for a section (see the module docstring). `neighbour_themes` ({edge: theme} of the
     sections next to it) lets a woods floor fade to grass towards a neighbour that is not woods; `sizes`
     (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props;
     `tile_ground` (terrain.TileGround) gives the section its hills: without it the ground is flat at 0.
-    `lakes` (terrain.LakeArea, world frame) with the section's `origin` (its centre, world frame) give it water."""
+    `lakes` (terrain.LakeArea, world frame) with the section's `origin` (its centre, world frame) give it water;
+    `streams` (terrain.StreamBed, world frame: every stream in the world, cut into the ground already) its
+    running water, where they cross the tile."""
     y = tile_ground.at if tile_ground is not None else (lambda x, z: 0.0)
     from . import cover, terrain
     ox, oz = origin
     near = [lk for lk in lakes if lk.rect[0] < ox + HALF and lk.rect[2] > ox - HALF
             and lk.rect[1] < oz + HALF and lk.rect[3] > oz - HALF]
-    scatter = cover.scatter(s, sizes, ground=y, water=lambda x, z: terrain.water_level(near, ox + x, oz + z))
+    brooks = [b for b in streams if b.box[0] < ox + HALF and b.box[2] > ox - HALF
+              and b.box[1] < oz + HALF and b.box[3] > oz - HALF]
+
+    def water(x, z):
+        lake = terrain.water_level(near, ox + x, oz + z)
+        stream = terrain.stream_level(brooks, ox + x, oz + z)
+        if stream is not None and terrain.in_stream_bed(brooks, ox + x, oz + z):
+            # mid-stream is running water: cover sees it as too deep for reeds (they line the edges) and too
+            # shallow for lilies
+            stream = max(stream, y(x, z) + cover.MID_STREAM_DEPTH_M)
+        return stream if lake is None else lake if stream is None else max(lake, stream)
+
+    scatter = cover.scatter(s, sizes, ground=y, water=water)
     ids = sorted(s.asset_ids() | set(scatter))
     out = ["[gd_scene format=3]", "",
            f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",
@@ -359,6 +389,8 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
            '[ext_resource type="Script" path="res://world/surface_patch.gd" id="patch"]',
            '[ext_resource type="Script" path="res://world/house_placeholder.gd" id="house"]',
            '[ext_resource type="Script" path="res://world/ground_cover.gd" id="cover"]']
+    if brooks:
+        out.append('[ext_resource type="Script" path="res://world/stream_water.gd" id="stream"]')
     out += [f'[ext_resource type="PackedScene" path="res://assets/{i}.glb" id="a_{i}"]' for i in ids]
     if len(s.walk) >= 2:
         out += [""] + _curve(s.walk, y)
@@ -379,21 +411,50 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
                  for t in (dict(neighbour_themes or {}).get(e) for e in EDGES)]
         if any(edges):
             out.append(f"grass_edges = Vector4({', '.join(map(str, edges))})")
+    for st in s.streams:  # the stream bed: mud under the water, below the roads (a ford crosses over it)
+        bed = Surface(name=st.name, kind="dirt", width=st.width + 0.4, ruts=False, points=st.points)
+        n_stretch = n_bend = 0
+        for kind, x, z, turn, w, length in patches(bed):
+            n_stretch, n_bend = (n_stretch + 1, n_bend) if kind == "stretch" else (n_stretch, n_bend + 1)
+            name = f"{_camel(st.name)}Bed{n_stretch}" if kind == "stretch" else f"{_camel(st.name)}BedBend{n_bend}"
+            out += ["", f'[node name="{name}" type="Node3D" parent="Ground"]', f"transform = {_xform(x, z, turn)}",
+                    'script = ExtResource("patch")', f"size = Vector2({_g(w)}, {_g(length)})",
+                    f"kind = {KINDS['dirt']}", "layer = 1", "ruts = false"]
     for i, surface in enumerate(s.surfaces):
         base = _camel(surface.name)
         n_stretch = n_bend = 0
         for kind, x, z, turn, w, length in patches(surface):
             if kind == "stretch":
                 n_stretch += 1
-                name, layer = f"{base}{n_stretch}", 2 * i + 2  # later surfaces lie on top of earlier ones
-            else:
+                name, layer = f"{base}{n_stretch}", 2 * i + 3  # later surfaces lie on top of earlier ones
+            else:                                              # (and on the stream beds, layer 1)
                 n_bend += 1
-                name, layer = f"{base}Bend{n_bend}", 2 * i + 1
+                name, layer = f"{base}Bend{n_bend}", 2 * i + 2
             out += ["", f'[node name="{name}" type="Node3D" parent="Ground"]', f"transform = {_xform(x, z, turn)}",
                     'script = ExtResource("patch")', f"size = Vector2({_g(w)}, {_g(length)})",
                     f"kind = {KINDS[surface.kind]}", f"layer = {layer}"]
             if surface.kind == "dirt" and not surface.ruts:
                 out.append("ruts = false")
+
+    if brooks:  # running water: the surface along each stream where it crosses the tile, in the tile's frame
+        out += ["", '[node name="Streams" type="Node3D" parent="."]']
+        reach = terrain.STREAM_WATER_M / terrain.STREAM_BANK_SLOPE + 0.4  # out under the banks, which hide the edge
+        for b in brooks:
+            keep = [k for k in range(len(b.xs)) if abs(b.xs[k] - ox) <= HALF + 1 and abs(b.zs[k] - oz) <= HALF + 1]
+            if len(keep) < 2:
+                continue
+            k0, k1 = max(0, keep[0] - 1), min(len(b.xs) - 1, keep[-1] + 1)
+            for k in range(k0, k1 + 1):  # it ends where it runs into a lake, just under the lake's surface
+                lake = terrain.water_level(lakes, b.xs[k], b.zs[k])
+                if lake is not None and b.beds[k] + terrain.STREAM_WATER_M < lake:
+                    k1 = k
+                    break
+            if k1 - k0 < 1:
+                continue
+            pts = [v for k in range(k0, k1 + 1) for v in (b.xs[k] - ox, b.beds[k] + terrain.STREAM_WATER_M, b.zs[k] - oz)]
+            out += ["", f'[node name="{_camel(b.name)}" type="Node3D" parent="Streams"]', 'script = ExtResource("stream")',
+                    f"half_width = {_g(b.half_w + reach)}",
+                    "points = PackedVector3Array(" + ", ".join(_g(v) for v in pts) + ")"]
 
     out += ["", '[node name="Buildings" type="Node3D" parent="."]']
     for b in s.buildings:

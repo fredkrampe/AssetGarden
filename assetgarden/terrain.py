@@ -43,6 +43,14 @@ LAKE_STEP_M = 2.0       # flood-fill grid for finding a lake's extent
 LAKE_REACH_M = 300.0    # a lake that reaches this far from its cell spills: refuse it
 WADE_DEPTH_M = 0.5      # the walker wades at most this deep (a hidden floor under the water)
 
+STREAM_DEPTH_M = 0.7     # a stream's bed lies this far below the ground along its line...
+STREAM_WATER_M = 0.3     # ...with this much water over it
+STREAM_BANK_SLOPE = 0.7  # its banks rise this many metres per metre out from the bed
+STREAM_REACH_M = 10.0    # a bank stops cutting this far out from the bed's edge
+STREAM_WET_M = 1.5       # stream_level answers this far out from the bed's edge (shore cover, the editor)
+STREAM_JOIN_M = 0.5      # a stream ending this close to where another starts flows on into it
+STREAM_MIDDLE_M = 0.3    # in_stream_bed: inside the bed by at least this much (clear of its edges)
+
 
 class Lake(BaseModel):
     """A body of water: `level` (metres) and `at`, a grid cell [column, row] whose centre is under water."""
@@ -119,12 +127,98 @@ class Leveller:
 
 
 @dataclass
+class StreamLine:
+    """A stream as a section draws it: its centre line in the world frame, flowing from the first point."""
+    name: str
+    points: list[tuple[float, float]]
+    half_w: float  # half the bed's width
+
+
+@dataclass
+class StreamBed:
+    """A stream as it lies in the ground: its line every metre or so, with the height of its bed there. The bed
+    only ever runs downhill (or level) from the source, so the water always has somewhere to go."""
+    name: str
+    half_w: float
+    xs: list[float]
+    zs: list[float]
+    beds: list[float]
+
+    def __post_init__(self):
+        pad = self.half_w + STREAM_REACH_M
+        self.box = (min(self.xs) - pad, min(self.zs) - pad, max(self.xs) + pad, max(self.zs) + pad)
+
+    def nearest(self, x: float, z: float, reach: float = math.inf) -> tuple[float, float] | None:
+        """(distance from the centre line, bed height there) at the nearest point within `reach`, else None."""
+        x0, z0, x1, z1 = self.box
+        if not (x0 <= x <= x1 and z0 <= z <= z1):
+            return None
+        best, bed = reach, None
+        for k in range(len(self.xs) - 1):
+            ax, az, bx, bz = self.xs[k], self.zs[k], self.xs[k + 1], self.zs[k + 1]
+            if min(ax, bx) - best > x or max(ax, bx) + best < x or min(az, bz) - best > z or max(az, bz) + best < z:
+                continue
+            dx, dz = bx - ax, bz - az
+            L2 = dx * dx + dz * dz
+            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / L2))
+            d = math.hypot(x - ax - t * dx, z - az - t * dz)
+            if d < best:
+                best, bed = d, self.beds[k] + (self.beds[k + 1] - self.beds[k]) * t
+        return None if bed is None else (best, bed)
+
+
+def streams_for(section, origin: tuple[float, float]) -> list[StreamLine]:
+    """The streams of a section whose centre is at `origin` (world frame)."""
+    ox, oz = origin
+    return [StreamLine(st.name, [(ox + x, oz + z) for x, z in st.points], st.width / 2)
+            for st in getattr(section, "streams", [])]
+
+
+def chain_streams(lines: list[StreamLine]) -> list[StreamLine]:
+    """Join stream lines that run on from one another (one ends within STREAM_JOIN_M of where the next starts,
+    as a stream does crossing from one section into the next), so each is cut as one stream."""
+    lines = [StreamLine(ln.name, list(ln.points), ln.half_w) for ln in lines]
+    joined = True
+    while joined:
+        joined = False
+        for a in lines:
+            b = next((b for b in lines if b is not a and math.dist(a.points[-1], b.points[0]) <= STREAM_JOIN_M), None)
+            if b is not None:
+                a.points += b.points[1:]
+                a.half_w = max(a.half_w, b.half_w)
+                lines.remove(b)
+                joined = True
+                break
+    return lines
+
+
+@dataclass
 class World:
     terrain: Terrain
     levellers: list[Leveller] = field(default_factory=list)
+    streams: list[StreamLine] = field(default_factory=list)
 
     def __post_init__(self):
         self._cells = {(h[0], h[1]): (h[2], h[3] if len(h) > 3 else self.terrain.relief) for h in self.terrain.heights}
+        self.beds = [self._bed(ln) for ln in chain_streams(self.streams)]
+
+    def _bed(self, line: StreamLine) -> StreamBed:
+        """A stream's bed: STREAM_DEPTH_M under the natural ground along its line, but never rising."""
+        xs, zs = [line.points[0][0]], [line.points[0][1]]
+        for (ax, az), (bx, bz) in zip(line.points, line.points[1:]):
+            n = max(1, math.ceil(math.dist((ax, az), (bx, bz))))
+            for k in range(1, n + 1):
+                xs.append(ax + (bx - ax) * k / n)
+                zs.append(az + (bz - az) * k / n)
+        beds, low = [], math.inf
+        for x, z in zip(xs, zs):
+            low = min(low, self.natural(x, z) - STREAM_DEPTH_M)
+            beds.append(round(low, 3))
+        return StreamBed(line.name, line.half_w, xs, zs, beds)
+
+    def stream_level(self, x: float, z: float) -> float | None:
+        return stream_level(self.beds, x, z)
+
 
     def _cell(self, c: int, r: int) -> tuple[float, float]:
         return self._cells.get((c, r), (self.terrain.base, self.terrain.relief))
@@ -154,9 +248,13 @@ class World:
                 total_w += w
                 acc += w * level
                 best_w = max(best_w, w)
-        if total_w == 0:
-            return h
-        return h + (acc / total_w - h) * best_w
+        if total_w > 0:
+            h += (acc / total_w - h) * best_w
+        for b in self.beds:  # streams cut through everything, roads included (a ford)
+            hit = b.nearest(x, z, b.half_w + STREAM_REACH_M)
+            if hit is not None:
+                h = min(h, hit[1] + max(0.0, hit[0] - b.half_w) * STREAM_BANK_SLOPE)
+        return h
 
     def _pull(self, lv: Leveller, x: float, z: float) -> tuple[float, float]:
         """(weight 0..1, level height) that `lv` pulls the ground at (x, z) towards."""
@@ -185,6 +283,23 @@ class World:
         if out >= PLOT_MARGIN_M + PLOT_EASE_M:
             return 0.0, 0.0
         return 1.0 - _smooth((out - PLOT_MARGIN_M) / PLOT_EASE_M), self.natural(*lv.centre)
+
+
+def stream_level(beds: list[StreamBed], x: float, z: float) -> float | None:
+    """The water surface of a stream at (x, z) in the world frame, if (x, z) is in it or on its banks (within
+    STREAM_WET_M of the bed's edge), else None. Whether it is wet there is ground < level."""
+    best = None
+    for b in beds:
+        hit = b.nearest(x, z, b.half_w + STREAM_WET_M)
+        if hit is not None:
+            level = hit[1] + STREAM_WATER_M
+            best = level if best is None else max(best, level)
+    return best
+
+
+def in_stream_bed(beds: list[StreamBed], x: float, z: float) -> bool:
+    """True if (x, z) (world frame) is well inside a stream's bed, clear of its edges by STREAM_MIDDLE_M."""
+    return any(b.nearest(x, z, b.half_w - STREAM_MIDDLE_M) is not None for b in beds)
 
 
 def levellers_for(section, origin: tuple[float, float]) -> list[Leveller]:

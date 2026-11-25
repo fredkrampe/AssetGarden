@@ -1,0 +1,72 @@
+# Section brook_fields: edit with `ag edit brook_fields` (or by hand). `ag world` builds brook_fields.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: brook_fields
+theme: countryside
+
+surfaces:
+- name: footpath
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[6, -24], [6, -16], [5, -8], [3.5, -1], [2, 6], [0, 14], [0, 24]]
+
+boundaries:
+- name: pasture_wall
+  kind: wall
+  points: [[-24, 2], [-10, 3], [0.8, 2.5]]
+  gates: [8]
+- name: cow_fence
+  kind: fence
+  points: [[14, -24], [13.5, -12], [12.5, -1]]
+  gates: [9]
+- name: field_hedge
+  kind: hedge
+  points: [[12.5, -1], [18, -0.5], [24, 0]]
+  gates: [6]
+
+streams:
+- name: brook
+  width: 1.4
+  points: [[16, 8], [13.5, 4.2], [10.5, 3.2], [8, 0.2], [6, -2], [3.5, -4.8], [1, -8], [-1.2, -11.8], [-4.5, -13.5], [-6.2, -16.8], [-8.8, -19.6], [-10.6, -22], [-12, -24]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [tree_oak_01, -20, 10, 25, 0.9]
+- [tree_oak_02, 20, 1.8, -40]
+- [tree_birch_01, -3, -21, 70, 0.9]
+- [tree_fir_02, -21, -21, 0, 0.85]
+- [tree_birch_02, 20, 18, 160, 0.9]
+- [bush_01, 9, -12, 30, 0.8]
+- [bush_02, -16, 5, 110]
+- [bush_02, 10.5, -3.5, -60, 0.8]
+- [sheep_01, -15, -12, 40]
+- [sheep_01, -10, -5, -70]
+- [sheep_02, -19, -6, 10]
+- [sheep_01, -18, -17, 120]
+- [sheep_02, -7, -1, 200]
+- [sheep_01, -13, -1.5, 80]
+- [sheep_02, 14, 18, 30]
+- [sheep_02, 18, 13, -100]
+- [cow_01, 19, -15, 30]
+- [cow_01, 17, -7, -120]
+- [cow_01, 21, -4, 75]
+- [trough_water, 22, -11, 90]
+- [boulder_03, 18.5, 9.5, 30, 0.6]
+- [boulder_02, 15.5, 10.5, 0, 0.8]
+- [stones_01, 17, 7, 45]
+- [stepping_stone_01, 4.46, -5.5, 41, 1.1, 0.22]
+- [stepping_stone_01, 4.28, -4.62, 14, 1.1, 0.22]
+- [stepping_stone_01, 4.09, -3.74, 166, 1.1, 0.22]
+- [stepping_stone_01, 3.9, -2.86, 139, 1.1, 0.22]
+- [hay_bale_01, -14, 13, 20]
+- [hay_bale_01, -9, 17, -30]
+- [hay_bale_01, -18, 19, 75]
+- [hay_bale_01, -6, 10, 5]
+
+connectors:
+- {name: North, at: [6, -24], width: 2, kind: path}
+- {name: South, at: [0, 24], width: 2, kind: path}
+
+walk: [[6, -24], [6, -16], [5, -8], [3.5, -1], [2, 6], [0, 14], [0, 24]]

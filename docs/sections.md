@@ -9,8 +9,9 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | file | what it is |
 |---|---|
 | `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
-| `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes |
-| `godot/world/water.gdshader` | lake water: ripples, what lies under it showing through, darker with depth |
+| `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes, stream beds |
+| `godot/world/water.gdshader` | lake and stream water: ripples (carried downstream in a stream), what lies under it showing through, darker with depth |
+| `godot/world/stream_water.gd` | a stream's water: a ribbon along its line where it crosses a section |
 | `godot/world/sections/<name>.yaml` | one section as data: roads and paths, buildings, props, connectors, walk path. **The source**; edit it with `ag edit <name>` or by hand |
 | `godot/world/sections/<name>.tscn` | the Godot scene built from the YAML by `ag world` and by every save in the editor. Do not edit; not in git |
 | `assetgarden/sections.py` | the section data model and the scene builder |
@@ -42,6 +43,10 @@ boundaries:               # hedges, dry-stone walls and fences (left out when th
   kind: wall              # hedge, wall or fence
   points: [[4.5, -24], [4.5, -15.5], [7.3, -9.4]]
   gates: [5]              # metres along the line to the middle of each field gate (3 m wide)
+streams:                  # left out when there are none
+- name: brook
+  width: 1.4              # the bed's width; banks rise either side
+  points: [[16, 8], [10.5, 3.2], [6, -2]]   # flows from the first point to the last
 buildings:
 - name: Farmhouse
   at: [13, -15]
@@ -78,7 +83,10 @@ Opens the section from above in the browser (served from this machine only; Ctrl
 - **Hedges, walls and fences**: "Hedge / wall" adds one; pick its kind and type its gates (metres along the
   line) in the inspector, or "Gate in the middle". Drawn as a dark green band (hedge), grey (wall) or dashed
   brown (fence), each as thick as the real thing, with gates as pale bars across a gap.
-- **Roads, paths, boundaries and the walk path**: select one, then drag its points. Double-click the line to add a point,
+- **Streams**: "Stream" adds one. Drawn as a blue band as wide as its bed, with an arrow at its mouth showing
+  which way it flows; "Reverse" turns it round. The water itself shows in the ground shading (blue where the
+  bed lies below the water) once you save.
+- **Roads, paths, boundaries, streams and the walk path**: select one, then drag its points. Double-click the line to add a point,
   double-click a point to remove it. Line ends and connectors snap onto the tile edge. "Walk along it" copies
   a road's points to the walk path.
 - **Base and canopy**: each prop is drawn filled where it meets the ground (measured from the .glb: the lowest
@@ -191,6 +199,37 @@ terrain:
   from the ground under the prop, so re-check it if you reshape the hollow or change the level.
 - **Not measured by `ag bench`**, which loads a section alone, without the lakes. The water is one surface per
   lake and reads the screen once a frame.
+
+## Streams
+
+```yaml
+streams:
+- name: brook
+  width: 1.4                                # the bed, metres (the default)
+  points: [[16, 8], [6, -2], [-12, -24]]   # from the source downstream
+```
+
+- **The bed** (`terrain.py`, `StreamBed`) lies `STREAM_DEPTH_M` (0.7 m) under the natural ground along the line,
+  but never rises: past a bump it stays at the lowest level so far, cutting deeper. So draw a stream downhill,
+  or it digs itself a ravine. The banks rise 0.7 m per metre (`STREAM_BANK_SLOPE`) until they meet the ground,
+  so with 0.3 m of water a 1.4 m bed shows about 2.3 m of water across.
+- **It cuts through everything**, roads included: where a path crosses a stream the path dips into it, a ford.
+  Brook Fields has stepping stones there.
+- **Across sections**: a stream that ends on the tile edge runs on into a stream that starts at the same point
+  in the next section (within 0.5 m); `ag world` treats the two as one stream, so the bed and water meet at the
+  edge. Name them the same.
+- **The water** (`stream_water.gd`) is a ribbon `STREAM_WATER_M` (0.3 m) above the bed, reaching out under the
+  banks, with the lake shader's ripples carried downstream. It stops where the stream runs into a lake, just
+  under the lake's surface. The bed under it is a mud patch, below any road. You can wade through it: the
+  collision floor is the cut ground.
+- **Cover**: grass and flowers keep out of the water, and reeds grow in clumps along its edges, as at a lake
+  shore (`stream_level` gives cover the water level within 1.5 m of the bed's edge). The middle of the bed
+  passes for 0.55 m deep (`cover.MID_STREAM_DEPTH_M`), too deep for reeds: otherwise, at 0.3 m, they fill it.
+- **The 1 m ground grid**: the bed and banks are drawn on the section's 1 m height grid, so the water's edge is
+  a little ragged, and a much narrower bed than 1.4 m is lost between the samples.
+- **Cost**: Brook Fields, with the brook, benches at 0.72 ms of GPU time on average (`ag bench brook_fields`).
+- **Beyond the built world** the hills are not cut: a stream should rise and end inside built sections (at a
+  spring, in a lake).
 
 ## Sky and light
 
@@ -374,4 +413,5 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 | `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m), south (road, 6 m) |
 | `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard behind a dry-stone wall and a hedge (each with a field gate), a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside) |
 | `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m) |
-| `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank, a post-and-rail paddock fence with a gate east of the path | north (path, 2 m, to mill_road), south (path, 2 m) |
+| `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank, a post-and-rail paddock fence with a gate east of the path; the brook from Brook Fields runs into the pond in the south-west | north (path, 2 m, to mill_road), south (path, 2 m, to brook_fields) |
+| `brook_fields` | 0, -3 | farmland south of the pond: the footpath crosses a brook at a ford with stepping stones; the brook rises at a spring among boulders in the south-east and runs north-west into the mill pond; a sheep pasture behind a dry-stone wall, a cow field behind a post-and-rail fence and a hedge (each with a gate), with a trough; a hay meadow with bales | north (path, 2 m, to lakeside), south (path, 2 m) |

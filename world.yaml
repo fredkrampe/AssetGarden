@@ -71,3 +71,4 @@ sections:
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
   - { name: east_woods, grid: [1, -1], description: "Woodland east of the mill: a dirt track runs straight through from Mill Road" }
   - { name: lakeside, grid: [0, -2], description: "Mill pond: the footpath from Mill Road winds down past a jetty on the east shore of the pond" }
+  - { name: brook_fields, grid: [0, -3], description: "Farmland south of the pond: fields behind hedges and walls, sheep and cows, a brook from a spring that runs north into the mill pond" }

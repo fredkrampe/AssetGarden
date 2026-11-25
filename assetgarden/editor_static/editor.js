@@ -14,8 +14,8 @@ let neighbours = [];
 let ground = null;      // {n, heights, water}: the tile's ground as `ag world` builds it (refreshed on save)
 let groundImage = null; // the ground shaded from the north-west, water blue, one pixel per metre
 let view = { cx: 0, cz: 0, k: 14 };   // centre (m) and scale (px per m)
-let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"boundary"|"walk", i}
-let selPoint = null;       // {owner: "surface"|"boundary"|"walk", i, p} handle picked within a selected line
+let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"boundary"|"stream"|"walk", i}
+let selPoint = null;       // {owner: "surface"|"boundary"|"stream"|"walk", i, p} handle picked within a selected line
 let armed = null;          // asset id waiting to be placed by a click
 let drag = null;           // current mouse gesture
 let hover = null;
@@ -175,10 +175,10 @@ function valid(s) {
 }
 function listOf(t) {
   return { prop: sec.props, building: sec.buildings, connector: sec.connectors, surface: sec.surfaces,
-           boundary: sec.boundaries }[t];
+           boundary: sec.boundaries, stream: sec.streams }[t];
 }
 function isLine(t) {
-  return t === "surface" || t === "boundary" || t === "walk";
+  return t === "surface" || t === "boundary" || t === "stream" || t === "walk";
 }
 // the points of a line (a road or path, a boundary, the walk path) by its type and index
 function linePoints(t, i) {
@@ -382,6 +382,24 @@ function lineLength(pts) {
   return l;
 }
 
+// streams (sections.py Stream): the bed at its width, with an arrow at the mouth showing which way it flows
+function drawStreams(s, alpha, selected) {
+  (s.streams || []).forEach((st, i) => {
+    ctx.globalAlpha = alpha;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    line(st.points, Math.max(st.width * view.k, 2 * devicePixelRatio), "#3d7fb8");
+    if (selected && selected(i)) line(st.points, 1.5 * devicePixelRatio, "#fff", [4, 4]);
+    const n = st.points.length;
+    const [ax, az] = st.points[n - 2], [bx, bz] = st.points[n - 1];
+    const l = Math.hypot(bx - ax, bz - az) || 1;
+    const ux = (bx - ax) / l, uz = (bz - az) / l, h = Math.max(st.width, 1.5);
+    line([[bx - ux * h - uz * h * 0.6, bz - uz * h + ux * h * 0.6], [bx, bz], [bx - ux * h + uz * h * 0.6, bz - uz * h - ux * h * 0.6]],
+      2 * devicePixelRatio, "#cfe6ff");
+  });
+  ctx.globalAlpha = 1;
+}
+
 function drawBoundaries(s, alpha, selected) {
   (s.boundaries || []).forEach((b, i) => {
     const [color, w] = BOUNDARY_STYLE[b.kind] || ["#888", 0.5];
@@ -558,8 +576,10 @@ function drawNeighbour(n) {
   const move = (p) => [p[0] + ox, p[1] + oz];
   s.surfaces.forEach((f) => (f.points = f.points.map(move)));
   (s.boundaries || []).forEach((b) => (b.points = b.points.map(move)));
+  (s.streams || []).forEach((st) => (st.points = st.points.map(move)));
   ctx.fillStyle = "rgba(95,127,60,.35)";
   ctx.fillRect(sx, sz, box[2] * view.k, box[3] * view.k);
+  drawStreams(s, 0.45);
   drawSurfaces(s, 0.45);
   drawBoundaries(s, 0.45);
   s.buildings.forEach((b) => drawBuilding({ ...b, at: move(b.at) }, 0.4, false));
@@ -599,6 +619,7 @@ function draw() {
     ctx.stroke();
   }
 
+  drawStreams(sec, 1, (i) => isSel("stream", i));
   drawSurfaces(sec, 1);
   drawBoundaries(sec, 1, (i) => isSel("boundary", i));
   const warn = walkWarnings();
@@ -628,6 +649,7 @@ function draw() {
   sel.forEach((s) => {
     if (s.t === "surface") drawHandles(sec.surfaces[s.i].points, "#ffd75e");
     if (s.t === "boundary") drawHandles(sec.boundaries[s.i].points, "#b6f08a");
+    if (s.t === "stream") drawHandles(sec.streams[s.i].points, "#8fd0ff");
     if (s.t === "walk") drawHandles(sec.walk, "#9fd8ff");
   });
 
@@ -726,6 +748,9 @@ function hitItem(x, z) {
     const b = sec.boundaries[i];
     if (distToLine(x, z, b.points)[0] <= Math.max(r, (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2)) return { t: "boundary", i };
   }
+  for (let i = sec.streams.length - 1; i >= 0; i--) {
+    if (distToLine(x, z, sec.streams[i].points)[0] <= Math.max(r, sec.streams[i].width / 2)) return { t: "stream", i };
+  }
   for (let i = sec.surfaces.length - 1; i >= 0; i--) {
     const f = sec.surfaces[i];
     if (distToLine(x, z, f.points)[0] <= f.width / 2) return { t: "surface", i };
@@ -822,7 +847,7 @@ function deleteSelection() {
   }
   if (!sel.length) return;
   checkpoint();
-  for (const t of ["prop", "building", "connector", "surface", "boundary"]) {
+  for (const t of ["prop", "building", "connector", "surface", "boundary", "stream"]) {
     const idx = sel.filter((s) => s.t === t).map((s) => s.i).sort((a, b) => b - a);
     idx.forEach((i) => listOf(t).splice(i, 1));
   }
@@ -840,7 +865,7 @@ function uniqueName(base, list, sep) {
 }
 
 function duplicateSelection() {
-  const items = sel.filter((s) => ["prop", "building", "connector", "surface", "boundary"].includes(s.t));
+  const items = sel.filter((s) => ["prop", "building", "connector", "surface", "boundary", "stream"].includes(s.t));
   if (!items.length) return;
   checkpoint();
   const fresh = [];
@@ -849,7 +874,7 @@ function duplicateSelection() {
     const list = listOf(s.t);
     if (s.t === "prop") { o.x = snapV(o.x + 1); o.z = snapV(o.z + 1); o.turn = variedTurn(o.turn); }
     if (s.t === "building") { o.at = [o.at[0] + 2, o.at[1] + 2]; o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
-    if (s.t === "surface" || s.t === "boundary") { o.points = o.points.map(([x, z]) => [x + 2, z + 2]); o.name = uniqueName(o.name.replace(/_\d+$/, ""), list, "_"); }
+    if (s.t === "surface" || s.t === "boundary" || s.t === "stream") { o.points = o.points.map(([x, z]) => [x + 2, z + 2]); o.name = uniqueName(o.name.replace(/_\d+$/, ""), list, "_"); }
     if (s.t === "connector") { o.name = uniqueName(o.name.replace(/\d+$/, ""), list, ""); }
     list.push(o);
     fresh.push({ t: s.t, i: list.length - 1 });
@@ -901,6 +926,7 @@ function blocked(x, z, r, rb) {
   if (opt.avoidRoads) {
     for (const f of sec.surfaces) if (f.kind !== "grass" && distToLine(x, z, f.points)[0] < f.width / 2 + r) return true;
     for (const b of sec.boundaries) if (distToLine(x, z, b.points)[0] < (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2 + r) return true;
+    for (const st of sec.streams) if (distToLine(x, z, st.points)[0] < st.width / 2 + 1 + r) return true;
   }
   if (opt.avoidWalk && sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] < r + 0.5) return true;
   return false;
@@ -1005,6 +1031,9 @@ function add(kind) {
     sec.boundaries.push({ name: uniqueName("hedge", sec.boundaries, "_"), kind: "hedge",
       points: [[cx - 8, cz], [cx + 8, cz]], gates: [] });
     sel = [{ t: "boundary", i: sec.boundaries.length - 1 }];
+  } else if (kind === "stream") {
+    sec.streams.push({ name: uniqueName("stream", sec.streams, "_"), width: 1.4, points: [[cx - 8, cz], [cx + 8, cz]] });
+    sel = [{ t: "stream", i: sec.streams.length - 1 }];
   } else if (kind === "connector") {
     sec.connectors.push({ name: uniqueName("Edge", sec.connectors, ""), at: [0, -HALF], width: 6, kind: "road" });
     sel = [{ t: "connector", i: sec.connectors.length - 1 }];
@@ -1154,7 +1183,7 @@ canvas.addEventListener("dblclick", (e) => {
     if (!isLine(s.t)) continue;
     const pts = linePoints(s.t, s.i);
     const [d, seg] = distToLine(x, z, pts);
-    const reach = s.t === "walk" ? 1 : s.t === "boundary" ? 1.2 : sec.surfaces[s.i].width / 2 + 0.5;
+    const reach = s.t === "walk" ? 1 : s.t === "boundary" ? 1.2 : listOf(s.t)[s.i].width / 2 + 0.5;
     if (seg >= 0 && d <= reach) {
       checkpoint();
       pts.splice(seg + 1, 0, [snapV(x), snapV(z)]);
@@ -1419,6 +1448,19 @@ function inspector() {
     box.append(p);
     buttons.append(button("Gate in the middle", () => { checkpoint(); o.gates = [...(o.gates || []), fix(len / 2)].sort((a, b) => a - b); changed(); }),
       button("Reverse", () => { checkpoint(); o.points.reverse(); o.gates = (o.gates || []).map((g) => fix(len - g)).sort((a, b) => a - b); changed(); }));
+  } else if (s.t === "stream") {
+    title.textContent = "Stream";
+    box.append(
+      field("name", textInput(o.name, (v) => (o.name = v))),
+      field("width", numberInput(o.width, (v) => (o.width = v || 1), "0.5")),
+    );
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = `${o.points.length} points, ${lineLength(o.points).toFixed(1)} m. It flows from the first point to the ` +
+      `last (the arrow), always downhill: \`ag world\` cuts its bed into the ground. To run on into the next section, end ` +
+      `it on the tile edge and start a stream there in that section. Drag the points; double-click the line to add one, a point to remove it.`;
+    box.append(p);
+    buttons.append(button("Reverse", () => { checkpoint(); o.points.reverse(); changed(); }));
   } else if (s.t === "connector") {
     title.textContent = "Connector";
     box.append(

@@ -22,6 +22,11 @@ boundaries:
   points: [[24, -7.5], [15.5, -7.5], [14, 5], [14, 24]]
   gates: [5]
 
+streams:
+- name: brook
+  width: 1.4
+  points: [[-12, 24], [-14.5, 20], [-17, 16]]
+
 buildings: []
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)

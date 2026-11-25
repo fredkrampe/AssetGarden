@@ -49,6 +49,7 @@ WATER_MIX: list[tuple[str, float, str]] = [
     ("water_lily_01", 0.25, "water"),
 ]
 SHORE_DEPTH_M = (-0.15, 0.45)
+MID_STREAM_DEPTH_M = 0.55  # the depth a stream's middle passes for (sections.build_tscn): no reeds, no lilies
 LILY_DEPTH_M = (0.6, 3.0)
 DRY_M = 0.1           # land cover keeps this far above the water
 ROAD_MARGIN_M = 0.3   # keep this far off a road's edge...
