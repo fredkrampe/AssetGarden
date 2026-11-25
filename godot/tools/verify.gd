@@ -66,8 +66,13 @@ func _check(entry: Dictionary) -> Dictionary:
 		first = false
 		for s in mi.mesh.get_surface_count():
 			tris += mi.mesh.surface_get_array_index_len(s) / 3
-			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
-			if mat == null or mat.albedo_texture == null or mat.normal_texture == null \
+			var any_mat := mi.mesh.surface_get_material(s)
+			var mat := any_mat as BaseMaterial3D
+			if any_mat is ShaderMaterial:  # leaf cards, swapped for the wind shader on import
+				for k in ["texture_albedo", "texture_normal", "texture_orm"]:
+					if (any_mat as ShaderMaterial).get_shader_parameter(k) == null:
+						textured = false
+			elif mat == null or mat.albedo_texture == null or mat.normal_texture == null \
 					or mat.roughness_texture == null or mat.metallic_texture == null:
 				textured = false
 			if mat != null and mat.emission_enabled and mat.emission_texture != null:

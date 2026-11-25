@@ -18,6 +18,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
+| `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
@@ -162,8 +163,10 @@ terrain:
 - **In the editor** (`ag edit`) the ground is shaded from the north-west, with a contour line every metre
   (every 5 m bolder), lakes in blue, and the ground height under the cursor in the footer. It shows the ground
   as last saved: levelling round a road you have just moved appears when you save.
-- **Tucked seams**: the hills beyond are tucked 0.6 m down along the edges of the built tiles, so the coarse
-  mesh never stands above a tile's edge and leaves a sliver of sky.
+- **Stitched seams**: the hills beyond have a point only every 12 m, but where they border a loaded tile their
+  edge takes a point every metre at the tile's own edge heights (`world.gd` `_build_far_terrain`), so the
+  ground runs on with no step. The tile's skirt stays hidden below. (Until 2026-11-24 the hills were instead
+  tucked 0.6 m down at tile edges, which showed as a stripy grass step wherever a section met open land.)
 
 ## Lakes
 
@@ -209,6 +212,28 @@ Set up in `world.gd` (`_build_environment`), the same for every section:
 - **Cost**: about 0.05 to 0.1 ms of GPU time on `ag bench` (RTX 4090).
 - Shapes in the sky and on the grass come from gradient noise: value noise, stretched for contrast, shows its
   grid as blocks and streaks.
+
+## Wind
+
+Every plant built from leaf cards (trees, bushes, hedges, grass, flowers and reeds; the `*_foliage` meshes)
+sways in the wind. Trunks, walls, buildings and other solid meshes stay still.
+
+- **How**: on import (`import/asset_post_import.gd`) the leaf cards' glTF material is swapped for
+  `world/foliage.gdshader`, with the same textures and settings, so the leaves look exactly as before. Their
+  shadow stand-ins get `world/foliage_shadow.gdshader`, so the dappled shade under a tree moves with its crown.
+  Both use `world/wind.gdshaderinc`.
+- **The motion**: each plant leans downwind and rocks about that, bending more towards its top, while its
+  leaves flutter. Gusts roll across the land as bands, so a field of grass shows waves. Everything is a smooth
+  function of world position: neighbouring plants move nearly together, a hedge built from separate segments
+  sways as one with no seams, and plants a few metres apart are out of step.
+- **By size** (`sway_settings`, from the leaf cards' top above the plant's base): a 0.45 m grass tuft moves
+  about 5 cm at its tip at about 1.3 sways a second; a 9 m oak about 20 cm at about 0.3 a second.
+- **Strength and direction** are global shader parameters in `project.godot` (`[shader_globals]`):
+  `wind_strength` (0 still, 1 a breeze, the default) and `wind_direction` (x, z on the ground). In the
+  world, G steps through a breeze, blustery (2) and still.
+- **Changing it**: edits to the shaders show at once, but changes to the import script (which plants sway, or
+  `sway_settings`) need a re-import: delete `godot/.godot/imported/*.glb-*`, then `ag import --force`.
+- **Cost**: none measurable on `ag bench` (1.90 vs 1.91 ms in the dense woods, 1.01 ms on Mill Road either way).
 
 The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
 `ag bench` measures sections on their own (`--scene`), without the hills beyond.

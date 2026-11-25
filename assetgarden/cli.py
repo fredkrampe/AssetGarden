@@ -299,7 +299,7 @@ def world(
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
-    N toggles day/night, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+    N toggles day/night, G changes the wind, Esc releases the mouse. Conventions for building sections: docs/sections.md.
 
     Examples:  ag world   |   ag world market_lane   |   ag world --check
     """

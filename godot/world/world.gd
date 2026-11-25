@@ -7,15 +7,15 @@ extends Node3D
 ##                     --shots=DIR     render screenshots along the walk path and quit
 ##                     --scene=NAME    show only res://world/sections/NAME.tscn, even if not in world.json
 ##                     --bench=FILE    fly a camera along the walk path, write render numbers to FILE, quit
-## Keys: walker keys (see walker.gd), N day/night.
+## Keys: walker keys (see walker.gd), N day/night, G the wind (a breeze, blustery, still).
 
 const WALKER := preload("res://world/walker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const WATER := preload("res://world/water.gdshader")
 const SKY := preload("res://world/sky.gdshader")
 const TILE_M := 48.0
-const FAR_TUCK_M := 0.6
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
+const WINDS := [1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc)
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
@@ -23,6 +23,7 @@ const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector
 var _env: Environment
 var _sun: DirectionalLight3D
 var _night := false
+var _wind := 0  # index into WINDS
 var _sections := {}  # Vector2i grid -> section node
 
 
@@ -219,10 +220,10 @@ func _build_surroundings() -> void:
 
 
 ## The hills round the built world, from world.json's far_terrain (assetgarden/world.py far_terrain): a coarse
-## grass-covered mesh with holes where the loaded sections lie. Its grid lines fall on the tile edges, and along
-## them it is tucked FAR_TUCK_M down: the tile's edge follows the ground every metre, this mesh only every 12 m,
-## so without the tuck it would stand above the tile edge in places and leave a sliver of sky; tucked, the
-## tile's skirt closes the seam.
+## grass-covered mesh with holes where the loaded sections lie. Its grid lines fall on the tile edges. A tile's
+## edge follows the ground every metre and this mesh only every 12 m, so where a cell borders a loaded tile its
+## edge there is stitched to the tile's: a point every metre at the tile's own heights, the cell filled as a fan
+## from its centre. The ground runs on from the tile with no step (the tile's skirt is left hidden below it).
 func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 	if far.is_empty():
 		return
@@ -232,28 +233,65 @@ func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 	var nx := int(far["count"][0])
 	var nz := int(far["count"][1])
 	var hs: Array = far["heights"]
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	for j in nz:
-		for i in nx:
-			var v := Vector3(x0 + i * step, hs[j * nx + i], z0 + j * step)
-			if _touches_section(v):
-				v.y -= FAR_TUCK_M
-			verts.append(v)
-			var l: float = hs[j * nx + maxi(i - 1, 0)]
-			var r: float = hs[j * nx + mini(i + 1, nx - 1)]
-			var u: float = hs[maxi(j - 1, 0) * nx + i]
-			var d: float = hs[mini(j + 1, nz - 1) * nx + i]
-			normals.append(Vector3(l - r, 2.0 * step, u - d).normalized())
+	var points: Array[Vector3] = []  # an Array, not packed: the lambda below must add to this one, not a copy
+	var lookup := {}  # vertex position (eighths of a metre) -> index, so cells share their edges
+	var add := func(x: float, z: float, y: float) -> int:
+		var key := Vector2i(roundi(x * 8.0), roundi(z * 8.0))
+		if not lookup.has(key):
+			lookup[key] = points.size()
+			var edge = _tile_edge_height(x, z)
+			points.append(Vector3(x, y if edge == null else edge, z))
+		return lookup[key]
+	var sub := maxi(1, roundi(step))  # points per stitched edge: one a metre
 	var idx := PackedInt32Array()
 	for j in nz - 1:
 		for i in nx - 1:
-			var centre := Vector3(x0 + (i + 0.5) * step, 0.0, z0 + (j + 0.5) * step)
-			var grid := Vector2i(roundi(centre.x / TILE_M), -roundi(centre.z / TILE_M))
-			if _sections.has(grid):
+			var cx := x0 + (i + 0.5) * step
+			var cz := z0 + (j + 0.5) * step
+			if _section_at(cx, cz) != null:
 				continue
-			var a := j * nx + i
-			idx.append_array([a, a + 1, a + nx, a + 1, a + nx + 1, a + nx])
+			# corners round the cell, in the winding of the triangles: (i, j), (i+1, j), (i+1, j+1), (i, j+1)
+			var corners := [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
+			var ring := PackedInt32Array()
+			var stitched := false
+			for e in 4:
+				var c0: Vector2i = corners[e]
+				var c1: Vector2i = corners[(e + 1) % 4]
+				var p0 := Vector2(x0 + c0.x * step, z0 + c0.y * step)
+				var p1 := Vector2(x0 + c1.x * step, z0 + c1.y * step)
+				var h0: float = hs[c0.y * nx + c0.x]
+				var h1: float = hs[c1.y * nx + c1.x]
+				# the tile beyond this edge, if one is loaded: just outside the edge's middle
+				var mid := (p0 + p1) / 2.0
+				var out := mid + (mid - Vector2(cx, cz)).normalized()
+				var n := sub if _section_at(out.x, out.y) != null else 1
+				stitched = stitched or n > 1
+				for k in n:
+					var t := float(k) / n
+					var p := p0.lerp(p1, t)
+					ring.append(add.call(p.x, p.y, lerpf(h0, h1, t)))
+			if not stitched:
+				idx.append_array([ring[0], ring[1], ring[3], ring[1], ring[2], ring[3]])
+				continue
+			var y := 0.0
+			for r in ring:
+				y += points[r].y
+			var centre: int = add.call(cx, cz, y / ring.size())
+			for k in ring.size():
+				idx.append_array([centre, ring[k], ring[(k + 1) % ring.size()]])
+	var verts := PackedVector3Array(points)
+	# smooth normals: each vertex the sum of its triangles' (area-weighted) normals, all facing up
+	var normals := PackedVector3Array()
+	normals.resize(verts.size())
+	for t in range(0, idx.size(), 3):
+		var a := verts[idx[t]]
+		var fn := (verts[idx[t + 1]] - a).cross(verts[idx[t + 2]] - a)
+		if fn.y < 0.0:
+			fn = -fn
+		for k in 3:
+			normals[idx[t + k]] += fn
+	for k in normals.size():
+		normals[k] = normals[k].normalized() if normals[k].length_squared() > 0.0 else Vector3.UP
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -286,13 +324,22 @@ func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 	add_child(body)
 
 
-## True if (x, z) is on the edge of a loaded section's tile (or inside it).
-func _touches_section(v: Vector3) -> bool:
-	for dx in [-1.0, 1.0]:
-		for dz in [-1.0, 1.0]:
-			if _sections.has(Vector2i(roundi((v.x + dx) / TILE_M), -roundi((v.z + dz) / TILE_M))):
-				return true
-	return false
+## The loaded section whose tile holds (x, z), or null.
+func _section_at(x: float, z: float) -> Node3D:
+	var grid := Vector2i(roundi(x / TILE_M), -roundi(z / TILE_M))
+	return _sections.get(grid)
+
+
+## The ground height of a loaded tile at (x, z) if that point lies on its edge, else null.
+func _tile_edge_height(x: float, z: float) -> Variant:
+	var half := TILE_M / 2.0
+	for grid in _sections:
+		var sec: Node3D = _sections[grid]
+		var lx := x - sec.position.x
+		var lz := z - sec.position.z
+		if absf(lx) <= half + 0.01 and absf(lz) <= half + 0.01 				and (absf(absf(lx) - half) < 0.01 or absf(absf(lz) - half) < 0.01):
+			return sec.position.y + sec.height_at(lx, lz)
+	return null
 
 
 ## Each lake (world.json, from world.yaml terrain.lakes): a water surface over the box it floods, at its level
@@ -429,6 +476,9 @@ func _save(dir: String, name: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
+		_wind = (_wind + 1) % WINDS.size()
+		RenderingServer.global_shader_parameter_set("wind_strength", WINDS[_wind])
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		_night = not _night
 		_sun.light_energy = 0.03 if _night else 1.15

@@ -17,6 +17,9 @@ extends EditorScenePostImport
 ##   Mipmaps average a card's alpha, so thin leaves (fir needles) fade below 0.5 in the small mips and a far
 ##   tree loses most of them; at 0.3 the share of leaf drawn stays about the same at every distance. Edges are
 ##   smoothed with alpha to coverage (the project uses MSAA).
+## - Leaf cards sway in the wind: their glTF material is swapped for res://world/foliage.gdshader with the same
+##   textures and settings, and their shadow stand-in's for foliage_shadow.gdshader, so the shade moves too.
+##   How far and how fast a plant sways goes by its height (sway_settings); see world/wind.gdshaderinc.
 ## - Small props cast no shadow, and small and medium props are not drawn beyond a distance by size
 ##   (VIEW_RANGES); big ones (trees, carts) stay until the fog hides them.
 
@@ -27,6 +30,8 @@ const NO_SHADOW_BELOW_M := 0.6        # longest side under this: no shadow
 const VIEW_RANGES := [[0.6, 30.0], [1.6, 60.0]]  # [longest side under (m), not drawn beyond (m)]
 const VIEW_MARGIN_M := 4.0            # hysteresis, so a prop at the limit doesn't flicker
 const FOLIAGE_ALPHA_CUT := 0.3        # leaf cards: cut-out threshold (see above)
+const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
+const FOLIAGE_SHADOW_SHADER := preload("res://world/foliage_shadow.gdshader")
 
 
 func _post_import(scene: Node) -> Object:
@@ -45,7 +50,7 @@ func _post_import(scene: Node) -> Object:
 		# Static props contribute to and receive global illumination (SDFGI).
 		mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		if String(mesh_instance.name).ends_with("_foliage"):
-			_keep_leaves(mesh_instance.mesh)
+			_foliage_materials(mesh_instance.mesh, (_transform_to(scene, mesh_instance) * mesh_instance.mesh.get_aabb()).end.y)
 		if size < NO_SHADOW_BELOW_M:
 			mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif String(mesh_instance.name).ends_with("_foliage"):
@@ -62,13 +67,53 @@ func _post_import(scene: Node) -> Object:
 	return scene
 
 
-## Leaf-card materials: a lower cut-out threshold and alpha to coverage, so far trees keep their leaves.
-func _keep_leaves(mesh: Mesh) -> void:
+## Leaf-card materials become the swaying foliage shader (see the top), with a lower cut-out threshold and
+## alpha to coverage, so far trees keep their leaves. `top_m`: the plant's top above its base.
+func _foliage_materials(mesh: Mesh, top_m: float) -> void:
 	for s in mesh.get_surface_count():
-		var mat := mesh.surface_get_material(s) as BaseMaterial3D
-		if mat != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-			mat.alpha_scissor_threshold = FOLIAGE_ALPHA_CUT
-			mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+		var src := mesh.surface_get_material(s) as BaseMaterial3D
+		if src == null or src.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = FOLIAGE_SHADER
+		m.resource_name = src.resource_name
+		m.set_shader_parameter("texture_albedo", src.albedo_texture)
+		m.set_shader_parameter("albedo_color", src.albedo_color)
+		m.set_shader_parameter("alpha_scissor_threshold", FOLIAGE_ALPHA_CUT)
+		m.set_shader_parameter("alpha_antialiasing_edge", src.alpha_antialiasing_edge)
+		m.set_shader_parameter("texture_orm", src.roughness_texture)
+		m.set_shader_parameter("roughness_channel", _channel(src.roughness_texture_channel))
+		m.set_shader_parameter("metallic_channel", _channel(src.metallic_texture_channel))
+		m.set_shader_parameter("roughness", src.roughness)
+		m.set_shader_parameter("metallic", src.metallic)
+		m.set_shader_parameter("specular", src.metallic_specular)
+		m.set_shader_parameter("texture_normal", src.normal_texture if src.normal_enabled else null)
+		m.set_shader_parameter("normal_scale", src.normal_scale)
+		_set_sway(m, top_m)
+		mesh.surface_set_material(s, m)
+
+
+## How a plant `top_m` tall sways: taller ones further but slower, and their leaves flutter more.
+static func sway_settings(top_m: float) -> Dictionary:
+	var h := maxf(top_m, 0.1)
+	return {
+		"sway_top_m": h,
+		"sway_m": 0.07 * sqrt(h),
+		"sway_hz": clampf(0.9 / sqrt(h), 0.25, 1.6),
+		"flutter_m": clampf(0.012 * sqrt(h), 0.004, 0.03),
+	}
+
+
+func _set_sway(m: ShaderMaterial, top_m: float) -> void:
+	var sway := sway_settings(top_m)
+	for k in sway:
+		m.set_shader_parameter(k, sway[k])
+
+
+func _channel(c: int) -> Vector4:
+	var v := Vector4.ZERO
+	v[clampi(c, 0, 3)] = 1.0  # BaseMaterial3D.TEXTURE_CHANNEL_RED .. ALPHA
+	return v
 
 
 ## Longest side of the visible meshes' combined box, metres.
@@ -172,7 +217,7 @@ func _add_shadow_stand_in(visible: MeshInstance3D, geo: Array) -> void:
 	stand_in.mesh = im.get_mesh()
 	# alpha-cut leaves need their texture for the shadow's holes; solid meshes cast a plain shadow
 	if String(visible.name).ends_with("_foliage"):
-		stand_in.material_override = _cutout_material(visible.mesh.surface_get_material(0))
+		stand_in.material_override = _cutout_material(visible.mesh.surface_get_material(0) as ShaderMaterial)
 	stand_in.transform = visible.transform
 	stand_in.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	stand_in.lod_bias = SHADOW_LOD_BIAS
@@ -183,13 +228,11 @@ func _add_shadow_stand_in(visible: MeshInstance3D, geo: Array) -> void:
 
 
 ## Just enough of a leaf material to cut the leaf shapes out of a shadow: its albedo texture and alpha
-## threshold, no normal map (the stand-in has no tangents) and no lighting.
-func _cutout_material(src: Material) -> Material:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	if src is BaseMaterial3D:
-		m.albedo_texture = (src as BaseMaterial3D).albedo_texture
-		m.alpha_scissor_threshold = (src as BaseMaterial3D).alpha_scissor_threshold
+## threshold, no normal map (the stand-in has no tangents) and no lighting, swaying like the leaves.
+func _cutout_material(src: ShaderMaterial) -> Material:
+	var m := ShaderMaterial.new()
+	m.shader = FOLIAGE_SHADOW_SHADER
+	if src != null:
+		for k in ["texture_albedo", "alpha_scissor_threshold", "sway_top_m", "sway_m", "sway_hz", "flutter_m"]:
+			m.set_shader_parameter(k, src.get_shader_parameter(k))
 	return m
