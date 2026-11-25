@@ -11,12 +11,13 @@ extends Node3D
 ##               with metadata `width` (metres) and `kind` ("road", "path", ...)
 ##   WalkPath    Path3D the auto-walker follows, from one connector to another
 ##
-## `heights` is the ground: one height per metre, GRID_N x GRID_N, row by row from the north edge, west to east
+## `heights` is the ground: one height every GRID_STEP_M, GRID_N x GRID_N, row by row from the north edge, west to east
 ## (assetgarden/terrain.py). Ground patches drape over it and the collision floor is made from it. Empty: flat.
 
 const TILE_M := 48.0
 const EDGE_TOLERANCE := 0.05
-const GRID_N := 49  # height samples along each side (one per metre, both edges included)
+const GRID_STEP_M := 0.5  # spacing of the height samples (assetgarden/terrain.py GRID_STEP_M)
+const GRID_N := 97  # height samples along each side (both edges included)
 
 @export var section_name := ""
 @export var theme := ""  ## main asset group(s) it draws on, e.g. "street, market"
@@ -32,11 +33,17 @@ func _ready() -> void:
 	body.name = "Floor"
 	var shape := CollisionShape3D.new()
 	if heights.size() == GRID_N * GRID_N:
-		var hm := HeightMapShape3D.new()  # spaced 1 m and centred on the shape, like the grid
+		# A height map's samples are 1 unit apart, centred on the shape: scale it down to the grid (uniformly,
+		# so the heights are scaled up to match).
+		var hm := HeightMapShape3D.new()
 		hm.map_width = GRID_N
 		hm.map_depth = GRID_N
-		hm.map_data = heights
+		var data := heights.duplicate()
+		for k in data.size():
+			data[k] /= GRID_STEP_M
+		hm.map_data = data
 		shape.shape = hm
+		shape.scale = Vector3.ONE * GRID_STEP_M
 	else:
 		var box := BoxShape3D.new()
 		box.size = Vector3(TILE_M, 1.0, TILE_M)
@@ -84,8 +91,8 @@ func connectors() -> Array:
 func height_at(x: float, z: float) -> float:
 	if heights.size() != GRID_N * GRID_N:
 		return 0.0
-	var gx := clampf(x + TILE_M / 2.0, 0.0, GRID_N - 1.0)
-	var gz := clampf(z + TILE_M / 2.0, 0.0, GRID_N - 1.0)
+	var gx := clampf((x + TILE_M / 2.0) / GRID_STEP_M, 0.0, GRID_N - 1.0)
+	var gz := clampf((z + TILE_M / 2.0) / GRID_STEP_M, 0.0, GRID_N - 1.0)
 	var i := mini(int(gx), GRID_N - 2)
 	var j := mini(int(gz), GRID_N - 2)
 	var fx := gx - i

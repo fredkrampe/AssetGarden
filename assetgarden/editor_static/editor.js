@@ -12,7 +12,7 @@ let sec = null;            // the section being edited
 let assets = {};           // id -> {id, group, w, d, h}
 let neighbours = [];
 let ground = null;      // {n, heights, water}: the tile's ground as `ag world` builds it (refreshed on save)
-let groundImage = null; // the ground shaded from the north-west, water blue, one pixel per metre
+let groundImage = null; // the ground shaded from the north-west, water blue, one pixel per height sample
 let view = { cx: 0, cz: 0, k: 14 };   // centre (m) and scale (px per m)
 let sel = [];              // selected items: {t: "prop"|"building"|"connector"|"surface"|"boundary"|"stream"|"walk", i}
 let selPoint = null;       // {owner: "surface"|"boundary"|"stream"|"walk", i, p} handle picked within a selected line
@@ -286,8 +286,8 @@ function setGround(g) {
 }
 
 function contours() {
-  // marching squares over the 1 m grid; returns [[level, [[x0, z0, x1, z1], ...]], ...]
-  const n = ground.n, h = ground.heights;
+  // marching squares over the height grid; returns [[level, [[x0, z0, x1, z1], ...]], ...]
+  const n = ground.n, h = ground.heights, s = TILE / (n - 1);
   const lo = Math.floor(Math.min(...h)), hi = Math.ceil(Math.max(...h));
   const out = [];
   for (let lv = lo; lv <= hi; lv++) {
@@ -300,7 +300,7 @@ function contours() {
           const [ax, az, av] = c[e], [bx, bz, bv] = c[(e + 1) % 4];
           if ((av < lv) !== (bv < lv)) {
             const t = (lv - av) / (bv - av);
-            pts.push([ax + (bx - ax) * t - HALF, az + (bz - az) * t - HALF]);
+            pts.push([(ax + (bx - ax) * t) * s - HALF, (az + (bz - az) * t) * s - HALF]);
           }
         }
         if (pts.length === 2) segs.push([...pts[0], ...pts[1]]);
@@ -315,7 +315,7 @@ function contours() {
 function drawGround(tx, tz) {
   if (!groundImage) return;
   const n = ground.n;
-  // the image's pixels are the samples; stretch it so pixel centres land on the 1 m grid points
+  // the image's pixels are the samples; stretch it so pixel centres land on the grid points
   ctx.imageSmoothingEnabled = true;
   const px = view.k * TILE / (n - 1);
   ctx.drawImage(groundImage, tx - px / 2, tz - px / 2, n * px, n * px);
@@ -340,8 +340,8 @@ function drawGround(tx, tz) {
 // ground height at (x, z), bilinear on the grid like Godot (null when there is no ground data)
 function groundAt(x, z) {
   if (!ground) return null;
-  const n = ground.n, h = ground.heights;
-  const gx = Math.max(0, Math.min(n - 1, x + HALF)), gz = Math.max(0, Math.min(n - 1, z + HALF));
+  const n = ground.n, h = ground.heights, s = TILE / (n - 1);
+  const gx = Math.max(0, Math.min(n - 1, (x + HALF) / s)), gz = Math.max(0, Math.min(n - 1, (z + HALF) / s));
   const i = Math.min(Math.floor(gx), n - 2), j = Math.min(Math.floor(gz), n - 2);
   const fx = gx - i, fz = gz - j;
   const a = h[j * n + i], b = h[j * n + i + 1], c = h[(j + 1) * n + i], d = h[(j + 1) * n + i + 1];

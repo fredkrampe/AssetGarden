@@ -30,8 +30,9 @@ from pydantic import BaseModel, Field, field_validator
 
 TILE_M = 48.0
 HALF = TILE_M / 2
-GRID_STEP_M = 1.0                      # section height grid: one sample per metre...
-GRID_N = int(TILE_M / GRID_STEP_M) + 1  # ...49 x 49 per tile, edges included (shared with the neighbours)
+GRID_STEP_M = 0.5                      # section height grid: one sample every half metre (fine enough for a
+                                       # stream's banks)...
+GRID_N = int(TILE_M / GRID_STEP_M) + 1  # ...97 x 97 per tile, edges included (shared with the neighbours)
 RELIEF_WAVE_M = 42.0                   # size of the rolling bumps
 ROAD_SHOULDER_M = 0.75                 # level ground beside a road's edge...
 ROAD_EASE_M = 6.0                      # ...then back to the hills over this distance (narrower roads: less, see ease)
@@ -321,7 +322,7 @@ def levellers_for(section, origin: tuple[float, float]) -> list[Leveller]:
 
 @dataclass
 class TileGround:
-    """A section's ground: heights on its 1 m grid (row by row from the north edge, west to east), in the
+    """A section's ground: heights on its GRID_STEP_M grid (row by row from the north edge, west to east), in the
     section's own frame. Godot draws and collides with exactly this grid, so `at` (bilinear between the
     samples, as Godot interpolates them) puts props on the ground you see."""
     heights: list[float]

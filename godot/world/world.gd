@@ -11,6 +11,7 @@ extends Node3D
 
 const WALKER := preload("res://world/walker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
+const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
 const SKY := preload("res://world/sky.gdshader")
 const TILE_M := 48.0
@@ -221,8 +222,8 @@ func _build_surroundings() -> void:
 
 ## The hills round the built world, from world.json's far_terrain (assetgarden/world.py far_terrain): a coarse
 ## grass-covered mesh with holes where the loaded sections lie. Its grid lines fall on the tile edges. A tile's
-## edge follows the ground every metre and this mesh only every 12 m, so where a cell borders a loaded tile its
-## edge there is stitched to the tile's: a point every metre at the tile's own heights, the cell filled as a fan
+## edge follows the ground every half metre and this mesh only every 12 m, so where a cell borders a loaded tile its
+## edge there is stitched to the tile's: a point on each of the tile's grid points, at its heights, the cell filled as a fan
 ## from its centre. The ground runs on from the tile with no step (the tile's skirt is left hidden below it).
 func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 	if far.is_empty():
@@ -242,7 +243,7 @@ func _build_far_terrain(far: Dictionary, lakes: Array) -> void:
 			var edge = _tile_edge_height(x, z)
 			points.append(Vector3(x, y if edge == null else edge, z))
 		return lookup[key]
-	var sub := maxi(1, roundi(step))  # points per stitched edge: one a metre
+	var sub := maxi(1, roundi(step / SECTION.GRID_STEP_M))  # points per stitched edge: one per tile grid point
 	var idx := PackedInt32Array()
 	for j in nz - 1:
 		for i in nx - 1:

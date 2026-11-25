@@ -97,9 +97,9 @@ class Editor:
         except ValueError:
             lakes = []  # a spilling lake: `ag world` reports it
         tile = terrain.sample_tile(world, (ox, oz))
-        n = terrain.GRID_N
-        water = [_wettest(terrain.water_level(lakes, ox - sections.HALF + i, oz - sections.HALF + j),
-                          world.stream_level(ox - sections.HALF + i, oz - sections.HALF + j))
+        n, s = terrain.GRID_N, terrain.GRID_STEP_M
+        water = [_wettest(terrain.water_level(lakes, ox - sections.HALF + i * s, oz - sections.HALF + j * s),
+                          world.stream_level(ox - sections.HALF + i * s, oz - sections.HALF + j * s))
                  for j in range(n) for i in range(n)]
         return {"n": n, "heights": tile.heights, "water": water}
 

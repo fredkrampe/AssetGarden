@@ -68,7 +68,8 @@ class TerrainTest(unittest.TestCase):
         self.assertEqual(len(g.heights), GRID_N * GRID_N)
         self.assertAlmostEqual(g.at(-24, -24), g.heights[0])
         self.assertAlmostEqual(g.at(24, 24), g.heights[-1])
-        self.assertAlmostEqual(g.at(-23.5, -24), (g.heights[0] + g.heights[1]) / 2)
+        half = terrain.GRID_STEP_M / 2
+        self.assertAlmostEqual(g.at(-24 + half, -24), (g.heights[0] + g.heights[1]) / 2)
 
 
 

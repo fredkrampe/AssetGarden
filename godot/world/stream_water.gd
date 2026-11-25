@@ -35,6 +35,7 @@ func _rebuild() -> void:
 		mat.set_shader_parameter("flow", FLOW_M_S)
 		mat.set_shader_parameter("murk", 3.0)  # shallow: darker sooner, or it shows mostly the bed
 		mat.set_shader_parameter("edge_m", 0.015)  # a thin pale line, not most of the surface
+		mat.set_shader_parameter("feather_m", 0.05)  # a soft shore line, not the ground grid's zigzag
 		_mesh.material_override = mat
 		add_child(_mesh, false, Node.INTERNAL_MODE_FRONT)
 	var verts := PackedVector3Array()

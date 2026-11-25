@@ -4,7 +4,7 @@ extends Node3D
 ## supplies one collision floor for the whole tile. Patches drawn later in the tree sit a hair higher,
 ## so a road laid over grass wins without z-fighting.
 ##
-## Inside a section with heights (section.gd) the patch drapes over the ground: a vertex every metre, each at
+## Inside a section with heights (section.gd) the patch drapes over the ground: a vertex every STEP_M, each at
 ## the ground's height. The tile's base patch has a vertex exactly on every height sample, so it IS the
 ## ground; roads lie a couple of centimetres above it. `skirt` hangs a strip down from the edges, so no gap
 ## shows where the tile meets the coarser hills beyond the built world.
@@ -12,7 +12,7 @@ extends Node3D
 enum Kind { GRASS, COBBLES, DIRT, WOODS }
 
 const SHADER := preload("res://world/ground.gdshader")
-const STEP_M := 1.0        # vertex spacing when draped
+const STEP_M := 0.5        # vertex spacing when draped: the section's height grid (section.gd GRID_STEP_M)
 const DRAPE_LIFT_M := 0.04 # roads over the base: clears the small difference between two grids
 const SKIRT_M := 3.0
 

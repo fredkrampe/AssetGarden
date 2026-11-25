@@ -161,9 +161,9 @@ terrain:
   narrower one (1.5 times its width: 3 m for a 2 m footpath). Every building stands on a level plot
   with 1.5 m to spare, easing back over 5 m. Roads in neighbouring sections are levelled too, so the levelling
   matches across tile edges.
-- **In the scene**: the section's root holds the heights on a 1 m grid (`heights`, 49 x 49). The ground patches
+- **In the scene**: the section's root holds the heights on a 0.5 m grid (`heights`, 97 x 97; `terrain.py` `GRID_STEP_M`). The ground patches
   drape over it (the base patch has a vertex on every sample, and roads lie 4 cm or more above it), the collision floor
-  is a height map of the same grid, and props, buildings, connectors, the walk path and the ground cover are
+  is a height map of the same grid (scaled down to it), and props, buildings, connectors, the walk path and the ground cover are
   set on it. The base patch hangs a 3 m skirt from its edges.
 - **Beyond the built world**: `world.json` holds the same land on a 12 m grid, 720 m out past the built tiles.
   `world.gd` draws it as grassy hills (with collision, so you can walk out onto them), leaving holes where the
@@ -172,7 +172,7 @@ terrain:
   (every 5 m bolder), lakes in blue, and the ground height under the cursor in the footer. It shows the ground
   as last saved: levelling round a road you have just moved appears when you save.
 - **Stitched seams**: the hills beyond have a point only every 12 m, but where they border a loaded tile their
-  edge takes a point every metre at the tile's own edge heights (`world.gd` `_build_far_terrain`), so the
+  edge takes a point on every one of the tile's edge grid points, at its heights (`world.gd` `_build_far_terrain`), so the
   ground runs on with no step. The tile's skirt stays hidden below. (Until 2026-11-24 the hills were instead
   tucked 0.6 m down at tile edges, which showed as a stripy grass step wherever a section met open land.)
 
@@ -225,9 +225,12 @@ streams:
 - **Cover**: grass and flowers keep out of the water, and reeds grow in clumps along its edges, as at a lake
   shore (`stream_level` gives cover the water level within 1.5 m of the bed's edge). The middle of the bed
   passes for 0.55 m deep (`cover.MID_STREAM_DEPTH_M`), too deep for reeds: otherwise, at 0.3 m, they fill it.
-- **The 1 m ground grid**: the bed and banks are drawn on the section's 1 m height grid, so the water's edge is
-  a little ragged, and a much narrower bed than 1.4 m is lost between the samples.
-- **Cost**: Brook Fields, with the brook, benches at 0.72 ms of GPU time on average (`ag bench brook_fields`).
+- **The ground grid**: the bed and banks are drawn on the section's 0.5 m height grid, and the water fades out
+  over its last 5 cm of depth (`feather_m`), so the shore line is soft rather than following the grid's
+  triangles. A bed much narrower than 1 m is still lost between the samples. (Until 2026-11-24 the grid was
+  1 m, and the water's edge zigzagged.)
+- **Cost**: Brook Fields, with the brook, benches at 0.73 ms of GPU time on average (`ag bench brook_fields`). The 0.5 m grid (four
+  times the ground vertices) costs nothing measurable: 1.91 ms against 1.90 ms in the dense woods.
 - **Beyond the built world** the hills are not cut: a stream should rise and end inside built sections (at a
   spring, in a lake).
 

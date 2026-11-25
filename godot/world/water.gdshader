@@ -14,6 +14,7 @@ uniform float ripple = 0.35;       // ripple strength
 uniform float refraction = 0.015;  // how far the ripples bend what is under the water
 uniform float flow = 0.0;          // streams: how fast the ripples run downstream (m/s); 0 for still water
 uniform float edge_m = 0.12;       // the pale line at the edge: where the water is shallower than this
+uniform float feather_m = 0.0;     // fade the surface out where it is shallower than this, so the shore line is soft
 
 varying vec3 world_pos;
 varying vec2 stream_uv;  // streams: metres across, metres downstream
@@ -64,5 +65,5 @@ void fragment() {
 	ROUGHNESS = 0.04;
 	METALLIC = 0.0;
 	SPECULAR = 0.5;
-	ALPHA = 1.0;
+	ALPHA = feather_m > 0.0 ? smoothstep(0.0, feather_m, thickness) : 1.0;
 }
