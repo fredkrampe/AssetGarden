@@ -1,0 +1,83 @@
+"""Ambient sounds (assetgarden/sounds.py): synthesized loops, and the files you supply in their place."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from assetgarden import sounds
+
+
+class Synthesis(unittest.TestCase):
+    def test_every_sound_loops_cleanly(self):
+        for sid, make in sounds.SYNTH.items():
+            x = make(secs=12.0)  # long enough for every bird to have sung
+            self.assertEqual(x.size, 12 * sounds.SR, sid)
+            self.assertTrue(np.isfinite(x).all(), sid)
+            self.assertGreater(np.abs(x).max(), 0, sid)
+            # the loop's end runs into its start with no bigger step than the sound takes anywhere else
+            self.assertLess(abs(x[-1] - x[0]), np.percentile(np.abs(np.diff(x)), 99.9), sid)
+
+    def test_same_seed_same_sound(self):
+        np.testing.assert_array_equal(sounds.brook(secs=1.0), sounds.brook(secs=1.0))
+
+    def test_events_wrap_round_the_loop(self):
+        out = np.zeros(10)
+        sounds.place(out, np.ones(4), 8)
+        np.testing.assert_array_equal(out, [1, 1, 0, 0, 0, 0, 0, 0, 1, 1])
+
+
+class Build(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dest, self.supplied = Path(self.tmp.name) / "out", Path(self.tmp.name) / "sounds"
+        self.supplied.mkdir()
+        tiny = lambda secs=0.1: np.sin(np.arange(int(secs * sounds.SR)) * 0.1)
+        patch = mock.patch.multiple(sounds, SYNTH={"brook": tiny}, FILE_ONLY={"sheep": "a bleat"})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def build(self):
+        return dict(sounds.build(self.dest, self.supplied))
+
+    def test_synthesized_and_file_only(self):
+        got = self.build()
+        self.assertEqual(got["brook"], "synthesized (written)")
+        self.assertTrue((self.dest / "brook.wav").exists())
+        self.assertTrue(got["sheep"].startswith("missing"))
+        self.assertTrue((self.dest / ".gdignore").exists())
+
+    def test_only_changes_are_written(self):
+        self.build()
+        self.assertEqual(self.build()["brook"], "synthesized")
+
+    def test_your_file_replaces_the_synthesized_one_and_back(self):
+        self.build()
+        (self.supplied / "brook.ogg").write_bytes(b"OggS recording")
+        (self.supplied / "sheep.wav").write_bytes(b"RIFF bleat")
+        got = self.build()
+        self.assertEqual(got["brook"], "your file brook.ogg (written)")
+        self.assertEqual((self.dest / "brook.ogg").read_bytes(), b"OggS recording")
+        self.assertFalse((self.dest / "brook.wav").exists())  # one file per sound
+        self.assertEqual(got["sheep"], "your file sheep.wav (written)")
+        (self.supplied / "brook.ogg").unlink()
+        (self.supplied / "sheep.wav").unlink()
+        got = self.build()
+        self.assertEqual(got["brook"], "synthesized (written)")
+        self.assertFalse((self.dest / "brook.ogg").exists())
+        self.assertFalse((self.dest / "sheep.wav").exists())
+
+    def test_a_changed_file_is_copied_again(self):
+        (self.supplied / "brook.wav").write_bytes(b"RIFF one")
+        self.build()
+        (self.supplied / "brook.wav").write_bytes(b"RIFF two")
+        self.assertEqual(self.build()["brook"], "your file brook.wav (written)")
+        self.assertEqual((self.dest / "brook.wav").read_bytes(), b"RIFF two")
+
+
+if __name__ == "__main__":
+    unittest.main()

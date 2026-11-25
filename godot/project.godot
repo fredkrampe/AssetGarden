@@ -19,6 +19,9 @@ window/size/viewport_height=720
 scene={
 "import_script/path": "res://import/asset_post_import.gd"
 }
+texture={
+"compress/mode": 2
+}
 
 [shader_globals]
 

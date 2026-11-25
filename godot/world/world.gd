@@ -7,9 +7,12 @@ extends Node3D
 ##                     --shots=DIR     render screenshots along the walk path and quit
 ##                     --scene=NAME    show only res://world/sections/NAME.tscn, even if not in world.json
 ##                     --bench=FILE    fly a camera along the walk path, write render numbers to FILE, quit
+##                                     (with --scene that section alone, otherwise the whole world, starting
+##                                     on --section's path)
 ## Keys: walker keys (see walker.gd), N day/night, G the wind (a breeze, blustery, still).
 
 const WALKER := preload("res://world/walker.gd")
+const AMBIENCE := preload("res://world/ambience.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -29,6 +32,7 @@ var _sections := {}  # Vector2i grid -> section node
 
 
 func _ready() -> void:
+	var t0 := Time.get_ticks_usec()
 	var only := ""
 	var shots_dir := ""
 	var scene := ""
@@ -51,8 +55,9 @@ func _ready() -> void:
 		world = {"sections": [{"name": scene, "grid": [0, 0]}]}
 	var start: Node3D = null
 	for entry in world["sections"]:
-		# screenshots load the whole world (neighbours, seams and views show) and start at the section asked for
-		if only != "" and entry["name"] != only and shots_dir == "":
+		# screenshots and benches load the whole world (neighbours, seams and views show) and start at the
+		# section asked for
+		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
 			continue
 		var packed := load("res://world/sections/%s.tscn" % entry["name"]) as PackedScene
 		if packed == null:
@@ -78,13 +83,17 @@ func _ready() -> void:
 		_take_shots(start, shots_dir)
 		return
 	if bench_file != "":
-		_bench(start, bench_file)
+		_bench(start, bench_file, (Time.get_ticks_usec() - t0) / 1000.0)
 		return
 	var walker := CharacterBody3D.new()
 	walker.set_script(WALKER)
 	walker.path = start.walk_path()
 	walker.world = self
 	add_child(walker)
+	var ambience := Node.new()  # birds, wind, brooks (screenshots and benches stay silent)
+	ambience.set_script(AMBIENCE)
+	ambience.world = self
+	add_child(ambience)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
 
 
@@ -401,7 +410,7 @@ func _take_shots(section: Node3D, dir: String) -> void:
 
 ## Walk a camera along the path at a brisk pace (vsync off) and record, per frame: frame time, the CPU
 ## and GPU render times, and what was drawn. Writes a JSON summary to `file` and quits.
-func _bench(section: Node3D, file: String) -> void:
+func _bench(section: Node3D, file: String, build_ms: float) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var vp := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
@@ -412,6 +421,9 @@ func _bench(section: Node3D, file: String) -> void:
 	var path: Path3D = section.walk_path()
 	var length := path.curve.get_baked_length()
 	camera.position = path.to_global(path.curve.sample_baked(0.0)) + Vector3(0, 1.7, 0)
+	# startup: the engine and the world scene loaded (ticks run from launch), and the first frame drawn
+	await get_tree().process_frame
+	var first_frame_ms := Time.get_ticks_msec()
 	await _frames(150)  # shaders compiled, SDFGI settled
 	var speed := 3.0
 	var frame_ms: Array[float] = []
@@ -441,6 +453,7 @@ func _bench(section: Node3D, file: String) -> void:
 		objects.append(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
 	var props := section.get_node("Props").get_child_count() if section.has_node("Props") else 0
 	var out := {"section": section.section_name, "props": props, "frames": frame_ms.size(),
+			"sections": _sections.size(), "build_ms": snappedf(build_ms, 0.1), "first_frame_ms": first_frame_ms,
 			"resolution": [get_viewport().size.x, get_viewport().size.y],
 			"gpu": RenderingServer.get_video_adapter_name(),
 			"frame_ms": _stats(frame_ms), "cpu_ms": _stats(cpu_ms), "gpu_ms": _stats(gpu_ms),

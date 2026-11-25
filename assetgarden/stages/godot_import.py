@@ -2,10 +2,15 @@
 asset inside the engine (godot/tools/verify.gd): it loads, has a textured mesh and a convex collision
 body, is the manifest size, and sits on the ground.
 
-The zoo scene (godot/zoo/) reads godot/assets/manifest.json, written here. See `ag zoo`."""
+The zoo scene (godot/zoo/) reads godot/assets/manifest.json, written here. See `ag zoo`.
+
+Textures are imported VRAM-compressed (`vram_compress_textures`): Godot's default for the textures it
+extracts from a GLB is lossless, which is decoded on the CPU at every load and sits uncompressed in video
+memory (the five sections took 25 s to load and 5.4 GB of video memory that way)."""
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -34,6 +39,24 @@ def run_godot(cfg, args: list[str], log_path: Path, *, timeout_min: float = TIME
         )
 
 
+VRAM_COMPRESSED = 2  # compress/mode in a texture's .import file (0 is lossless)
+
+
+def vram_compress_textures(dest: Path) -> list[Path]:
+    """Set every texture in `dest` to import VRAM-compressed (normal maps as normal maps, two channels).
+    Returns the .import files changed; Godot re-imports those textures on the next `--import`."""
+    changed = []
+    for f in sorted(dest.glob("*.png.import")):
+        text = f.read_text("utf-8")
+        new = re.sub(r"(?m)^compress/mode=\d+$", f"compress/mode={VRAM_COMPRESSED}", text)
+        if f.name.endswith("_normal.png.import"):
+            new = re.sub(r"(?m)^compress/normal_map=\d+$", "compress/normal_map=1", new)
+        if new != text:
+            f.write_text(new, "utf-8", newline="\n")
+            changed.append(f)
+    return changed
+
+
 def _engine_errors(log_path: Path) -> list[str]:
     lines = log_path.read_text("utf-8", errors="replace").splitlines()
     return [ln.strip() for ln in lines if ln.lstrip().startswith(("ERROR", "SCRIPT ERROR"))]
@@ -60,6 +83,9 @@ def run(project, state, assets) -> None:
 
     logs = Path(cfg.data_root) / "logs"
     res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")
+    # a new asset's textures get their .import files on that first import, lossless: compress them and import again
+    if res.ok and vram_compress_textures(dest):
+        res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")
     errors = _engine_errors(logs / "godot_import.log")
     if not res.ok or errors:
         for a in assets:

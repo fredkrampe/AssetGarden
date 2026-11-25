@@ -24,6 +24,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
+| `assetgarden/sounds.py`, `sounds/`, `godot/world/ambience.gd` | ambient sound: synthesized loops or your recordings, placed by theme, stream and wind (see Sound) |
 | `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -199,8 +200,8 @@ terrain:
 - **Props over water** (a jetty, a moored boat) stand on the lake bed like any prop, so give them a `y` that
   puts them right: the jetty's deck about 0.2 m above the water, a boat's base just under it. `y` is measured
   from the ground under the prop, so re-check it if you reshape the hollow or change the level.
-- **Not measured by `ag bench`**, which loads a section alone, without the lakes. The water is one surface per
-  lake and reads the screen once a frame.
+- **Cost**: plain `ag bench` loads a section alone, without the lakes; `ag bench lakeside --world` includes
+  them. The water is one surface per lake and reads the screen once a frame.
 
 ## Streams
 
@@ -280,7 +281,38 @@ sways in the wind. Trunks, walls, buildings and other solid meshes stay still.
 - **Cost**: none measurable on `ag bench` (1.90 vs 1.91 ms in the dense woods, 1.01 ms on Mill Road either way).
 
 The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
-`ag bench` measures sections on their own (`--scene`), without the hills beyond.
+`ag bench` measures sections on their own (`--scene`), without the hills beyond; `--world` includes them.
+
+## Sound
+
+Sound is placed automatically: no section file lists its sounds. `godot/world/ambience.gd` works it out from
+what the world already has.
+- **Birds**: each section's theme picks its birdsong (`THEME_BIRDS`):
+  - woods: `birds_woods` (blackbirds, a robin, a wren, a great tit, a distant wood pigeon);
+  - countryside, street and market: `birds_fields` (a skylark, sparrows, a blackbird, a great tit).
+  The birdsong plays at full level inside the section and fades out over 16 m beyond its edge, so
+  neighbouring sections crossfade. Birds sing only by day.
+- **Crickets** play at night (N) in place of the birds, at half level in the woods.
+- **Wind** follows the wind setting (G): silent when still, -6 dB for a breeze, full when blustery. Under
+  the trees it is held to 45%.
+- **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
+  from the water, louder as you come closer, and gone beyond about 45 m. A stream that crosses several
+  sections still plays once.
+- **Sheep and cows** call now and then from each animal, but only once you supply `sounds/sheep.ogg` and
+  `sounds/cow.ogg`. There is no synthesized version of these.
+- **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`). Screenshots and benches are silent.
+
+**Where the sounds come from**: `ag sounds` writes them into `godot/sounds/`. `ag world` and the editor's
+"Walk it" also do this, writing only what changed.
+- By default each sound is synthesized in Python (`assetgarden/sounds.py`, numpy) as a seamless loop
+  from a fixed seed. The brook is many small rising bubbles over a quiet rush. The wind is gusting bands of
+  noise with leaves rustling in the gusts. The birds are whistled, trilled and warbled phrases with a
+  touch of reverb. The crickets are steady chirps.
+- To use a recording instead, put it in `sounds/` (in the repository) as `<id>.ogg` or `<id>.wav`; the
+  file replaces the synthesized one. Deleting it brings the synthesized sound back. `sounds/README.md`
+  lists the ids.
+- Godot reads the files straight from `godot/sounds/` at run time (`godot/world/sounds.gd`), without
+  importing them, so a new sound needs no editor step.
 
 ## Hedges, walls and fences
 
@@ -403,6 +435,22 @@ frame times, so watch the triangles and draw calls too. Numbers on an RTX 4090 a
 | `mill_road` after | 2.1 M / 6.8 M | 146 | 0.88 / 1.68 |
 | `bench_woods` with ground cover (about 950 plants) | 2.7 M / 6.0 M | 270 | 1.53 / 2.23 |
 | `east_woods` with ground cover (about 1,100 plants) | 2.1 M / 4.6 M | 232 | 1.21 / 1.76 |
+
+**The whole world: `ag bench SECTION --world`** loads every section with the hills and lakes, walks that
+section's path in it, and also reports startup: how long the world took to build and when the first frame
+came. On 2026-11-25, walking Brook Fields in the five-section world: the world was built in 2.0 s, the first
+frame came 4.0 s after launch, GPU time averaged 0.74 ms, and video memory was 1.6 GB. Building the
+sections takes about 0.4 s of that, including the 0.5 m ground grid, and the hills about 0.2 s; the rest is
+loading assets.
+
+**Textures are imported VRAM-compressed** (S3TC/BPTC on desktop; normal maps as two-channel normal maps).
+Godot imports the textures it pulls out of a GLB as lossless, which is decoded on the CPU at every load and
+held uncompressed on the GPU. Until 2026-11-25 every texture was imported that way, and the world took 23 s
+to build and used 5.4 GB of video memory. Two things keep it compressed:
+- The `texture` entry under `[importer_defaults]` in `project.godot`.
+- `ag import`, which sets `compress/mode=2` in every `godot/assets/*.png.import` and imports again if
+  anything changed.
+Side-by-side renders show no visible difference.
 
 Changing the import script does not re-import assets that are already imported. To apply it to all of them,
 delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.

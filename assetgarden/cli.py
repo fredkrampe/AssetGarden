@@ -31,7 +31,8 @@ app = typer.Typer(
         "compare A B:  side-by-side QA numbers for two assets, then the zoo on both (--no-zoo to skip)\n\n"
         "world SECTION:  walk the world (or one section) in first person; --check, --shots\n\n"
         "new NAME --next-to SECTION --side SIDE:  start a section beside another; -d DESCRIPTION, --theme\n\n"
-        "bench SECTION:  render numbers for a section (default: a generated dense woods tile); --scale\n\n"
+        "bench SECTION:  render numbers for a section (default: a generated dense woods tile); --scale, --world\n\n"
+        "sounds:  build the ambient sounds (synthesized, or your files in sounds/); --force\n\n"
         "VIEW is one of: all, new, latest, pending, approved, rejected (zoo defaults to all, review to new)"
     ),
 )
@@ -346,11 +347,13 @@ def world(
 def bench(
     section: Annotated[Optional[str], typer.Argument(help="A section from world.yaml; default: a generated dense woods tile.")] = None,
     scale: Annotated[float, typer.Option(help="Generated woods only: scale the number of props; 1 (about 480) fills the tile, below 1 thins it.")] = 1.0,
+    whole: Annotated[bool, typer.Option("--world", help="Load the whole world (all sections, the hills, the lakes) and walk SECTION's path in it.")] = False,
 ):
     """Measure how a section renders: a camera walks its path in Godot (vsync off) and reports frame times,
-    draw calls, triangles and objects drawn. Without a section it benches a generated dense woods tile.
+    draw calls, triangles and objects drawn, and how long startup took. Without a section it benches a
+    generated dense woods tile. With --world the section is walked inside the whole world.
 
-    Examples:  ag bench   |   ag bench --scale 2   |   ag bench mill_road
+    Examples:  ag bench   |   ag bench --scale 2   |   ag bench mill_road   |   ag bench brook_fields --world
     """
     from pathlib import Path
 
@@ -360,6 +363,8 @@ def bench(
 
     project = load_project()
     cfg = project.config
+    if whole and section is None:
+        raise typer.BadParameter("--world needs a section to walk")
     if section is None:
         missing = sorted({i for ids, _, _ in benchmod.WOODS_MIX for i in ids} - _imported_ids())
         if missing:
@@ -374,21 +379,45 @@ def bench(
         worldmap.write_json(w)
         worldmap.build_scenes(w)
         name = section
-    out = Path(cfg.data_root) / "qa" / "bench" / f"{name}.json"
+    out = Path(cfg.data_root) / "qa" / "bench" / f"{name}{'_world' if whole else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
-    res = run_godot(cfg, ["res://world/world.tscn", "--", f"--scene={name}", f"--bench={out.as_posix()}"],
+    where = f"--section={name}" if whole else f"--scene={name}"
+    res = run_godot(cfg, ["res://world/world.tscn", "--", where, f"--bench={out.as_posix()}"],
                     Path(cfg.data_root) / "logs" / "godot_bench.log", timeout_min=5)
     if not out.exists():
         console.print(f"[red]bench failed[/] ({res.killed or res.returncode}); see {Path(cfg.data_root) / 'logs' / 'godot_bench.log'}")
         raise typer.Exit(1)
     r = benchmod.summary(out)
-    console.print(f"{r['section']}: {r['props']} props, {r['frames']} frames at {r['resolution'][0]}x{r['resolution'][1]} on {r['gpu']}")
+    alone = "in the whole world" if whole else "alone"
+    console.print(f"{r['section']} ({alone}, {r['sections']} section(s)): {r['props']} props, {r['frames']} frames "
+                  f"at {r['resolution'][0]}x{r['resolution'][1]} on {r['gpu']}")
+    console.print(f"  startup        world built in {r['build_ms']:,.0f} ms, first frame {r['first_frame_ms'] / 1000:,.2f} s after launch")
     for key, label in (("frame_ms", "frame ms"), ("cpu_ms", "render CPU ms"), ("gpu_ms", "render GPU ms"),
                        ("draw_calls", "draw calls"), ("triangles", "triangles"), ("objects", "objects")):
         st, fmt = r[key], (",.2f" if key.endswith("_ms") else ",.0f")
         console.print(f"  {label:<14} avg {st['avg']:>12{fmt}}   p95 {st['p95']:>12{fmt}}   max {st['max']:>12{fmt}}")
     console.print(f"  video memory   {r['video_mem_mb']:,g} MB      (full numbers: {out})")
+
+
+@app.command()
+def sounds(
+    force: Annotated[bool, typer.Option(help="Rewrite every sound, not only those that changed.")] = False,
+):
+    """Build the world's ambient sounds into godot/sounds/: synthesized loops (brook, wind, birds, crickets),
+    or the file you put in sounds/ under the same name (sounds/brook.ogg replaces the synthesized brook).
+    `ag world` does this by itself; run it to see where each sound comes from.
+
+    Examples:  ag sounds   |   ag sounds --force
+    """
+    from . import sounds as soundsmod
+    from .manifest import ROOT
+
+    for sid, where in soundsmod.build(force=force):
+        colour = "yellow" if where.startswith("missing") else "green"
+        console.print(f"  {sid:<14} [{colour}]{where}[/]")
+    console.print(f"supply your own as {soundsmod.SUPPLIED.relative_to(ROOT).as_posix()}/<id>.ogg or .wav "
+                  "(a looping sound must loop seamlessly)")
 
 
 @app.command(name="new")

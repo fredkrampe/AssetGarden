@@ -198,6 +198,9 @@ def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_d
             "lakes": [{"name": lk.name, "level": lk.level, "rect": list(lk.rect), "wade_depth": terrain.WADE_DEPTH_M}
                       for lk in lake_areas(world, ground)]}
     dest.write_text(json.dumps(data, indent=2), "utf-8", newline="\n")
+    if dest == GODOT_WORLD / "world.json":  # the real world (not a test's): its sounds too
+        from . import sounds
+        sounds.build()
 
 
 def rename_asset_refs(old: str, new: str, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
