@@ -75,6 +75,6 @@ def set_status(asset_id: str, new: str, path: Path | None = None) -> bool:
             lines[i] = re.sub(r"\bstatus:\s*\w+", lambda _: f"status: {new}", line, count=1)
         else:
             lines[i] = id_pat.sub(lambda m: f"{m.group(0)} status: {new},", line, count=1)
-        path.write_text("".join(lines), encoding="utf-8")
+        path.write_text("".join(lines), encoding="utf-8", newline="\n")
         return True
     return False

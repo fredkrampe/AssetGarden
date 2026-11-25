@@ -65,6 +65,12 @@ class SectionFiles(unittest.TestCase):
         self.assertEqual((s.props[1].id, s.props[1].turn, s.props[1].scale), ("barrel_01_big", 90, 1.5))
         self.assertEqual(s.props[0].scale, 1.0)
 
+    def test_saved_with_unix_line_endings(self):
+        # Path.write_text would write CRLF on Windows, rewriting every line of a tracked file
+        f = self.dir / "test.yaml"
+        sections.save(sections.load(f), f)
+        self.assertNotIn(b"\r\n", f.read_bytes())
+
     def test_stacked_prop_keeps_its_height(self):
         s = sections.load(self.dir / "test.yaml")
         s.props.append(sections.Prop(id="barrel_01", x=5, z=1, turn=0, y=1.2))

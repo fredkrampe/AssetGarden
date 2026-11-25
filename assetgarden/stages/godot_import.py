@@ -56,7 +56,7 @@ def run(project, state, assets) -> None:
         if (dest / f"{a.id}.glb").exists() and metrics.exists():
             manifest.append({"id": a.id, "group": a.group, "tags": a.tags, "category": a.category, "size_m": a.size_m,
                              "dims_m": json.loads(metrics.read_text("utf-8"))["dims_m"]})
-    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2), "utf-8")
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2), "utf-8", newline="\n")
 
     logs = Path(cfg.data_root) / "logs"
     res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")

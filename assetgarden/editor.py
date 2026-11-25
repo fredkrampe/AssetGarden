@@ -8,6 +8,7 @@ Godot.
 from __future__ import annotations
 
 import json
+import socket
 import subprocess
 import threading
 import webbrowser
@@ -115,7 +116,7 @@ class Editor:
         sections.save(sec, self.path)
         loaded = worldmap.load_sections(self.world)
         loaded[self.name] = sec
-        self.path.with_suffix(".tscn").write_text(worldmap.scene_text(self.world, self.name, loaded), "utf-8")
+        self.path.with_suffix(".tscn").write_text(worldmap.scene_text(self.world, self.name, loaded), "utf-8", newline="\n")
         catalogue = {a["id"] for a in asset_catalogue(self.known)}
         problems = sec.problems() + [f"{i} is not imported" for i in sorted(sec.asset_ids() - catalogue)]
         return {"ok": True, "problems": problems, "ground": self.ground(sec)}
@@ -181,16 +182,32 @@ def make_handler(editor: Editor):
     return Handler
 
 
-def serve(editor: Editor, port: int = 8765, open_browser: bool = True) -> None:
-    server = None
-    for p in range(port, port + 20):
+class ExclusiveServer(ThreadingHTTPServer):
+    """An HTTP server that will not share its port. The standard one sets SO_REUSEADDR, which on Windows lets
+    a second server bind a port another is already listening on (both then answer, at random), so a second
+    `ag edit` would silently take over the first one's port instead of moving to the next."""
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # Windows
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def bind(handler, port: int, tries: int = 20) -> ExclusiveServer:
+    """A server on the first free port from `port` on."""
+    for p in range(port, port + tries):
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", p), make_handler(editor))
-            break
+            return ExclusiveServer(("127.0.0.1", p), handler)
         except OSError:
             continue
-    if server is None:
-        raise RuntimeError(f"no free port from {port}")
+    raise RuntimeError(f"no free port from {port} to {port + tries - 1}")
+
+
+def serve(editor: Editor, port: int = 8765, open_browser: bool = True) -> None:
+    server = bind(make_handler(editor), port)
+    if server.server_address[1] != port:
+        print(f"port {port} is taken (another `ag edit`?), using {server.server_address[1]}", flush=True)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"editing {editor.name} at {url}  (Ctrl+C to stop)", flush=True)
     if open_browser:

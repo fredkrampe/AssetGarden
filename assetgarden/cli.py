@@ -530,14 +530,14 @@ def add(
     tags = f" tags: [{', '.join(tag)}]," if tag else ""
     entry = (f"  - {{ id: {asset_id}, category: {category}, size_m: {size:g}, status: pending,{tags} "
              f"prompt: {json.dumps(prompt_text)} }}")
-    path.write_text(original.rstrip() + "\n" + entry + "\n", encoding="utf-8")
+    path.write_text(original.rstrip() + "\n" + entry + "\n", encoding="utf-8", newline="\n")
     try:
         load_project()
     except Exception as e:  # pydantic/yaml errors: restore and report
         if is_new:
             path.unlink()
         else:
-            path.write_text(original, encoding="utf-8")
+            path.write_text(original, encoding="utf-8", newline="\n")
         errs = getattr(e, "errors", None)
         msg = "; ".join(f"{'.'.join(map(str, x['loc'][-1:]))}: {x['msg']}" for x in errs()) if errs else str(e)
         raise typer.BadParameter(msg)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from assetgarden import review
 from assetgarden.manifest import ROOT, Asset, asset_files, load_assets, load_project, yaml_file_for
-from assetgarden.rename import make_plan
+from assetgarden.rename import make_plan, swap_quoted
 
 
 def _entry(i, extra=""):
@@ -98,6 +98,16 @@ class RealManifest(unittest.TestCase):
         plan = make_plan(project, a.id, a.id + "_renamed_test")
         self.assertEqual(plan.yaml_path.stem, a.group)
         self.assertIn(f"assets/{a.group}.yaml", plan.describe()[0])
+
+    def test_rename_plan_updates_code_that_names_the_asset(self):
+        plan = make_plan(load_project(), "hedge_01", "hedge_hawthorn_01")
+        self.assertIn("sections.py", [f.name for f in plan.code_files])  # BOUNDARY_KINDS
+        self.assertIn('update "hedge_01" in assetgarden/sections.py', plan.describe())
+
+    def test_swap_quoted_touches_only_the_whole_quoted_id(self):
+        text = '("hedge_01", 2.0), \'hedge_01\', "hedge_01_tall", hedge_01, "my_hedge_01"'
+        self.assertEqual(swap_quoted(text, "hedge_01", "hedge_x"),
+                         '("hedge_x", 2.0), \'hedge_x\', "hedge_01_tall", hedge_01, "my_hedge_01"')
 
 
 if __name__ == "__main__":

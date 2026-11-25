@@ -134,7 +134,7 @@ def assemble(project, state, a) -> None:
     m = json.loads(metrics_file.read_text("utf-8"))
     m.update({"tri_budget": cat.tri_budget, "over_budget": m["tris"] > cat.tri_budget * 1.02,
               "emissive_coverage": emissive})
-    metrics_file.write_text(json.dumps(m, indent=2), "utf-8")
+    metrics_file.write_text(json.dumps(m, indent=2), "utf-8", newline="\n")
     d = m["dims_m"]
     print(f"[clean] {a.id}: assembled {len(mesh_parts)} mesh part(s) + {m['cards']:,} leaf cards | "
           f"{m['tris']:,} tris (budget {cat.tri_budget:,}){' OVER BUDGET' if m['over_budget'] else ''} | "

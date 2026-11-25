@@ -15,22 +15,46 @@ def field(**kw) -> Section:
 class BoundaryLayoutTest(unittest.TestCase):
     def test_segments_fill_each_leg(self):
         pieces = sections.boundary_pieces(Boundary(name="w", kind="wall", points=[(0, 0), (10, 0)]))
-        self.assertEqual(len(pieces), 5)  # 2 m segments
-        for k, (asset, x, z, turn, stretch) in enumerate(pieces):
+        self.assertEqual(len(pieces), 5)  # 2 m segments, overlapping 2 cm at each end
+        for k, (asset, x, z, turn, stretch, height) in enumerate(pieces):
             self.assertEqual(asset, "wall_stone_01")
             self.assertAlmostEqual(x, 1 + 2 * k)
             self.assertAlmostEqual(z, 0)
             self.assertAlmostEqual(turn, 0)  # its own x already runs east
-            self.assertAlmostEqual(stretch, sections.SEGMENT_OVERLAP)
+            self.assertAlmostEqual(stretch, 2 / 1.96)
+            self.assertEqual(height, 1.0)
 
     def test_turned_along_the_line_and_stretched_to_fit(self):
-        pieces = sections.boundary_pieces(Boundary(name="f", kind="fence", points=[(0, 0), (0, 11)]))
-        self.assertEqual(len(pieces), 4)  # 11 m of 2.5 m segments: four, each stretched to 2.75 m
-        for _, x, z, turn, stretch in pieces:
+        pieces = sections.boundary_pieces(Boundary(name="f", kind="fence", points=[(0, 0), (0, 10.5)]))
+        self.assertEqual(len(pieces), 5)  # 10.5 m of fence, posts 2 m apart: five bays of 2.1 m
+        for _, x, z, turn, stretch, _ in pieces:
             r = math.radians(turn)
             self.assertAlmostEqual(math.cos(r), 0, places=6)  # own x -> (cos t, -sin t) = south (0, 1)
             self.assertAlmostEqual(-math.sin(r), 1, places=6)
-            self.assertAlmostEqual(stretch, 2.75 / 2.5 * sections.SEGMENT_OVERLAP)
+            self.assertAlmostEqual(stretch, 2.1 / 2.0)
+
+    def test_fence_posts_meet(self):
+        kind = sections.BOUNDARY_KINDS["fence"]
+        b = Boundary(name="f", kind="fence", points=[(0, 0), (20, 0)], gates=[10])
+        posts = []
+        for asset, x, _, _, stretch, _ in sections.boundary_pieces(b):
+            if asset == GATE_ASSET:
+                posts += [x - sections.GATE_POST_M, x + sections.GATE_POST_M]
+            else:
+                off = (kind.length / 2 - kind.join) * stretch
+                posts += [x - off, x + off]
+        posts.sort()
+        # the line's two ends, then each post shared by two pieces (segment/segment or segment/gate)
+        self.assertAlmostEqual(posts[0], 0)
+        self.assertAlmostEqual(posts[-1], 20)
+        inner = posts[1:-1]
+        for a, c in zip(inner[::2], inner[1::2]):
+            self.assertAlmostEqual(a, c)
+
+    def test_hedge_varies_along(self):
+        pieces = sections.boundary_pieces(Boundary(name="h", kind="hedge", points=[(0, 0), (12, 0)]))
+        self.assertEqual({round(p[3]) % 360 for p in pieces}, {0, 180})
+        self.assertGreater(len({p[5] for p in pieces}), 1)
 
     def test_gate_leaves_a_gap(self):
         b = Boundary(name="h", kind="hedge", points=[(0, 0), (20, 0)], gates=[10])
@@ -38,9 +62,9 @@ class BoundaryLayoutTest(unittest.TestCase):
         gates = [p for p in pieces if p[0] == GATE_ASSET]
         self.assertEqual(len(gates), 1)
         self.assertAlmostEqual(gates[0][1], 10)
-        for asset, x, _, _, stretch in pieces:
+        for asset, x, _, _, stretch, _ in pieces:
             if asset != GATE_ASSET:
-                half = sections.BOUNDARY_KINDS["hedge"][1] * stretch / 2
+                half = sections.BOUNDARY_KINDS["hedge"].length * stretch / 2
                 self.assertTrue(x + half <= 10 - GATE_M / 2 + 0.1 or x - half >= 10 + GATE_M / 2 - 0.1, x)
 
     def test_gate_that_does_not_fit_is_a_problem(self):

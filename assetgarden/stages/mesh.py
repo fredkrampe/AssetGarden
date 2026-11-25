@@ -48,7 +48,7 @@ def run(project, state, assets) -> None:
         a_ = by_id[j["id"]]
         for pipeline_type in (("512",) if a_.mesh_resolution == "512" else (None, "512")):
             job = {**j, **({"pipeline_type": pipeline_type} if pipeline_type else {})}
-            job_file.write_text(json.dumps({"hf_home": str(cfg.hf_home), "repo_dir": TRELLIS_REPO, "jobs": [job]}, indent=2), "utf-8")
+            job_file.write_text(json.dumps({"hf_home": str(cfg.hf_home), "repo_dir": TRELLIS_REPO, "jobs": [job]}, indent=2), "utf-8", newline="\n")
             res = run_capped(
                 ["cmd", "/c", str(runner), str(worker), str(job_file)],
                 memory_gb=lim.memory_gb, timeout_s=lim.timeout_min * 60, min_free_ram_gb=lim.min_free_ram_gb,

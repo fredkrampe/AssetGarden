@@ -155,7 +155,7 @@ def run(project, state, assets) -> None:
         seed = state.chosen_seed(a.id)
         metrics = {"id": a.id, "category": a.category, "passed": not hard, "failed_checks": hard, "warnings": warn,
                    "checks": checks, "concept_seed": seed, **m}
-        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), "utf-8")
+        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), "utf-8", newline="\n")
         verdict = "pass" if not hard else "FAIL: " + ", ".join(hard)
         print(f"[qa] {a.id}: {verdict}{' | warn: ' + ', '.join(warn) if warn else ''} | {m['tris']:,} tris | "
               f"{m['texel_density_px_per_m']:,} px/m | {res.seconds:.0f} s", flush=True)
@@ -185,9 +185,9 @@ def _report(project, state) -> Path:
     rows = _collect(project, state)
     report_dir = Path(project.config.data_root) / "qa"
     report_dir.mkdir(parents=True, exist_ok=True)
-    (report_dir / "metrics.json").write_text(json.dumps([m for _, m in rows], indent=2), "utf-8")
+    (report_dir / "metrics.json").write_text(json.dumps([m for _, m in rows], indent=2), "utf-8", newline="\n")
     _contact_sheet(rows, state, report_dir / "contact_sheet.png")
-    (report_dir / "index.html").write_text(_html(rows, state), "utf-8")
+    (report_dir / "index.html").write_text(_html(rows, state), "utf-8", newline="\n")
     return report_dir
 
 

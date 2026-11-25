@@ -25,7 +25,7 @@ class State:
         return json.loads(f.read_text("utf-8")) if f.exists() else {}
 
     def write(self, asset_id: str, data: dict) -> None:
-        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8")
+        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8", newline="\n")
 
     def seed_base(self, asset_id: str) -> int:
         """First concept seed for this asset; moves up when an asset is rejected and regenerated."""
@@ -45,7 +45,7 @@ class State:
     def mark(self, asset_id: str, stage: str, ok: bool, **info) -> None:
         data = self.get(asset_id)
         data[stage] = {"ok": ok, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), **info}
-        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8")
+        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8", newline="\n")
 
     def mark_new(self, asset_id: str, stage: str, ok: bool, **info) -> None:
         """Like mark(), but leaves a stage that is already done alone. A stage that runs over a mix of assets (one
@@ -58,4 +58,4 @@ class State:
         data = self.get(asset_id)
         for s in STAGES[STAGES.index(from_stage):]:
             data.pop(s, None)
-        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8")
+        self._file(asset_id).write_text(json.dumps(data, indent=2), encoding="utf-8", newline="\n")

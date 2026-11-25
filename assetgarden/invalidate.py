@@ -112,7 +112,7 @@ def _set_yaml_status(asset_id: str, old: str, new: str) -> bool:
             new_line, n = re.subn(rf"\bstatus:\s*{old}\b", f"status: {new}", line)
             if n:
                 lines[i] = new_line
-                path.write_text("".join(lines), "utf-8")
+                path.write_text("".join(lines), "utf-8", newline="\n")
                 return True
             return False
     return False

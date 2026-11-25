@@ -1,6 +1,7 @@
 """Rename an asset id everywhere it is recorded: its group file (assets/<group>.yaml), the data folders (an asset and its parts),
-the ids inside each state.json, the files already copied into the Godot project, and the world sections
-that place the asset (godot/world/sections/*.tscn).
+the ids inside each state.json, the files already copied into the Godot project, the world sections
+that place the asset (godot/world/sections/*.yaml), and the code that names it in quotes (the hedge, wall,
+fence and gate in sections.py BOUNDARY_KINDS, the ground cover in cover.py, the bench woods, ...).
 
 Built outputs (clean/, qa/, the Godot copy) carry the id in their file and texture names, so they are
 deleted and the clean stage is reset; the next `ag run --only NEW` re-cleans from the kept meshes and
@@ -18,11 +19,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import world
-from .manifest import Project, load_project, yaml_file_for
+from .manifest import ROOT, Project, load_project, yaml_file_for
 from .stages.godot_import import GODOT_PROJECT
 
 ID_RE = re.compile(r"^[a-z0-9_]+$")
 BUILT_STAGES = ("clean", "qa", "godot_import")  # state keys dropped; mesh/concept are kept
+CODE_DIRS = (ROOT / "assetgarden", GODOT_PROJECT / "world", GODOT_PROJECT / "tools")  # searched for quoted ids
 
 
 class RenameError(Exception):
@@ -39,6 +41,7 @@ class Plan:
     delete_dirs: list[Path] = field(default_factory=list)            # built outputs under the *old* folders
     godot_files: list[Path] = field(default_factory=list)            # the old id's files in the Godot project
     section_files: list[Path] = field(default_factory=list)          # world sections that place this asset
+    code_files: list[Path] = field(default_factory=list)             # code naming it in quotes (BOUNDARY_KINDS, ...)
 
     def describe(self) -> list[str]:
         where = f"{self.yaml_path.parent.name}/{self.yaml_path.name}" if self.yaml_path else "manifest"
@@ -49,7 +52,36 @@ class Plan:
         if self.godot_files:
             out.append(f"delete {len(self.godot_files)} file(s) in godot/assets belonging to {self.old}")
         out += [f"point world section {f.stem} at {self.new}.glb" for f in self.section_files]
+        out += [f'update "{self.old}" in {_shown(f)}' for f in self.code_files]
         return out
+
+
+def _shown(path: Path) -> str:
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def quoted_id(old: str) -> re.Pattern:
+    """`old` as a whole quoted string ("old" or 'old'), as code names an asset."""
+    return re.compile(rf"""(["']){re.escape(old)}\1""")
+
+
+def swap_quoted(text: str, old: str, new: str) -> str:
+    """Replace the quoted id `old` with `new`, keeping its quotes; longer ids are left alone."""
+    return quoted_id(old).sub(lambda m: f"{m[1]}{new}{m[1]}", text)
+
+
+def code_files(old: str, dirs=CODE_DIRS) -> list[Path]:
+    """Python and GDScript files under `dirs` that name the asset in quotes."""
+    pat, found = quoted_id(old), []
+    for d in dirs:
+        if d.is_dir():
+            for f in sorted([*d.rglob("*.py"), *d.rglob("*.gd")]):
+                if "__pycache__" not in f.parts and pat.search(f.read_text("utf-8")):
+                    found.append(f)
+    return found
 
 
 def swap_ids(text: str, old: str, new: str) -> str:
@@ -77,7 +109,7 @@ def godot_files(dest: Path, asset_id: str, all_ids: set[str]) -> list[Path]:
     return sorted(found)
 
 
-def make_plan(project: Project, old: str, new: str, yaml_path: Path | None = None) -> Plan:
+def make_plan(project: Project, old: str, new: str, yaml_path: Path | None = None, code_dirs=CODE_DIRS) -> Plan:
     ids = {a.id for a in project.assets}
     if old not in ids:
         hint = " (parts are renamed with their asset)" if "__" in old else ""
@@ -113,7 +145,7 @@ def make_plan(project: Project, old: str, new: str, yaml_path: Path | None = Non
     delete_dirs = [d / sub for d, _ in folders for sub in ("clean", "qa") if (d / sub).exists()]
     gf = godot_files(GODOT_PROJECT / "assets", old, ids)
     sections = [f for f in sorted(world.SECTIONS_DIR.glob("*.yaml")) if old in world.asset_refs(f)]         if world.SECTIONS_DIR.is_dir() else []
-    return Plan(old, new, hits[0], yaml_path, folders, delete_dirs, gf, sections)
+    return Plan(old, new, hits[0], yaml_path, folders, delete_dirs, gf, sections, code_files(old, code_dirs))
 
 
 def apply_plan(plan: Plan, yaml_path: Path | None = None) -> None:
@@ -122,11 +154,11 @@ def apply_plan(plan: Plan, yaml_path: Path | None = None) -> None:
     lines = original.splitlines(keepends=True)
     i = plan.yaml_line - 1
     lines[i] = re.sub(rf"\bid:(\s*){re.escape(plan.old)}(\s*,)", rf"id:\g<1>{plan.new}\g<2>", lines[i], count=1)
-    yaml_path.write_text("".join(lines), "utf-8")
+    yaml_path.write_text("".join(lines), "utf-8", newline="\n")
     try:
         load_project()  # the edited manifest must still validate
     except Exception:
-        yaml_path.write_text(original, "utf-8")
+        yaml_path.write_text(original, "utf-8", newline="\n")
         raise
 
     for d in plan.delete_dirs:
@@ -138,8 +170,10 @@ def apply_plan(plan: Plan, yaml_path: Path | None = None) -> None:
             data = json.loads(swap_ids(st.read_text("utf-8"), plan.old, plan.new))
             for key in (*BUILT_STAGES, "reviewed_build"):
                 data.pop(key, None)
-            st.write_text(json.dumps(data, indent=2), "utf-8")
+            st.write_text(json.dumps(data, indent=2), "utf-8", newline="\n")
     for f in plan.godot_files:
         f.unlink(missing_ok=True)
     if plan.section_files:
         world.rename_asset_refs(plan.old, plan.new)
+    for f in plan.code_files:
+        f.write_text(swap_quoted(f.read_text("utf-8"), plan.old, plan.new), "utf-8", newline="\n")

@@ -70,6 +70,8 @@ The editor rewrites the file in this layout when it saves, so comments added by 
 ## The editor (`ag edit <name>`)
 
 Opens the section from above in the browser (served from this machine only; Ctrl+C in the terminal stops it).
+It serves on port 8765 (`--port`), or the next free one if another `ag edit` already has it, and says so.
+(Until 2026-11-25 a second editor could take the same port on Windows, and the page answered from either.)
 
 - **Palette** (left): every imported asset by group, with its footprint. Drag one onto the map, or click it
   and click the map (Shift keeps placing). New props get a random turn and size (the "turn ±" and "size ± %"
@@ -291,20 +293,30 @@ A section's `boundaries` are lines, like roads, along which `ag world` lays a fi
 | `wall` | `wall_stone_01` | 2 m | 0.6 m |
 | `fence` | `fence_rail_01` (post and rail) | 2.5 m | 0.2 m |
 
-- **Laying**: each straight leg gets a whole number of segments, stretched along the line to fit and
-  overlapping 2% so no light shows between them. Each stands on the ground at its middle, sunk a little so its
-  ends don't float on a slope (a hedge 0.2 m, which buries most of its grass bank); a leg that turns sharply
-  leaves a small notch at the corner.
+- **Laying**: each straight leg gets a whole number of segments, stretched along the line to fit, each
+  overlapping the next by its kind's `join` at either end. Each stands on the ground at its middle, sunk a
+  little so its ends don't float on a slope (a hedge 0.2 m, which buries most of its grass bank); a leg that
+  turns sharply leaves a small notch at the corner.
+  - **Fence**: its posts stand 0.25 m in from each end of the segment, which is its `join`, so one segment's
+    end post lands on the next one's and they show as one post (likewise at a corner, and at the line's
+    ends). Next to a gate the fence stops with its end post on the gatepost (`GATE_POST_M`, 1.4 m from the
+    gate's middle). Until 2026-11-25 each joint had two posts side by side.
+  - **Hedge**: segments overlap by 0.3 m at each end, every other one is turned round, and their heights
+    vary by a few percent (`HEDGE_HEIGHTS`), so the leaves run on as one hedge rather than a row of bushes.
+  - **Wall**: overlaps 2 cm at each end, so no light shows between the stones.
 - **Cost**: Mill Road's wall and hedge (17 segments and two gates) add about 150,000 triangles and 7 draw
   calls on `ag bench`, with no change in GPU time. A wall segment is 15,000 triangles; Godot's simplified
   versions take over with distance.
 - **Gates**: `gates` lists the distances along the line (from its first point) to the middle of each
-  `gate_field_01`; the boundary leaves a 3 m gap there. `ag world` warns about a gate that does not fit on
+  `gate_field_01`; the boundary leaves a gap for it there (a hedge or wall stops at the gate's outer edge, 1.5 m
+  from its middle; a fence at its posts). `ag world` warns about a gate that does not fit on
   the line. Gates are closed and solid: the walker goes round by the roads and paths.
 - **Ground cover** keeps off a boundary like a road (half its thickness plus 0.3 m) and the verge plants (cow
   parsley, foxgloves) grow along its foot.
-- The segments are listed in `BOUNDARY_KINDS`, not in the section, so `ag rename` does not follow them: rename
-  `hedge_01` and the table needs changing too.
+- The segments are listed in `BOUNDARY_KINDS`, not in the section. `ag rename` updates them there too (it
+  updates any asset id that the code names in quotes, such as the ground cover in `cover.py`).
+- **A new segment asset**: measure where its posts are (if any) and set `join` to match. The vertices of the
+  imported .glb can be read with `assetgarden/footprint.py` `points`.
 
 ## Woods floor and ground cover
 
@@ -353,7 +365,7 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
   Writing the numbers column by column turns everything the wrong way round.
 - Assets stand on their base at their origin, so `y = 0` puts them on the ground.
 - Use the ids from `assets/*.yaml`; `ag world` stops if a section uses an asset that is unknown or not imported.
-  `ag rename` updates the section files that place the renamed asset.
+  `ag rename` updates the section files that place the renamed asset, and code that names it in quotes.
 - For things placed many times, prefer the `_NN` families (`crate_01`, `shrub_01`), so variants can be swapped in.
 
 ## Dense sections and render cost

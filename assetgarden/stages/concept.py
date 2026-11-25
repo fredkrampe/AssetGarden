@@ -32,7 +32,7 @@ def run(project, state, assets) -> None:
         })
     job_file = Path(cfg.data_root) / "jobs" / "concept.json"
     job_file.parent.mkdir(parents=True, exist_ok=True)
-    job_file.write_text(json.dumps({"hf_home": str(cfg.hf_home), "jobs": jobs}, indent=2), "utf-8")
+    job_file.write_text(json.dumps({"hf_home": str(cfg.hf_home), "jobs": jobs}, indent=2), "utf-8", newline="\n")
     venv_py = Path(cfg.data_root) / "venvs" / backend / "Scripts" / "python.exe"
     subprocess.run([str(venv_py if venv_py.exists() else sys.executable), str(worker), str(job_file)], check=True)
     for a in assets:  # the worker skips images that exist, so a sibling part that was not re-rolled keeps its record

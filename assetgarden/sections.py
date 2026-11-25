@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -27,15 +27,29 @@ WOODS_FLOOR = 3  # surface_patch.gd Kind.WOODS: the ground of a woods section (n
 EDGES = ("north", "east", "south", "west")  # the order of surface_patch.gd grass_edges
 STYLES = {"plaster": 0, "timber": 1, "stone": 2}
 HEX_RE = r"^#[0-9a-fA-F]{6}$"
-# boundary kind -> (segment asset, its length along the line, thickness across it, how far it sinks into the
-# ground). Segments are laid end to end along the line, each stretched a little so a whole number fill a leg.
+
+
+class BoundaryKind(NamedTuple):
+    """How a boundary is built from one segment asset, laid end to end along the line and stretched a little
+    so a whole number fill each leg. Neighbouring segments overlap by `join` at each end (2 x join in all):
+    for a fence that puts one segment's end post exactly on the next one's, so they show as one post."""
+    asset: str
+    length: float     # the segment asset's length along the line (its own x)
+    thickness: float  # across the line
+    sink: float       # how far it sinks into the ground
+    join: float       # overlap at each end: from the asset's end to where the next segment takes over
+    posts: bool       # it ends in posts (centred `join` in from its ends), which stand on a gate's posts
+
+
 BOUNDARY_KINDS = {
-    "hedge": ("hedge_01", 2.0, 1.0, 0.2),  # sunk to bury most of its grass bank
-    "wall": ("wall_stone_01", 2.0, 0.6, 0.05),
-    "fence": ("fence_rail_01", 2.5, 0.2, 0.05),
+    # sunk to bury most of its grass bank; overlapping well, so the leaves run on as one hedge
+    "hedge": BoundaryKind("hedge_01", 2.0, 1.0, 0.2, 0.3, False),
+    "wall": BoundaryKind("wall_stone_01", 2.0, 0.6, 0.05, 0.02, False),  # 2% overlap: no chink of light
+    "fence": BoundaryKind("fence_rail_01", 2.5, 0.2, 0.05, 0.25, True),  # posts 1.0 m from its middle
 }
 GATE_ASSET, GATE_M = "gate_field_01", 3.0
-SEGMENT_OVERLAP = 1.02  # neighbouring segments overlap 2% so no chink of light shows between them
+GATE_POST_M = 1.4  # the gate's posts stand this far either side of its middle
+HEDGE_HEIGHTS = (1.0, 1.05, 0.96, 1.03, 0.98)  # hedge segments in turn: a little height variety along it
 
 Point = tuple[float, float]
 
@@ -246,7 +260,7 @@ def dump(section: Section) -> str:
 
 
 def save(section: Section, path: Path) -> None:
-    path.write_text(dump(section), "utf-8")
+    path.write_text(dump(section), "utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------------------------- the scene
@@ -262,27 +276,32 @@ def _xform(x: float, z: float, turn: float, scale: float = 1.0, y: float = 0.0) 
     return f"Transform3D({_g(c)}, 0, {_g(s)}, 0, {_g(scale)}, 0, {_g(-s)}, 0, {_g(c)}, {_g(x)}, {_g(y)}, {_g(z)})"
 
 
-def _xform_stretched(x: float, z: float, turn: float, stretch: float, y: float = 0.0) -> str:
-    # as _xform, but stretched `stretch` times along the asset's own x (along a boundary line)
+def _xform_stretched(x: float, z: float, turn: float, stretch: float, y: float = 0.0, height: float = 1.0) -> str:
+    # as _xform, but stretched `stretch` times along the asset's own x (along a boundary line), `height` up
     r = math.radians(turn)
     c, s = math.cos(r), math.sin(r)
-    return (f"Transform3D({_g(c * stretch)}, 0, {_g(s)}, 0, 1, 0, {_g(-s * stretch)}, 0, {_g(c)}, "
+    return (f"Transform3D({_g(c * stretch)}, 0, {_g(s)}, 0, {_g(height)}, 0, {_g(-s * stretch)}, 0, {_g(c)}, "
             f"{_g(x)}, {_g(y)}, {_g(z)})")
 
 
-def boundary_pieces(b: Boundary) -> list[tuple[str, float, float, float, float]]:
-    """The assets that make up a boundary: (asset id, x, z, turn, stretch along its x). Each straight leg is
-    filled with a whole number of segments, stretched to fit and overlapping a little; a gate leaves a gap
-    GATE_M wide, with the gate in it. A piece of leg shorter than a third of a segment is left empty."""
-    asset, seg, _, _ = BOUNDARY_KINDS[b.kind]
+def boundary_pieces(b: Boundary) -> list[tuple[str, float, float, float, float, float]]:
+    """The assets that make up a boundary: (asset id, x, z, turn, stretch along its x, height scale). Each
+    straight leg is filled with a whole number of segments, stretched to fit and overlapping by the kind's
+    `join` (so a fence's posts fall on the leg's ends and on each other). A gate leaves a gap with the gate in
+    it: a fence stops with its end post on the gate's post, a hedge or wall where the gate's posts end. A piece
+    of leg shorter than a third of a segment is left empty. Hedge segments are turned round every other one
+    and vary a little in height, so they read as one hedge rather than a row of bushes."""
+    kind = BOUNDARY_KINDS[b.kind]
+    asset, pitch = kind.asset, kind.length - 2 * kind.join  # pitch: from one join to the next, unstretched
     legs, start = [], 0.0
     for a, c in zip(b.points, b.points[1:]):
         length = math.dist(a, c)
         if length > 1e-6:
             legs.append((a, ((c[0] - a[0]) / length, (c[1] - a[1]) / length), start, length))
             start += length
-    gaps = sorted((g - GATE_M / 2, g + GATE_M / 2) for g in b.gates)
-    out = []
+    half_gap = GATE_POST_M if kind.posts else GATE_M / 2 + kind.join
+    gaps = sorted((g - half_gap, g + half_gap) for g in b.gates)
+    out, seg_k = [], 0
     for (ax, az), (ux, uz), s0, length in legs:
         # an asset's own x runs along the line: a turn of t sends it to (cos t, -sin t)
         turn = math.degrees(math.atan2(-uz, ux))
@@ -291,15 +310,19 @@ def boundary_pieces(b: Boundary) -> list[tuple[str, float, float, float, float]]
             free = [iv for i0, i1 in free for iv in ((i0, min(i1, g0)), (max(i0, g1), i1)) if iv[1] - iv[0] > 1e-6]
         for i0, i1 in free:
             span = i1 - i0
-            if span < seg / 3:
+            if span < pitch / 3:
                 continue
-            n = max(1, round(span / seg))
+            n = max(1, round(span / pitch))
             for k in range(n):
                 d = i0 + span / n * (k + 0.5) - s0
-                out.append((asset, ax + ux * d, az + uz * d, turn, span / n / seg * SEGMENT_OVERLAP))
+                t, height = turn, 1.0
+                if b.kind == "hedge":
+                    t, height = turn + 180 * (seg_k % 2), HEDGE_HEIGHTS[seg_k % len(HEDGE_HEIGHTS)]
+                out.append((asset, ax + ux * d, az + uz * d, t, span / n / pitch, height))
+                seg_k += 1
         for g in b.gates:
             if s0 <= g < s0 + length:
-                out.append((GATE_ASSET, ax + ux * (g - s0), az + uz * (g - s0), turn, 1.0))
+                out.append((GATE_ASSET, ax + ux * (g - s0), az + uz * (g - s0), turn, 1.0, 1.0))
     return out
 
 
@@ -484,9 +507,9 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
     if s.boundaries:
         out += ["", '[node name="Boundaries" type="Node3D" parent="."]']
         for b in s.boundaries:
-            sink = BOUNDARY_KINDS[b.kind][3]
+            sink = BOUNDARY_KINDS[b.kind].sink
             seg_n = gate_n = 0
-            for asset, x, z, turn, stretch in boundary_pieces(b):
+            for asset, x, z, turn, stretch, height in boundary_pieces(b):
                 if asset == GATE_ASSET:
                     gate_n += 1
                     name, gy = f"{_camel(b.name)}Gate{gate_n}", y(x, z)
@@ -494,7 +517,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
                     seg_n += 1
                     name, gy = f"{_camel(b.name)}{seg_n}", y(x, z) - sink
                 out += ["", f'[node name="{name}" parent="Boundaries" instance=ExtResource("a_{asset}")]',
-                        f"transform = {_xform_stretched(x, z, turn, stretch, gy)}"]
+                        f"transform = {_xform_stretched(x, z, turn, stretch, gy, height)}"]
 
     if scatter:
         out += ["", '[node name="GroundCover" type="Node3D" parent="."]', 'script = ExtResource("cover")',

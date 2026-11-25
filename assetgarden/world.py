@@ -172,7 +172,7 @@ def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
         dest = section_file(s.name, sections_dir).with_suffix(".tscn")
         text = scene_text(world, s.name, loaded, ground, lakes)
         if not dest.exists() or dest.read_text("utf-8") != text:
-            dest.write_text(text, "utf-8")
+            dest.write_text(text, "utf-8", newline="\n")
             written.append(dest)
     return written
 
@@ -197,7 +197,7 @@ def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_d
             "far_terrain": far_terrain(world, ground),
             "lakes": [{"name": lk.name, "level": lk.level, "rect": list(lk.rect), "wade_depth": terrain.WADE_DEPTH_M}
                       for lk in lake_areas(world, ground)]}
-    dest.write_text(json.dumps(data, indent=2), "utf-8")
+    dest.write_text(json.dumps(data, indent=2), "utf-8", newline="\n")
 
 
 def rename_asset_refs(old: str, new: str, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
@@ -258,4 +258,4 @@ def add_to_world_yaml(entry: SectionEntry, root: Path = ROOT) -> None:
     text = path.read_text("utf-8")
     desc = entry.description.replace('"', "'")
     line = f'  - {{ name: {entry.name}, grid: [{entry.grid[0]}, {entry.grid[1]}], description: "{desc}" }}\n'
-    path.write_text(text + ("" if text.endswith("\n") else "\n") + line, "utf-8")
+    path.write_text(text + ("" if text.endswith("\n") else "\n") + line, "utf-8", newline="\n")

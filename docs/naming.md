@@ -23,7 +23,9 @@ Rules:
   `fountain` / `fountain_tiered`. When a trial is decided, delete the loser; the winner may then drop its suffix.
 - Ids are lowercase letters, digits and single underscores (`__` is reserved for parts).
 
-Renaming a built asset: `ag rename OLD NEW` (keeps meshes and approval; re-runs clean, qa and import).
+Renaming a built asset: `ag rename OLD NEW` (keeps meshes and approval; re-runs clean, qa and import). It
+also updates the world sections that place it and any code that names it in quotes (`BOUNDARY_KINDS`, the
+ground cover lists); `--dry-run` lists every file it would touch.
 For many renames, use `--no-build` on each and then one `ag run`, which batches the rebuild by stage.
 
 ## Rename of 2026-11-22

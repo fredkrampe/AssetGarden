@@ -70,7 +70,7 @@ def write_stress_scene(scale: float = 1.0) -> tuple[int, str]:
     from .world import SECTIONS_DIR
     s = stress_section(scale)
     dest = SECTIONS_DIR / f"{BENCH_NAME}.tscn"
-    dest.write_text(sections.build_tscn(s), "utf-8")
+    dest.write_text(sections.build_tscn(s), "utf-8", newline="\n")
     return len(s.props), str(dest)
 
 
