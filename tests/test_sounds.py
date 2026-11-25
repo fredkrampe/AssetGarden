@@ -12,12 +12,28 @@ from assetgarden import sounds
 class Synthesis(unittest.TestCase):
     def test_every_sound_loops_cleanly(self):
         for sid, make in sounds.SYNTH.items():
+            if sid in sounds.STEP_SOUNDS:
+                continue
             x = make(secs=12.0)  # long enough for every bird to have sung
             self.assertEqual(x.size, 12 * sounds.SR, sid)
             self.assertTrue(np.isfinite(x).all(), sid)
             self.assertGreater(np.abs(x).max(), 0, sid)
             # the loop's end runs into its start with no bigger step than the sound takes anywhere else
             self.assertLess(abs(x[-1] - x[0]), np.percentile(np.abs(np.diff(x)), 99.9), sid)
+
+    def test_footsteps_each_in_its_own_slot(self):
+        slot = int(sounds.STEP_SLOT_S * sounds.SR)
+        for sid, make in sounds.STEP_SOUNDS.items():
+            x = make()
+            self.assertEqual(x.size, slot * sounds.STEPS_PER_FILE, sid)
+            self.assertTrue(np.isfinite(x).all(), sid)
+            for k in range(sounds.STEPS_PER_FILE):
+                part = np.abs(x[k * slot:(k + 1) * slot])
+                loudest = part.max()
+                self.assertGreater(loudest, 0, f"{sid} step {k}")
+                # it starts near the slot's start and has died away before the next begins
+                self.assertLess(np.argmax(part > loudest * 0.1), int(0.02 * sounds.SR), f"{sid} step {k}")
+                self.assertLess(part[-int(0.005 * sounds.SR):].max(), loudest * 0.01, f"{sid} step {k}")
 
     def test_same_seed_same_sound(self):
         np.testing.assert_array_equal(sounds.brook(secs=1.0), sounds.brook(secs=1.0))

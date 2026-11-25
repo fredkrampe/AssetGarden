@@ -311,8 +311,157 @@ def crickets(seed: int = 53, secs: float = 24.0) -> np.ndarray:
     return reverb(rng, out + far, 0.6, 0.15)
 
 
+# -- footsteps -----------------------------------------------------------------------------------------------
+# One file per surface, holding STEPS_PER_FILE steps, each in its own STEP_SLOT_S slot from the slot's start
+# (godot/world/sounds.gd variants() cuts them apart; footsteps.gd plays one at random per step). A step is a
+# heel and then the toe, HEEL_TOE_S later and softer.
+
+STEP_SLOT_S = 0.6
+STEPS_PER_FILE = 8
+HEEL_TOE_S = (0.05, 0.09)
+
+
+def burst(rng, secs: float, lo: float, hi: float, decay_s: float, attack_s: float = 0.002) -> np.ndarray:
+    """A puff of band-passed noise dying away (a scuff, a swish)."""
+    n = max(16, int(secs * SR))
+    t = np.arange(n) / SR
+    x = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * band(lo, hi, 1.5)(_freqs(n)), n)
+    tail = np.cos(np.linspace(0, np.pi / 2, n)) ** 2  # faded right out by the end: no click where it stops
+    return x / (np.abs(x).max() or 1) * np.exp(-t / decay_s) * np.minimum(1, t / attack_s) * tail
+
+
+def grains(rng, secs: float, per_s: float, lo: float, hi: float, decay_s: float = 0.04) -> np.ndarray:
+    """Crackle: many tiny clicks (grit, dry stems, leaves) thinning out over `secs`."""
+    n = int(secs * SR)
+    out = np.zeros(n + int(0.01 * SR))
+    count = rng.poisson(per_s * secs)
+    for at in rng.exponential(decay_s, count):
+        if at >= secs:
+            continue
+        g = burst(rng, rng.uniform(0.0008, 0.003), lo, hi, rng.uniform(0.0004, 0.0015), attack_s=0.0002)
+        i = int(at * SR)
+        out[i:i + g.size] += g * rng.uniform(0.2, 1.0)
+    return out[:n]
+
+
+def knock(f: float, decay_s: float, secs: float = 0.25) -> np.ndarray:
+    """A struck thing ringing briefly at `f` Hz (a plank, a stone)."""
+    t = np.arange(int(secs * SR)) / SR
+    return np.sin(2 * np.pi * f * t) * np.exp(-t / decay_s) * np.minimum(1, t / 0.001)
+
+
+def thud(rng, decay_s: float = 0.03) -> np.ndarray:
+    """The low, dull weight of a foot coming down."""
+    return burst(rng, 0.15, 40, 220, decay_s, attack_s=0.004)
+
+
+def _mix(*parts) -> np.ndarray:
+    n = max(p.size for p, _ in parts)
+    out = np.zeros(n)
+    for p, gain in parts:
+        out[:p.size] += p * gain
+    return out
+
+
+def footsteps(contact, seed: int) -> np.ndarray:
+    """STEPS_PER_FILE steps, each a heel and a toe made by `contact(rng, how hard)`, in their slots."""
+    rng = np.random.default_rng(seed)
+    slot = int(STEP_SLOT_S * SR)
+    out = np.zeros(slot * STEPS_PER_FILE)
+    for k in range(STEPS_PER_FILE):
+        heel = contact(rng, rng.uniform(0.85, 1.0))
+        toe = contact(rng, rng.uniform(0.4, 0.6))
+        step = _mix((heel, 1.0), (np.concatenate([np.zeros(int(rng.uniform(*HEEL_TOE_S) * SR)), toe]), 1.0))
+        step = step[:slot - int(0.005 * SR)]
+        fade = min(step.size, int(0.02 * SR))
+        step[-fade:] *= np.linspace(1, 0, fade)
+        out[k * slot + int(0.003 * SR):k * slot + int(0.003 * SR) + step.size] += step
+    return out
+
+
+def step_grass(seed: int = 61, secs: float | None = None) -> np.ndarray:
+    """Grass: a soft swish of stems and a muffled thud."""
+    def contact(rng, hard):
+        return _mix((thud(rng, 0.025), 0.5 * hard), (burst(rng, 0.25, 1200, 6000, 0.05, 0.01), 0.35 * hard),
+                    (grains(rng, 0.2, 500, 2000, 8000, 0.05), 0.25 * hard))
+    return footsteps(contact, seed)
+
+
+def step_dirt(seed: int = 62, secs: float | None = None) -> np.ndarray:
+    """A dirt road: a firm thud and the crunch of grit underfoot."""
+    def contact(rng, hard):
+        return _mix((thud(rng, 0.03), 0.8 * hard), (grains(rng, 0.18, 1400, 900, 5000, 0.035), 0.6 * hard),
+                    (burst(rng, 0.12, 400, 2500, 0.02), 0.25 * hard))
+    return footsteps(contact, seed)
+
+
+def step_stone(seed: int = 63, secs: float | None = None) -> np.ndarray:
+    """Cobbles and stepping stones: a hard click with a short stony ring and a little grit."""
+    def contact(rng, hard):
+        click = burst(rng, 0.05, 1200, 6000, 0.004, attack_s=0.0003)
+        ring = knock(rng.uniform(380, 700), 0.012) + 0.5 * knock(rng.uniform(1500, 2600), 0.006)
+        return _mix((click, 0.7 * hard), (ring, 0.35 * hard), (thud(rng, 0.015), 0.35 * hard),
+                    (grains(rng, 0.08, 400, 2000, 7000, 0.02), 0.2 * hard))
+    return footsteps(lambda rng, hard: reverb(rng, np.pad(contact(rng, hard), (0, int(0.2 * SR))), 0.12, 0.12), seed)
+
+
+def step_leaves(seed: int = 64, secs: float | None = None) -> np.ndarray:
+    """The woods floor: dry leaves crackling, now and then a twig snapping, over soft ground."""
+    def contact(rng, hard):
+        parts = [(thud(rng, 0.03), 0.45 * hard), (grains(rng, 0.3, 900, 1500, 9000, 0.08), 0.55 * hard),
+                 (burst(rng, 0.3, 800, 5000, 0.07, 0.01), 0.2 * hard)]
+        if rng.random() < 0.2 * hard:
+            parts.append((np.pad(burst(rng, 0.03, 1500, 7000, 0.003, 0.0002), (int(rng.uniform(0.01, 0.06) * SR), 0)),
+                          0.6))
+        return _mix(*parts)
+    return footsteps(contact, seed)
+
+
+def step_wood(seed: int = 65, secs: float | None = None) -> np.ndarray:
+    """Planks (a jetty, a bridge): a hollow knock over the boards' low ring."""
+    def contact(rng, hard):
+        body = knock(rng.uniform(110, 170), 0.05) + 0.6 * knock(rng.uniform(240, 330), 0.035) \
+            + 0.3 * knock(rng.uniform(600, 900), 0.015)
+        return _mix((body, 0.6 * hard), (burst(rng, 0.04, 1500, 6000, 0.004, 0.0003), 0.35 * hard),
+                    (thud(rng, 0.02), 0.4 * hard))
+    return footsteps(contact, seed)
+
+
+def _bubbles(rng, secs: float, per_s: float, lo: float, hi: float) -> np.ndarray:
+    n = int(secs * SR)
+    out = np.zeros(n + int(0.06 * SR))
+    for at in rng.exponential(secs / 3, rng.poisson(per_s * secs)):
+        if at >= secs:
+            continue
+        f0 = np.exp(rng.uniform(np.log(lo), np.log(hi)))
+        d = rng.uniform(0.01, 0.04)
+        t = np.arange(int(d * SR)) / SR
+        blip = np.sin(2 * np.pi * np.cumsum(f0 * (1 + rng.uniform(0.5, 1.5) * t / d)) / SR) * np.exp(-t / (d / 3))
+        i = int(at * SR)
+        out[i:i + blip.size] += blip * rng.uniform(0.2, 1.0)
+    return out[:n]
+
+
+def step_splash(seed: int = 66, secs: float | None = None) -> np.ndarray:
+    """Shallow water (a ford, the edge of a lake): a splash with a spray of bubbles."""
+    def contact(rng, hard):
+        return _mix((burst(rng, 0.3, 500, 5000, 0.06, 0.004), 0.6 * hard), (_bubbles(rng, 0.25, 160, 500, 2400), 0.45 * hard),
+                    (thud(rng, 0.03), 0.3 * hard))
+    return footsteps(contact, seed)
+
+
+def step_wade(seed: int = 67, secs: float | None = None) -> np.ndarray:
+    """Wading deeper: a slow, heavy slosh as the leg pushes through the water."""
+    def contact(rng, hard):
+        return _mix((burst(rng, 0.5, 200, 1400, 0.14, 0.05), 0.7 * hard), (_bubbles(rng, 0.45, 70, 300, 1300), 0.4 * hard),
+                    (burst(rng, 0.35, 1500, 5000, 0.07, 0.03), 0.15 * hard))
+    return footsteps(contact, seed)
+
+
+STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
+               "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade}
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
-         "crickets": crickets}
+         "crickets": crickets, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)"}
 

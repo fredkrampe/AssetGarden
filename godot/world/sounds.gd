@@ -4,7 +4,8 @@ extends RefCounted
 ## folder has a .gdignore): loading them at run time means a new or replaced sound needs no editor import.
 
 const DIR := "res://sounds/"
-const ONE_SHOTS := ["sheep", "cow"]  # played now and then; every other sound loops
+const ONE_SHOTS := ["sheep", "cow"]  # played now and then; every other sound loops, but footsteps (step_*)
+const STEP_SLOT_S := 0.6  # a footstep file holds one step every this many seconds (sounds.py STEP_SLOT_S)
 
 static var _cache := {}
 
@@ -14,7 +15,7 @@ static func stream(id: String) -> AudioStream:
 	if _cache.has(id):
 		return _cache[id]
 	var s: AudioStream = null
-	var loop := not ONE_SHOTS.has(id)
+	var loop := not ONE_SHOTS.has(id) and not id.begins_with("step_")
 	if FileAccess.file_exists(DIR + id + ".ogg"):
 		var ogg := AudioStreamOggVorbis.load_from_file(DIR + id + ".ogg")
 		if ogg != null:
@@ -29,3 +30,33 @@ static func stream(id: String) -> AudioStream:
 		s = wav
 	_cache[id] = s
 	return s
+
+
+## A footstep file cut into its steps (one per STEP_SLOT_S), played one at a time with a little variety in
+## pitch and level. A 16-bit WAV is cut up; any other file plays whole as a single step. Null if no file.
+static func variants(id: String) -> AudioStreamRandomizer:
+	var key := id + ":variants"
+	if _cache.has(key):
+		return _cache[key]
+	var src := stream(id)
+	var out: AudioStreamRandomizer = null
+	if src != null:
+		out = AudioStreamRandomizer.new()
+		out.random_pitch = 1.08
+		out.random_volume_offset_db = 2.0
+		var wav := src as AudioStreamWAV
+		if wav != null and wav.format == AudioStreamWAV.FORMAT_16_BITS:
+			var frame := 4 if wav.stereo else 2
+			var slot := roundi(STEP_SLOT_S * wav.mix_rate) * frame
+			var data := wav.data
+			for at in range(0, data.size() - frame, slot):
+				var part := AudioStreamWAV.new()
+				part.format = wav.format
+				part.mix_rate = wav.mix_rate
+				part.stereo = wav.stereo
+				part.data = data.slice(at, mini(at + slot, data.size()))
+				out.add_stream(-1, part)
+		else:
+			out.add_stream(-1, src)
+	_cache[key] = out
+	return out

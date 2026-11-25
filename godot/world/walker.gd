@@ -4,7 +4,10 @@ extends CharacterBody3D
 ## WASD takes over (manual mode, like the zoo player); P goes back to strolling from the nearest point on
 ## the nearest path. At the end of a path it carries on into the connected section's path (asked of
 ## `world`, see world.gd continue_from); where the road really ends it turns round and walks back.
+## Footsteps (footsteps.gd) fall at the bottom of each head bob, and a heavier one on landing.
 ## Physical key codes throughout, so the project needs no input map.
+
+const FOOTSTEPS := preload("res://world/footsteps.gd")
 
 const STROLL_SPEED := 1.1
 const WALK_SPEED := 3.0
@@ -17,6 +20,7 @@ const LOOK_AHEAD_M := 3.0     # aim the body at the path this far ahead: smooths
 const TURN_RATE := 2.5        # how fast the body swings to the path direction (1/s)
 const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drifts back ahead
 const END_PAUSE_S := 1.5
+const LAND_AFTER_S := 0.3  # time off the ground before coming down sounds as a landing (not a bump)
 
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
@@ -28,6 +32,8 @@ var _dir := 1.0       # +1 forward along the path, -1 walking it back
 var _pause := 0.0
 var _idle_look := 0.0
 var _bob_t := 0.0
+var _footsteps: Node
+var _air_s := 0.0  # time since last on the ground
 
 
 func _ready() -> void:
@@ -44,6 +50,11 @@ func _ready() -> void:
 	_camera.fov = 75
 	add_child(_camera)
 	_camera.make_current()
+	if world != null:
+		_footsteps = FOOTSTEPS.new()
+		_footsteps.world = world
+		_footsteps.walker = self
+		add_child(_footsteps)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if path != null and path.curve != null and path.curve.point_count >= 2:
 		global_position = _path_point(0.0)
@@ -80,6 +91,12 @@ func _physics_process(delta: float) -> void:
 		_stroll(delta)
 	else:
 		_manual(delta)
+	if is_on_floor():
+		if _air_s > LAND_AFTER_S and _footsteps != null:
+			_footsteps.land()
+		_air_s = 0.0
+	else:
+		_air_s += delta
 
 
 func _stroll(delta: float) -> void:
@@ -89,7 +106,8 @@ func _stroll(delta: float) -> void:
 		_pause -= delta
 		speed = 0.0
 	_offset += _dir * speed * delta
-	if _offset >= length or _offset <= 0.0:
+	# reaching the end it is walking towards (not the one it just turned round at, while it pauses there)
+	if (_dir > 0.0 and _offset >= length) or (_dir < 0.0 and _offset <= 0.0):
 		var overshoot := (_offset - length) if _offset >= length else -_offset
 		_offset = clampf(_offset, 0.0, length)
 		var next: Dictionary = world.continue_from(path, _path_point(_offset)) if world != null else {}
@@ -166,7 +184,11 @@ func _go_auto() -> void:
 
 func _bob(delta: float, speed: float) -> void:
 	if speed > 0.0 and is_on_floor():
+		var before := _bob_t
 		_bob_t += delta * speed * 1.4  # about two steps per metre-and-a-half
+		# a foot comes down at the bottom of each bob (sin is lowest at 0.75 of a cycle)
+		if _footsteps != null and floorf(before - 0.75) != floorf(_bob_t - 0.75):
+			_footsteps.step(speed)
 	var target := EYE_HEIGHT + (0.025 * sin(_bob_t * TAU) if speed > 0.0 else 0.0)
 	_camera.position.y = lerpf(_camera.position.y, target, 1.0 - exp(-10.0 * delta))
 

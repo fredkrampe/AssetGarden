@@ -300,14 +300,26 @@ what the world already has.
   sections still plays once.
 - **Sheep and cows** call now and then from each animal, but only once you supply `sounds/sheep.ogg` and
   `sounds/cow.ogg`. There is no synthesized version of these.
-- **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`). Screenshots and benches are silent.
+- **Footsteps** (`godot/world/footsteps.gd`): the walker steps at the bottom of each head bob (about one
+  step every 0.65 s when strolling), and lands heavily after a jump or fall. Each step checks what is
+  underfoot, in this order:
+  1. A prop under the feet (a short ray down), by its asset id: wood (the jetty, benches, fences, gates),
+     leaves (a hedge), grass (hay), anything else stone (stepping stones, walls).
+  2. Water deeper than 2 cm: a splash up to 0.35 m (the brooks carry 0.3 m), deeper wading (the lakes).
+  3. The topmost ground patch: dirt roads and stream beds, cobbles, grass paths.
+  4. Otherwise the section's ground: leaves in woods, grass elsewhere.
+  Hurrying is louder (up to +3 dB at a run), strolling softer.
+- **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`) and `footsteps.gd` (`VOLUME` for all footsteps, 0.6; `LEVEL_DB` per surface). Screenshots
+  and benches are silent.
 
 **Where the sounds come from**: `ag sounds` writes them into `godot/sounds/`. `ag world` and the editor's
 "Walk it" also do this, writing only what changed.
 - By default each sound is synthesized in Python (`assetgarden/sounds.py`, numpy) as a seamless loop
   from a fixed seed. The brook is many small rising bubbles over a quiet rush. The wind is gusting bands of
   noise with leaves rustling in the gusts. The birds are whistled, trilled and warbled phrases with a
-  touch of reverb. The crickets are steady chirps.
+  touch of reverb. The crickets are steady chirps. Each footstep is a heel and a softer toe, made of a low
+  thud with a crunch of grains (grass, grit, leaves), a hard click and ring (stone), a hollow knock (wood),
+  or a splash with bubbles (water); a surface's file holds eight varied steps.
 - To use a recording instead, put it in `sounds/` (in the repository) as `<id>.ogg` or `<id>.wav`; the
   file replaces the synthesized one. Deleting it brings the synthesized sound back. `sounds/README.md`
   lists the ids.
