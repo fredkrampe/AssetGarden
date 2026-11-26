@@ -7,3 +7,4 @@ godot/assets/
 godot/world/world.json
 godot/world/sections/*.tscn
 godot/sounds/
+sounds/originals/
