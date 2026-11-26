@@ -297,14 +297,14 @@ def world(
     check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
-    weather: Annotated[Optional[str], typer.Option("--weather", help="The weather: fair (default), overcast, rain or fog. R changes it while walking.")] = None,
+    weather: Annotated[Optional[str], typer.Option("--weather", help="Fix the weather: fair, overcast, rain or fog (default: it changes on its own). R changes it while walking.")] = None,
 ):
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
     N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, Esc releases the mouse. Conventions for building sections: docs/sections.md.
 
-    The time of day runs on its own, an hour a minute.
+    The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
 
     Examples:  ag world   |   ag world market_lane   |   ag world --check   |   ag world --hour 5.5 --weather rain
     """

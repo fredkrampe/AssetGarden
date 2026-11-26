@@ -20,6 +20,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker, runs the clock |
 | `godot/world/daylight.gd` | the time of day: the sun's path, and the light, sky, haze and wildlife by hour (see Sky and light) |
 | `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
+| `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
@@ -256,7 +257,7 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **Light by hour**: `daylight.gd` `LIGHT_KEYS` hold keyframes for night, first light (4:24), sunrise
   (5:24), morning (7:00), day (9:00 to 17:30), golden evening (19:00), sunset (19:48) and dusk (20:36), blended
   in between. Each sets the sun's energy and colour, the sky's colours and brightness, the shade, and the
-  haze's colour, light and density. The mist in the hollows thickens a little round sunrise. Pink and orange
+  haze's colour, light and density, and the low mist (below). Pink and orange
   horizons and warm, low sun at either end of the day; at night the sky is a dim, deep blue with stars.
 - **The moon**: a second, faint, cool light from the south-south-east, 40 degrees up, from dusk to first
   light. At twilight it stands for the glow of the sky, so the land is not left black under a bright sky.
@@ -269,8 +270,23 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **Street lamps** (`night_lights.gd` `LAMPS`, by asset id): a warm light (9 m reach, no shadows) and a soft
   halo where the flame is, lit from sunset to sunrise. `lamp_lantern`'s flame is 0.32 m out from the post and
   1.85 m up; another lamp asset needs its flame's place added to `LAMPS`.
-- **The weather** (`weather.gd`): fair (the default), overcast, rain or fog, from `ag world --weather NAME`;
-  R steps through them while walking, each turning into the next over 20 s (`BLEND_S`), as clouds come
+- **Low mist** (`mist.gdshader`, `world.gd` `_build_mist`): a volumetric fog that lies low over the ground. It
+  forms in the night, lies thickest at sunrise and burns off by 9:00 (`daylight.gd` `lowmist`), with a little
+  over the evening pond at dusk. It hugs all the ground in a thin layer and pools deeper in the hollows and
+  over the water, up to 0.6 m above the ground averaged over 32 m, so it fills the pond and the brook's bed
+  while fence posts and bushes stand up through it. High ground (above 3 m, none above 9 m) holds less, so
+  the woods stay clear. Slow wisps drift through it. A cloudy night lets less form (half when overcast, a
+  fifth in rain, more in fog), and the wind blows it away (a third gone in a breeze, two thirds when
+  blustery). It is drawn in a 150 m box that goes round with the camera, on a map of the ground every 2 m
+  over the loaded tiles and 120 m round them, and shows up to 96 m off. Volumetric fog is switched off while
+  there is no mist; with it, a frame costs about 0.2 ms more (RTX 4090).
+- **The weather** (`weather.gd`): fair, overcast, rain or fog. It changes on its own, a summer's weather:
+  mostly fair, clouding over now and then and sometimes raining, and on a quarter of fair nights fog forms
+  (between 23:00 and 6:00) and lifts between 8:00 and 10:00. Each lasts some hours of the day (`SPELL_H`:
+  fair 4 to 9, overcast 1 to 3, rain 0.75 to 2.5, fog 1.5 to 3) before turning to another (`NEXT`); over a
+  simulated month it was fair half the time, overcast a quarter, raining a tenth. `ag world --weather NAME`
+  fixes the weather instead (screenshots and benches never change it). R turns it on to the next in
+  `ORDER` while walking (it then drifts on from there). Each change takes 20 s (`BLEND_S`), as clouds come
   over. Each weather is a set of factors laid over the time of day: how much of the sky the clouds cover and
   how dark they are, how much of the sun, moon, sky and shade light is left, how grey the sky, clouds and
   haze turn, how thick the haze and mist are and how much they hide the sky, how wet the ground is and how

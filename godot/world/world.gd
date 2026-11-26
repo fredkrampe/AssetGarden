@@ -11,12 +11,14 @@ extends Node3D
 ##                                     on --section's path)
 ##                     --hour=H        the time of day to start at (0-24, default START_H); screenshots and
 ##                                     benches keep the clock stopped there
-##                     --weather=NAME  the weather (weather.gd ORDER: fair, overcast, rain, fog; default fair)
+##                     --weather=NAME  fix the weather (weather.gd ORDER: fair, overcast, rain, fog); without it
+##                                     it starts fair and drifts
 ## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, G the wind (a breeze, blustery, still), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S).
 ##
-## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night).
+## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night), and
+## so does the weather (weather.gd NEXT), unless --weather fixes it; R turns it on to the next all the same.
 
 const WALKER := preload("res://world/walker.gd")
 const AMBIENCE := preload("res://world/ambience.gd")
@@ -28,6 +30,7 @@ const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
 const SKY := preload("res://world/sky.gdshader")
+const MIST := preload("res://world/mist.gdshader")
 const TILE_M := 48.0
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
 const WINDS := [1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc)
@@ -41,6 +44,10 @@ const PARTS_H := [5.4, 9.0, 14.67, 19.8, 22.5]  # where N stops: sunrise, mornin
 const HURRY_H := 1.5  # hours per second while N hurries on
 const RAIN_DROPS := 9000  # raindrops falling round the camera at once, in a downpour
 const RAIN_BOX_M := 16.0  # ...within this far of it, either way
+const MIST_STEP_M := 2.0  # the mist's ground map (_build_mist): a height every this far...
+const MIST_MARGIN_M := 120.0  # ...out to this far beyond the loaded tiles
+const MIST_BOX := Vector3(150.0, 16.0, 150.0)  # the box the mist is drawn in, round the camera
+const MIST_WIND := 0.35  # each step of wind_strength blows this share of the mist away
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
 
 var _env: Environment
@@ -56,8 +63,13 @@ var weather := "fair"  # the weather it is turning to (weather.gd ORDER)
 var _wx_from: Dictionary = WEATHER.STATES["fair"]  # the weather it is turning from...
 var _wx_t := 1.0  # ...and how far it has turned (0-1)
 var _wx_lit := 1.0  # _wx_t when the light was last set
+var weather_drifts := true  # the weather changes on its own (weather.gd NEXT); not with --weather, shots, benches
+var _wx_left_h := 0.0  # hours of the day before it changes again
+var _wx_rng := RandomNumberGenerator.new()
 var _rain: GPUParticles3D
 var _rain_mat: StandardMaterial3D
+var _mist: FogVolume
+var _mist_mat: ShaderMaterial
 var _sections := {}  # Vector2i grid -> section node
 
 
@@ -84,7 +96,11 @@ func _ready() -> void:
 				push_error("world: no weather %s (%s)" % [weather, ", ".join(WEATHER.ORDER)])
 				weather = "fair"
 			_wx_from = WEATHER.STATES[weather]
+			weather_drifts = false
 	clock_runs = shots_dir == "" and bench_file == ""
+	weather_drifts = weather_drifts and clock_runs
+	_wx_rng.randomize()
+	_wx_left_h = WEATHER.spell_h(weather, hour, _wx_rng)
 
 	_build_environment()
 	_build_rain()
@@ -119,6 +135,8 @@ func _ready() -> void:
 	if scene == "":
 		_build_far_terrain(world.get("far_terrain", {}), world.get("lakes", []))
 		_build_lakes(world.get("lakes", []))
+	_build_mist(world.get("far_terrain", {}) if scene == "" else {}, world.get("lakes", []) if scene == "" else [])
+	_set_light()
 	var lights := Node.new()  # lit windows and lamps (in screenshots too)
 	lights.set_script(NIGHT_LIGHTS)
 	lights.world = self
@@ -245,6 +263,10 @@ func _build_environment() -> void:
 	env.fog_sun_scatter = 0.12  # brighter, warmer haze looking towards the sun
 	env.fog_height = FOG_HEIGHT_M  # thicker below this: mist lies in the hollows
 	env.fog_height_density = 0.06
+	env.volumetric_fog_density = 0.0  # volumetric fog only for the low mist (_build_mist), switched on with it
+	env.volumetric_fog_sky_affect = 0.0
+	env.volumetric_fog_ambient_inject = 0.7  # lit by the sky in the shade too, not only by the sun
+	env.volumetric_fog_length = 96.0  # the mist shows this far off
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -548,11 +570,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
 		_wind = (_wind + 1) % WINDS.size()
 		RenderingServer.global_shader_parameter_set("wind_strength", WINDS[_wind])
+		_set_light()  # the wind blows the mist away
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
-		_wx_from = weather_now()
-		weather = WEATHER.ORDER[(WEATHER.ORDER.find(weather) + 1) % WEATHER.ORDER.size()]
-		_wx_t = 0.0
-		print("world: the weather turns %s" % weather)
+		_turn_weather(WEATHER.ORDER[(WEATHER.ORDER.find(weather) + 1) % WEATHER.ORDER.size()])
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		var from := _hurry_to if _hurry_to >= 0.0 else hour
 		_hurry_to = _next_part(from)
@@ -562,6 +582,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var was_h := hour
 	if _hurry_to >= 0.0:
 		var left := fposmod(_hurry_to - hour, 24.0)
 		if HURRY_H * delta >= left:
@@ -575,11 +596,26 @@ func _process(delta: float) -> void:
 		hour = fposmod(hour + delta / HOUR_S * pace, 24.0)
 	if _wx_t < 1.0:
 		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S, 1.0)
+	elif weather_drifts:
+		_wx_left_h -= fposmod(hour - was_h, 24.0)
+		if _wx_left_h <= 0.0:
+			_turn_weather(WEATHER.next(weather, hour, _wx_rng))
 	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H or absf(_wx_t - _wx_lit) >= 0.02 			or (_wx_t >= 1.0 and _wx_lit < 1.0):
 		_set_light()
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		_rain.global_position = camera.global_position + Vector3(0, 8.0, 0)
+		if _mist != null:
+			_mist.global_position = Vector3(camera.global_position.x, _mist.global_position.y, camera.global_position.z)
+
+
+## Begin turning to the weather `to`, which lasts weather.gd spell_h() once it has come.
+func _turn_weather(to: String) -> void:
+	_wx_from = weather_now()
+	weather = to
+	_wx_t = 0.0
+	_wx_left_h = WEATHER.spell_h(to, hour, _wx_rng)
+	print("world: %s, the weather turns %s" % [clock(), weather])
 
 
 ## The weather as it is now (weather.gd factors), part way to `weather` while it changes.
@@ -636,6 +672,73 @@ func _set_light() -> void:
 	RenderingServer.global_shader_parameter_set("wetness", w["wet"])
 	_rain.amount_ratio = w["rain"]
 	_rain.emitting = w["rain"] > 0.01
+	var mist: float = l["lowmist"] * maxf(0.0, 1.0 - MIST_WIND * WINDS[_wind])
+	_env.volumetric_fog_enabled = _mist != null and mist > 0.01  # it costs nothing while it is gone
+	if _mist != null:
+		_mist_mat.set_shader_parameter("amount", mist)
+		_mist.visible = mist > 0.01
+
+
+## The low mist (mist.gdshader): a fog volume that goes round with the camera, and the map of the ground it
+## lies on, a height every MIST_STEP_M over the loaded tiles and MIST_MARGIN_M round them (the hills beyond
+## from world.json's far_terrain; over a lake, its water).
+func _build_mist(far: Dictionary, lakes: Array) -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for grid in _sections:
+		var c := Vector2(_sections[grid].position.x, _sections[grid].position.z)
+		lo = lo.min(c - Vector2.ONE * TILE_M / 2.0)
+		hi = hi.max(c + Vector2.ONE * TILE_M / 2.0)
+	lo -= Vector2.ONE * MIST_MARGIN_M
+	hi += Vector2.ONE * MIST_MARGIN_M
+	var n := Vector2i(((hi - lo) / MIST_STEP_M).ceil())
+	var data := PackedFloat32Array()
+	data.resize(n.x * n.y)
+	var bottom := INF
+	for j in n.y:
+		for i in n.x:
+			var x := lo.x + (i + 0.5) * MIST_STEP_M
+			var z := lo.y + (j + 0.5) * MIST_STEP_M
+			var sec := _section_at(x, z)
+			var h: float = sec.position.y + sec.height_at(x - sec.position.x, z - sec.position.z) if sec != null 					else _far_height(far, x, z)
+			for lake in lakes:
+				var r: Array = lake["rect"]
+				if x >= r[0] and x <= r[2] and z >= r[1] and z <= r[3]:
+					h = maxf(h, lake["level"])
+			data[j * n.x + i] = h
+			bottom = minf(bottom, h)
+	var img := Image.create_from_data(n.x, n.y, false, Image.FORMAT_RF, data.to_byte_array())
+	img.generate_mipmaps()
+	_mist_mat = ShaderMaterial.new()
+	_mist_mat.shader = MIST
+	_mist_mat.set_shader_parameter("ground", ImageTexture.create_from_image(img))
+	_mist_mat.set_shader_parameter("ground_rect", Vector4(lo.x, lo.y, n.x * MIST_STEP_M, n.y * MIST_STEP_M))
+	_mist = FogVolume.new()
+	_mist.name = "Mist"
+	_mist.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	_mist.size = MIST_BOX
+	_mist.material = _mist_mat
+	_mist.position.y = maxf(bottom, -4.0) + MIST_BOX.y / 2.0 - 1.0
+	add_child(_mist)
+
+
+## The height of world.json's far_terrain at (x, z), between its grid points; 0 without one.
+static func _far_height(far: Dictionary, x: float, z: float) -> float:
+	if far.is_empty():
+		return 0.0
+	var step: float = far["step"]
+	var nx := int(far["count"][0])
+	var nz := int(far["count"][1])
+	var hs: Array = far["heights"]
+	var fx := clampf((x - far["origin"][0]) / step, 0.0, nx - 1.001)
+	var fz := clampf((z - far["origin"][1]) / step, 0.0, nz - 1.001)
+	var i := int(fx)
+	var j := int(fz)
+	var tx := fx - i
+	var tz := fz - j
+	var a: float = lerpf(hs[j * nx + i], hs[j * nx + i + 1], tx)
+	var b: float = lerpf(hs[(j + 1) * nx + i], hs[(j + 1) * nx + i + 1], tx)
+	return lerpf(a, b, tz)
 
 
 ## Rain: drops falling in a box round the camera (moved with it in _process), as many as weather "rain" asks.
