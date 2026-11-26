@@ -14,7 +14,7 @@ extends Node3D
 ##                     --weather=NAME  fix the weather (weather.gd ORDER: fair, overcast, rain, fog); without it
 ##                                     it starts fair and drifts
 ## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
-## night), T stops or starts the clock, G the wind (a breeze, blustery, still), R the weather (fair,
+## night), T stops or starts the clock, G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S).
 ##
 ## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night), and
@@ -33,7 +33,8 @@ const SKY := preload("res://world/sky.gdshader")
 const MIST := preload("res://world/mist.gdshader")
 const TILE_M := 48.0
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
-const WINDS := [1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc)
+const WINDS := [-1.0, 1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc): -1 is the
+# wind the weather and the time of day bring (wind_now), then a breeze, blustery, still
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
@@ -47,7 +48,11 @@ const RAIN_BOX_M := 16.0  # ...within this far of it, either way
 const MIST_STEP_M := 2.0  # the mist's ground map (_build_mist): a height every this far...
 const MIST_MARGIN_M := 120.0  # ...out to this far beyond the loaded tiles
 const MIST_BOX := Vector3(150.0, 16.0, 150.0)  # the box the mist is drawn in, round the camera
-const MIST_WIND := 0.35  # each step of wind_strength blows this share of the mist away
+const WIND_DIR := Vector2(0.8, 0.6)  # the way the wind blows (x, z): the wind_direction shader global's
+const CLOUD_SPEED := 0.006  # cloud-noise units a second the clouds drift, in a breeze (about 6 m/s)
+const CLOUD_EVERY_S := 0.05
+const WIND_EASE := 0.4  # wind_strength changes at most this much a second
+const MIST_WIND := 0.35  # each 1 of wind_strength blows this share of the mist away
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
 
 var _env: Environment
@@ -59,6 +64,10 @@ var clock_runs := true
 var _hurry_to := -1.0  # N: the hour being hurried on to, or -1
 var _lit_h := -100.0  # the hour the light was last set for
 var _wind := 0  # index into WINDS
+var _wind_to := -1.0  # the wind_strength it is easing to (set with the light)...
+var _wind_now := 1.0  # ...and what it is now
+var _cloud_drift := Vector2.ZERO  # how far the clouds have drifted (sky.gdshader)
+var _cloud_wait := 0.0
 var weather := "fair"  # the weather it is turning to (weather.gd ORDER)
 var _wx_from: Dictionary = WEATHER.STATES["fair"]  # the weather it is turning from...
 var _wx_t := 1.0  # ...and how far it has turned (0-1)
@@ -569,8 +578,8 @@ func _save(dir: String, name: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
 		_wind = (_wind + 1) % WINDS.size()
-		RenderingServer.global_shader_parameter_set("wind_strength", WINDS[_wind])
-		_set_light()  # the wind blows the mist away
+		print("world: the wind %s" % ["follows the weather", "a breeze", "blustery", "still"][_wind])
+		_set_light()  # sets the wind, which blows the mist away
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		_turn_weather(WEATHER.ORDER[(WEATHER.ORDER.find(weather) + 1) % WEATHER.ORDER.size()])
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
@@ -602,6 +611,14 @@ func _process(delta: float) -> void:
 			_turn_weather(WEATHER.next(weather, hour, _wx_rng))
 	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H or absf(_wx_t - _wx_lit) >= 0.02 			or (_wx_t >= 1.0 and _wx_lit < 1.0):
 		_set_light()
+	if _wind_now != _wind_to and _wind_to >= 0.0:  # eased, so the plants never jump
+		_wind_now = move_toward(_wind_now, _wind_to, WIND_EASE * delta)
+		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
+	_cloud_drift += WIND_DIR * CLOUD_SPEED * (0.4 + _wind_now) * delta
+	_cloud_wait -= delta
+	if _cloud_wait <= 0.0:  # 20 times a second is smooth enough for something so slow
+		_cloud_wait = CLOUD_EVERY_S
+		_sky_mat.set_shader_parameter("cloud_drift", _cloud_drift)
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		_rain.global_position = camera.global_position + Vector3(0, 8.0, 0)
@@ -621,6 +638,16 @@ func _turn_weather(to: String) -> void:
 ## The weather as it is now (weather.gd factors), part way to `weather` while it changes.
 func weather_now() -> Dictionary:
 	return WEATHER.blend(_wx_from, WEATHER.STATES[weather], smoothstep(0.0, 1.0, _wx_t))
+
+
+## How hard the wind blows (wind_strength: 0 still, 1 a breeze, 2 blustery): G's setting, or else what the
+## weather and the time of day bring (weather.gd apply "wind", from the light `l`; the light now if not given).
+func wind_now(l: Dictionary = {}) -> float:
+	if WINDS[_wind] >= 0.0:
+		return WINDS[_wind]
+	if l.is_empty():
+		return _wind_now
+	return l["wind"]
 
 
 ## The time of day as on a clock, e.g. "14:40".
@@ -672,7 +699,11 @@ func _set_light() -> void:
 	RenderingServer.global_shader_parameter_set("wetness", w["wet"])
 	_rain.amount_ratio = w["rain"]
 	_rain.emitting = w["rain"] > 0.01
-	var mist: float = l["lowmist"] * maxf(0.0, 1.0 - MIST_WIND * WINDS[_wind])
+	if _wind_to < 0.0:
+		_wind_now = wind_now(l)
+		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
+	_wind_to = wind_now(l)
+	var mist: float = l["lowmist"] * maxf(0.0, 1.0 - MIST_WIND * _wind_to)
 	_env.volumetric_fog_enabled = _mist != null and mist > 0.01  # it costs nothing while it is gone
 	if _mist != null:
 		_mist_mat.set_shader_parameter("amount", mist)

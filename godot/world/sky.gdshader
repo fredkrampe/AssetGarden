@@ -2,8 +2,8 @@
 // disc with a soft glow round it, and fair-weather clouds, lit on the side towards the sun. From dusk to
 // first light the moon (its light is not one the sky sees, so it comes in as moon_dir and moon_light), and
 // at night stars. The colours follow the time of day
-// (world.gd _set_light, from daylight.gd), changed only now and then: the clouds stand still, as a sky that
-// moves with TIME would re-render the ambient light every frame.
+// (world.gd _set_light, from daylight.gd), changed only now and then. The clouds drift downwind by
+// cloud_drift, which world.gd moves: a sky that used TIME would re-render the ambient light every frame.
 shader_type sky;
 
 uniform vec3 zenith_color : source_color = vec3(0.30, 0.48, 0.78);
@@ -12,6 +12,7 @@ uniform vec3 ground_color : source_color = vec3(0.36, 0.40, 0.38);  // below the
 uniform float sun_size_deg = 0.8;
 uniform float cloud_cover = 0.55;  // 0 clear .. 1 overcast
 uniform float cloud_scale = 1.4;
+uniform vec2 cloud_drift = vec2(0.0);  // how far the clouds have drifted (world.gd), in cloud-noise units
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.98, 0.95);
 uniform vec3 cloud_shade : source_color = vec3(0.58, 0.63, 0.72);
 uniform float stars = 0.0;  // 0 none .. 1 a clear night's
@@ -82,7 +83,7 @@ void sky() {
 	float clear = 1.0;  // how much of the sky behind shows through the clouds
 	if (h > 0.0) {
 		// clouds on a flat layer overhead: further off they crowd together towards the horizon
-		vec2 uv = d.xz / (h + 0.08) * cloud_scale;
+		vec2 uv = d.xz / (h + 0.08) * cloud_scale - cloud_drift;
 		float n = fbm(uv + vec2(13.0, 7.0));
 		float c = smoothstep(1.0 - cloud_cover, 1.15 - cloud_cover * 0.6, n);
 		// lit from the sun's side: sample a little towards the sun, thicker there means more shade here

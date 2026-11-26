@@ -23,7 +23,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
-| `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
+| `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
@@ -309,8 +309,11 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
   glow round it, and fair-weather clouds lit on the side towards the sun. The moon has a disc and a glow too,
   and stars come out at night (behind the clouds, not in the ambient light). The sun, moon and stars stay
   bright when the whole sky is dimmed at night (`sky_energy`). `cloud_cover` (0 clear to 1
-  overcast) and `cloud_scale` set the clouds. They stand still: a sky that moves with `TIME` makes Godot
-  re-render the ambient light every frame.
+  overcast) and `cloud_scale` set the clouds. They drift downwind (`cloud_drift`, moved by `world.gd`:
+  `CLOUD_SPEED`, faster the harder the wind blows), about as fast as real clouds 1.5 km up in a breeze
+  (0.4 degrees a second overhead, slower towards the horizon). The sky shader does not use `TIME` (that
+  re-renders the ambient light every frame): `world.gd` sets `cloud_drift` 20 times a second, which costs
+  nothing measurable.
 - **Shade** is lit by the sky, mixed a quarter with a neutral grey (`ambient_light_sky_contribution`) so it
   is not too blue.
 - **Haze**: exponential fog the colour of the horizon (by day) fades the edge of the built world, brighter and warmer
@@ -338,13 +341,23 @@ sways in the wind. Trunks, walls, buildings and other solid meshes stay still.
 - **By size** (`sway_settings`, from the leaf cards' top above the plant's base): a 0.45 m grass tuft moves
   about 5 cm at its tip at about 1.3 sways a second; a 9 m oak about 20 cm at about 0.3 a second.
 - **Strength and direction** are global shader parameters in `project.godot` (`[shader_globals]`):
-  `wind_strength` (0 still, 1 a breeze, the default) and `wind_direction` (x, z on the ground). In the
-  world, G steps through a breeze, blustery (2) and still.
+  `wind_strength` (0 still, 1 a breeze, 2 blustery) and `wind_direction` (x, z on the ground; `world.gd`
+  `WIND_DIR` must match it).
+- **The wind in the world** (`world.gd` `wind_now`) follows the weather and the hour: the weather's `wind`
+  (a breeze when fair, fresher overcast, blustery in rain, still in fog) times the hour's (`daylight.gd`: calm
+  at dawn, a quarter of the day's; half at night; full by day), and in rain at least 1.3 at any hour. It
+  eases to a new strength (0.4 a second at most), so the plants never jump. It sways the plants, sets the
+  wind's sound, blows the low mist away and drives the clouds. G steps through a breeze, blustery and still,
+  then back to the weather's.
 - **Changing it**: edits to the shaders show at once, but changes to the import script (which plants sway, or
   `sway_settings`) need a re-import: delete `godot/.godot/imported/*.glb-*`, then `ag import --force`.
 - **Cost**: none measurable on `ag bench` (1.90 vs 1.91 ms in the dense woods, 1.01 ms on Mill Road either way).
 
-The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk.
+The walker climbs anything up to Godot's 45 degree floor limit, so keep the slopes walkable where people walk. It
+steps up onto anything up to 0.45 m high (`walker.gd` `STEP_UP_M`: stepping stones, kerbs, doorsteps) and
+down as far without a fall, strolling or walking by hand; the view rises smoothly over a step. Strolling,
+the point on the path it walks towards waits for it while it is held up, and if it is still stuck after
+0.6 s it hops. (Until 2026-11-26 it could not step up at all and stuck at Brook Fields' stepping stones.)
 `ag bench` measures sections on their own (`--scene`), without the hills beyond; `--world` includes them.
 
 ## Sound
@@ -367,8 +380,8 @@ what the world already has.
   rain, crickets and owls silent (`weather.gd` `birds`, `crickets`).
 - **Owls** (`owl`, a tawny owl's "hoo... hu-hu-hoooo"): at night, now and then (every 20 to 60 s), one calls
   from up in a tree 18 to 45 m away, when you are in or near the woods.
-- **Wind** follows the wind setting (G): silent when still, -6 dB for a breeze, full when blustery. Under
-  the trees it is held to 45%.
+- **Wind** is as loud as the wind blows (`world.gd` `wind_now`): silent when still, -6 dB for a breeze, full
+  when blustery. Under the trees it is held to 45%.
 - **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
   from the water, louder as you come closer, and gone beyond about 45 m. A stream that crosses several
   sections still plays once.

@@ -15,19 +15,22 @@ extends RefCounted
 ## - rain: how hard it rains (drops and the rain sound), 0-1
 ## - veil: how much the haze hides the sky (the environment's fog_sky_affect; not a factor)
 ## - birds, crickets: how much of the wildlife is heard (the owls go with the crickets)
+## - wind: times daylight.gd's, giving wind_strength (wind.gdshaderinc: 0 still, 1 a breeze, 2 blustery):
+##   a breeze when fair, fresher when overcast, blustery in rain, still in fog
 ## - lowmist: times daylight.gd's (the mist lying low in the morning: a cloudy night lets less form)
 
+const RAIN_WIND := 1.3  # the wind in rain is at least this (times how hard it rains), night or day
 const BLEND_S := 20.0  # real seconds for one weather to turn into the next
 const ORDER := ["fair", "overcast", "rain", "fog"]
 const STATES := {
 	"fair": {"cover": 0.55, "dark": 0.0, "sun": 1.0, "moon": 1.0, "sky": 1.0, "ambient": 1.0, "grey": 0.0,
-			"haze": 1.0, "mist": 1.0, "stars": 1.0, "wet": 0.0, "rain": 0.0, "birds": 1.0, "crickets": 1.0, "veil": 0.25, "lowmist": 1.0},
+			"haze": 1.0, "mist": 1.0, "stars": 1.0, "wet": 0.0, "rain": 0.0, "birds": 1.0, "crickets": 1.0, "veil": 0.25, "lowmist": 1.0, "wind": 0.9},
 	"overcast": {"cover": 0.97, "dark": 0.15, "sun": 0.18, "moon": 0.5, "sky": 0.8, "ambient": 1.05, "grey": 0.7,
-			"haze": 1.6, "mist": 1.3, "stars": 0.0, "wet": 0.0, "rain": 0.0, "birds": 0.75, "crickets": 0.7, "veil": 0.35, "lowmist": 0.5},
+			"haze": 1.6, "mist": 1.3, "stars": 0.0, "wet": 0.0, "rain": 0.0, "birds": 0.75, "crickets": 0.7, "veil": 0.35, "lowmist": 0.5, "wind": 1.2},
 	"rain": {"cover": 1.0, "dark": 0.4, "sun": 0.06, "moon": 0.6, "sky": 0.6, "ambient": 1.0, "grey": 0.85,
-			"haze": 3.2, "mist": 1.6, "stars": 0.0, "wet": 1.0, "rain": 1.0, "birds": 0.12, "crickets": 0.0, "veil": 0.55, "lowmist": 0.2},
+			"haze": 3.2, "mist": 1.6, "stars": 0.0, "wet": 1.0, "rain": 1.0, "birds": 0.12, "crickets": 0.0, "veil": 0.55, "lowmist": 0.2, "wind": 1.9},
 	"fog": {"cover": 0.85, "dark": 0.0, "sun": 0.35, "moon": 0.5, "sky": 0.9, "ambient": 1.05, "grey": 0.6,
-			"haze": 26.0, "mist": 2.5, "stars": 0.0, "wet": 0.25, "rain": 0.0, "birds": 0.5, "crickets": 0.5, "veil": 1.0, "lowmist": 1.6},
+			"haze": 26.0, "mist": 2.5, "stars": 0.0, "wet": 0.25, "rain": 0.0, "birds": 0.5, "crickets": 0.5, "veil": 1.0, "lowmist": 1.6, "wind": 0.05},
 }
 
 
@@ -87,7 +90,7 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 ## daylight.gd light() changed by the weather `w` (STATES values, or a blend); adds "cloud_cover" and "veil".
 static func apply(l: Dictionary, w: Dictionary) -> Dictionary:
 	var out := l.duplicate()
-	for k in ["sun", "moon", "sky", "ambient", "haze", "mist", "stars", "lowmist"]:
+	for k in ["sun", "moon", "sky", "ambient", "haze", "mist", "stars", "lowmist", "wind"]:
 		out[k] = l[k] * w[k]
 	for k in ["zenith", "horizon", "fog"]:
 		out[k] = _grey(l[k], w["grey"])
@@ -95,6 +98,7 @@ static func apply(l: Dictionary, w: Dictionary) -> Dictionary:
 	var shade := _grey(l["cloud_shade"], w["grey"])
 	out["cloud_lit"] = lit.lerp(shade, w["grey"] * 0.45) * (1.0 - w["dark"])  # a dull sky is flat, not sunlit
 	out["cloud_shade"] = shade * (1.0 - w["dark"])
+	out["wind"] = maxf(out["wind"], w["rain"] * RAIN_WIND)  # rain brings wind at any hour
 	out["cloud_cover"] = w["cover"]
 	out["veil"] = w["veil"]
 	return out

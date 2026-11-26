@@ -5,6 +5,10 @@ extends CharacterBody3D
 ## the nearest path. At the end of a path it carries on into the connected section's path (asked of
 ## `world`, see world.gd continue_from); where the road really ends it turns round and walks back.
 ## Footsteps (footsteps.gd) fall at the bottom of each head bob, and a heavier one on landing.
+##
+## Steps: walking into something low (a stepping stone, a kerb, a doorstep) it steps up onto it, up to
+## STEP_UP_M, in either mode, and the view rises smoothly instead of popping up. Strolling, the point it walks
+## towards waits while it is held up, and if it is still stuck after STUCK_S it hops, as you would.
 ## Physical key codes throughout, so the project needs no input map.
 
 const FOOTSTEPS := preload("res://world/footsteps.gd")
@@ -21,6 +25,12 @@ const TURN_RATE := 2.5        # how fast the body swings to the path direction (
 const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drifts back ahead
 const END_PAUSE_S := 1.5
 const LAND_AFTER_S := 0.3  # time off the ground before coming down sounds as a landing (not a bump)
+const STEP_UP_M := 0.45  # the highest step it walks up onto
+const STEP_REACH_M := 0.3  # how far onto the step it moves (so it stands on the top, not on its edge)
+const SNAP_DOWN_M := 0.45  # stepping down this far it keeps its feet (no fall, no landing thump)
+const LEAD_M := 1.0  # strolling: the point on the path stays within this far ahead of it
+const STUCK_S := 0.6  # strolling: held up this long (on the ground), it hops
+const HOP_SPEED := 3.6  # about 0.65 m up
 
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
@@ -34,6 +44,7 @@ var _idle_look := 0.0
 var _bob_t := 0.0
 var _footsteps: Node
 var _air_s := 0.0  # time since last on the ground
+var _stuck_s := 0.0  # strolling: how long it has been held up
 
 
 func _ready() -> void:
@@ -50,6 +61,7 @@ func _ready() -> void:
 	_camera.fov = 75
 	add_child(_camera)
 	_camera.make_current()
+	floor_snap_length = SNAP_DOWN_M
 	if world != null:
 		_footsteps = FOOTSTEPS.new()
 		_footsteps.world = world
@@ -105,6 +117,9 @@ func _stroll(delta: float) -> void:
 	if _pause > 0.0:
 		_pause -= delta
 		speed = 0.0
+	var behind := _path_point(_offset) - global_position
+	if Vector2(behind.x, behind.z).length() > LEAD_M:  # held up: the path waits
+		speed = 0.0
 	_offset += _dir * speed * delta
 	# reaching the end it is walking towards (not the one it just turned round at, while it pauses there)
 	if (_dir > 0.0 and _offset >= length) or (_dir < 0.0 and _offset <= 0.0):
@@ -130,7 +145,15 @@ func _stroll(delta: float) -> void:
 	velocity.z = flat.y
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	move_and_slide()
+	_move(delta)
+	var left := target - global_position
+	if is_on_floor() and Vector2(left.x, left.z).length() > 0.5:
+		_stuck_s += delta
+		if _stuck_s > STUCK_S:
+			velocity.y = HOP_SPEED
+			_stuck_s = 0.0
+	else:
+		_stuck_s = 0.0
 
 	var ahead := _path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length))
 	if ahead.distance_to(global_position) > 0.2:
@@ -163,8 +186,44 @@ func _manual(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	elif Input.is_physical_key_pressed(KEY_SPACE):
 		velocity.y = JUMP_SPEED
-	move_and_slide()
+	_move(delta)
 	_bob(delta, speed if move != Vector3.ZERO else 0.0)
+
+
+## move_and_slide, stepping up onto anything low it walks into.
+func _move(delta: float) -> void:
+	var on_floor := is_on_floor()
+	var from := global_position
+	var wanted := Vector3(velocity.x, 0.0, velocity.z) * delta
+	move_and_slide()
+	var moved := global_position - from
+	moved.y = 0.0
+	if on_floor and velocity.y <= 0.0 and is_on_wall() and wanted.length() > 0.001 			and moved.length() < wanted.length() * 0.5:
+		_step_up(wanted - moved)
+
+
+## Up onto a step ahead (the way of `motion`), if there is one no higher than STEP_UP_M with room above it
+## and a floor on top; the view is lowered by the rise and eases back up (_bob).
+func _step_up(motion: Vector3) -> bool:
+	var start := global_transform
+	var up := Vector3.UP * STEP_UP_M
+	if test_move(start, up):
+		return false
+	var fwd := motion.normalized() * maxf(motion.length(), STEP_REACH_M)
+	var raised := start.translated(up)
+	if test_move(raised, fwd):
+		return false
+	var ahead := raised.translated(fwd)
+	var hit := KinematicCollision3D.new()
+	if not test_move(ahead, -up, hit) or hit.get_normal().angle_to(Vector3.UP) > floor_max_angle:
+		return false
+	var rise := STEP_UP_M - hit.get_travel().length()
+	if rise <= 0.02:
+		return false
+	global_position = ahead.origin + hit.get_travel()
+	velocity.y = 0.0
+	_camera.position.y -= rise
+	return true
 
 
 func _go_manual() -> void:

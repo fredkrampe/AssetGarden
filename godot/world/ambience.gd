@@ -8,7 +8,7 @@ extends Node
 ## - Owls call now and then at night from the woods round about, up in the trees.
 ## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound).
 ## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife.
-## - Wind: follows the wind setting (G in world.gd: still, a breeze, blustery), sheltered in the woods.
+## - Wind: as hard as it blows (world.gd wind_now: the weather's, or G's setting), sheltered in the woods.
 ## - Brooks: one sound per stream, kept at the point on the stream nearest the listener, so it is heard from
 ##   the water and grows louder as you near it. A stream crossing several sections is one stream (its parts
 ##   share a node name), so it plays once.
@@ -25,7 +25,7 @@ const TILE_M := 48.0
 const LEVEL_DB := {"birds_woods": -9.0, "birds_fields": -11.0, "dawn_chorus": -8.0, "crickets": -15.0,
 		"wind": -15.0, "rain": -9.0}
 const FIELDS_CHORUS := 0.6  # the dawn chorus out in the open, against in the woods
-const WIND_GAIN := {0.0: 0.0, 1.0: 0.5, 2.0: 1.0}  # by wind_strength: still, a breeze (-6 dB), blustery
+const WIND_GAIN := 0.5  # times wind_strength (world.gd wind_now): still silent, a breeze -6 dB, blustery full
 const WOODS_WIND := 0.45  # how much of the wind gets in under the trees
 const BROOK_DB := 2.0
 const BROOK_UNIT_M := 3.0  # the brook is at BROOK_DB this far from the water, quieter further off
@@ -148,7 +148,7 @@ func _process(delta: float) -> void:
 	now["crickets"] *= wx["crickets"]
 	now["owls"] *= wx["crickets"]
 	var target := {"crickets": crickets * now["crickets"],
-			"wind": WIND_GAIN.get(world.WINDS[world._wind], 0.5) * lerpf(1.0, WOODS_WIND, woods),
+			"wind": clampf(world.wind_now() * WIND_GAIN, 0.0, 1.0) * lerpf(1.0, WOODS_WIND, woods),
 			"rain": wx["rain"],
 			"dawn_chorus": now["chorus"] * maxf(birds.get("birds_woods", 0.0),
 					birds.get("birds_fields", 0.0) * FIELDS_CHORUS)}
