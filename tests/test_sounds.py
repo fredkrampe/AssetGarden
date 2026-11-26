@@ -95,6 +95,23 @@ class Build(unittest.TestCase):
         self.assertFalse((self.dest / "brook.ogg").exists())
         self.assertFalse((self.dest / "sheep.wav").exists())
 
+    def test_several_takes(self):
+        (self.supplied / "sheep_2.ogg").write_bytes(b"OggS two")
+        (self.supplied / "sheep_10.wav").write_bytes(b"RIFF ten")
+        (self.supplied / "sheep.ogg").write_bytes(b"OggS plain")
+        (self.supplied / "sheep_x.ogg").write_bytes(b"not a take")
+        got = self.build()
+        self.assertEqual(got["sheep"], "your 3 takes sheep.ogg, ... (written)")
+        self.assertEqual(sorted(f.name for f in self.dest.glob("sheep*")),
+                         ["sheep_1.ogg", "sheep_2.ogg", "sheep_3.wav"])
+        self.assertEqual((self.dest / "sheep_1.ogg").read_bytes(), b"OggS plain")  # the plain one, then by number
+        self.assertEqual((self.dest / "sheep_3.wav").read_bytes(), b"RIFF ten")
+        self.assertEqual(self.build()["sheep"], "your 3 takes sheep.ogg, ...")
+        (self.supplied / "sheep_2.ogg").unlink()
+        (self.supplied / "sheep_10.wav").unlink()
+        self.assertEqual(self.build()["sheep"], "your file sheep.ogg (written)")
+        self.assertEqual(sorted(f.name for f in self.dest.glob("sheep*")), ["sheep.ogg"])
+
     def test_a_changed_file_is_copied_again(self):
         (self.supplied / "brook.wav").write_bytes(b"RIFF one")
         self.build()

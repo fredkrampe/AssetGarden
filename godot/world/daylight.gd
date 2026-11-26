@@ -15,39 +15,40 @@ const MOON := Vector2(160.0, 40.0)  # bearing from north (degrees, clockwise) an
 const MOON_COLOR := Color(0.62, 0.70, 0.95)
 
 # Light keyframes. sun / moon: their lights' energy (they overlap at dawn and dusk); sky: the sky's brightness; ambient: the shade's; fog_energy: how lit the haze is; haze: its
-# density; mist: how much thicker it lies in the hollows; stars: 0-1.
+# density; mist: how much thicker it lies in the hollows; stars: 0-1; lamps: how lit the street lamps are
+# (night_lights.gd), 0-1.
 const DAY := {"sun": 1.15, "sun_color": Color(1.0, 0.93, 0.82), "moon": 0.0, "sky": 1.0, "ambient": 1.4,
 		"zenith": Color(0.30, 0.48, 0.78), "horizon": Color(0.74, 0.80, 0.86),
 		"cloud_lit": Color(1.0, 0.98, 0.95), "cloud_shade": Color(0.58, 0.63, 0.72),
-		"fog": Color(0.70, 0.76, 0.84), "fog_energy": 1.0, "haze": 0.0022, "mist": 0.06, "stars": 0.0}
+		"fog": Color(0.70, 0.76, 0.84), "fog_energy": 1.0, "haze": 0.0022, "mist": 0.06, "stars": 0.0, "lamps": 0.0}
 const NIGHT := {"sun": 0.0, "sun_color": Color(1.0, 0.62, 0.38), "moon": 0.08, "sky": 0.06, "ambient": 0.7,
 		"zenith": Color(0.16, 0.24, 0.48), "horizon": Color(0.34, 0.40, 0.52),
 		"cloud_lit": Color(0.50, 0.55, 0.66), "cloud_shade": Color(0.22, 0.25, 0.33),
-		"fog": Color(0.34, 0.40, 0.54), "fog_energy": 0.1, "haze": 0.0022, "mist": 0.06, "stars": 1.0}
+		"fog": Color(0.34, 0.40, 0.54), "fog_energy": 0.1, "haze": 0.0022, "mist": 0.06, "stars": 1.0, "lamps": 1.0}
 const FIRST_LIGHT := {"sun": 0.0, "sun_color": Color(1.0, 0.62, 0.38), "moon": 0.09, "sky": 0.28, "ambient": 1.5,
 		"zenith": Color(0.22, 0.32, 0.58), "horizon": Color(0.72, 0.62, 0.66),
 		"cloud_lit": Color(0.78, 0.62, 0.62), "cloud_shade": Color(0.38, 0.38, 0.48),
-		"fog": Color(0.56, 0.55, 0.62), "fog_energy": 0.3, "haze": 0.0026, "mist": 0.09, "stars": 0.3}
+		"fog": Color(0.56, 0.55, 0.62), "fog_energy": 0.3, "haze": 0.0026, "mist": 0.09, "stars": 0.3, "lamps": 1.0}
 const SUNRISE := {"sun": 0.45, "sun_color": Color(1.0, 0.62, 0.38), "moon": 0.0, "sky": 0.55, "ambient": 1.0,
 		"zenith": Color(0.28, 0.42, 0.72), "horizon": Color(0.98, 0.76, 0.60),
 		"cloud_lit": Color(1.0, 0.80, 0.65), "cloud_shade": Color(0.55, 0.52, 0.60),
-		"fog": Color(0.92, 0.78, 0.68), "fog_energy": 0.6, "haze": 0.0028, "mist": 0.11, "stars": 0.0}
+		"fog": Color(0.92, 0.78, 0.68), "fog_energy": 0.6, "haze": 0.0028, "mist": 0.11, "stars": 0.0, "lamps": 0.0}
 const MORNING := {"sun": 0.95, "sun_color": Color(1.0, 0.86, 0.70), "moon": 0.0, "sky": 0.9, "ambient": 1.25,
 		"zenith": Color(0.30, 0.47, 0.78), "horizon": Color(0.80, 0.80, 0.82),
 		"cloud_lit": Color(1.0, 0.95, 0.90), "cloud_shade": Color(0.58, 0.62, 0.72),
-		"fog": Color(0.78, 0.78, 0.82), "fog_energy": 1.0, "haze": 0.0024, "mist": 0.08, "stars": 0.0}
+		"fog": Color(0.78, 0.78, 0.82), "fog_energy": 1.0, "haze": 0.0024, "mist": 0.08, "stars": 0.0, "lamps": 0.0}
 const GOLDEN := {"sun": 0.8, "sun_color": Color(1.0, 0.76, 0.52), "moon": 0.0, "sky": 0.85, "ambient": 1.1,
 		"zenith": Color(0.28, 0.42, 0.72), "horizon": Color(0.90, 0.78, 0.66),
 		"cloud_lit": Color(1.0, 0.88, 0.75), "cloud_shade": Color(0.58, 0.58, 0.68),
-		"fog": Color(0.85, 0.78, 0.72), "fog_energy": 0.85, "haze": 0.0022, "mist": 0.06, "stars": 0.0}
+		"fog": Color(0.85, 0.78, 0.72), "fog_energy": 0.85, "haze": 0.0022, "mist": 0.06, "stars": 0.0, "lamps": 0.0}
 const SUNSET := {"sun": 0.35, "sun_color": Color(1.0, 0.50, 0.28), "moon": 0.0, "sky": 0.55, "ambient": 0.95,
 		"zenith": Color(0.22, 0.30, 0.55), "horizon": Color(0.98, 0.60, 0.42),
 		"cloud_lit": Color(1.0, 0.62, 0.45), "cloud_shade": Color(0.45, 0.40, 0.52),
-		"fog": Color(0.85, 0.62, 0.52), "fog_energy": 0.55, "haze": 0.0022, "mist": 0.06, "stars": 0.0}
+		"fog": Color(0.85, 0.62, 0.52), "fog_energy": 0.55, "haze": 0.0022, "mist": 0.06, "stars": 0.0, "lamps": 0.5}
 const DUSK := {"sun": 0.0, "sun_color": Color(1.0, 0.50, 0.28), "moon": 0.09, "sky": 0.25, "ambient": 1.4,
 		"zenith": Color(0.14, 0.20, 0.42), "horizon": Color(0.55, 0.45, 0.55),
 		"cloud_lit": Color(0.55, 0.45, 0.52), "cloud_shade": Color(0.28, 0.28, 0.38),
-		"fog": Color(0.45, 0.42, 0.52), "fog_energy": 0.25, "haze": 0.0022, "mist": 0.06, "stars": 0.2}
+		"fog": Color(0.45, 0.42, 0.52), "fog_energy": 0.25, "haze": 0.0022, "mist": 0.06, "stars": 0.2, "lamps": 1.0}
 const LIGHT_KEYS := [[0.0, NIGHT], [3.6, NIGHT], [4.4, FIRST_LIGHT], [5.4, SUNRISE], [7.0, MORNING],
 		[9.0, DAY], [17.5, DAY], [19.0, GOLDEN], [19.8, SUNSET], [20.6, DUSK], [21.6, NIGHT], [24.0, NIGHT]]
 

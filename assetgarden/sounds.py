@@ -5,6 +5,9 @@ one file per sound id into godot/sounds/:
 
 - If `sounds/<id>.ogg` or `sounds/<id>.wav` exists (in the repository, beside assets/), it is copied as it is.
   That is how a recording replaces a synthesized sound. A looping sound's file must loop seamlessly.
+  Several takes of a sound are numbered: `sounds/<id>_1.ogg`, `<id>_2.wav` and so on (`<id>.ogg` may be one
+  of them). They are copied as godot/sounds/<id>_1, <id>_2, ... in name order; the world plays a different
+  one each time (a one-shot) or gives each place its own (a loop).
 - Otherwise a synthesized sound is generated (`SYNTH`), as godot/sounds/<id>.wav.
 - A file-only sound (`FILE_ONLY`: the sheep and cows) has no synthesized version and stays silent until you
   supply its file.
@@ -31,7 +34,7 @@ from .manifest import ROOT
 from .stages.godot_import import GODOT_PROJECT
 
 SR = 44100
-SUPPLIED = ROOT / "sounds"            # your recordings: <id>.ogg or <id>.wav
+SUPPLIED = ROOT / "sounds"            # your recordings: <id>.ogg or <id>.wav, or takes <id>_1.ogg ...
 DEST = GODOT_PROJECT / "sounds"       # what the world plays (rebuilt)
 EXTS = (".ogg", ".wav")
 STAMP = "stamp.json"
@@ -335,13 +338,109 @@ def owl(seed: int = 71) -> np.ndarray:
     call = sequence([(hoot(0.55, f * 1.02, f * 0.94), rng.uniform(2.2, 3.0)),
                      (hoot(0.16, f * 0.98, f * 0.96), 0.12), (hoot(0.12, f, f * 0.97), 0.06),
                      (hoot(0.12, f, f * 0.97), 0.06), (hoot(0.9, f * 1.03, f * 0.92, 0.012), 0.0)])
-    # room for the echo to die away: the reverb (and filter) wrap round the end, as they do for the loops
-    call = np.concatenate([np.zeros(int(0.05 * SR)), call, np.zeros(int(3.0 * SR))])
-    x = reverb(rng, lowpass(call, 3000), 1.4, 0.35)
+    return one_shot(rng, lowpass(np.concatenate([call, np.zeros(SR)]), 3000), 1.4, 0.35)
+
+
+def one_shot(rng, x: np.ndarray, decay_s: float, mix: float) -> np.ndarray:
+    """A sound played once (not looped), with reverb: padded with silence first, so its echo dies away
+    before the circular reverb could wrap it round onto the start, and faded in and out at the very ends."""
+    x = np.concatenate([np.zeros(int(0.05 * SR)), x, np.zeros(int((2 * decay_s + 0.5) * SR))])
+    x = reverb(rng, x, decay_s, mix)
     fade = int(0.05 * SR)
     x[:fade] *= np.linspace(0, 1, fade)
     x[-fade:] *= np.linspace(1, 0, fade)
     return x
+
+
+def periodic_tone(rng, n: int, f0: float, wander: float, harmonics) -> np.ndarray:
+    """A tone wandering in pitch round `f0` (by up to `wander`, e.g. 0.05), that still loops: its pitch curve
+    repeats every `n` samples and is nudged so a whole number of cycles fits the loop."""
+    f = f0 * envelope(rng, n, 3.0, 0.4, 1 - wander, 1 + wander)
+    cycles = f.sum() / SR
+    f *= max(1, round(cycles)) / cycles
+    phase = 2 * np.pi * np.cumsum(f) / SR + rng.uniform(0, 2 * np.pi)  # tones started together would line up
+    return sum(a * np.sin(k * phase) for k, a in harmonics)
+
+
+# -- sounds of places (godot/world/local_sounds.gd puts them where they belong) -------------------------------
+
+def bell(seed: int = 81) -> np.ndarray:
+    """One stroke of a church bell, far off (one-shot: the clock strikes the hour with several). A bell's
+    partials are not harmonic: the hum an octave below, the prime, a minor-third \"tierce\", the fifth, the
+    nominal an octave up and a few above. Each partial is two slightly detuned tones, so it warbles as it
+    dies away."""
+    rng = np.random.default_rng(seed)
+    prime = 300.0
+    t = np.arange(int(7.0 * SR)) / SR
+    partials = [(0.5, 0.5, 7.0), (1.0, 0.6, 4.0), (1.183, 0.5, 3.5), (1.497, 0.25, 2.0), (2.0, 1.0, 3.0),
+                (2.5, 0.35, 1.5), (2.66, 0.3, 1.2), (3.0, 0.2, 0.9), (4.2, 0.15, 0.5)]
+    x = np.zeros(t.size)
+    for ratio, amp, decay in partials:
+        f = prime * ratio
+        beat = rng.uniform(0.15, 0.4) * ratio ** 0.5
+        x += amp * 0.5 * (np.sin(2 * np.pi * (f - beat / 2) * t) + np.sin(2 * np.pi * (f + beat / 2) * t))             * np.exp(-t / decay)
+    x *= np.minimum(1, t / 0.002) * np.cos(np.linspace(0, np.pi / 2, t.size)) ** 0.5
+    x[:int(0.06 * SR)] += burst(rng, 0.06, 1500, 6000, 0.012) * 0.25  # the clapper's strike
+    return one_shot(rng, lowpass(x, 2500), 2.0, 0.4)
+
+
+def fountain(seed: int = 91, secs: float = 16.0) -> np.ndarray:
+    """A fountain splashing into its basin: a bright, steady patter of falling drops, a few deeper plops
+    where the jets land, and a hiss of spray under it all."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    drops = np.zeros(n)
+    for at in rng.integers(0, n, int(secs * 900)):
+        f0 = np.exp(rng.uniform(np.log(900), np.log(4000)))
+        d = rng.uniform(0.005, 0.02)
+        m = int(d * SR)
+        tt = np.arange(m) / SR
+        f = f0 * (1 + rng.uniform(0.2, 1.0) * tt / d)
+        blip = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / (d / 3)) * np.minimum(1, tt / 0.001)
+        place(drops, blip * np.exp(rng.uniform(np.log(0.05), np.log(0.5))), int(at))
+    for at in rng.integers(0, n, int(secs * 30)):
+        place(drops, burst(rng, 0.08, 150, 600, 0.03) * rng.uniform(0.3, 0.8), int(at))
+    spray = shaped_noise(rng, n, band(500, 6000, 1.2)) * envelope(rng, n, 4, 0.5, 0.85, 1.0)
+    spray *= 0.7 * np.sqrt((drops ** 2).mean() / (spray ** 2).mean())
+    return reverb(rng, drops + spray, 0.4, 0.12)
+
+
+def bees(seed: int = 95, secs: float = 20.0) -> np.ndarray:
+    """Bees round a hive: a dozen buzzing wings, each wavering in pitch and coming and going."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    harm = [(k, 1 / k ** 1.1) for k in range(1, 11)]
+    out = np.zeros(n)
+    for _ in range(12):
+        near = envelope(rng, n, 6, 1, 0.0, 1.0) ** 2
+        out += periodic_tone(rng, n, rng.uniform(200, 260), 0.06, harm) * near * rng.uniform(0.3, 1.0)
+    return reverb(rng, lowpass(out, 3500), 0.2, 0.1)
+
+
+def anvil(seed: int = 97) -> np.ndarray:
+    """A smith at the anvil (one-shot: a bout of work): heavy blows on hot iron, a dull thud with a short
+    ring, each followed by a light, bright tap or two of the hammer on the bare anvil."""
+    rng = np.random.default_rng(seed)
+    ratios = (1.0, 2.6, 4.3, 5.9)
+
+    def ring(f0, decays, amps):
+        tt = np.arange(int(1.2 * SR)) / SR
+        return sum(a * np.sin(2 * np.pi * f0 * r * tt) * np.exp(-tt / d) for r, d, a in zip(ratios, decays, amps))             * np.minimum(1, tt / 0.0005)
+
+    out = np.zeros(int(8.0 * SR))
+    t = 0.1
+    for _ in range(int(rng.integers(5, 9))):
+        blow = ring(980 * rng.uniform(0.99, 1.01), (0.12, 0.07, 0.05, 0.03), (1.0, 0.5, 0.3, 0.15)) * 0.6
+        blow[:int(0.1 * SR)] += burst(rng, 0.1, 100, 900, 0.02) * 0.9
+        place(out, blow * rng.uniform(0.85, 1.0), int(t * SR))
+        tap_t = t
+        for _ in range(int(rng.integers(1, 3))):
+            tap_t += rng.uniform(0.17, 0.22)
+            tap = ring(1400 * rng.uniform(0.995, 1.005), (0.6, 0.35, 0.2, 0.1), (1.0, 0.45, 0.25, 0.1)) * 0.35
+            place(out, tap * rng.uniform(0.7, 1.0), int(tap_t * SR))
+        t = tap_t + rng.uniform(0.35, 0.5)
+    out = out[:int((t + 1.2) * SR)]
+    return one_shot(rng, out, 0.6, 0.2)
 
 
 # -- footsteps -----------------------------------------------------------------------------------------------
@@ -493,11 +592,16 @@ def step_wade(seed: int = 67, secs: float | None = None) -> np.ndarray:
 
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade}
-CALLS = {"owl": owl}  # synthesized one-shots, played now and then (the rest loop)
+CALLS = {"owl": owl, "bell": bell, "anvil": anvil}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
-         "dawn_chorus": dawn_chorus, "crickets": crickets, **CALLS, **STEP_SOUNDS}
+         "dawn_chorus": dawn_chorus, "crickets": crickets, "fountain": fountain, "bees": bees,
+         **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
-             "cow": "a cow's moo (played now and then near cows)"}
+             "cow": "a cow's moo (played now and then near cows)",
+             "market": "a market's murmur of voices and clatter, looping (by day, at market stalls)",
+             "tavern": "voices and laughter inside a tavern, looping (in the evening, at a tavern)",
+             "dog": "a dog barking a few times (now and then, at a farmhouse)",
+             "rooster": "a rooster crowing (at dawn, at a farmhouse)"}
 
 
 # -- writing -------------------------------------------------------------------------------------------------
@@ -512,12 +616,26 @@ def write_wav(path: Path, x: np.ndarray, peak: float = 0.89) -> None:
         w.writeframes((x * 32767).astype("<i2").tobytes())
 
 
-def supplied_file(sound_id: str, supplied: Path = SUPPLIED) -> Path | None:
-    for ext in EXTS:
-        f = supplied / f"{sound_id}{ext}"
-        if f.is_file():
-            return f
-    return None
+def supplied_files(sound_id: str, supplied: Path = SUPPLIED) -> list[Path]:
+    """Your recordings of `sound_id`: <id>.ogg / .wav and any numbered takes <id>_N.ogg / .wav, in order
+    (the plain one first, then by number)."""
+    found = []
+    if supplied.is_dir():
+        for f in supplied.iterdir():
+            if not f.is_file() or f.suffix.lower() not in EXTS:
+                continue
+            stem = f.stem
+            if stem == sound_id:
+                found.append((-1, f.name, f))
+            elif stem.startswith(sound_id + "_") and stem[len(sound_id) + 1:].isdigit():
+                found.append((int(stem[len(sound_id) + 1:]), f.name, f))
+    return [f for *_, f in sorted(found)]
+
+
+def _outputs(dest: Path, sound_id: str) -> list[Path]:
+    """What a build wrote for `sound_id` in `dest`: <id>.ext and <id>_N.ext."""
+    return [f for f in dest.iterdir() if f.suffix.lower() in EXTS
+            and (f.stem == sound_id or (f.stem.startswith(sound_id + "_") and f.stem[len(sound_id) + 1:].isdigit()))]
 
 
 def _code_hash() -> str:
@@ -533,25 +651,28 @@ def build(dest: Path = DEST, supplied: Path = SUPPLIED, force: bool = False) -> 
     old = {} if force or not stamp_file.exists() else json.loads(stamp_file.read_text("utf-8"))
     new, report = {}, []
     for sid in [*SYNTH, *FILE_ONLY]:
-        src = supplied_file(sid, supplied)
-        if src is not None:
-            key, out = "file:" + hashlib.sha1(src.read_bytes()).hexdigest()[:12], dest / f"{sid}{src.suffix}"
-            where = f"your file {src.name}"
+        srcs = supplied_files(sid, supplied)
+        if srcs:
+            outs = ([dest / f"{sid}{srcs[0].suffix.lower()}"] if len(srcs) == 1
+                    else [dest / f"{sid}_{i}{f.suffix.lower()}" for i, f in enumerate(srcs, 1)])
+            key = "file:" + hashlib.sha1(b"".join(f.name.encode() + f.read_bytes() for f in srcs)).hexdigest()[:12]
+            where = f"your file {srcs[0].name}" if len(srcs) == 1 else f"your {len(srcs)} takes {srcs[0].name}, ..."
         elif sid in SYNTH:
-            key, out, where = "synth:" + _code_hash(), dest / f"{sid}.wav", "synthesized"
+            key, outs, where = "synth:" + _code_hash(), [dest / f"{sid}.wav"], "synthesized"
         else:
-            for ext in EXTS:
-                (dest / f"{sid}{ext}").unlink(missing_ok=True)
+            outs, key = [], None
+        for f in _outputs(dest, sid):  # files left from before (another format, more takes)
+            if f not in outs:
+                f.unlink()
+        if key is None:
             report.append((sid, f"missing (supply sounds/{sid}.ogg)"))
             continue
-        for ext in EXTS:  # a file in the other format left from before
-            if ext != out.suffix:
-                (dest / f"{sid}{ext}").unlink(missing_ok=True)
-        if old.get(sid) != key or not out.exists():
-            if src is not None:
-                shutil.copyfile(src, out)
+        if old.get(sid) != key or not all(f.exists() for f in outs):
+            if srcs:
+                for src, out in zip(srcs, outs):
+                    shutil.copyfile(src, out)
             else:
-                write_wav(out, SYNTH[sid]())
+                write_wav(outs[0], SYNTH[sid]())
             where += " (written)"
         new[sid] = key
         report.append((sid, where))

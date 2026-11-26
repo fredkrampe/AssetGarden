@@ -19,6 +19,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker, runs the clock |
 | `godot/world/daylight.gd` | the time of day: the sun's path, and the light, sky, haze and wildlife by hour (see Sky and light) |
+| `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
+| `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
@@ -258,6 +260,14 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **The moon**: a second, faint, cool light from the south-south-east, 40 degrees up, from dusk to first
   light. At twilight it stands for the glow of the sky, so the land is not left black under a bright sky.
   The two lights overlap at dawn and dusk; a light that is out is hidden, so its shadows cost nothing.
+- **Lit windows** (`night_lights.gd`): the placeholder houses' windows light up warm in the evening, each
+  from its own time between 19:36 and 21:12 until its own time between 21:48 and 00:30. About a third stay dark
+  all night, and a fifth light up again from 04:40 to 05:50. A tavern's ground floor (a building with
+  "tavern" in its name) is lit from 19:30 until 01:00. When a window is lit depends on where it is, so it is the
+  same every evening and in screenshots.
+- **Street lamps** (`night_lights.gd` `LAMPS`, by asset id): a warm light (9 m reach, no shadows) and a soft
+  halo where the flame is, lit from sunset to sunrise. `lamp_lantern`'s flame is 0.32 m out from the post and
+  1.85 m up; another lamp asset needs its flame's place added to `LAMPS`.
 - **Relighting** happens when the time has moved 0.02 h (about once a second), not every frame: each change
   re-renders the sky's ambient light. Neither costs anything measurable.
 - **The sky** (`sky.gdshader`) is deep blue overhead and pale and hazy at the horizon, with the sun's disc and a
@@ -324,6 +334,23 @@ what the world already has.
 - **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
   from the water, louder as you come closer, and gone beyond about 45 m. A stream that crosses several
   sections still plays once.
+- **Sounds of places** (`godot/world/local_sounds.gd` `SPOTS`): a sound at each prop whose asset id starts
+  with a given word, or at each building whose name has one. Loops fade in and out over half an hour at
+  the ends of their hours; calls play now and then. Each sound plays at one spot per section.
+  | sound | where | when |
+  |---|---|---|
+  | `fountain` | a `fountain*` prop | always |
+  | `bees` | a `beehive*` prop, heard within about 12 m | 09:00 to 19:00 |
+  | `anvil` | a smith at work at an `anvil*` prop, every 10 to 30 s | 08:00 to 17:30 |
+  | `market` | voices and clatter at a `stall_market*` prop | 08:00 to 18:00 |
+  | `tavern` | voices and laughter at the door of a building named `*tavern*` | 18:00 to 00:30 |
+  | `dog` | barking in a `*farmhouse*` building's yard, every 40 to 120 s | 07:00 to 22:00 |
+  | `rooster` | crowing by a `*farmhouse*` building, every 25 to 60 s | 04:48 to 07:00 |
+  `market`, `tavern`, `dog` and `rooster` have no synthesized version: they are silent until you supply
+  their files.
+- **The church bell** strikes the hour from 07:00 to 21:00: once at one o'clock, twelve times at noon. It
+  sounds from a church beyond the village to the north-west (`BELL_AT`, about 300 m off), so it is far and a
+  little dull everywhere. It does not strike when N hurries past the hour.
 - **Sheep and cows** call now and then from each animal, but only once you supply `sounds/sheep.ogg` and
   `sounds/cow.ogg`. There is no synthesized version of these.
 - **Footsteps** (`godot/world/footsteps.gd`): the walker steps at the bottom of each head bob (about one
@@ -344,12 +371,18 @@ what the world already has.
   from a fixed seed. The brook is many small rising bubbles over a quiet rush. The wind is gusting bands of
   noise with leaves rustling in the gusts. The birds are whistled, trilled and warbled phrases with a
   touch of reverb; the dawn chorus is a dozen of them with little rest and more echo. The owl is a soft,
-  low hoot and then a quavering one (one call, not a loop). The crickets are steady chirps. Each footstep is a heel and a softer toe, made of a low
+  low hoot and then a quavering one (one call, not a loop). The crickets are steady chirps. The bell is
+  a church bell's inharmonic partials (hum, prime, tierce, quint, nominal and above), each a pair of slightly
+  detuned tones that warble as they die away. The fountain is a dense patter of tiny drops over a hiss of
+  spray. The bees are a dozen buzzing tones wandering in pitch. The anvil is heavy blows (a thud and a short
+  ring) each followed by light, bright taps. Each footstep is a heel and a softer toe, made of a low
   thud with a crunch of grains (grass, grit, leaves), a hard click and ring (stone), a hollow knock (wood),
   or a splash with bubbles (water); a surface's file holds eight varied steps.
 - To use a recording instead, put it in `sounds/` (in the repository) as `<id>.ogg` or `<id>.wav`; the
   file replaces the synthesized one. Deleting it brings the synthesized sound back. `sounds/README.md`
-  lists the ids.
+  lists the ids. Several takes are numbered (`<id>_1.ogg`, `<id>_2.wav`, ...) and copied as
+  `<id>_1`, `<id>_2`, ... in order: a one-shot plays a different one each time (an AudioStreamRandomizer
+  that never repeats), and each player of a loop is given one at random.
 - Godot reads the files straight from `godot/sounds/` at run time (`godot/world/sounds.gd`), without
   importing them, so a new sound needs no editor step.
 

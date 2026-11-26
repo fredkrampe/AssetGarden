@@ -53,6 +53,8 @@ const FLOOR_M := 3.0
 		awning_color = v
 		_rebuild()
 
+var panes: Array[MeshInstance3D] = []  # the window glass, lit at night by night_lights.gd
+
 var _root: Node3D
 var _materials := {}
 
@@ -69,6 +71,7 @@ func _rebuild() -> void:
 	_root = Node3D.new()
 	add_child(_root, false, Node.INTERNAL_MODE_FRONT)
 	_materials.clear()
+	panes.clear()
 
 	var w := size.x
 	var h := size.y
@@ -217,6 +220,8 @@ func _box(box_size: Vector3, at: Vector3, color: Color, textured := false, rough
 	node.position = at
 	node.material_override = _mat(color, textured, rough_stone, glass)
 	(parent if parent != null else _root).add_child(node)
+	if glass:
+		panes.append(node)
 	return node
 
 

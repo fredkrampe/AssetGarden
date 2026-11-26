@@ -19,6 +19,8 @@ extends Node3D
 const WALKER := preload("res://world/walker.gd")
 const AMBIENCE := preload("res://world/ambience.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
+const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
+const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -99,6 +101,10 @@ func _ready() -> void:
 	if scene == "":
 		_build_far_terrain(world.get("far_terrain", {}), world.get("lakes", []))
 		_build_lakes(world.get("lakes", []))
+	var lights := Node.new()  # lit windows and lamps (in screenshots too)
+	lights.set_script(NIGHT_LIGHTS)
+	lights.world = self
+	add_child(lights)
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
@@ -115,6 +121,10 @@ func _ready() -> void:
 	ambience.set_script(AMBIENCE)
 	ambience.world = self
 	add_child(ambience)
+	var local_sounds := Node.new()  # fountains, bees, the smithy, the church bell...
+	local_sounds.set_script(LOCAL_SOUNDS)
+	local_sounds.world = self
+	add_child(local_sounds)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
 
 
