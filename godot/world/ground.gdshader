@@ -12,6 +12,7 @@ uniform float edge_fade_m = 10.0;  // ...over this many metres
 uniform vec2 patch_size = vec2(48.0);  // metres (set by surface_patch.gd)
 // lakes near this patch (world frame): box x0, z0, x1, z1 and water level. Under the water and along the edge
 // the ground turns to wet mud.
+global uniform float wetness;  // 0 dry .. 1 after rain (weather.gd): darker, glossier, puddles on roads
 uniform int lake_count = 0;
 uniform vec4 lake_rect[4];
 uniform float lake_level[4];
@@ -191,6 +192,19 @@ void fragment() {
 			col = mix(col, col * 0.6, smoothstep(-0.6, -0.05, depth));  // damp ground along the edge
 			col = mix(col, mud, smoothstep(-0.1, 0.25, depth));
 			rough = mix(rough, 0.85, smoothstep(-0.4, 0.0, depth));
+		}
+	}
+	if (wetness > 0.0) {
+		// wet: soil and stone darken and shine; grass darkens a little. Puddles stand in the hollows of
+		// roads and cobbles.
+		bool hard = kind == 1 || kind == 2;
+		col *= 1.0 - wetness * (hard ? 0.38 : 0.18);
+		rough = mix(rough, rough * (hard ? 0.35 : 0.75), wetness);
+		if (hard) {
+			float hollow = patches(p * 0.45 + 17.0);
+			float puddle = smoothstep(0.70, 0.76, hollow) * smoothstep(0.4, 1.0, wetness);
+			col = mix(col, col * 0.45, puddle);
+			rough = mix(rough, 0.03, puddle);
 		}
 	}
 	ALBEDO = col;

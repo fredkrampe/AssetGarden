@@ -19,6 +19,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker, runs the clock |
 | `godot/world/daylight.gd` | the time of day: the sun's path, and the light, sky, haze and wildlife by hour (see Sky and light) |
+| `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, fair-weather clouds |
@@ -268,8 +269,26 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **Street lamps** (`night_lights.gd` `LAMPS`, by asset id): a warm light (9 m reach, no shadows) and a soft
   halo where the flame is, lit from sunset to sunrise. `lamp_lantern`'s flame is 0.32 m out from the post and
   1.85 m up; another lamp asset needs its flame's place added to `LAMPS`.
+- **The weather** (`weather.gd`): fair (the default), overcast, rain or fog, from `ag world --weather NAME`;
+  R steps through them while walking, each turning into the next over 20 s (`BLEND_S`), as clouds come
+  over. Each weather is a set of factors laid over the time of day: how much of the sky the clouds cover and
+  how dark they are, how much of the sun, moon, sky and shade light is left, how grey the sky, clouds and
+  haze turn, how thick the haze and mist are and how much they hide the sky, how wet the ground is and how
+  hard it rains, and how much of the wildlife is heard.
+  | weather | what changes |
+  |---|---|
+  | overcast | a flat grey sky, the sun's light (and its shadows) nearly gone, a little hazier; fewer birds |
+  | rain | a dark grey sky, haze, wet ground, raindrops, the rain's sound; the birds nearly silent, no crickets or owls |
+  | fog | thick fog (things 40 m off fade, the sky is veiled), the sun dim through it, the ground damp |
+  - **Wet ground**: the `wetness` shader global (`project.godot`, set from the weather) darkens the ground
+    (`ground.gdshader`), soil and stone more than grass, and makes it glossy. Puddles stand in patches on
+    roads and cobbles, and catch the lamps at night. Props and buildings stay dry.
+  - **Raindrops**: 9000 thin streaks (`RAIN_DROPS`) falling at about 10 m/s, with a slight slant, in a box
+    16 m round the camera that moves with it (the drops themselves fall where they are). They are lit by the
+    sky and the lamps (per-vertex), so they are faint at night except near a lamp.
 - **Relighting** happens when the time has moved 0.02 h (about once a second), not every frame: each change
-  re-renders the sky's ambient light. Neither costs anything measurable.
+  re-renders the sky's ambient light. While the weather changes, it is relit every 2% of the way. Neither
+  costs anything measurable.
 - **The sky** (`sky.gdshader`) is deep blue overhead and pale and hazy at the horizon, with the sun's disc and a
   glow round it, and fair-weather clouds lit on the side towards the sun. The moon has a disc and a glow too,
   and stars come out at night (behind the clouds, not in the ambient light). The sun, moon and stars stay
@@ -327,6 +346,9 @@ what the world already has.
 - **The dawn chorus** (`dawn_chorus`): from about 4:20 to 7:30, a busy, echoing chorus of many birds over
   each section's own birdsong. It is fullest in the woods (60% in the open).
 - **Crickets** play from dusk to dawn, at half level in the woods.
+- **Rain** (`rain`: a hiss of far drops, near drops ticking on leaves and ground, now and then a heavier
+  drip) plays everywhere as hard as it rains. The weather also quietens the wildlife: birds to an eighth in
+  rain, crickets and owls silent (`weather.gd` `birds`, `crickets`).
 - **Owls** (`owl`, a tawny owl's "hoo... hu-hu-hoooo"): at night, now and then (every 20 to 60 s), one calls
   from up in a tree 18 to 45 m away, when you are in or near the woods.
 - **Wind** follows the wind setting (G): silent when still, -6 dB for a breeze, full when blustery. Under
@@ -341,18 +363,20 @@ what the world already has.
   |---|---|---|
   | `fountain` | a `fountain*` prop | always |
   | `bees` | a `beehive*` prop, heard within about 12 m | 09:00 to 19:00 |
-  | `anvil` | a smith at work at an `anvil*` prop, every 10 to 30 s | 08:00 to 17:30 |
+  | `anvil` | a smith at work at an `anvil*` prop, every 10 to 30 s; carries about 70 m | 08:00 to 17:30 |
   | `market` | voices and clatter at a `stall_market*` prop | 08:00 to 18:00 |
   | `tavern` | voices and laughter at the door of a building named `*tavern*` | 18:00 to 00:30 |
   | `dog` | barking in a `*farmhouse*` building's yard, every 40 to 120 s | 07:00 to 22:00 |
-  | `rooster` | crowing by a `*farmhouse*` building, every 25 to 60 s | 04:48 to 07:00 |
+  | `rooster` | crowing by a `*farmhouse*` building, every 25 to 60 s; heard across the farm (150 m) | 04:48 to 07:00 |
   `market`, `tavern`, `dog` and `rooster` have no synthesized version: they are silent until you supply
   their files.
 - **The church bell** strikes the hour from 07:00 to 21:00: once at one o'clock, twelve times at noon. It
   sounds from a church beyond the village to the north-west (`BELL_AT`, about 300 m off), so it is far and a
   little dull everywhere. It does not strike when N hurries past the hour.
-- **Sheep and cows** call now and then from each animal, but only once you supply `sounds/sheep.ogg` and
-  `sounds/cow.ogg`. There is no synthesized version of these.
+- **Sheep and cows** call now and then from each animal (`sounds/sheep*`, `sounds/cow*`: recordings, with no
+  synthesized version). Each sheep bleats every 40 to 150 s and each cow moos every 60 to 180 s
+  (`CALL_EVERY_S`), so a flock of eight bleats about every 12 s; at night (22:00 to 05:00) only a quarter of
+  the calls are made.
 - **Footsteps** (`godot/world/footsteps.gd`): the walker steps at the bottom of each head bob (about one
   step every 0.65 s when strolling), and lands heavily after a jump or fall. Each step checks what is
   underfoot, in this order:

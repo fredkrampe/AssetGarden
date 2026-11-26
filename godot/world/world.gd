@@ -11,14 +11,17 @@ extends Node3D
 ##                                     on --section's path)
 ##                     --hour=H        the time of day to start at (0-24, default START_H); screenshots and
 ##                                     benches keep the clock stopped there
+##                     --weather=NAME  the weather (weather.gd ORDER: fair, overcast, rain, fog; default fair)
 ## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
-## night), T stops or starts the clock, G the wind (a breeze, blustery, still).
+## night), T stops or starts the clock, G the wind (a breeze, blustery, still), R the weather (fair,
+## overcast, rain, fog: it changes over weather.gd BLEND_S).
 ##
 ## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night).
 
 const WALKER := preload("res://world/walker.gd")
 const AMBIENCE := preload("res://world/ambience.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
+const WEATHER := preload("res://world/weather.gd")
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const PATCH := preload("res://world/surface_patch.gd")
@@ -36,6 +39,8 @@ const HOUR_S := 60.0  # real seconds per hour of the day
 const NIGHT_PACE := 2.0  # the night (moonlit hours) passes this much faster
 const PARTS_H := [5.4, 9.0, 14.67, 19.8, 22.5]  # where N stops: sunrise, morning, afternoon, sunset, night
 const HURRY_H := 1.5  # hours per second while N hurries on
+const RAIN_DROPS := 9000  # raindrops falling round the camera at once, in a downpour
+const RAIN_BOX_M := 16.0  # ...within this far of it, either way
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
 
 var _env: Environment
@@ -47,6 +52,12 @@ var clock_runs := true
 var _hurry_to := -1.0  # N: the hour being hurried on to, or -1
 var _lit_h := -100.0  # the hour the light was last set for
 var _wind := 0  # index into WINDS
+var weather := "fair"  # the weather it is turning to (weather.gd ORDER)
+var _wx_from: Dictionary = WEATHER.STATES["fair"]  # the weather it is turning from...
+var _wx_t := 1.0  # ...and how far it has turned (0-1)
+var _wx_lit := 1.0  # _wx_t when the light was last set
+var _rain: GPUParticles3D
+var _rain_mat: StandardMaterial3D
 var _sections := {}  # Vector2i grid -> section node
 
 
@@ -67,9 +78,16 @@ func _ready() -> void:
 			bench_file = arg.substr(8)
 		elif arg.begins_with("--hour="):
 			hour = fposmod(arg.substr(7).to_float(), 24.0)
+		elif arg.begins_with("--weather="):
+			weather = arg.substr(10)
+			if not WEATHER.STATES.has(weather):
+				push_error("world: no weather %s (%s)" % [weather, ", ".join(WEATHER.ORDER)])
+				weather = "fair"
+			_wx_from = WEATHER.STATES[weather]
 	clock_runs = shots_dir == "" and bench_file == ""
 
 	_build_environment()
+	_build_rain()
 	_set_light()
 	_build_surroundings()
 
@@ -530,6 +548,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
 		_wind = (_wind + 1) % WINDS.size()
 		RenderingServer.global_shader_parameter_set("wind_strength", WINDS[_wind])
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		_wx_from = weather_now()
+		weather = WEATHER.ORDER[(WEATHER.ORDER.find(weather) + 1) % WEATHER.ORDER.size()]
+		_wx_t = 0.0
+		print("world: the weather turns %s" % weather)
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		var from := _hurry_to if _hurry_to >= 0.0 else hour
 		_hurry_to = _next_part(from)
@@ -550,8 +573,18 @@ func _process(delta: float) -> void:
 	elif clock_runs:
 		var pace := NIGHT_PACE if DAYLIGHT.light(hour)["sun"] <= 0.0 else 1.0
 		hour = fposmod(hour + delta / HOUR_S * pace, 24.0)
-	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H:
+	if _wx_t < 1.0:
+		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S, 1.0)
+	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H or absf(_wx_t - _wx_lit) >= 0.02 			or (_wx_t >= 1.0 and _wx_lit < 1.0):
 		_set_light()
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		_rain.global_position = camera.global_position + Vector3(0, 8.0, 0)
+
+
+## The weather as it is now (weather.gd factors), part way to `weather` while it changes.
+func weather_now() -> Dictionary:
+	return WEATHER.blend(_wx_from, WEATHER.STATES[weather], smoothstep(0.0, 1.0, _wx_t))
 
 
 ## The time of day as on a clock, e.g. "14:40".
@@ -571,7 +604,9 @@ func _next_part(after: float) -> float:
 ## so its shadows cost nothing.
 func _set_light() -> void:
 	_lit_h = hour
-	var l := DAYLIGHT.light(hour)
+	_wx_lit = _wx_t
+	var w := weather_now()
+	var l := WEATHER.apply(DAYLIGHT.light(hour), w)
 	var sun_dir: Vector3 = l["sun_dir"]
 	var moon_dir: Vector3 = l["moon_dir"]
 	_sun.basis = Basis.looking_at(-sun_dir, Vector3.UP)  # a directional light shines along its -z
@@ -596,3 +631,41 @@ func _set_light() -> void:
 	_sky_mat.set_shader_parameter("cloud_shade", l["cloud_shade"])
 	_sky_mat.set_shader_parameter("stars", l["stars"])
 	_sky_mat.set_shader_parameter("sky_energy", l["sky"])
+	_sky_mat.set_shader_parameter("cloud_cover", l["cloud_cover"])
+	_env.fog_sky_affect = l["veil"]
+	RenderingServer.global_shader_parameter_set("wetness", w["wet"])
+	_rain.amount_ratio = w["rain"]
+	_rain.emitting = w["rain"] > 0.01
+
+
+## Rain: drops falling in a box round the camera (moved with it in _process), as many as weather "rain" asks.
+func _build_rain() -> void:
+	var mat := ParticleProcessMaterial.new()
+	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mat.emission_box_extents = Vector3(RAIN_BOX_M, 6.0, RAIN_BOX_M)
+	mat.direction = Vector3(0.08, -1.0, 0.05)  # a little slant
+	mat.spread = 2.0
+	mat.initial_velocity_min = 9.0
+	mat.initial_velocity_max = 11.0
+	mat.gravity = Vector3.ZERO  # falling at their full speed already
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.012, 0.42)
+	_rain_mat = StandardMaterial3D.new()
+	_rain_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX  # lit by the sky and the lamps, cheaply
+	_rain_mat.albedo_color = Color(0.8, 0.84, 0.9, 0.3)
+	_rain_mat.roughness = 0.3
+	_rain_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_rain_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_rain_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	drop.material = _rain_mat
+	_rain = GPUParticles3D.new()
+	_rain.amount = RAIN_DROPS
+	_rain.lifetime = 1.8
+	_rain.preprocess = 1.8  # already raining when it starts (and in screenshots)
+	_rain.local_coords = false  # the drops fall where they are, not dragged along by the camera
+	_rain.process_material = mat
+	_rain.draw_pass_1 = drop
+	_rain.visibility_aabb = AABB(Vector3(-30, -30, -30), Vector3(60, 60, 60))
+	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rain.emitting = false
+	add_child(_rain)

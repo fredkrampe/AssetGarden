@@ -7,6 +7,7 @@ extends Node
 ## - Crickets at night, quieter in the woods.
 ## - Owls call now and then at night from the woods round about, up in the trees.
 ## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound).
+## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife.
 ## - Wind: follows the wind setting (G in world.gd: still, a breeze, blustery), sheltered in the woods.
 ## - Brooks: one sound per stream, kept at the point on the stream nearest the listener, so it is heard from
 ##   the water and grows louder as you near it. A stream crossing several sections is one stream (its parts
@@ -22,7 +23,7 @@ const THEME_BIRDS := {"woods": "birds_woods", "countryside": "birds_fields", "st
 const FADE_M := 16.0  # a section's birds fade out over this far beyond its edge
 const TILE_M := 48.0
 const LEVEL_DB := {"birds_woods": -9.0, "birds_fields": -11.0, "dawn_chorus": -8.0, "crickets": -15.0,
-		"wind": -15.0}
+		"wind": -15.0, "rain": -9.0}
 const FIELDS_CHORUS := 0.6  # the dawn chorus out in the open, against in the woods
 const WIND_GAIN := {0.0: 0.0, 1.0: 0.5, 2.0: 1.0}  # by wind_strength: still, a breeze (-6 dB), blustery
 const WOODS_WIND := 0.45  # how much of the wind gets in under the trees
@@ -30,7 +31,10 @@ const BROOK_DB := 2.0
 const BROOK_UNIT_M := 3.0  # the brook is at BROOK_DB this far from the water, quieter further off
 const BROOK_MAX_M := 45.0
 const CALLS := {"sheep": "sheep", "cow": "cow"}  # prop name prefix -> sound
-const CALL_EVERY_S := Vector2(12.0, 45.0)
+const CALL_EVERY_S := {"sheep": Vector2(40.0, 150.0), "cow": Vector2(60.0, 180.0)}  # each animal, so a flock of
+# eight sheep bleats about every 12 s
+const CALL_DB := {"sheep": -3.0, "cow": -2.0}
+const CALL_NIGHT := 0.25  # at night (22:00 to 05:00) only this share of the calls are made
 const OWL_EVERY_S := Vector2(20.0, 60.0)
 const OWL_DB := -4.0
 const OWL_FROM_M := Vector2(18.0, 45.0)  # how far off an owl calls from
@@ -41,7 +45,7 @@ var world: Node3D  # world.gd: its sections, wind setting and time of day
 var _beds := {}  # sound id -> AudioStreamPlayer (non-positional, looping)
 var _gain := {}  # sound id -> current linear gain
 var _brooks := {}  # stream name -> {"player": AudioStreamPlayer3D, "nodes": [stream_water nodes]}
-var _calls := []  # [AudioStreamPlayer3D, seconds until its next call]
+var _calls := []  # [AudioStreamPlayer3D, seconds until its next call, kind (CALLS)]
 var _owl: AudioStreamPlayer3D
 var _owl_in := 0.0  # seconds until an owl may call
 
@@ -105,11 +109,12 @@ func _find_animals() -> void:
 					continue
 				var p := AudioStreamPlayer3D.new()
 				p.stream = s
+				p.volume_db = CALL_DB[prefix]
 				p.unit_size = 4.0
 				p.max_distance = 60.0
 				p.position.y = 1.0
 				prop.add_child(p)
-				_calls.append([p, randf_range(2.0, CALL_EVERY_S.y)])
+				_calls.append([p, randf_range(2.0, CALL_EVERY_S[prefix].y), prefix])
 
 
 func _process(delta: float) -> void:
@@ -137,8 +142,14 @@ func _process(delta: float) -> void:
 			woods = maxf(woods, w)
 		crickets = maxf(crickets, w * (0.5 if is_woods else 1.0))
 	var now: Dictionary = DAYLIGHT.sound(world.hour)
+	var wx: Dictionary = world.weather_now()  # rain quietens the birds and stills the crickets and owls
+	now["birds"] *= wx["birds"]
+	now["chorus"] *= wx["birds"]
+	now["crickets"] *= wx["crickets"]
+	now["owls"] *= wx["crickets"]
 	var target := {"crickets": crickets * now["crickets"],
 			"wind": WIND_GAIN.get(world.WINDS[world._wind], 0.5) * lerpf(1.0, WOODS_WIND, woods),
+			"rain": wx["rain"],
 			"dawn_chorus": now["chorus"] * maxf(birds.get("birds_woods", 0.0),
 					birds.get("birds_fields", 0.0) * FIELDS_CHORUS)}
 	for id in ["birds_woods", "birds_fields"]:
@@ -161,9 +172,11 @@ func _process(delta: float) -> void:
 	for c in _calls:
 		c[1] -= delta
 		if c[1] <= 0.0:
-			c[0].pitch_scale = randf_range(0.9, 1.1)
-			c[0].play()
-			c[1] = randf_range(CALL_EVERY_S.x, CALL_EVERY_S.y)
+			var night: bool = world.hour >= 22.0 or world.hour < 5.0
+			if not night or randf() < CALL_NIGHT:
+				c[0].pitch_scale = randf_range(0.9, 1.1)
+				c[0].play()
+			c[1] = randf_range(CALL_EVERY_S[c[2]].x, CALL_EVERY_S[c[2]].y)
 
 
 ## An owl calls from up in a tree somewhere round `at` (in whichever direction: you are in or near woods).

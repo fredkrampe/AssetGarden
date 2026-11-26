@@ -276,6 +276,29 @@ def wind(seed: int = 23, secs: float = 32.0) -> np.ndarray:
             + 0.8 * unit(high) * gust ** 2 + 0.35 * unit(leaves) * gust ** 2.5)
 
 
+def rain(seed: int = 101, secs: float = 24.0) -> np.ndarray:
+    """Steady rain: a soft hiss of countless far drops, thousands of near drops ticking on leaves and ground
+    (short bright clicks), and now and then a heavier drip plinking from eaves or branches."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    hiss = shaped_noise(rng, n, band(500, 7000, 1.2)) * envelope(rng, n, 8, 1.5, 0.8, 1.0)
+    ticks = np.zeros(n)
+    for at in rng.integers(0, n, int(secs * 900)):
+        m = int(rng.uniform(0.002, 0.006) * SR)
+        click = rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 4))
+        place(ticks, click * np.exp(rng.uniform(np.log(0.03), np.log(0.4))), int(at))
+    ticks = np.fft.irfft(np.fft.rfft(ticks) * band(1200, 9000, 1.0)(_freqs(n)), n)  # bright, not clicky-low
+    drips = np.zeros(n)
+    for at in rng.integers(0, n, int(secs * 3)):
+        f0 = rng.uniform(900, 2400)
+        m = int(0.08 * SR)
+        t = np.arange(m) / SR
+        plink = np.sin(2 * np.pi * f0 * (1 + 0.6 * t / 0.08) * t) * np.exp(-t / 0.015) * np.minimum(1, t / 0.001)
+        place(drips, plink * rng.uniform(0.2, 0.6), int(at))
+    unit = lambda x: x / np.sqrt((x ** 2).mean())
+    return reverb(rng, unit(hiss) + 0.7 * unit(ticks) + 0.25 * unit(drips), 0.4, 0.2)
+
+
 def birds_woods(seed: int = 31, secs: float = 60.0) -> np.ndarray:
     """Woodland birds in spring: blackbirds and a robin, a wren, a great tit, a wood pigeon further off."""
     return chorus(seed, secs, [(whistler, 0.9, (4, 10)), (whistler, 0.5, (5, 12)), (trill, 0.6, (6, 14)),
@@ -594,7 +617,7 @@ STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": s
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade}
 CALLS = {"owl": owl, "bell": bell, "anvil": anvil}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
-         "dawn_chorus": dawn_chorus, "crickets": crickets, "fountain": fountain, "bees": bees,
+         "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "fountain": fountain, "bees": bees,
          **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)",

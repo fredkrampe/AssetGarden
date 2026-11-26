@@ -20,15 +20,15 @@ const SPOTS := [
 	{"at": "prop:beehive", "sound": "bees", "hours": [9.0, 19.0], "offset": Vector3(0, 0.6, 0),
 			"unit": 1.0, "far": 12.0, "db": -4.0},
 	{"at": "prop:stall_market", "sound": "market", "hours": [8.0, 18.0], "offset": Vector3(0, 1.5, 0),
-			"unit": 6.0, "far": 50.0, "db": -4.0},
+			"unit": 6.0, "far": 60.0, "db": 4.0},  # the recording is quiet
 	{"at": "building:tavern", "sound": "tavern", "hours": [18.0, 24.5], "offset": Vector3(0, 1.5, 0.5),
-			"unit": 3.0, "far": 30.0, "db": -6.0},
+			"unit": 4.0, "far": 35.0, "db": -7.0},
 	{"at": "prop:anvil", "sound": "anvil", "hours": [8.0, 17.5], "every": [10.0, 30.0],
-			"offset": Vector3(0, 1.0, 0), "unit": 4.0, "far": 60.0, "db": -8.0},
+			"offset": Vector3(0, 1.0, 0), "unit": 4.0, "far": 70.0, "db": -3.0},
 	{"at": "building:farmhouse", "sound": "dog", "hours": [7.0, 22.0], "every": [40.0, 120.0],
-			"offset": Vector3(2.5, 0.5, 3.0), "unit": 5.0, "far": 90.0, "db": -4.0},
+			"offset": Vector3(2.5, 0.5, 3.0), "unit": 5.0, "far": 90.0, "db": -7.0},
 	{"at": "building:farmhouse", "sound": "rooster", "hours": [4.8, 7.0], "every": [25.0, 60.0],
-			"offset": Vector3(-3.0, 1.0, 4.0), "unit": 6.0, "far": 120.0, "db": -4.0},
+			"offset": Vector3(-3.0, 1.0, 4.0), "unit": 10.0, "far": 150.0, "db": 0.0},
 ]
 const FADE_H := 0.5
 const SMOOTH := 1.5

@@ -17,6 +17,7 @@ so two market stalls don't murmur in step. Footsteps put every take's steps toge
 | `birds_fields` | farmland birdsong | in countryside, street and market sections, from before first light to dusk |
 | `dawn_chorus` | the dawn chorus: many birds at once | wherever there are birds, about 4:20 to 7:30; fullest in the woods |
 | `crickets` | crickets at night | everywhere from dusk to dawn, quieter in the woods |
+| `rain` | steady rain | everywhere when it rains (R, or `ag world --weather rain`) |
 | `owl` | one tawny owl call | now and then at night, from the trees, in or near the woods |
 | `fountain` | a fountain splashing into its basin | at a fountain, always |
 | `bees` | bees buzzing round a hive | at a beehive, 09:00 to 19:00 |
@@ -47,4 +48,4 @@ other file is played whole as a single step.
 
 All but `sheep`, `cow`, `owl`, `anvil`, `bell`, `dog`, `rooster` and the footsteps loop, so their files must loop seamlessly (the end runs straight
 into the start).
-Mono is best for everything placed in the world (all but `wind`, the birds, `dawn_chorus` and `crickets`). Godot plays Ogg Vorbis and WAV.
+Mono is best for everything placed in the world (all but `wind`, `rain`, the birds, `dawn_chorus` and `crickets`). Godot plays Ogg Vorbis and WAV.

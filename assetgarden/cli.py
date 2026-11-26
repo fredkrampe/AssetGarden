@@ -297,15 +297,16 @@ def world(
     check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
+    weather: Annotated[Optional[str], typer.Option("--weather", help="The weather: fair (default), overcast, rain or fog. R changes it while walking.")] = None,
 ):
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
-    N hurries on to the next part of the day, T stops the clock, G changes the wind, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+    N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, Esc releases the mouse. Conventions for building sections: docs/sections.md.
 
     The time of day runs on its own, an hour a minute.
 
-    Examples:  ag world   |   ag world market_lane   |   ag world --check   |   ag world --hour 5.5
+    Examples:  ag world   |   ag world market_lane   |   ag world --check   |   ag world --hour 5.5 --weather rain
     """
     import subprocess
     from pathlib import Path
@@ -337,9 +338,14 @@ def world(
     args = [f"--section={section}"] if section else []
     if hour is not None:
         args.append(f"--hour={hour}")
+    if weather is not None:
+        if weather not in ("fair", "overcast", "rain", "fog"):
+            raise typer.BadParameter("fair, overcast, rain or fog", param_hint="--weather")
+        args.append(f"--weather={weather}")
     cfg = project.config
     if shots:
-        out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else ""))
+        out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
+                                                      + (f"_{weather}" if weather else ""))
         res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
