@@ -15,7 +15,8 @@ extends Node3D
 ##                                     it starts fair and drifts
 ## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
-## overcast, rain, fog: it changes over weather.gd BLEND_S).
+## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
+## you are, the time, the weather and more).
 ##
 ## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night), and
 ## so does the weather (weather.gd NEXT), unless --weather fixes it; R turns it on to the next all the same.
@@ -29,6 +30,7 @@ const BIRDS := preload("res://world/birds.gd")
 const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
+const INFO_PANEL := preload("res://world/info_panel.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -66,6 +68,7 @@ var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _sky_mat: ShaderMaterial
 var hour := START_H  # the time of day, 0-24 (ambience.gd listens)
+var day := 1  # which day of the walk it is (a new one each midnight)
 var clock_runs := true
 var _hurry_to := -1.0  # N: the hour being hurried on to, or -1
 var _lit_h := -100.0  # the hour the light was last set for
@@ -75,6 +78,7 @@ var _wind_now := 1.0  # ...and what it is now
 var _cloud_drift := Vector2.ZERO  # how far the clouds have drifted (sky.gdshader)
 var _cloud_wait := 0.0
 var weather := "fair"  # the weather it is turning to (weather.gd ORDER)
+var weather_was := "fair"  # ...and the one it is turning from
 var _wx_from: Dictionary = WEATHER.STATES["fair"]  # the weather it is turning from...
 var _wx_t := 1.0  # ...and how far it has turned (0-1)
 var _wx_lit := 1.0  # _wx_t when the light was last set
@@ -89,6 +93,8 @@ var _rain_mat: StandardMaterial3D
 var _mist: FogVolume
 var _mist_mat: ShaderMaterial
 var _sections := {}  # Vector2i grid -> section node
+var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
+var lakes := []  # world.json's lakes (rect, level, name)
 
 
 func _ready() -> void:
@@ -114,6 +120,7 @@ func _ready() -> void:
 				push_error("world: no weather %s (%s)" % [weather, ", ".join(WEATHER.ORDER)])
 				weather = "fair"
 			_wx_from = WEATHER.STATES[weather]
+			weather_was = weather
 			weather_drifts = false
 	clock_runs = shots_dir == "" and bench_file == ""
 	weather_drifts = weather_drifts and clock_runs
@@ -129,7 +136,9 @@ func _ready() -> void:
 	if scene != "":
 		world = {"sections": [{"name": scene, "grid": [0, 0]}]}
 	var start: Node3D = null
+	lakes = world.get("lakes", []) if scene == "" else []
 	for entry in world["sections"]:
+		descriptions[entry["name"]] = entry.get("description", "")
 		# screenshots and benches load the whole world (neighbours, seams and views show) and start at the
 		# section asked for
 		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
@@ -193,6 +202,11 @@ func _ready() -> void:
 	storm.set_script(STORM)
 	storm.world = self
 	add_child(storm)
+	var info := CanvasLayer.new()  # I: where you are, the time, the weather...
+	info.set_script(INFO_PANEL)
+	info.world = self
+	info.walker = walker
+	add_child(info)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
 
 
@@ -638,6 +652,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var was_h := hour
+	var was_hurrying := _hurry_to >= 0.0 or clock_runs
 	if _hurry_to >= 0.0:
 		var left := fposmod(_hurry_to - hour, 24.0)
 		if HURRY_H * delta >= left:
@@ -649,6 +664,8 @@ func _process(delta: float) -> void:
 	elif clock_runs:
 		var pace := NIGHT_PACE if DAYLIGHT.light(hour)["sun"] <= 0.0 else 1.0
 		hour = fposmod(hour + delta / HOUR_S * pace, 24.0)
+	if was_hurrying and hour < was_h - 12.0:  # past midnight
+		day += 1
 	if _wx_t < 1.0:
 		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S, 1.0)
 	elif weather_drifts:
@@ -680,6 +697,7 @@ func _process(delta: float) -> void:
 ## Begin turning to the weather `to`, which lasts weather.gd spell_h() once it has come.
 func _turn_weather(to: String) -> void:
 	_wx_from = weather_now()
+	weather_was = weather
 	weather = to
 	_wx_t = 0.0
 	_wx_left_h = WEATHER.spell_h(to, hour, _wx_rng)
@@ -689,6 +707,21 @@ func _turn_weather(to: String) -> void:
 ## The weather as it is now (weather.gd factors), part way to `weather` while it changes.
 func weather_now() -> Dictionary:
 	return WEATHER.blend(_wx_from, WEATHER.STATES[weather], smoothstep(0.0, 1.0, _wx_t))
+
+
+## How far the weather has turned from weather_was to weather (0-1; 1 once it has come).
+func weather_turned() -> float:
+	return _wx_t
+
+
+## Whether G has set the wind (rather than the weather and the time of day).
+func wind_is_set() -> bool:
+	return WINDS[_wind] >= 0.0
+
+
+## The loaded section whose tile holds the world point (x, z), or null.
+func section_at(x: float, z: float) -> Node3D:
+	return _section_at(x, z)
 
 
 ## How hard the wind blows (wind_strength: 0 still, 1 a breeze, 2 blustery): G's setting, or else what the
