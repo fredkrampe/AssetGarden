@@ -207,6 +207,7 @@ terrain:
 terrain:
   lakes:
     - { name: mill_pond, at: [-1, -2], level: -1.0 }   # a grid cell under water, and the water level
+    - { name: tarn, at: [2, 2], level: 3.0 }           # Tarn Hollow: a cell at 1 m with higher cells all round
 ```
 
 - **The water fills the hollow** round the cell's centre up to `level`, found by flooding outward on a 2 m grid
@@ -680,6 +681,10 @@ launch; video memory 1.71 GB. `idol_grove` (550 props and the 60,000-triangle mo
 GPU time (p95 4.0 ms), `coppice_wood` 1.6 ms, `pine_moor` 1.9 ms. The rocky top of `raven_crag` sees most
 of the world: 1.6 ms on average but up to 36 M triangles, 4,000 draw calls and 7.9 ms at the summit, the
 worst view so far.
+With twenty-nine sections: the world was built in about 5.1 s and the first frame came about 7.4 s after
+launch; video memory 1.70 GB. `tarn_hollow`, `oak_road` and `willow_carr` averaged 1.6 to 1.7 ms of GPU time.
+`cloud_peak`, the highest top, now has the worst view: 1.35 ms on average but up to 38 M triangles, 3,500
+draw calls and 8.4 ms at the summit. Build time grows by about 0.15 s a section.
 
 **Textures are imported VRAM-compressed** (S3TC/BPTC on desktop; normal maps as two-channel normal maps).
 Godot imports the textures it pulls out of a GLB as lossless, which is decoded on the CPU at every load and
@@ -729,8 +734,14 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 | `fern_gully` | 2, -2 | a deep wooded gully below the deep woods, thick with ferns, moss, mushrooms and mossy boulders; a path comes down from the track and turns west to the glade, and another runs on east | north (path, 2 m, to deep_woods), west (path, 2 m, to foxglove_glade), east (path, 2 m, to idol_grove) |
 | `ridge_track` | 3, -1 | the forest thins to open upland about 18 m up: the track climbs on east past great outcrops, a log pile and a bench, towards the mountain, and a path drops south | west (road, 6 m, to deep_woods), east (road, 6 m, to mountain_foot), south (path, 2 m, to idol_grove) |
 | `idol_grove` | 3, -2 | deep, dark woods, mostly fir with dead snags: four paths meet at a small clearing where `god_monument`, a 7 m stone god on a throne, glares west over two standing stones and an old fire ring | north (path, 2 m, to ridge_track), west (path, 2 m, to fern_gully), south (path, 2 m), east (path, 2 m) |
-| `north_heath` | 0, 2 | the road runs on north from North Common across open heath (heather, gorse, bracken, birches, a pine clump, low outcrops); a footpath crosses it at a signpost, with a bench; sheep behind an old wall | south (road, 6 m, to north_common), north (road, 6 m), west (path, 2 m), east (path, 2 m) |
-| `raven_crag` | 2, 1 | a craggy path climbs from the sheepfold among great outcrops to a rocky top about 18 m up, with a cairn and a bench, then drops north and east | west (path, 2 m, to sheepfold), north (path, 2 m), east (path, 2 m) |
+| `north_heath` | 0, 2 | the road runs on north from North Common across open heath (heather, gorse, bracken, birches, a pine clump, low outcrops); a footpath crosses it at a signpost, with a bench; sheep behind an old wall | south (road, 6 m, to north_common), north (road, 6 m, to oak_road), west (path, 2 m), east (path, 2 m, to bracken_hill) |
+| `raven_crag` | 2, 1 | a craggy path climbs from the sheepfold among great outcrops to a rocky top about 18 m up, with a cairn and a bench, then on east; a path branches north from the climb and winds down the gentler west side of the hill to the tarn | west (path, 2 m, to sheepfold), north (path, 2 m, to tarn_hollow), east (path, 2 m, to cloud_peak) |
 | `mountain_foot` | 4, -1 | the ridge track ends at a stone shepherd's hut with a log pile, a trough and sheep; a craggy path climbs over the shoulder of the hill past a cairn and on east, and another goes north | west (road, 6 m, to ridge_track), east (path, 2 m), north (path, 2 m) |
-| `coppice_wood` | -2, -1 | hazel coppice under oaks west of West Wood: a charcoal burners' clearing with a fire pit, stump seats, log piles and a wheelbarrow where the path forks west and south | east (path, 2 m, to west_wood), west (path, 2 m), south (path, 2 m) |
-| `pine_moor` | 0, -5 | the moor falls south from the tor (heather, bracken, outcrops, a bench) into a dense pine wood; a path branches west along the wood's edge | north (path, 2 m, to south_tor), south (path, 2 m), west (path, 2 m) |
+| `coppice_wood` | -2, -1 | hazel coppice under oaks west of West Wood: a charcoal burners' clearing with a fire pit, stump seats, log piles and a wheelbarrow where the path forks west and south | east (path, 2 m, to west_wood), west (path, 2 m, to willow_carr), south (path, 2 m) |
+| `pine_moor` | 0, -5 | the moor falls south from the tor (heather, bracken, outcrops, a bench) into a dense pine wood; a path branches west along the wood's edge | north (path, 2 m, to south_tor), south (path, 2 m, to beck_glen), west (path, 2 m) |
+| `bracken_hill` | 1, 2 | open hillside of bracken and birch, about 9 m up, east of the heath: the path climbs over its shoulder past a cairn, a signpost and a bench looking down on the tarn; a path forks north; outcrops and sheep | west (path, 2 m, to north_heath), east (path, 2 m, to tarn_hollow), north (path, 2 m) |
+| `tarn_hollow` | 2, 2 | a tarn (`terrain.lakes` `tarn`) about 34 m across in a hollow under Raven Crag, with reeds, lilies and a marshy shore: the path comes down from the crag and runs along the east shore past a bench and a rowing boat pulled up on the bank, a branch goes round the south to Bracken Hill; birches, firs and outcrops | south (path, 2 m, to raven_crag), north (path, 2 m), west (path, 2 m, to bracken_hill) |
+| `cloud_peak` | 3, 1 | the highest top, about 28 m up: a craggy path zigzags up from Raven Crag among great outcrops to a tall summit cairn, a runestone and a bench, then down east; a path drops north | west (path, 2 m, to raven_crag), east (path, 2 m), north (path, 2 m) |
+| `oak_road` | 0, 3 | the road runs on north from the heath into old oak forest, with two ancient oaks and log piles; a footpath crosses it at a signpost, with a bench | south (road, 6 m, to north_heath), north (road, 6 m), west (path, 2 m), east (path, 2 m) |
+| `willow_carr` | -3, -1 | low wet woodland west of the coppice (birches and oaks standing in for willow and alder): a brook (`carr_brook`) winds south through it, and the path crosses it on stepping stones, with a fallen log by the ford; a path forks north | east (path, 2 m, to coppice_wood), west (path, 2 m), north (path, 2 m) |
+| `beck_glen` | 0, -6 | a wooded glen below the pine moor: a beck (`glen_beck`) runs down it among boulders, the path fords it on stepping stones and forks south and west; outcrops on the slopes and a bench | north (path, 2 m, to pine_moor), south (path, 2 m), west (path, 2 m) |

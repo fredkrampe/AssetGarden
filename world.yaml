@@ -13,6 +13,7 @@ terrain:
   relief: 1.5
   lakes:
     - { name: mill_pond, at: [-1, -2], level: -1.0 }
+    - { name: tarn, at: [2, 2], level: 3.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -28,7 +29,17 @@ terrain:
     - [2, 1, 18, 3.5]   # raven_crag: a rocky top
     - [3, -1, 18, 3.5]  # ridge_track: towards the mountain
     - [1, 1, 6, 2.5]    # sheepfold: rough upland pasture
-    - [1, 2, 7, 2]
+    - [1, 2, 9, 2.5]    # bracken_hill
+    - [2, 2, 1, 0.4]    # tarn_hollow: a hollow holding a tarn
+    - [2, 3, 10, 2]
+    - [1, 3, 8, 2]
+    - [3, 2, 14, 3]
+    - [3, 1, 28, 4]     # cloud_peak: the highest top yet
+    - [4, 1, 20, 4]
+    - [0, 3, 4, 1.5]    # oak_road
+    - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
+    - [0, -6, 6, 2]     # beck_glen
+    - [1, -6, 10, 3]
     - [1, 0, 7, 2]      # hazel_dell: climbing towards the crag
     - [-1, 0, 3, 1.5]   # stone_circle
     - [-1, 1, 7, 3]     # old_quarry: a quarried hill
@@ -107,3 +118,9 @@ sections:
   - { name: mountain_foot, grid: [4, -1], description: "The ridge track ends at a shepherd's hut; a craggy path climbs over the shoulder of the hill" }
   - { name: coppice_wood, grid: [-2, -1], description: "Hazel coppice under oaks west of West Wood, with a charcoal burners' clearing where the paths fork" }
   - { name: pine_moor, grid: [0, -5], description: "The moor falls south from the tor into a pine wood; a path branches west along its edge" }
+  - { name: bracken_hill, grid: [1, 2], description: "Open hillside of bracken and birch east of the heath; the path climbs over its shoulder to the tarn" }
+  - { name: tarn_hollow, grid: [2, 2], description: "A tarn in a hollow under Raven Crag, with a path along its east shore and round the south" }
+  - { name: cloud_peak, grid: [3, 1], description: "The highest top: a craggy path zigzags up from Raven Crag to a summit cairn and on down" }
+  - { name: oak_road, grid: [0, 3], description: "The road runs on north into old oak forest; a footpath crosses it at a signpost" }
+  - { name: willow_carr, grid: [-3, -1], description: "Low wet woodland west of the coppice: a brook winds south through it, crossed on stepping stones" }
+  - { name: beck_glen, grid: [0, -6], description: "A glen below the pine moor: a beck runs down it, the path fords it and forks south and west" }
