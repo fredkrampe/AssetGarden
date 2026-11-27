@@ -8,6 +8,10 @@ extends Node3D
 ## - Small birds by day (SMALL_H), flitting from perch to perch round you: in the trees, on hedges, bushes,
 ##   fences, walls, gates and stumps (PERCHES). Each sits a few seconds with its wings folded, then flies in
 ##   a bounding flight to another perch near you. Out in the open, with nothing to perch on, there are none.
+##   Come within FLUSH_M of one and it flies off, fast, to a perch further from you.
+## - Flocks of pigeons feeding on the ground by day (GROUND_FLOCKS, on the cobbles and the dirt roads and
+##   paths), hopping and pecking; walk up within GROUND_FLUSH_M and they scatter up to perches round about,
+##   and settle somewhere else ahead of you a while later.
 ## - Swallows skimming low over a lake in the morning and evening (SWALLOW_H), looping and swooping just over
 ##   the water, beating their wings in bursts.
 ## - Bats at dusk and before first light (BAT_H), fluttering in erratic loops a little way off, over the
@@ -34,10 +38,27 @@ const SMALL_COME_M := Vector2(20.0, 32.0)  # ...this far ahead, too far off to b
 const SMALL_AHEAD := 0.7  # this share of their flights are to perches ahead of you
 const SMALL_SPEED := 7.0  # m/s
 const SMALL_SIT_S := Vector2(1.5, 7.0)
-const PERCHES := {"tree": "tree", "bush": "top", "shrub": "top", "hedge": "top", "fence": "top", "wall": "top",
+const FLUSH_M := 4.5  # a small bird sitting this close to you flies off...
+const FLEE_M := Vector2(10.0, 26.0)  # ...to a perch this far from you, on its side of you...
+const FLEE_SPEED := 10.0  # ...at this speed (m/s)
+const GROUND_FLOCKS := 2
+const GROUND_BIRDS := 6  # in each
+const GROUND_SPREAD_M := 1.6  # how far they spread about where they feed
+const GROUND_FLUSH_M := 7.0  # you come this close and they scatter
+const GROUND_STAY_S := Vector2(15.0, 35.0)  # then sit on their perches this long before feeding again...
+const GROUND_COME_M := Vector2(18.0, 32.0)  # ...somewhere this far ahead of you (out of sight of where they were)
+const GROUND_LOST_M := 45.0  # a flock left this far behind feeds again ahead of you
+const GROUND_KINDS := [1, 2]  # surface_patch.gd Kind they feed on: cobbles, dirt
+const PERCHES := {"tree": "tree", "bush": "leafy", "shrub": "leafy", "hedge": "leafy", "fence": "top", "wall": "top",
 		"gate": "top", "stump": "top", "scarecrow": "post", "sign": "post", "boulder": "top", "lamp": "post",
 		"stall": "top", "fountain": "top", "well": "top", "bench": "top", "trough": "top", "cart": "top"}  # a word in the prop id -> where on it (and the houses' roof ridges)
 const PERCH_CELL_M := 16.0
+const SURFACE_TRIES := 32  # rays down onto an asset, looking for spots to perch on
+const SPOTS_CACHE := "user://bird_perches.json"  # the spots found on each asset (_asset_spots)
+const SPOTS_VERSION := 1  # bump when the way spots are found changes
+const SURFACE_FROM := 0.35  # a perch is at least this share of the way up its prop (not its base or the ground)
+const SIT_M := 0.01  # how far above what it sits on a small bird's middle is (its belly just touching)
+const GROUND_SIT_M := 0.022  # the same for a pigeon
 const PERCHES_PER_PROP := {"tree": 4, "top": 2, "post": 1, "roof": 3}
 const SWALLOW_H := [Vector2(6.5, 9.5), Vector2(16.5, 20.9)]
 const SWALLOWS := 7
@@ -55,9 +76,15 @@ var _swallows: MultiMesh
 var _bats: MultiMesh
 var _small: MultiMesh
 var _perches := PackedVector3Array()
+var _spot_cache := {}  # asset scene path -> [its file's time, spots in its frame] (_asset_spots)
+var _spot_cache_dirty := false
 var _perch_cells := {}  # Vector2i (PERCH_CELL_M) -> PackedVector3Array: the perches in it, so a search looks near by
 var _smalls := []  # per small bird: {at, from, to, t (-1 sitting, else 0-1 along its flight), sit, yaw, phase, placed, wait, shown}
 var _small_f := 0.0
+var _ground: MultiMesh
+var _spots := {}  # cells (PERCH_CELL_M) of feeding spots on the ground: Vector3 (x, 0, z; the height is found when used)
+var _flocks_g := []  # per ground flock: {spot, flushed, stay, birds: [{at, from, to, t, speed, yaw, phase, wait, off, hop, peck, gone}]}
+var _ground_n := 0  # ground flocks out
 var _flocks := []  # {pos, vel, birds: [{off, phase}]}
 var _flock_wait := 0.0
 var _swallow_ps := []  # per swallow: [radius share, turn speed, phase, swoop phases...]
@@ -81,15 +108,24 @@ func _ready() -> void:
 	_swallows = _multimesh(_bird_mesh(0.33, 0.07, 0.07, 0.16, 0.09, 0.05), SWALLOWS, Color(0.05, 0.06, 0.11), 7.0, 1.1)
 	_bats = _multimesh(_bird_mesh(0.32, 0.12, -0.01, 0.09, 0.0, 0.0), BATS, Color(0.08, 0.06, 0.05), 9.0, 1.3)
 	_small = _multimesh(_bird_mesh(0.24, 0.07, 0.03, 0.13, 0.06, 0.0), SMALL, Color(0.2, 0.14, 0.09), 13.0, 1.2)
+	_ground = _multimesh(_bird_mesh(0.55, 0.13, 0.06, 0.28, 0.1, 0.0), GROUND_FLOCKS * GROUND_BIRDS,
+			Color(0.27, 0.28, 0.32), 7.0, 1.0)
+	_find_spots()
+	for f in GROUND_FLOCKS:
+		var birds := []
+		for k in GROUND_BIRDS:
+			birds.append({"at": Vector3.ZERO, "from": Vector3.ZERO, "to": Vector3.ZERO, "t": -1.0, "speed": FLEE_SPEED,
+					"yaw": _rng.randf() * TAU, "phase": _rng.randf(), "wait": 0.0, "off": Vector2.ZERO,
+					"hop": _rng.randf_range(0.0, 2.0), "peck": _rng.randf() * TAU, "gone": false})
+		_flocks_g.append({"spot": Vector3.INF, "flushed": false, "stay": 0.0, "birds": birds})
+	_load_spot_cache()
 	_find_perches()
+	_save_spot_cache()
 	for p in _perches:
-		var c := Vector2i(floori(p.x / PERCH_CELL_M), floori(p.z / PERCH_CELL_M))
-		if not _perch_cells.has(c):
-			_perch_cells[c] = PackedVector3Array()
-		_perch_cells[c].append(p)
+		_add_to_cells(_perch_cells, p)
 	for i in SMALL:
 		_smalls.append({"at": Vector3.ZERO, "from": Vector3.ZERO, "to": Vector3.ZERO, "t": -1.0, "sit": 0.0,
-				"yaw": _rng.randf() * TAU, "phase": _rng.randf(), "placed": false, "wait": 0.0, "shown": false})
+				"yaw": _rng.randf() * TAU, "phase": _rng.randf(), "placed": false, "wait": 0.0, "shown": false, "speed": SMALL_SPEED})
 	for lake in lakes:
 		var r: Array = lake["rect"]
 		_lakes.append([Vector3((r[0] + r[2]) / 2.0, float(lake["level"]), (r[1] + r[3]) / 2.0),
@@ -117,6 +153,7 @@ func _process(delta: float) -> void:
 	_update_swallows(cam)
 	_update_bats(cam, delta)
 	_update_small(cam, delta)
+	_update_ground(cam, delta)
 
 
 func _camera_pos() -> Vector3:
@@ -142,6 +179,12 @@ func _recount_now() -> void:
 	_bats.visible_instance_count = roundi(BATS * _bat_f)
 	_small_f = _window(h, SMALL_H) * w["birds"]
 	_small.visible_instance_count = roundi(SMALL * _small_f) if not _perches.is_empty() else 0
+	var n := roundi(GROUND_FLOCKS * _small_f) if not _spots.is_empty() else 0
+	if n != _ground_n:
+		for f in range(_ground_n, n):  # newly out: feeding somewhere ahead
+			_flocks_g[f]["spot"] = Vector3.INF
+		_ground_n = n
+		_ground.visible_instance_count = n * GROUND_BIRDS
 
 
 ## 0 outside the hours `from_to` (which may run past midnight), 1 well inside, ramping over RAMP_H.
@@ -243,20 +286,121 @@ func _find_perches() -> void:
 				var box := _bounds(prop)
 				if box.size == Vector3.ZERO:
 					continue
-				for k in PERCHES_PER_PROP[where]:
-					var p := box.get_center()
-					if where == "tree":  # out in the crown, half to four fifths of the way up
+				if where == "tree":  # out in the crown, half to four fifths of the way up (hidden in the leaves)
+					for k in PERCHES_PER_PROP[where]:
 						var a := _rng.randf() * TAU
 						var r := minf(box.size.x, box.size.z) * _rng.randf_range(0.2, 0.42)
-						p += Vector3(cos(a) * r, 0.0, sin(a) * r)
+						var p := box.get_center() + Vector3(cos(a) * r, 0.0, sin(a) * r)
 						p.y = box.position.y + box.size.y * _rng.randf_range(0.5, 0.8)
-					elif where == "post":  # right on top
-						p.y = box.end.y
-					else:  # on top, somewhere along it
-						p.x += box.size.x * _rng.randf_range(-0.4, 0.4)
-						p.z += box.size.z * _rng.randf_range(-0.4, 0.4)
-						p.y = box.end.y
-					_perches.append(p)
+						_perches.append(p)
+				elif where == "leafy":  # on top, in among the leaves (dense meshes: not worth rays)
+					for k in PERCHES_PER_PROP["top"]:
+						var p := box.get_center() + Vector3(box.size.x * _rng.randf_range(-0.3, 0.3), 0.0,
+								box.size.z * _rng.randf_range(-0.3, 0.3))
+						p.y = box.end.y - 0.1
+						_perches.append(p)
+				else:  # on its surface: the highest level spots for a post, anywhere on top for the rest
+					_perches.append_array(_surface_spots(prop, PERCHES_PER_PROP[where], where == "post"))
+
+
+## Up to `count` spots a bird can stand on on `prop` (world frame): the asset's spots (_asset_spots) placed with
+## the prop. `highest`: the highest (a post's top), else any.
+func _surface_spots(prop: Node3D, count: int, highest: bool) -> PackedVector3Array:
+	var found := []
+	for p in _asset_spots(prop):
+		found.append(prop.global_transform * p)
+	if highest:
+		found.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y > b.y)
+	else:
+		found.shuffle()
+	var out := PackedVector3Array()
+	for p in found:
+		var apart := true
+		for q in out:
+			apart = apart and p.distance_to(q) > 0.25
+		if apart:
+			out.append(p)
+			if out.size() >= count:
+				break
+	return out
+
+
+## The spots a bird can stand on on the asset `prop` is an instance of, in the prop's own frame: rays straight
+## down onto its meshes (the bounds' top is often well above any surface: a lantern's ring, the fountain's
+## spout), keeping the first surface each meets where it is near-level and in the upper part of the asset
+## (SURFACE_FROM). Every instance of an asset shares them, and they are kept on disk (SPOTS_CACHE) by the
+## asset's file and its time, since turning the meshes into something rays can hit takes a while.
+func _asset_spots(prop: Node3D) -> Array:
+	var key := prop.scene_file_path
+	if key == "":
+		return []
+	var stamp := str(FileAccess.get_modified_time(key))
+	if _spot_cache.has(key) and _spot_cache[key][0] == stamp:
+		return _spot_cache[key][1]
+	var to_local := prop.global_transform.affine_inverse()
+	var meshes := []
+	var box := AABB()
+	var stack: Array[Node] = [prop]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D and n.mesh != null:
+			var tri: TriangleMesh = n.mesh.generate_triangle_mesh()
+			if tri != null:
+				var xf: Transform3D = to_local * n.global_transform
+				meshes.append([xf, tri])
+				box = xf * n.get_aabb() if meshes.size() == 1 else box.merge(xf * n.get_aabb())
+		stack.append_array(n.get_children())
+	var spots := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	for tries in SURFACE_TRIES:
+		var from := Vector3(rng.randf_range(box.position.x, box.end.x), box.end.y + 1.0,
+				rng.randf_range(box.position.z, box.end.z))
+		var top := Vector3.INF
+		var top_up := Vector3.ZERO
+		for m in meshes:
+			var inv: Transform3D = m[0].affine_inverse()
+			var hit: Dictionary = m[1].intersect_ray(inv * from, inv.basis * Vector3.DOWN)
+			if hit.is_empty():
+				continue
+			var at: Vector3 = m[0] * hit["position"]
+			if top == Vector3.INF or at.y > top.y:
+				top = at
+				top_up = (m[0].basis * hit["normal"]).normalized()
+		if top != Vector3.INF and absf(top_up.y) > 0.75 and top.y >= box.position.y + box.size.y * SURFACE_FROM:
+			spots.append([snappedf(top.x, 0.001), snappedf(top.y, 0.001), snappedf(top.z, 0.001)])
+	var out := []
+	for v in spots:
+		out.append(Vector3(v[0], v[1], v[2]))
+	_spot_cache[key] = [stamp, out]
+	_spot_cache_dirty = true
+	return out
+
+
+func _load_spot_cache() -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SPOTS_CACHE)) if FileAccess.file_exists(SPOTS_CACHE) else null
+	if not data is Dictionary or data.get("version", 0) != SPOTS_VERSION:
+		return
+	for key in data["assets"]:
+		var entry: Dictionary = data["assets"][key]
+		var pts := []
+		for v in entry["spots"]:
+			pts.append(Vector3(v[0], v[1], v[2]))
+		_spot_cache[key] = [entry["stamp"], pts]
+
+
+func _save_spot_cache() -> void:
+	if not _spot_cache_dirty:
+		return
+	var assets := {}
+	for key in _spot_cache:
+		var pts := []
+		for v in _spot_cache[key][1]:
+			pts.append([v.x, v.y, v.z])
+		assets[key] = {"stamp": _spot_cache[key][0], "spots": pts}
+	var f := FileAccess.open(SPOTS_CACHE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"version": SPOTS_VERSION, "assets": assets}))
 
 
 ## The bounds (world frame) of the meshes under `node` (`roof_only`: only a placeholder house's roof).
@@ -279,13 +423,7 @@ static func _bounds(node: Node, roof_only := false) -> AABB:
 func _pick_perch(cam: Vector3, near: Vector2, from: Vector3, hop: float, ahead := false) -> Vector3:
 	var fwd := _camera_fwd()
 	var picks := []
-	var lo := Vector2i(floori((cam.x - near.y) / PERCH_CELL_M), floori((cam.z - near.y) / PERCH_CELL_M))
-	var hi := Vector2i(floori((cam.x + near.y) / PERCH_CELL_M), floori((cam.z + near.y) / PERCH_CELL_M))
-	var near_by := PackedVector3Array()
-	for cx in range(lo.x, hi.x + 1):
-		for cz in range(lo.y, hi.y + 1):
-			near_by.append_array(_perch_cells.get(Vector2i(cx, cz), PackedVector3Array()))
-	for p in near_by:
+	for p in _near_cells(_perch_cells, cam, near.y):
 		var off := Vector2(p.x - cam.x, p.z - cam.z)
 		var d := off.length()
 		if d < near.x or d > near.y or (hop > 0.0 and p.distance_to(from) > hop):
@@ -321,6 +459,15 @@ func _update_small(cam: Vector3, delta: float) -> void:
 			sitting = true
 		if sitting:
 			b["sit"] -= delta
+			if b["at"].distance_to(cam) < FLUSH_M:  # too close: away, fast
+				var away := _flee_perch(cam, b["at"])
+				if away != Vector3.INF:
+					b["shown"] = false
+					b["from"] = b["at"]
+					b["to"] = away
+					b["t"] = 0.0
+					b["speed"] = FLEE_SPEED
+					continue
 			if b["sit"] <= 0.0:
 				var to := _pick_perch(cam, SMALL_NEAR_M, b["at"], SMALL_HOP_M, _rng.randf() < SMALL_AHEAD)
 				if to == Vector3.INF:
@@ -332,32 +479,197 @@ func _update_small(cam: Vector3, delta: float) -> void:
 					b["from"] = b["at"]
 					b["to"] = to
 					b["t"] = 0.0
+					b["speed"] = SMALL_SPEED
 			if not b["shown"]:  # set once as it lands: a sitting bird costs nothing a frame
 				var folded := Basis(Vector3.UP, b["yaw"]) * Basis.from_scale(Vector3(0.3, 1.0, 1.0))
-				_small.set_instance_transform(i, Transform3D(folded, b["at"] + Vector3(0, 0.04, 0)))
+				_small.set_instance_transform(i, Transform3D(folded, b["at"] + Vector3(0, SIT_M, 0)))
 				_small.set_instance_custom_data(i, Color(b["phase"], 0.0, 0.0, 0.0))
 				b["shown"] = true
 			continue
-		# flying: a low arc, beating its wings in bursts and dipping with them shut between
-		var from: Vector3 = b["from"]
-		var to: Vector3 = b["to"]
-		var length := from.distance_to(to)
-		b["t"] = minf(1.0, b["t"] + delta * SMALL_SPEED / maxf(length, 0.1))
-		var t: float = b["t"]
-		var beat := 0.5 + 0.5 * cos(t * length / 1.6 * TAU)  # 1 beating, 0 bounding along with wings shut
-		var arc := sin(t * PI)
-		var at := from.lerp(to, t) + Vector3(0, arc * (minf(2.5, 0.2 * length) - 0.25 * (1.0 - beat)), 0)
-		var dir := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
-		b["yaw"] = atan2(-dir.x, -dir.z)
-		var basis := Basis.looking_at(dir, Vector3.UP) * Basis.from_scale(Vector3(lerpf(0.3, 1.0, beat), 1.0, 1.0))
-		_small.set_instance_transform(i, Transform3D(basis, at))
-		_small.set_instance_custom_data(i, Color(b["phase"], beat, 0.0, 0.0))
-		b["at"] = at
-		if t >= 1.0:
+		_fly(_small, i, b, delta)
+		if b["t"] < 0.0:  # landed
 			b["shown"] = false
-			b["at"] = to
-			b["t"] = -1.0
 			b["sit"] = _rng.randf_range(SMALL_SIT_S.x, SMALL_SIT_S.y)
+
+
+## A small bird `b` (instance `i` of `mm`) flying from b.from to b.to at b.speed: a low arc, beating its wings
+## in bursts and dipping with them shut between. Sets b.t to -1 when it lands.
+func _fly(mm: MultiMesh, i: int, b: Dictionary, delta: float) -> void:
+	var from: Vector3 = b["from"]
+	var to: Vector3 = b["to"]
+	var length := from.distance_to(to)
+	b["t"] = minf(1.0, b["t"] + delta * b["speed"] / maxf(length, 0.1))
+	var t: float = b["t"]
+	var beat := 0.5 + 0.5 * cos(t * length / 1.6 * TAU)  # 1 beating, 0 bounding along with wings shut
+	if b["speed"] > SMALL_SPEED:
+		beat = maxf(beat, 0.7)  # in a hurry
+	var arc := sin(t * PI)
+	var at := from.lerp(to, t) + Vector3(0, arc * (minf(2.5, 0.2 * length) - 0.25 * (1.0 - beat)), 0)
+	var dir := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	dir = dir.normalized() if dir.length() > 0.001 else Vector3(0, 0, -1)
+	b["yaw"] = atan2(-dir.x, -dir.z)
+	var basis := Basis.looking_at(dir, Vector3.UP) * Basis.from_scale(Vector3(lerpf(0.3, 1.0, beat), 1.0, 1.0))
+	mm.set_instance_transform(i, Transform3D(basis, at))
+	mm.set_instance_custom_data(i, Color(b["phase"], beat, 0.0, 0.0))
+	b["at"] = at
+	if t >= 1.0:
+		b["at"] = to
+		b["t"] = -1.0
+
+
+## A perch to flee to from `cam`, for a bird at `from`: FLEE_M from you, on the far side of the bird from you.
+func _flee_perch(cam: Vector3, from: Vector3) -> Vector3:
+	var away := Vector2(from.x - cam.x, from.z - cam.z).normalized()
+	for tries in 2:
+		var picks := []
+		for p in _near_cells(_perch_cells, cam, FLEE_M.y):
+			var off := Vector2(p.x - cam.x, p.z - cam.z)
+			var d := off.length()
+			if d >= FLEE_M.x and d <= FLEE_M.y and p.distance_to(from) <= 30.0 and (tries == 1 or off.dot(away) > 0.3 * d):
+				picks.append(p)
+		if not picks.is_empty():
+			return picks[_rng.randi() % picks.size()]
+	return Vector3.INF
+
+
+## The points in the cells of `cells` (PERCH_CELL_M) within `radius` of `at`, in x and z.
+static func _near_cells(cells: Dictionary, at: Vector3, radius: float) -> PackedVector3Array:
+	var lo := Vector2i(floori((at.x - radius) / PERCH_CELL_M), floori((at.z - radius) / PERCH_CELL_M))
+	var hi := Vector2i(floori((at.x + radius) / PERCH_CELL_M), floori((at.z + radius) / PERCH_CELL_M))
+	var out := PackedVector3Array()
+	for cx in range(lo.x, hi.x + 1):
+		for cz in range(lo.y, hi.y + 1):
+			out.append_array(cells.get(Vector2i(cx, cz), PackedVector3Array()))
+	return out
+
+
+static func _add_to_cells(cells: Dictionary, p: Vector3) -> void:
+	var c := Vector2i(floori(p.x / PERCH_CELL_M), floori(p.z / PERCH_CELL_M))
+	if not cells.has(c):
+		cells[c] = PackedVector3Array()
+	cells[c].append(p)
+
+
+# -- pigeons on the ground ------------------------------------------------------------------------------------
+
+## Where the pigeons may feed: points on the cobbles and dirt (GROUND_KINDS), about one per 40 m2 of a patch.
+func _find_spots() -> void:
+	for section in world._sections.values():
+		if not section.has_node("Ground"):
+			continue
+		for patch in section.get_node("Ground").get_children():
+			if not ("size" in patch and "kind" in patch) or not GROUND_KINDS.has(int(patch.kind)):
+				continue
+			var size: Vector2 = patch.size
+			if size.x < 2.0 or size.y < 2.0:
+				continue
+			for k in clampi(roundi(size.x * size.y / 40.0), 1, 8):
+				var local := Vector3(_rng.randf_range(-0.4, 0.4) * size.x, 0.0, _rng.randf_range(-0.4, 0.4) * size.y)
+				var p: Vector3 = patch.to_global(local)
+				_add_to_cells(_spots, Vector3(p.x, 0.0, p.z))
+
+
+## A feeding spot `near` metres (between the two) from `cam` (`ahead`: in front of you), with its height found
+## on the ground; Vector3.INF if there is none.
+func _pick_spot(cam: Vector3, near: Vector2, ahead: bool) -> Vector3:
+	var fwd := _camera_fwd()
+	var picks := []
+	for p in _near_cells(_spots, cam, near.y):
+		var off := Vector2(p.x - cam.x, p.z - cam.z)
+		var d := off.length()
+		if d >= near.x and d <= near.y and (not ahead or off.dot(Vector2(fwd.x, fwd.z)) > 0.35 * d):
+			picks.append(p)
+	while not picks.is_empty():
+		var k := _rng.randi() % picks.size()
+		var y := _ground_y(picks[k], cam)
+		if y != INF:
+			return Vector3(picks[k].x, y, picks[k].z)
+		picks.remove_at(k)
+	return Vector3.INF
+
+
+## The height of what stands on the ground at `p` (x, z), or INF if nothing level is found near `cam`'s height.
+func _ground_y(p: Vector3, cam: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, cam.y + 25.0, p.z), Vector3(p.x, cam.y - 40.0, p.z))
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty() or hit["normal"].y < 0.85:
+		return INF
+	return hit["position"].y
+
+
+func _update_ground(cam: Vector3, delta: float) -> void:
+	for f in _ground_n:
+		var flock: Dictionary = _flocks_g[f]
+		var spot: Vector3 = flock["spot"]
+		var far := spot == Vector3.INF or Vector2(spot.x - cam.x, spot.z - cam.z).length() > GROUND_LOST_M
+		if flock["flushed"]:
+			flock["stay"] -= delta
+			if flock["stay"] <= 0.0 and Vector2(spot.x - cam.x, spot.z - cam.z).length() > 20.0:
+				far = true
+		if far:  # to feed somewhere ahead, out of sight of where they were
+			var to := _pick_spot(cam, GROUND_COME_M, true)
+			if to == Vector3.INF:
+				to = _pick_spot(cam, Vector2(12.0, 40.0), false)
+			if to == Vector3.INF:
+				for k in GROUND_BIRDS:
+					_ground.set_instance_transform(f * GROUND_BIRDS + k,
+							Transform3D(Basis.from_scale(Vector3.ONE * 0.001), cam - Vector3(0, 50, 0)))
+				flock["spot"] = Vector3.INF
+				continue
+			flock["spot"] = to
+			flock["flushed"] = false
+			spot = to
+			for b in flock["birds"]:
+				var a := _rng.randf() * TAU
+				b["off"] = Vector2(cos(a), sin(a)) * sqrt(_rng.randf()) * GROUND_SPREAD_M
+				b["t"] = -1.0
+				b["gone"] = false
+		if not flock["flushed"] and Vector2(spot.x - cam.x, spot.z - cam.z).length() < GROUND_FLUSH_M:
+			flock["flushed"] = true
+			flock["stay"] = _rng.randf_range(GROUND_STAY_S.x, GROUND_STAY_S.y)
+			for b in flock["birds"]:  # all up, a moment apart, each to its own perch away from you
+				var from: Vector3 = spot + Vector3(b["off"].x, 0.05, b["off"].y)
+				var to := _flee_perch(cam, from)
+				if to == Vector3.INF:  # nowhere to go: away and up, out of sight
+					var away := Vector3(from.x - cam.x, 0.0, from.z - cam.z).normalized()
+					to = from + away * 25.0 + Vector3(0, 10.0, 0)
+					b["gone"] = true
+				b["from"] = from
+				b["to"] = to
+				b["t"] = 0.0
+				b["speed"] = FLEE_SPEED * _rng.randf_range(0.8, 1.2)
+				b["wait"] = _rng.randf_range(0.0, 0.35)
+		for k in GROUND_BIRDS:
+			var b: Dictionary = flock["birds"][k]
+			var i := f * GROUND_BIRDS + k
+			if flock["flushed"]:
+				if b["wait"] > 0.0:
+					b["wait"] -= delta
+					continue
+				if b["t"] >= 0.0:
+					_fly(_ground, i, b, delta)
+					if b["t"] < 0.0:  # landed on its perch (or gone out of sight)
+						var scale := Vector3(0.3, 1.0, 1.0) if not b["gone"] else Vector3.ONE * 0.001
+						var basis := Basis(Vector3.UP, b["yaw"]) * Basis.from_scale(scale)
+						_ground.set_instance_transform(i, Transform3D(basis, b["at"] + Vector3(0, GROUND_SIT_M, 0)))
+						_ground.set_instance_custom_data(i, Color(b["phase"], 0.0, 0.0, 0.0))
+				continue
+			# feeding: now and then a little hop to one side, and pecking at the ground
+			b["hop"] -= delta
+			var lift := 0.0
+			if b["hop"] <= 0.0:
+				b["hop"] = _rng.randf_range(0.6, 2.5)
+				var step := Vector2(_rng.randf_range(-0.25, 0.25), _rng.randf_range(-0.25, 0.25))
+				b["off"] = (b["off"] + step).limit_length(GROUND_SPREAD_M)
+				b["yaw"] = atan2(-step.x, -step.y)
+			elif b["hop"] > 0.0 and b["hop"] < 0.12:
+				lift = sin(b["hop"] / 0.12 * PI) * 0.06
+			b["peck"] += delta * 7.0
+			var dip := maxf(0.0, sin(b["peck"])) * 0.5  # nose down
+			var basis := Basis(Vector3.UP, b["yaw"]) * Basis(Vector3.RIGHT, -dip) * Basis.from_scale(Vector3(0.3, 1.0, 1.0))
+			b["at"] = spot + Vector3(b["off"].x, GROUND_SIT_M + lift, b["off"].y)
+			_ground.set_instance_transform(i, Transform3D(basis, b["at"]))
+			_ground.set_instance_custom_data(i, Color(b["phase"], 0.0, 0.0, 0.0))
 
 
 # -- swallows ------------------------------------------------------------------------------------------------
@@ -456,6 +768,18 @@ static func _bird_mesh(span_m: float, chord_m: float, sweep_m: float, body_m: fl
 	var rump := Vector3(0, 0, body_m * 0.5)
 	tri.call(nose, Vector3(-bw, 0, 0), rump)
 	tri.call(nose, rump, Vector3(bw, 0, 0))
+	# an upright body (seen from the side, and a smaller cross piece seen end on), so that a bird sitting with its
+	# wings folded, or one on the ground seen from eye height, still has a shape
+	var h := body_m * 0.5
+	var mid := Vector3(0, 0.35 * h, 0)
+	var profile := [Vector3(0, 0.35 * h, -0.5 * body_m), Vector3(0, h, -0.3 * body_m), Vector3(0, 0.75 * h, 0.1 * body_m),
+			Vector3(0, 0.3 * h, 0.5 * body_m), Vector3(0, -0.15 * h, 0.05 * body_m), Vector3(0, 0.1 * h, -0.35 * body_m)]
+	for k in profile.size():
+		tri.call(mid, profile[k], profile[(k + 1) % profile.size()])
+	var across := [Vector3(-1.6 * bw, 0.35 * h, 0), Vector3(0, 0.85 * h, 0), Vector3(1.6 * bw, 0.35 * h, 0),
+			Vector3(0, -0.15 * h, 0)]
+	tri.call(across[0], across[1], across[2])
+	tri.call(across[0], across[2], across[3])
 	for s in [-1.0, 1.0]:
 		var root_f := Vector3(s * bw, 0, -chord_m * 0.5)
 		var root_b := Vector3(s * bw, 0, chord_m * 0.5)

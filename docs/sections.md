@@ -22,7 +22,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
-| `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, swallows over the lake, bats at dusk (see Birds and bats) |
+| `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
+| `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
@@ -357,8 +358,16 @@ sways in the wind. Trunks, walls, buildings and other solid meshes stay still.
   (a breeze when fair, fresher overcast, blustery in rain, still in fog) times the hour's (`daylight.gd`: calm
   at dawn, a quarter of the day's; half at night; full by day), and in rain at least 1.3 at any hour. It
   eases to a new strength (0.4 a second at most), so the plants never jump. It sways the plants, sets the
-  wind's sound, blows the low mist away and drives the clouds. G steps through a breeze, blustery and still,
+  wind's sound, blows the low mist away, drives the clouds and bends the chimney smoke. G steps through a breeze, blustery and still,
   then back to the weather's.
+- **Chimney smoke** (`smoke.gd`): a plume of soft puffs rises from each placeholder house with a chimney
+  (`house_placeholder.gd` `chimney_top`; four in the world now). The wind pushes it downwind (`WIND_PUSH`,
+  times `wind_strength`, along `WIND_DIR`): straight up on a still morning, well over in a breeze, flat out
+  when blustery. How much there is follows the hour (`BY_HOUR`: fires lit from 06:30 and in the evening, low
+  by day and at night) and the weather (`BY_WEATHER`: a little more when grey or wet), and each chimney draws
+  a little differently. The puffs are coloured like the haze (the environment's fog light, `TINT`), so they
+  are pale by day, warm at sunset and dark against the night sky. GPU particles, one process material for all
+  (the wind is set on it twice a second); no measurable cost.
 - **Changing it**: edits to the shaders show at once, but changes to the import script (which plants sway, or
   `sway_settings`) need a re-import: delete `godot/.godot/imported/*.glb-*`, then `ag import --force`.
 - **Cost**: none measurable on `ag bench` (1.90 vs 1.91 ms in the dense woods, 1.01 ms on Mill Road either way).
@@ -385,9 +394,25 @@ out to glide (`birds.gdshader`), moved every frame round the camera; none has a 
   another perch 5 to 28 m from you and within 22 m of where it sat, mostly one ahead of you (`SMALL_AHEAD`).
   They perch out in the trees' crowns, on hedges, bushes, fences, walls, gates, stumps, boulders, stalls,
   benches, the fountain and wells, right on top of lamps, signs and the scarecrow, and along the houses' roof
-  ridges (`PERCHES`, found from the props' ids and bounds at the start, about 1100 over the world). One left
+  ridges (`PERCHES`, found from the props' ids at the start, about 1100 over the world). On solid things
+  (posts, fences, walls, stalls, benches, the fountain, wells) a perch is on the surface itself: rays straight
+  down onto the asset's meshes find where a bird can stand (`_asset_spots`: the first surface a ray meets,
+  near-level, in the upper two thirds; the highest of them for a post). The bounds' top would leave it in the
+  air above a lantern's ring or the fountain's spout. These spots are found once per asset, in its own frame,
+  and kept in `user://bird_perches.json` by the asset's file and time, since making the meshes ray-testable
+  takes about 10 ms each (0.4 s for the world's 47). In trees, hedges and bushes a perch is simply up among the
+  leaves. A sitting bird's belly just touches what it is on (`SIT_M`). One left
   40 m behind moves to a perch 20 to 32 m ahead, too far off to be seen appearing. With nothing to perch on
-  round about (open fields) there are none.
+  round about (open fields) there are none. Come within 4.5 m of a sitting one (`FLUSH_M`) and it flies off
+  fast (10 m/s, beating hard) to a perch 10 to 26 m from you, on its side of you (`FLEE_M`).
+- **Pigeons** feed on the ground by day, in two flocks of six (`GROUND_FLOCKS`, `GROUND_BIRDS`), on the
+  cobbles and the dirt roads and paths (`GROUND_KINDS`; spots found from the ground patches, about one per
+  40 m2, their height from a ray down when used). They hop about now and then within 1.6 m and peck at the
+  ground. Walk within 7 m (`GROUND_FLUSH_M`) and they scatter, a moment apart, each to a perch away from you
+  (or off and away out of sight if there is none), sit there 15 to 35 s, and then feed again somewhere 18 to
+  32 m ahead of you (`GROUND_COME_M`), out of sight of where they were; a flock left 45 m behind does too.
+- Every bird has a small upright body as well as its flat wings, so one sitting with its wings folded, or on
+  the ground seen from eye height, still shows.
 - **Swallows** skim the nearest lake in the morning (06:30 to 09:30) and evening (16:30 to 20:54): seven of
   them looping over the water and swooping from just above it to about 2.5 m, beating their wings in bursts.
 - **Bats** flutter in erratic loops over the roofs (6 to 11 m up), 7 to 18 m off, at dusk (20:18 to 23:30)
@@ -396,7 +421,7 @@ out to glide (`birds.gdshader`), moved every frame round the camera; none has a 
   (`crickets` for the bats): none in rain bar a stray swallow or flock, half in fog, three quarters under a
   grey sky. With the clock stopped (screenshots, benches) they are seeded the same each time, and a flock is
   already on its way over if it is their hour.
-- They cost about four draw calls. A sitting small bird is set once as it lands, so it costs nothing a frame, and
+- They cost about five draw calls. A sitting small bird is set once as it lands, so it costs nothing a frame, and
   a perch is searched for only in the 16 m cells near you (`PERCH_CELL_M`). `ag bench` Lakeside: 1.47 ms a
   frame with the small birds or without.
 

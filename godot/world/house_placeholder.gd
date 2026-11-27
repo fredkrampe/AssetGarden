@@ -63,6 +63,11 @@ func _ready() -> void:
 	_rebuild()
 
 
+## Where smoke leaves the chimney (this house's frame), or Vector3.INF if it has none (smoke.gd).
+func chimney_top() -> Vector3:
+	return Vector3(size.x * 0.3, size.y + roof_height + 1.13, -size.z * 0.12) if chimney else Vector3.INF
+
+
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
