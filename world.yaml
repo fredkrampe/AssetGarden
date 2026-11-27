@@ -14,6 +14,7 @@ terrain:
   lakes:
     - { name: mill_pond, at: [-1, -2], level: -1.0 }
     - { name: tarn, at: [2, 2], level: 3.0 }
+    - { name: fen_pond, at: [0, -7], level: -1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -31,15 +32,22 @@ terrain:
     - [1, 1, 6, 2.5]    # sheepfold: rough upland pasture
     - [1, 2, 9, 2.5]    # bracken_hill
     - [2, 2, 1, 0.4]    # tarn_hollow: a hollow holding a tarn
-    - [2, 3, 10, 2]
-    - [1, 3, 8, 2]
-    - [3, 2, 14, 3]
+    - [2, 3, 10, 2]     # curlew_moor
+    - [1, 3, 8, 2]      # gorse_bank
+    - [3, 2, 14, 3]     # crystal_scar
     - [3, 1, 28, 4]     # cloud_peak: the highest top yet
     - [4, 1, 20, 4]
     - [0, 3, 4, 1.5]    # oak_road
     - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
+    - [-4, -1, 1.5, 1]    # hay_meadow
     - [0, -6, 6, 2]     # beck_glen
     - [1, -6, 10, 3]
+    - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
+    - [-1, -7, 2.5, 1]
+    - [1, -7, 2, 1]
+    - [0, -8, 3, 1]
+    - [-1, -8, 5, 2]
+    - [1, -8, 4, 2]
     - [1, 0, 7, 2]      # hazel_dell: climbing towards the crag
     - [-1, 0, 3, 1.5]   # stone_circle
     - [-1, 1, 7, 3]     # old_quarry: a quarried hill
@@ -66,7 +74,7 @@ terrain:
     # hills on the horizon: each spread over a few cells, so it rises over a few hundred metres, not one tile
     - [4, -1, 24, 4]    # mountain_foot
     - [5, -1, 26, 4]
-    - [4, -2, 18, 4]
+    - [4, -2, 18, 4]    # bee_meadow
     - [5, -2, 20, 4]
     - [5, 1, 20, 4]
     - [6, 1, 24, 4]
@@ -124,3 +132,9 @@ sections:
   - { name: oak_road, grid: [0, 3], description: "The road runs on north into old oak forest; a footpath crosses it at a signpost" }
   - { name: willow_carr, grid: [-3, -1], description: "Low wet woodland west of the coppice: a brook winds south through it, crossed on stepping stones" }
   - { name: beck_glen, grid: [0, -6], description: "A glen below the pine moor: a beck runs down it, the path fords it and forks south and west" }
+  - { name: fen_pond, grid: [0, -7], description: "A small pond in a hollow below the glen, ringed with swamp and marsh; the beck runs into it and a boardwalk carries the path over the wet ground" }
+  - { name: gorse_bank, grid: [1, 3], description: "A bank of gorse and heather north of Bracken Hill: four paths meet at a spring with a stone well-head" }
+  - { name: curlew_moor, grid: [2, 3], description: "High open moor north of the tarn: the path crosses it past an old waymark, a peat stack and a cairn" }
+  - { name: crystal_scar, grid: [3, 2], description: "A rocky scar north of Cloud Peak where crystals break out of the rock and glowing mushrooms grow in the clefts" }
+  - { name: bee_meadow, grid: [4, -2], description: "An upland flower meadow east of the idol's wood, with skep hives, a picnic table and woods round its edge" }
+  - { name: hay_meadow, grid: [-4, -1], description: "Hedged hay meadows west of the willow carr: hay bales, a scarecrow, a pump and cows in the north field" }
