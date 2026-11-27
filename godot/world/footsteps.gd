@@ -8,6 +8,9 @@ extends Node
 ## 3. The topmost road patch under the foot: dirt or cobbles (a stream's bed is dirt; a grass path is grass).
 ## 4. Otherwise the section's own ground: leaves in woods, grass elsewhere.
 ##
+## While the ground is wet (world.gd wet, after rain: it dries slowly) a soft wet squelch (step_wet) is laid
+## under each step on land, louder the wetter; water already sounds of itself.
+##
 ## The sounds: sounds.gd variants() of step_<surface>; footsteps are heard as your own, not placed in 3D.
 
 const SOUNDS := preload("res://world/sounds.gd")
@@ -15,6 +18,8 @@ const SURFACES := ["grass", "dirt", "stone", "leaves", "wood", "splash", "wade"]
 const VOLUME := 0.6  # all footsteps against the rest of the world's sound (1 = as LEVEL_DB says)
 const LEVEL_DB := {"grass": -14.0, "dirt": -14.0, "stone": -15.0, "leaves": -13.0, "wood": -13.0,
 		"splash": -11.0, "wade": -10.0}  # each surface against the others
+const WET_DB := -13.0  # the wet layer on soaked ground, before WET_BY
+const WET_BY := {"grass": 0.8, "dirt": 1.0, "stone": 0.7, "leaves": 0.9, "wood": 0.5}  # how wet each sounds
 const WADE_DEPTH_M := 0.35  # deeper water than this is waded (a lake), shallower splashed (a brook: 0.3 m)
 const WET_M := 0.02  # water at least this deep counts
 const PATCH_KINDS := {0: "grass", 1: "stone", 2: "dirt", 3: "leaves"}  # surface_patch.gd Kind
@@ -28,6 +33,7 @@ var world: Node3D   # world.gd: sections, lakes
 var walker: CharacterBody3D
 
 var _player: AudioStreamPlayer
+var _wet_player: AudioStreamPlayer
 var _sounds := {}  # surface -> AudioStreamRandomizer
 var _lakes := []   # [rect (x0, z0, x1, z1), level]
 
@@ -40,6 +46,12 @@ func _ready() -> void:
 	_player = AudioStreamPlayer.new()
 	_player.max_polyphony = 3  # a step's tail may still ring as the next begins
 	add_child(_player)
+	_wet_player = AudioStreamPlayer.new()
+	_wet_player.max_polyphony = 3
+	var wet := SOUNDS.variants("step_wet")
+	if wet != null:
+		_wet_player.stream = wet
+	add_child(_wet_player)
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://world/world.json"))
 	if data is Dictionary:
 		for lake in data.get("lakes", []):
@@ -62,6 +74,10 @@ func _play(s: String, extra_db: float) -> void:
 	_player.stream = _sounds[s]
 	_player.volume_db = LEVEL_DB[s] + extra_db + linear_to_db(VOLUME)
 	_player.play()
+	var wet: float = world.wet * WET_BY.get(s, 0.0)
+	if wet > 0.02 and _wet_player.stream != null:
+		_wet_player.volume_db = WET_DB + extra_db + linear_to_db(VOLUME * wet)
+		_wet_player.play()
 
 
 ## What the foot at `at` (world frame) comes down on: one of SURFACES.

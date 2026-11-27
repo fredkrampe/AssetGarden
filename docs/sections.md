@@ -10,7 +10,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 |---|---|
 | `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
 | `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes, stream beds |
-| `godot/world/water.gdshader` | lake and stream water: ripples (carried downstream in a stream), what lies under it showing through, darker with depth |
+| `godot/world/water.gdshader` | lake and stream water: ripples (carried downstream in a stream) that follow the wind, rings from rain drops, what lies under it showing through, darker with depth |
 | `godot/world/stream_water.gd` | a stream's water: a ribbon along its line where it crosses a section |
 | `godot/world/sections/<name>.yaml` | one section as data: roads and paths, buildings, props, connectors, walk path. **The source**; edit it with `ag edit <name>` or by hand |
 | `godot/world/sections/<name>.tscn` | the Godot scene built from the YAML by `ag world` and by every save in the editor. Do not edit; not in git |
@@ -298,7 +298,14 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
   | fog | thick fog (things 40 m off fade, the sky is veiled), the sun dim through it, the ground damp |
   - **Wet ground**: the `wetness` shader global (`project.godot`, set from the weather) darkens the ground
     (`ground.gdshader`), soil and stone more than grass, and makes it glossy. Puddles stand in patches on
-    roads and cobbles, and catch the lamps at night. Props and buildings stay dry.
+    roads and cobbles, and catch the lamps at night. Props and buildings stay dry. The ground wets as the
+    rain comes but dries slowly once it has gone, over two hours of the day from soaked (`world.gd` `DRY_H`),
+    so a wet morning lingers after a shower.
+  - **Water**: the lakes and streams (`water.gdshader`) follow the wind (the `wind_strength` global): a lake
+    lies glassy in a still dawn or fog (`still`, a tenth of a breeze's ripples), ruffles in a breeze and is
+    choppy when blustery, with gusts rolling across it in bands; a stream always ripples a little from its
+    flow. In rain (the `rain_amount` global) drops ring the water near by, each ring spreading and dying away
+    (fewer in lighter rain); farther off, where the rings would be finer than a pixel, the water only dulls.
   - **Raindrops**: 9000 thin streaks (`RAIN_DROPS`) falling at about 10 m/s, with a slight slant, in a box
     16 m round the camera that moves with it (the drops themselves fall where they are). They are lit by the
     sky and the lamps (per-vertex), so they are faint at night except near a lamp.
@@ -414,7 +421,9 @@ what the world already has.
   2. Water deeper than 2 cm: a splash up to 0.35 m (the brooks carry 0.3 m), deeper wading (the lakes).
   3. The topmost ground patch: dirt roads and stream beds, cobbles, grass paths.
   4. Otherwise the section's ground: leaves in woods, grass elsewhere.
-  Hurrying is louder (up to +3 dB at a run), strolling softer.
+  Hurrying is louder (up to +3 dB at a run), strolling softer. While the ground is wet (after rain, until it
+  dries) a soft wet squelch (`step_wet`) is laid under each step on land, louder the wetter: most on dirt,
+  least on wood (`WET_BY`).
 - **Levels** are set in `ambience.gd` (`LEVEL_DB`, `BROOK_DB`, `OWL_DB`) and `footsteps.gd` (`VOLUME` for all footsteps, 0.6; `LEVEL_DB` per surface). Screenshots
   and benches are silent.
 
@@ -430,7 +439,8 @@ what the world already has.
   spray. The bees are a dozen buzzing tones wandering in pitch. The anvil is heavy blows (a thud and a short
   ring) each followed by light, bright taps. Each footstep is a heel and a softer toe, made of a low
   thud with a crunch of grains (grass, grit, leaves), a hard click and ring (stone), a hollow knock (wood),
-  or a splash with bubbles (water); a surface's file holds eight varied steps.
+  or a splash with bubbles (water); the wet layer is a soft squelch with a few drips. A surface's file holds
+  eight varied steps.
 - To use a recording instead, put it in `sounds/` (in the repository) as `<id>.ogg` or `<id>.wav`; the
   file replaces the synthesized one. Deleting it brings the synthesized sound back. `sounds/README.md`
   lists the ids. Several takes are numbered (`<id>_1.ogg`, `<id>_2.wav`, ...) and copied as

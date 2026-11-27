@@ -1,5 +1,8 @@
 // Lake and stream water (world.gd _build_lakes, stream_water.gd): a surface with small moving ripples. What lies under it shows
 // through, bent a little by the ripples and tinted darker the deeper it is; a pale line marks the very edge.
+// The ripples follow the wind (the wind_strength global): a lake lies glassy in a still dawn or fog, ruffles in
+// a breeze and is choppy in a blustery wind, with gusts darkening it in bands; a stream always ripples a
+// little from its flow. In rain (the rain_amount global) drops ring the surface.
 // The sky's reflection comes from the low roughness. Drawn in the transparent pass (it reads the screen
 // and the depth buffer behind it).
 shader_type spatial;
@@ -15,6 +18,12 @@ uniform float refraction = 0.015;  // how far the ripples bend what is under the
 uniform float flow = 0.0;          // streams: how fast the ripples run downstream (m/s); 0 for still water
 uniform float edge_m = 0.12;       // the pale line at the edge: where the water is shallower than this
 uniform float feather_m = 0.0;     // fade the surface out where it is shallower than this, so the shore line is soft
+uniform float still = 0.1;         // a lake's ripples in a dead calm, against a breeze's (streams: stream_water.gd)
+uniform float rings = 0.5;         // how strongly rain drops ring the surface
+
+global uniform float wind_strength;  // 0 still .. 1 a breeze .. 2 blustery (world.gd)
+global uniform vec2 wind_direction;
+global uniform float rain_amount;    // 0 dry .. 1 pouring (world.gd)
 
 varying vec3 world_pos;
 varying vec2 stream_uv;  // streams: metres across, metres downstream
@@ -35,6 +44,28 @@ float waves(vec2 p, float t) {
 			+ 0.25 * noise(p * 5.1 + t * vec2(-0.09, 0.07));
 }
 
+// The slope (x, z) and the crest (z: 0-1, catching the light) of the rings that rain drops make on the water at `p` (metres), one drop at a time in each
+// `cell`-metre cell, spreading out and dying away; fewer cells hold drops in lighter rain.
+vec3 drop_rings(vec2 p, float t, float cell, float seed) {
+	vec2 c = floor(p / cell);
+	float phase = hash(c + seed);
+	float cycle = t * 1.3 + phase;  // a drop about every 0.8 s
+	float n = floor(cycle);
+	float age = cycle - n;
+	vec2 rnd = vec2(hash(c + n * 0.37 + seed), hash(c - n * 0.61 + seed * 1.7));
+	if (hash(c + n * 1.13 + seed * 3.1) > rain_amount) {
+		return vec3(0.0);
+	}
+	vec2 centre = (c + 0.3 + 0.4 * rnd) * cell;
+	vec2 off = p - centre;
+	float dist = length(off);
+	float x = dist - age * cell * 0.35;  // the ring spreads to under half the cell, so it never crosses into the next
+	float width = 0.025 + 0.035 * age;
+	float bump = exp(-x * x / (width * width));
+	float fade = (1.0 - age) * (1.0 - age);
+	return vec3((dist > 0.0001 ? off / dist : vec2(0.0)) * -2.0 * x / width * bump * fade, bump * fade);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	stream_uv = UV;
@@ -45,8 +76,23 @@ void fragment() {
 	vec2 p = flow > 0.0 ? vec2(stream_uv.x * 1.6, (stream_uv.y - TIME * flow) * 0.7) : world_pos.xz;
 	float e = 0.05;
 	float h = waves(p, TIME);
-	vec3 n_world = normalize(vec3((h - waves(p + vec2(e, 0.0), TIME)) / e * ripple * 0.1, 1.0,
-			(h - waves(p + vec2(0.0, e), TIME)) / e * ripple * 0.1));
+	// how much the wind ruffles it: still, a breeze (as `ripple` says), more when blustery, more in a gust
+	float w = max(wind_strength, 0.0);
+	float gust = 0.7 + 0.6 * clamp(0.5 + 0.5 * sin(0.4 * (dot(world_pos.xz, wind_direction) - 3.0 * TIME)
+			+ 1.3 * sin(0.07 * dot(world_pos.xz, vec2(-wind_direction.y, wind_direction.x)))), 0.0, 1.0);
+	float calm = flow > 0.0 ? 0.6 : still;
+	float ruffle = mix(calm, 1.0, clamp(w, 0.0, 1.0) * mix(1.0, gust, clamp(w, 0.0, 1.0))) + 0.7 * max(w - 1.0, 0.0) * gust;
+	vec2 slope = vec2(h - waves(p + vec2(e, 0.0), TIME), h - waves(p + vec2(0.0, e), TIME)) / e * ripple * 0.1 * ruffle;
+	// rain: the rings near by; farther off, where they would be finer than a pixel, the surface only dulls
+	float px = length(fwidth(world_pos.xz));
+	float near = 1.0 - smoothstep(0.02, 0.07, px);
+	float crest = 0.0;
+	if (rain_amount > 0.01 && near > 0.0) {
+		vec3 r = (drop_rings(world_pos.xz, TIME, 0.7, 0.0) + drop_rings(world_pos.xz + 0.33, TIME * 1.11, 0.7, 7.3)) * near;
+		slope += r.xy * rings;
+		crest = r.z * rings;
+	}
+	vec3 n_world = normalize(vec3(slope.x, 1.0, slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
 
 	// how much water lies between the surface and what is behind it, along the view
@@ -60,9 +106,9 @@ void fragment() {
 	float fade = 1.0 - exp(-thickness * murk);
 	float edge = 1.0 - smoothstep(0.0, edge_m, thickness);
 
-	ALBEDO = deep_color * fade + vec3(0.5) * edge * 0.25;
+	ALBEDO = deep_color * fade + vec3(0.5) * edge * 0.25 + vec3(0.18) * crest;
 	EMISSION = under * (1.0 - fade);
-	ROUGHNESS = 0.04;
+	ROUGHNESS = mix(0.04, 0.12, rain_amount * (1.0 - near * 0.5));
 	METALLIC = 0.0;
 	SPECULAR = 0.5;
 	ALPHA = feather_m > 0.0 ? smoothstep(0.0, feather_m, thickness) : 1.0;

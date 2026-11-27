@@ -41,6 +41,7 @@ Footsteps, one file per surface, heard as your own steps:
 | `step_wood` | the jetty, benches, fences and gates, other wooden props |
 | `step_splash` | shallow water: a brook, the ford, a lake's edge |
 | `step_wade` | deeper water, out in a lake |
+| `step_wet` | laid quietly over the other land steps while the ground is wet (after rain) |
 
 A footstep file holds several steps, one every 0.6 s, each starting at the beginning of its 0.6 s slot;
 one is picked at random for each step. Supply footsteps as 16-bit WAV to get them cut up like that: any

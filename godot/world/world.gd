@@ -51,6 +51,7 @@ const MIST_BOX := Vector3(150.0, 16.0, 150.0)  # the box the mist is drawn in, r
 const WIND_DIR := Vector2(0.8, 0.6)  # the way the wind blows (x, z): the wind_direction shader global's
 const CLOUD_SPEED := 0.006  # cloud-noise units a second the clouds drift, in a breeze (about 6 m/s)
 const CLOUD_EVERY_S := 0.05
+const DRY_H := 2.0  # hours of the day soaked ground takes to dry
 const WIND_EASE := 0.4  # wind_strength changes at most this much a second
 const MIST_WIND := 0.35  # each 1 of wind_strength blows this share of the mist away
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
@@ -75,6 +76,9 @@ var _wx_lit := 1.0  # _wx_t when the light was last set
 var weather_drifts := true  # the weather changes on its own (weather.gd NEXT); not with --weather, shots, benches
 var _wx_left_h := 0.0  # hours of the day before it changes again
 var _wx_rng := RandomNumberGenerator.new()
+var wet := 0.0  # how wet the ground is (0 dry, 1 soaked; the "wetness" shader global, footsteps.gd): it wets as
+                # the weather does but dries only slowly (DRY_H)
+var _wet_set := -1.0  # what the global was last set to
 var _rain: GPUParticles3D
 var _rain_mat: StandardMaterial3D
 var _mist: FogVolume
@@ -611,6 +615,11 @@ func _process(delta: float) -> void:
 			_turn_weather(WEATHER.next(weather, hour, _wx_rng))
 	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H or absf(_wx_t - _wx_lit) >= 0.02 			or (_wx_t >= 1.0 and _wx_lit < 1.0):
 		_set_light()
+	var wet_to: float = weather_now()["wet"]
+	wet = wet_to if wet_to >= wet else move_toward(wet, wet_to, fposmod(hour - was_h, 24.0) / DRY_H)
+	if absf(wet - _wet_set) > 0.005 or (wet != _wet_set and (wet == 0.0 or wet == wet_to)):
+		_wet_set = wet
+		RenderingServer.global_shader_parameter_set("wetness", wet)
 	if _wind_now != _wind_to and _wind_to >= 0.0:  # eased, so the plants never jump
 		_wind_now = move_toward(_wind_now, _wind_to, WIND_EASE * delta)
 		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
@@ -696,7 +705,11 @@ func _set_light() -> void:
 	_sky_mat.set_shader_parameter("sky_energy", l["sky"])
 	_sky_mat.set_shader_parameter("cloud_cover", l["cloud_cover"])
 	_env.fog_sky_affect = l["veil"]
-	RenderingServer.global_shader_parameter_set("wetness", w["wet"])
+	if _wet_set < 0.0 or not clock_runs:  # at the start (and in screenshots) as wet as the weather is
+		wet = w["wet"]
+		_wet_set = wet
+		RenderingServer.global_shader_parameter_set("wetness", wet)
+	RenderingServer.global_shader_parameter_set("rain_amount", w["rain"])
 	_rain.amount_ratio = w["rain"]
 	_rain.emitting = w["rain"] > 0.01
 	if _wind_to < 0.0:

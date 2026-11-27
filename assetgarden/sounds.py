@@ -613,8 +613,17 @@ def step_wade(seed: int = 67, secs: float | None = None) -> np.ndarray:
     return footsteps(contact, seed)
 
 
+def step_wet(seed: int = 68, secs: float | None = None) -> np.ndarray:
+    """Wet ground, laid quietly over the dry step after rain: a soft squelch and the patter of a few drops."""
+    def contact(rng, hard):
+        return _mix((burst(rng, 0.2, 250, 1800, 0.035, 0.006), 0.6 * hard), (_bubbles(rng, 0.15, 90, 900, 3200), 0.3 * hard),
+                    (grains(rng, 0.12, 300, 3000, 9000, 0.04), 0.25 * hard))
+    return footsteps(contact, seed)
+
+
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
-               "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade}
+               "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade,
+               "step_wet": step_wet}
 CALLS = {"owl": owl, "bell": bell, "anvil": anvil}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
          "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "fountain": fountain, "bees": bees,
