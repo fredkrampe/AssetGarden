@@ -466,6 +466,43 @@ def anvil(seed: int = 97) -> np.ndarray:
     return one_shot(rng, out, 0.6, 0.2)
 
 
+# -- weather --------------------------------------------------------------------------------------------------
+
+def _rumble(rng, secs: float, lo: float, hi: float, swells: int, decay_s: float, attack_s: float) -> np.ndarray:
+    """Thunder's roll: band-passed noise swelling and fading in a few rounded surges (the bolt's far reaches
+    heard one after another), dying away over `decay_s`, and fluttering a little all through."""
+    n = int(secs * SR)
+    t = np.arange(n) / SR
+    env = 0.5 * np.exp(-t / decay_s)
+    for _ in range(swells):
+        at = rng.uniform(0.0, secs * 0.55)
+        width = rng.uniform(0.25, 1.1)
+        env += rng.uniform(0.4, 1.0) * np.exp(-at / decay_s) * np.exp(-0.5 * ((t - at) / width) ** 2)
+    env *= np.minimum(1.0, t / attack_s) * np.cos(np.linspace(0, np.pi / 2, n)) ** 2
+    body = shaped_noise(rng, n, band(lo, hi, 1.5))
+    return body / np.sqrt((body ** 2).mean()) * env * envelope(rng, n, 0.7, 0.07, 0.55, 1.0)
+
+
+def thunder_near(seed: int = 111) -> np.ndarray:
+    """Thunder close by (one-shot): a sharp, tearing crack, then a heavy roll that rumbles on for seconds."""
+    rng = np.random.default_rng(seed)
+    secs = 9.0
+    crack = np.zeros(int(secs * SR))
+    crack[:int(0.3 * SR)] += burst(rng, 0.3, 600, 9000, 0.06, 0.0015)
+    crack[:int(0.5 * SR)] += 0.6 * grains(rng, 0.5, 500, 1200, 8000, 0.08)  # the tearing
+    crack[int(0.05 * SR):int(0.45 * SR)] += 0.7 * burst(rng, 0.4, 60, 700, 0.12, 0.004)  # the blow
+    roll = _rumble(rng, secs, 25, 380, 8, 3.0, 0.15) + 0.35 * _rumble(rng, secs, 150, 1200, 5, 1.6, 0.1)
+    return one_shot(rng, crack + 0.32 * roll, 2.5, 0.45)
+
+
+def thunder_far(seed: int = 113) -> np.ndarray:
+    """Thunder far off (one-shot): no crack, only a low, slow roll that swells and grumbles away."""
+    rng = np.random.default_rng(seed)
+    secs = 10.0
+    roll = _rumble(rng, secs, 20, 260, 7, 3.5, 0.9) + 0.25 * _rumble(rng, secs, 100, 600, 4, 2.0, 0.8)
+    return one_shot(rng, lowpass(roll, 500), 2.5, 0.4)
+
+
 # -- footsteps -----------------------------------------------------------------------------------------------
 # One file per surface, holding STEPS_PER_FILE steps, each in its own STEP_SLOT_S slot from the slot's start
 # (godot/world/sounds.gd variants() cuts them apart; footsteps.gd plays one at random per step). A step is a
@@ -624,7 +661,7 @@ def step_wet(seed: int = 68, secs: float | None = None) -> np.ndarray:
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade,
                "step_wet": step_wet}
-CALLS = {"owl": owl, "bell": bell, "anvil": anvil}  # synthesized one-shots, played now and then (the rest loop)
+CALLS = {"owl": owl, "bell": bell, "anvil": anvil, "thunder_near": thunder_near, "thunder_far": thunder_far}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
          "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "fountain": fountain, "bees": bees,
          **CALLS, **STEP_SOUNDS}

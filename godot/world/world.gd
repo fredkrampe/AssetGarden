@@ -27,6 +27,7 @@ const WEATHER := preload("res://world/weather.gd")
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const BIRDS := preload("res://world/birds.gd")
 const SMOKE := preload("res://world/smoke.gd")
+const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
@@ -185,6 +186,10 @@ func _ready() -> void:
 	local_sounds.set_script(LOCAL_SOUNDS)
 	local_sounds.world = self
 	add_child(local_sounds)
+	var storm := Node3D.new()  # lightning and thunder in heavy rain (never in screenshots: it flashes at random)
+	storm.set_script(STORM)
+	storm.world = self
+	add_child(storm)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
 
 

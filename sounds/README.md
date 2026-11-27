@@ -19,6 +19,8 @@ so two market stalls don't murmur in step. Footsteps put every take's steps toge
 | `crickets` | crickets at night | everywhere from dusk to dawn, quieter in the woods |
 | `rain` | steady rain | everywhere when it rains (R, or `ag world --weather rain`) |
 | `owl` | one tawny owl call | now and then at night, from the trees, in or near the woods |
+| `thunder_near` | thunder close by: a crack and a heavy roll | after a lightning strike within 1.5 km, in a thunderstorm |
+| `thunder_far` | thunder far off: a low roll | after a lightning strike farther off, in a thunderstorm |
 | `fountain` | a fountain splashing into its basin | at a fountain, always |
 | `bees` | bees buzzing round a hive | at a beehive, 09:00 to 19:00 |
 | `anvil` | one bout of a smith hammering | now and then at an anvil, 08:00 to 17:30 |
@@ -47,6 +49,6 @@ A footstep file holds several steps, one every 0.6 s, each starting at the begin
 one is picked at random for each step. Supply footsteps as 16-bit WAV to get them cut up like that: any
 other file is played whole as a single step.
 
-All but `sheep`, `cow`, `owl`, `anvil`, `bell`, `dog`, `rooster` and the footsteps loop, so their files must loop seamlessly (the end runs straight
+All but `sheep`, `cow`, `owl`, `anvil`, `bell`, `dog`, `rooster`, `thunder_near`, `thunder_far` and the footsteps loop, so their files must loop seamlessly (the end runs straight
 into the start).
 Mono is best for everything placed in the world (all but `wind`, `rain`, the birds, `dawn_chorus` and `crickets`). Godot plays Ogg Vorbis and WAV.

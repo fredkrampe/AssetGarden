@@ -26,6 +26,7 @@ buildings:
   wall: '#e6dbc2'
   roof: '#612e1f'
   trim: '#731f1a'
+  chimney: true
 - name: HouseL2
   at: [-10.5, -11]
   turn: 90
@@ -44,6 +45,7 @@ buildings:
   wall: '#b2c2cc'
   roof: '#7a3829'
   trim: '#263861'
+  chimney: true
 - name: HouseSquare
   at: [-17.5, 0]
   turn: 90
@@ -62,6 +64,7 @@ buildings:
   roof: '#753826'
   trim: '#2e4c73'
   door_offset: 0.35
+  chimney: true
   shop_front: true
 - name: HouseR2
   at: [10.5, 0]
@@ -71,6 +74,7 @@ buildings:
   wall: '#ede8db'
   roof: '#663021'
   trim: '#335440'
+  chimney: true
 - name: HouseR3Tavern
   at: [10.5, -10.5]
   turn: -90
@@ -90,7 +94,7 @@ buildings:
   roof: '#733626'
   trim: '#404c33'
 
-# [asset id, x, z, turn] or [asset id, x, z, turn, scale]
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
 - [signpost_crossroads, 4.9, 19.5, -90]
 - [hay_bale_01, 9, 17, 15]

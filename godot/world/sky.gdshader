@@ -1,7 +1,7 @@
 // The sky (world.gd _build_environment): deep blue overhead fading to a pale hazy horizon, the sun as a
 // disc with a soft glow round it, and fair-weather clouds, lit on the side towards the sun. From dusk to
 // first light the moon (its light is not one the sky sees, so it comes in as moon_dir and moon_light), and
-// at night stars. The colours follow the time of day
+// at night stars, and lightning lighting up the clouds (flash). The colours follow the time of day
 // (world.gd _set_light, from daylight.gd), changed only now and then. The clouds drift downwind by
 // cloud_drift, which world.gd moves: a sky that used TIME would re-render the ambient light every frame.
 shader_type sky;
@@ -20,6 +20,8 @@ uniform vec3 moon_dir = vec3(0.0, 0.64, 0.77);
 uniform vec3 moon_light = vec3(0.0);  // its colour times its energy
 uniform float sky_energy = 1.0;  // the environment's background_energy_multiplier: the sun or moon and the stars
                                  // stay bright when it dims the sky
+uniform float flash = 0.0;  // lightning (storm.gd): how bright the clouds light up, 0 none
+uniform vec3 flash_dir = vec3(0.0, 0.5, -0.87);  // towards the strike: the clouds there light up most
 
 float hash3(vec3 p) {
 	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -102,6 +104,11 @@ void sky() {
 		col += sun_col * disc * 30.0 * lift;  // the disc itself only in the view, not in the ambient light
 		float moon_disc = smoothstep(cos(radians(0.9)), cos(radians(0.75)), m);
 		col += moon_light * moon_disc * 12.0 * lift;
+		if (flash > 0.0) {  // the view only: storm.gd lights the ground itself, without waiting on the ambient
+			float toward = pow(max(dot(d, flash_dir), 0.0), 3.0);
+			float thick = h > 0.0 ? 1.0 - clear * 0.6 : 0.3;  // the cloud glows, clear sky barely
+			col += vec3(0.82, 0.86, 1.0) * flash * (0.25 + 0.75 * toward) * thick * lift;
+		}
 		if (stars > 0.0 && h > 0.0) {
 			col += vec3(0.9, 0.93, 1.0) * starfield(d) * stars * clear * smoothstep(0.0, 0.25, h) * 2.0 * lift;
 		}

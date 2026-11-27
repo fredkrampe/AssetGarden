@@ -24,8 +24,9 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
+| `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
-| `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind |
+| `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind, lightning lighting them up |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
@@ -313,6 +314,17 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
   - **Raindrops**: 9000 thin streaks (`RAIN_DROPS`) falling at about 10 m/s, with a slight slant, in a box
     16 m round the camera that moves with it (the drops themselves fall where they are). They are lit by the
     sky and the lamps (per-vertex), so they are faint at night except near a lamp.
+  - **Thunderstorms** (`storm.gd`): half the rain spells are stormy (`STORM_CHANCE`; always when the weather
+    is set with `--weather=rain`). While it rains hard (`STORM_FROM`, three quarters of full rain), lightning
+    may strike every 12 to 45 s (`EVERY_S`), 300 m to 6 km away in any direction. A strike flickers two to
+    four times in a third of a second (`FLICKERS`, each dying away in `FLICKER_S`): a shadowless directional
+    light from high over the strike lights the ground (`FLASH_ENERGY`), and the clouds that way light up
+    (`sky.gdshader` `flash`, in the view only, not the ambient light). Nearer strikes are brighter, and by day
+    a flash is up to three times brighter again (`DAY_BOOST`) so it still shows. At night the street goes
+    from lamplight to a cold glare, and the chimney smoke stands dark against the sky. The thunder arrives as
+    late as the strike is far (343 m/s: a 3 km strike rumbles 9 s later), from the strike's side; within
+    1.5 km (`NEAR_M`) it cracks (`thunder_near`), farther off it is a low roll (`thunder_far`), quieter with
+    distance. Screenshots and benches have no storm, since it flashes at random.
 - **Relighting** happens when the time has moved 0.02 h (about once a second), not every frame: each change
   re-renders the sky's ambient light. While the weather changes, it is relit every 2% of the way. Neither
   costs anything measurable.
@@ -361,7 +373,7 @@ sways in the wind. Trunks, walls, buildings and other solid meshes stay still.
   wind's sound, blows the low mist away, drives the clouds and bends the chimney smoke. G steps through a breeze, blustery and still,
   then back to the weather's.
 - **Chimney smoke** (`smoke.gd`): a plume of soft puffs rises from each placeholder house with a chimney
-  (`house_placeholder.gd` `chimney_top`; four in the world now). The wind pushes it downwind (`WIND_PUSH`,
+  (`house_placeholder.gd` `chimney_top`; eight of the nine houses: all but one on Market Lane, and the farmhouse). The wind pushes it downwind (`WIND_PUSH`,
   times `wind_strength`, along `WIND_DIR`): straight up on a still morning, well over in a breeze, flat out
   when blustery. How much there is follows the hour (`BY_HOUR`: fires lit from 06:30 and in the evening, low
   by day and at night) and the weather (`BY_WEATHER`: a little more when grey or wet), and each chimney draws
@@ -443,6 +455,9 @@ what the world already has.
 - **Rain** (`rain`: a hiss of far drops, near drops ticking on leaves and ground, now and then a heavier
   drip) plays everywhere as hard as it rains. The weather also quietens the wildlife: birds to an eighth in
   rain, crickets and owls silent (`weather.gd` `birds`, `crickets`).
+- **Thunder** (`thunder_near`, `thunder_far`) follows lightning in a storm (`storm.gd`, see Sky and light):
+  from the strike's side, as late and as loud as it is far (`THUNDER_DB` at 1.5 km, up to 0 dB close by;
+  the far roll `FAR_DB` quieter again).
 - **Owls** (`owl`, a tawny owl's "hoo... hu-hu-hoooo"): at night, now and then (every 20 to 60 s), one calls
   from up in a tree 18 to 45 m away, when you are in or near the woods.
 - **Wind** is as loud as the wind blows (`world.gd` `wind_now`): silent when still, -6 dB for a breeze, full
@@ -495,7 +510,10 @@ what the world already has.
   a church bell's inharmonic partials (hum, prime, tierce, quint, nominal and above), each a pair of slightly
   detuned tones that warble as they die away. The fountain is a dense patter of tiny drops over a hiss of
   spray. The bees are a dozen buzzing tones wandering in pitch. The anvil is heavy blows (a thud and a short
-  ring) each followed by light, bright taps. Each footstep is a heel and a softer toe, made of a low
+  ring) each followed by light, bright taps. Thunder close by is a sharp, tearing crack (a burst of bright
+  noise and a spray of clicks) over a heavy blow, then a roll of low noise swelling in a few rounded surges
+  and dying away over seconds, with a long echo; far thunder is only the roll, lower and slower to rise.
+  Each footstep is a heel and a softer toe, made of a low
   thud with a crunch of grains (grass, grit, leaves), a hard click and ring (stone), a hollow knock (wood),
   or a splash with bubbles (water); the wet layer is a soft squelch with a few drips. A surface's file holds
   eight varied steps.
