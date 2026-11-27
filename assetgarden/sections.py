@@ -27,6 +27,7 @@ WOODS_FLOOR = 3  # surface_patch.gd Kind.WOODS: the ground of a woods section (n
 EDGES = ("north", "east", "south", "west")  # the order of surface_patch.gd grass_edges
 STYLES = {"plaster": 0, "timber": 1, "stone": 2}
 HEX_RE = r"^#[0-9a-fA-F]{6}$"
+JOIN_M = 1.5  # walk paths meet where one ends this close to another (world.gd JOIN_M)
 
 
 class BoundaryKind(NamedTuple):
@@ -137,6 +138,8 @@ class Section(BaseModel):
     props: list[Prop] = []
     connectors: list[Connector] = []
     walk: list[Point] = []  # the path the walker strolls, from connector to connector
+    walks: list[list[Point]] = []  # more paths it may turn onto: each from a connector or a point on another
+    #                                walk path to a connector or another walk path (walk_pieces)
 
     @field_validator("props", mode="before")
     @classmethod
@@ -174,6 +177,17 @@ class Section(BaseModel):
                 out.append(f"connector {c.name} at {list(c.at)} is not on the tile edge (x or z = +-{HALF:g})")
         if len(self.walk) < 2:
             out.append("no walk path (needs at least two points)")
+        ends = [tuple(c.at) for c in self.connectors]
+        lines = [self.walk] + self.walks
+        for k, w in enumerate(self.walks):
+            if len(w) < 2:
+                out.append(f"walk {k + 2} needs at least two points")
+                continue
+            for end in (w[0], w[-1]):
+                others = [ln for j, ln in enumerate(lines) if j != k + 1 and len(ln) >= 2]
+                if not any(math.dist(end, c) < JOIN_M for c in ends) \
+                        and not any(_line_dist(end, ln)[0] < JOIN_M for ln in others):
+                    out.append(f"walk {k + 2} ends at {list(end)}, not on a connector or another walk path")
         for b in self.boundaries:
             for g in b.gates:
                 if not GATE_M / 2 <= g <= b.length() - GATE_M / 2:
@@ -184,6 +198,87 @@ class Section(BaseModel):
         """Every asset the section places: its props and its boundaries' segments and gates."""
         ids = {p.id for p in self.props} | {BOUNDARY_KINDS[b.kind][0] for b in self.boundaries}
         return ids | ({GATE_ASSET} if any(b.gates for b in self.boundaries) else set())
+
+
+# ---------------------------------------------------------------------------------------------------- walks
+
+def _line_dist(p: Point, line: list[Point]) -> tuple[float, int, float]:
+    """(distance, segment index, t along that segment 0..1) from `p` to the nearest point of the polyline."""
+    best = (math.inf, 0, 0.0)
+    for i, (a, b) in enumerate(zip(line, line[1:])):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        d2 = dx * dx + dz * dz
+        t = 0.0 if d2 == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / d2))
+        d = math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)
+        if d < best[0]:
+            best = (d, i, t)
+    return best
+
+
+def _crossing(a: Point, b: Point, c: Point, d: Point) -> tuple[float, float] | None:
+    """Where segments a-b and c-d cross, as (t on a-b, u on c-d), both strictly inside; None if they don't."""
+    rx, rz, sx, sz = b[0] - a[0], b[1] - a[1], d[0] - c[0], d[1] - c[1]
+    den = rx * sz - rz * sx
+    if abs(den) < 1e-9:
+        return None
+    t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den
+    u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den
+    return (t, u) if 1e-6 < t < 1 - 1e-6 and 1e-6 < u < 1 - 1e-6 else None
+
+
+def walk_pieces(s: "Section") -> list[list[Point]]:
+    """The walk paths (`walk` and `walks`) cut into pieces at every junction, so that each junction is where
+    pieces end: where one path ends on another (within JOIN_M; its end is moved exactly onto the other) and
+    where two paths cross. The walker chooses its way where pieces meet (world.gd continue_from)."""
+    lines = [list(map(tuple, ln)) for ln in [s.walk] + s.walks if len(ln) >= 2]
+    cuts: list[list[tuple[int, float, Point]]] = [[] for _ in lines]  # per line: (segment, t, point)
+
+    def at(line, i, t):
+        a, b = line[i], line[i + 1]
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    for k, line in enumerate(lines):  # ends on another path
+        for end in (0, -1):
+            for j, other in enumerate(lines):
+                if j == k:
+                    continue
+                d, i, t = _line_dist(line[end], other)
+                if d >= JOIN_M:
+                    continue
+                p = at(other, i, t)
+                if math.dist(p, other[0]) < JOIN_M or math.dist(p, other[-1]) < JOIN_M:
+                    continue  # end to end: they meet already
+                line[end] = p
+                cuts[j].append((i, t, p))
+                break
+    for k in range(len(lines)):  # crossings
+        for j in range(k + 1, len(lines)):
+            for i, (a, b) in enumerate(zip(lines[k], lines[k][1:])):
+                for m, (c, d) in enumerate(zip(lines[j], lines[j][1:])):
+                    hit = _crossing(a, b, c, d)
+                    if hit:
+                        p = at(lines[k], i, hit[0])
+                        cuts[k].append((i, hit[0], p))
+                        cuts[j].append((m, hit[1], p))
+    pieces = []
+    for line, cs in zip(lines, cuts):
+        piece = [line[0]]
+        cs = sorted(cs)
+        ci = 0
+        for i in range(len(line) - 1):
+            while ci < len(cs) and cs[ci][0] == i:
+                p = cs[ci][2]
+                ci += 1
+                if math.dist(p, piece[-1]) > 0.05:
+                    piece.append(p)
+                if sum(math.dist(u, v) for u, v in zip(piece, piece[1:])) > 0.5:
+                    pieces.append(piece)
+                    piece = [p]
+            if math.dist(line[i + 1], piece[-1]) > 0.05:
+                piece.append(line[i + 1])
+        if len(piece) >= 2:
+            pieces.append(piece)
+    return [[(round(x, 3), round(z, 3)) for x, z in pc] for pc in pieces]
 
 
 # ---------------------------------------------------------------------------------------------------- files
@@ -255,7 +350,10 @@ def dump(section: Section) -> str:
     lines += ["", "connectors:" if s.connectors else "connectors: []"]
     for c in s.connectors:
         lines.append(f"- {{name: {c.name}, at: {_pt(c.at)}, width: {_n(c.width)}, kind: {c.kind}}}")
-    lines += ["", f"walk: {_pts(s.walk)}", ""]
+    lines += ["", f"walk: {_pts(s.walk)}"]
+    if s.walks:
+        lines += ["walks:"] + [f"- {_pts(w)}" for w in s.walks]
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -359,7 +457,7 @@ def patches(surface: Surface, overlap: float = 1.0):
         yield "bend", px, pz, a + d / 2, surface.width, surface.width / 2
 
 
-def _curve(points: list[Point], y=lambda x, z: 0.0) -> list[str]:
+def _curve(points: list[Point], y=lambda x, z: 0.0, rid: str = "walk_curve") -> list[str]:
     pts = [(x, y(x, z), z) for x, z in points]
     vec = []
     for k, p in enumerate(pts):
@@ -368,7 +466,7 @@ def _curve(points: list[Point], y=lambda x, z: 0.0) -> list[str]:
         else:
             t = [0.0] * 3
         vec += [-t[0], -t[1], -t[2], t[0], t[1], t[2], *p]
-    return ['[sub_resource type="Curve3D" id="walk_curve"]', "_data = {",
+    return [f'[sub_resource type="Curve3D" id="{rid}"]', "_data = {",
             f'"points": PackedVector3Array({", ".join(_g(v) for v in vec)}),',
             f'"tilts": PackedFloat32Array({", ".join("0" for _ in pts)})', "}", f"point_count = {len(pts)}"]
 
@@ -417,6 +515,9 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
     out += [f'[ext_resource type="PackedScene" path="res://assets/{i}.glb" id="a_{i}"]' for i in ids]
     if len(s.walk) >= 2:
         out += [""] + _curve(s.walk, y)
+    pieces = walk_pieces(s)
+    for k, piece in enumerate(pieces):
+        out += [""] + _curve(piece, y, f"piece_curve_{k + 1}")
 
     out += ["", f'[node name="{_camel(s.name)}" type="Node3D"]', 'script = ExtResource("section")',
             f'section_name = "{s.name}"', f'theme = "{s.theme}"']
@@ -533,5 +634,8 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
     out += ["", '[node name="WalkPath" type="Path3D" parent="."]']
     if len(s.walk) >= 2:
         out.append('curve = SubResource("walk_curve")')
+    out += ["", '[node name="Walks" type="Node3D" parent="."]']  # the walk paths in pieces, for the walker
+    for k in range(len(pieces)):
+        out += ["", f'[node name="Piece{k + 1}" type="Path3D" parent="Walks"]', f'curve = SubResource("piece_curve_{k + 1}")']
     out.append("")
     return "\n".join(out)

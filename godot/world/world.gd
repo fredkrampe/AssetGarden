@@ -60,6 +60,8 @@ const MIST_WIND := 0.35  # each 1 of wind_strength blows this share of the mist 
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
 
 var _env: Environment
+var _walked := {}  # walk piece (Path3D) -> when the walker last set off along it (walked)
+var _walked_n := 0
 var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _sky_mat: ShaderMaterial
@@ -175,7 +177,8 @@ func _ready() -> void:
 		return
 	var walker := CharacterBody3D.new()
 	walker.set_script(WALKER)
-	walker.path = start.walk_path()
+	walker.path = start.walk_pieces()[0]
+	walked(walker.path)
 	walker.world = self
 	add_child(walker)
 	var ambience := Node.new()  # birds, wind, brooks (screenshots and benches stay silent)
@@ -193,20 +196,36 @@ func _ready() -> void:
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name])
 
 
-## Where to walk on from the end of `path` at `point`: another section's walk path that starts or ends
-## there (connected sections' paths meet at their shared connector). Returns {path, offset, dir}, walking
-## away from the meeting point, or {} when the road ends here.
+## Where to walk on from the end of `path` at `point`: another walk piece that starts or ends there (at a
+## junction in a section, or at the connector two sections share). Where there are several ways on, the one
+## walked least lately (one never walked first), so a long stroll goes everywhere in time;
+## never straight back. Returns {path, offset, dir}, walking away from the meeting point, or {} when the way
+## ends here.
 func continue_from(path: Path3D, point: Vector3) -> Dictionary:
+	var ways := []
 	for grid in _sections:
-		var other: Path3D = _sections[grid].walk_path()
-		if other == null or other == path or other.curve == null or other.curve.point_count < 2:
-			continue
-		var length := other.curve.get_baked_length()
-		if other.to_global(other.curve.sample_baked(0.0)).distance_to(point) < JOIN_M:
-			return {"path": other, "offset": 0.0, "dir": 1.0}
-		if other.to_global(other.curve.sample_baked(length)).distance_to(point) < JOIN_M:
-			return {"path": other, "offset": length, "dir": -1.0}
-	return {}
+		for other in _sections[grid].walk_pieces():
+			if other == path:
+				continue
+			var length: float = other.curve.get_baked_length()
+			if other.to_global(other.curve.sample_baked(0.0)).distance_to(point) < JOIN_M:
+				ways.append({"path": other, "offset": 0.0, "dir": 1.0})
+			elif other.to_global(other.curve.sample_baked(length)).distance_to(point) < JOIN_M:
+				ways.append({"path": other, "offset": length, "dir": -1.0})
+	if ways.is_empty():
+		return {}
+	ways.shuffle()  # ties go either way
+	var best: Dictionary = ways[0]
+	for w in ways:
+		if _walked.get(w["path"], -1) < _walked.get(best["path"], -1):
+			best = w
+	return best
+
+
+## The walker has set off along `path` (continue_from prefers the ways walked least lately).
+func walked(path: Path3D) -> void:
+	_walked_n += 1
+	_walked[path] = _walked_n
 
 
 ## The walk path closest to `point` (for resuming the stroll after walking somewhere by hand).
@@ -214,13 +233,11 @@ func nearest_path(point: Vector3, fallback: Path3D) -> Path3D:
 	var best := fallback
 	var best_d := INF
 	for grid in _sections:
-		var p: Path3D = _sections[grid].walk_path()
-		if p == null or p.curve == null or p.curve.point_count < 2:
-			continue
-		var d := p.to_global(p.curve.get_closest_point(p.to_local(point))).distance_to(point)
-		if d < best_d:
-			best_d = d
-			best = p
+		for p in _sections[grid].walk_pieces():
+			var d: float = p.to_global(p.curve.get_closest_point(p.to_local(point))).distance_to(point)
+			if d < best_d:
+				best_d = d
+				best = p
 	return best
 
 
@@ -246,15 +263,24 @@ func _check_connections() -> void:
 				push_warning("world: %s connector %s (%s edge, offset %.1f m, %.1f m wide) has no matching connector in %s"
 						% [section.section_name, c["name"], c["edge"], c["offset"], c["width"], neighbour.section_name])
 	print("world: connections %s" % ("ok" if problems == 0 else "%d problem(s)" % problems))
-	# where the walker goes at each end of each walk path
+	# where the walker can go at each end of each section's main walk path
 	for grid in _sections:
 		var section: Node3D = _sections[grid]
 		var path: Path3D = section.walk_path()
 		if path == null or path.curve == null or path.curve.point_count < 2:
 			continue
 		for end in [["start", 0.0], ["end", path.curve.get_baked_length()]]:
-			var next := continue_from(path, path.to_global(path.curve.sample_baked(end[1])))
-			var where := "turns round" if next.is_empty() else "walks on into %s" % next["path"].get_parent().section_name
+			var at := path.to_global(path.curve.sample_baked(end[1]))
+			var into := {}
+			for g in _sections:
+				if g == grid:
+					continue
+				for p in _sections[g].walk_pieces():
+					var length: float = p.curve.get_baked_length()
+					if p.to_global(p.curve.sample_baked(0.0)).distance_to(at) < JOIN_M \
+							or p.to_global(p.curve.sample_baked(length)).distance_to(at) < JOIN_M:
+						into[_sections[g].section_name] = true
+			var where := "turns round" if into.is_empty() else "walks on into %s" % ", ".join(into.keys())
 			print("world: %s path %s: %s" % [section.section_name, end[0], where])
 
 

@@ -85,6 +85,27 @@ class SectionFiles(unittest.TestCase):
         self.assertEqual(sections.load(self.dir / "again.yaml"), s)
         self.assertIn("- [barrel_01_big, -5, 2, 90, 1.5]", (self.dir / "again.yaml").read_text("utf-8"))
 
+    def test_walks_cut_into_pieces_at_junctions(self):
+        s = sections.Section(name="t", walk=[(0, -24), (0, 0), (24, 6)],
+                             walks=[[(-24, -5), (10, -5), (24, -10)],  # crosses the main walk at (0, -5)
+                                    [(0.9, -12), (-24, -14)]])  # ends 0.9 m off it: moved onto it
+        pieces = sections.walk_pieces(s)
+        self.assertEqual(len(pieces), 6)
+        self.assertIn([(0.0, -12.0), (0.0, -5.0)], pieces)
+        self.assertIn([(-24.0, -5.0), (0.0, -5.0)], pieces)
+        joint = [pc for pc in pieces if pc[-1] == (-24.0, -14.0)][0][0]
+        self.assertTrue(any(pc[0] == joint or pc[-1] == joint for pc in pieces if pc[-1] != (-24.0, -14.0)))
+        self.assertEqual(sections.walk_pieces(sections.Section(name="t", walk=[(0, -24), (0, 24)])),
+                         [[(0.0, -24.0), (0.0, 24.0)]])
+
+    def test_branch_walk_must_join(self):
+        s = sections.load(self.dir / "test.yaml")
+        s.walks = [[(5, 5), (8, 8)]]
+        self.assertTrue(any("not on a connector or another walk path" in p for p in s.problems()))
+        sections.save(s, self.dir / "walks.yaml")
+        self.assertEqual(sections.load(self.dir / "walks.yaml").walks, s.walks)
+        self.assertIn('[node name="Walks" type="Node3D" parent="."]', sections.build_tscn(s))
+
     def test_problems(self):
         s = sections.load(self.dir / "test.yaml")
         self.assertEqual(s.problems(), [])

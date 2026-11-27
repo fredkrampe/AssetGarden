@@ -2,13 +2,15 @@ extends CharacterBody3D
 ## First-person walker for the world. Strolls along a Path3D on its own (auto mode) at a walking pace with a
 ## gentle head bob; the mouse looks around and the view drifts back ahead when you leave it. Pressing any of
 ## WASD takes over (manual mode, like the zoo player); P goes back to strolling from the nearest point on
-## the nearest path. At the end of a path it carries on into the connected section's path (asked of
-## `world`, see world.gd continue_from); where the road really ends it turns round and walks back.
+## the nearest path. It walks the walk paths in pieces (section.gd walk_pieces); at the end of a piece it
+## carries on along the next, into the connected section or, at a junction, the way it has walked least lately
+## (asked of `world`, see world.gd continue_from); where the way really ends it turns round and walks back.
 ## Footsteps (footsteps.gd) fall at the bottom of each head bob, and a heavier one on landing.
 ##
 ## Steps: walking into something low (a stepping stone, a kerb, a doorstep) it steps up onto it, up to
 ## STEP_UP_M, in either mode, and the view rises smoothly instead of popping up. Strolling, the point it walks
-## towards waits while it is held up, and if it is still stuck after STUCK_S it hops, as you would.
+## towards waits while it is held up, and if it is still stuck after STUCK_S it hops, as you would. If hopping
+## does not get it past (GIVE_UP_HOPS: something solid across the way), it turns round and walks back.
 ## Physical key codes throughout, so the project needs no input map.
 
 const FOOTSTEPS := preload("res://world/footsteps.gd")
@@ -31,6 +33,7 @@ const SNAP_DOWN_M := 0.45  # stepping down this far it keeps its feet (no fall, 
 const LEAD_M := 1.0  # strolling: the point on the path stays within this far ahead of it
 const STUCK_S := 0.6  # strolling: held up this long (on the ground), it hops
 const HOP_SPEED := 3.6  # about 0.65 m up
+const GIVE_UP_HOPS := 4  # hops in a row that get it nowhere before it turns round
 
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
@@ -45,6 +48,7 @@ var _bob_t := 0.0
 var _footsteps: Node
 var _air_s := 0.0  # time since last on the ground
 var _stuck_s := 0.0  # strolling: how long it has been held up
+var _hops := 0  # strolling: hops in a row while held up
 
 
 func _ready() -> void:
@@ -129,8 +133,9 @@ func _stroll(delta: float) -> void:
 		if next.is_empty():  # the road ends here: turn round
 			_dir = -_dir
 			_pause = END_PAUSE_S
-		else:  # walk on into the connected section
+		else:  # walk on: into the connected section, or the way it chose at a junction
 			path = next["path"]
+			world.walked(path)
 			_dir = next["dir"]
 			length = path.curve.get_baked_length()
 			_offset = clampf(next["offset"] + _dir * overshoot, 0.0, length)
@@ -150,10 +155,19 @@ func _stroll(delta: float) -> void:
 	if is_on_floor() and Vector2(left.x, left.z).length() > 0.5:
 		_stuck_s += delta
 		if _stuck_s > STUCK_S:
-			velocity.y = HOP_SPEED
 			_stuck_s = 0.0
+			_hops += 1
+			if _hops > GIVE_UP_HOPS:  # blocked: go back the way it came
+				_hops = 0
+				_dir = -_dir
+				_offset = clampf(path.curve.get_closest_offset(path.to_local(global_position)), 0.0, length)
+				_pause = END_PAUSE_S
+			else:
+				velocity.y = HOP_SPEED
 	else:
 		_stuck_s = 0.0
+		if is_on_floor():  # walking freely again (not just up in the air on a hop)
+			_hops = 0
 
 	var ahead := _path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length))
 	if ahead.distance_to(global_position) > 0.2:

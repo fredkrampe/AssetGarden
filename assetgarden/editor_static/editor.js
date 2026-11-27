@@ -178,14 +178,18 @@ function listOf(t) {
            boundary: sec.boundaries, stream: sec.streams }[t];
 }
 function isLine(t) {
-  return t === "surface" || t === "boundary" || t === "stream" || t === "walk";
+  return t === "surface" || t === "boundary" || t === "stream" || t === "walk" || t === "branch";
+}
+// every walk path: the main one and the branches the walker may turn onto (sec.walks)
+function allWalks() {
+  return [sec.walk, ...sec.walks].filter((w) => w.length > 1);
 }
 // the points of a line (a road or path, a boundary, the walk path) by its type and index
 function linePoints(t, i) {
-  return t === "walk" ? sec.walk : listOf(t)[i].points;
+  return t === "walk" ? sec.walk : t === "branch" ? sec.walks[i] : listOf(t)[i].points;
 }
 function itemOf(s) {
-  return s.t === "walk" ? sec.walk : listOf(s.t)[s.i];
+  return s.t === "walk" ? sec.walk : s.t === "branch" ? sec.walks[s.i] : listOf(s.t)[s.i];
 }
 function dirty() {
   return JSON.stringify(sec) !== savedJSON;
@@ -551,10 +555,11 @@ function drawHandles(pts, color) {
 function walkWarnings() {
   // props that crowd the walk path: within 0.5 m of it, measured from their footprint's half-size
   const out = new Set();
-  if (sec.walk.length < 2) return out;
+  const walks = allWalks();
+  if (!walks.length) return out;
   sec.props.forEach((p, i) => {
     const b = baseOf(p);
-    const [dist] = distToLine(b.x, b.z, sec.walk);
+    const dist = Math.min(...walks.map((w) => distToLine(b.x, b.z, w)[0]));
     if (dist < Math.min(b.w, b.d) / 2 + 0.5) out.add(i);
   });
   return out;
@@ -629,6 +634,11 @@ function draw() {
     line(sec.walk, (isSel("walk") ? 3 : 2) * devicePixelRatio, isSel("walk") ? "#fff" : "rgba(255,255,255,.75)", [10, 7]);
     drawArrow(sec.walk);
   }
+  sec.walks.forEach((w, i) => {
+    if (w.length < 2) return;
+    line(w, (isSel("branch", i) ? 3 : 1.5) * devicePixelRatio, isSel("branch", i) ? "#fff" : "rgba(190,225,255,.7)", [5, 6]);
+    drawArrow(w);
+  });
   sec.connectors.forEach((c, i) => drawConnector(c, 1, isSel("connector", i)));
 
   // tile edge and compass
@@ -651,6 +661,7 @@ function draw() {
     if (s.t === "boundary") drawHandles(sec.boundaries[s.i].points, "#b6f08a");
     if (s.t === "stream") drawHandles(sec.streams[s.i].points, "#8fd0ff");
     if (s.t === "walk") drawHandles(sec.walk, "#9fd8ff");
+    if (s.t === "branch") drawHandles(sec.walks[s.i], "#c4e6ff");
   });
 
   if (drag && drag.kind === "box") {
@@ -744,6 +755,9 @@ function hitItem(x, z) {
     if (insideRotRect(x, z, b.at[0], b.at[1], b.size[0], b.size[2], b.turn)) return { t: "building", i };
   }
   if (sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] <= Math.max(r, 0.4)) return { t: "walk" };
+  for (let i = sec.walks.length - 1; i >= 0; i--) {
+    if (sec.walks[i].length > 1 && distToLine(x, z, sec.walks[i])[0] <= Math.max(r, 0.4)) return { t: "branch", i };
+  }
   for (let i = sec.boundaries.length - 1; i >= 0; i--) {
     const b = sec.boundaries[i];
     if (distToLine(x, z, b.points)[0] <= Math.max(r, (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2)) return { t: "boundary", i };
@@ -852,6 +866,7 @@ function deleteSelection() {
     idx.forEach((i) => listOf(t).splice(i, 1));
   }
   if (isSel("walk")) sec.walk = [];
+  sel.filter((s) => s.t === "branch").map((s) => s.i).sort((a, b) => b - a).forEach((i) => sec.walks.splice(i, 1));
   sel = [];
   changed();
 }
@@ -928,7 +943,7 @@ function blocked(x, z, r, rb) {
     for (const b of sec.boundaries) if (distToLine(x, z, b.points)[0] < (BOUNDARY_STYLE[b.kind] || [0, 0.5])[1] / 2 + r) return true;
     for (const st of sec.streams) if (distToLine(x, z, st.points)[0] < st.width / 2 + 1 + r) return true;
   }
-  if (opt.avoidWalk && sec.walk.length > 1 && distToLine(x, z, sec.walk)[0] < r + 0.5) return true;
+  if (opt.avoidWalk && allWalks().some((w) => distToLine(x, z, w)[0] < r + 0.5)) return true;
   return false;
 }
 // one dab of the brush: `density` tries at random spots in the circle; the crowded ones are skipped
@@ -1426,6 +1441,7 @@ function inspector() {
     p.textContent = `${o.points.length} points. Drag them; double-click the road to add one, a point to remove it.`;
     box.append(p);
     buttons.append(button("Walk along it", () => { checkpoint(); sec.walk = clone(o.points); changed(); }),
+      button("Walk it too", () => { checkpoint(); sec.walks.push(clone(o.points)); changed(); }),
       button("Reverse", () => { checkpoint(); o.points.reverse(); changed(); }));
     const later = s.i < sec.surfaces.length - 1;
     if (later) buttons.append(button("Bring to top", () => {
@@ -1477,8 +1493,16 @@ function inspector() {
     p.textContent = `${sec.walk.length} points. The walker strolls it from start to end; start and end it on connectors so it carries on into the next section. Keep props off it (red outlines).`;
     box.append(p);
     buttons.append(button("Reverse", () => { checkpoint(); sec.walk.reverse(); changed(); }));
+  } else if (s.t === "branch") {
+    title.textContent = "Branch walk";
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = `${o.length} points. Another way the walker may go: start and end it on a connector or on another ` +
+      `walk path (where they meet or cross, it chooses the way it has walked least lately). Keep props off it.`;
+    box.append(p);
+    buttons.append(button("Reverse", () => { checkpoint(); o.reverse(); changed(); }));
   }
-  if (s.t !== "walk") buttons.append(button("Duplicate", duplicateSelection));
+  if (s.t !== "walk" && s.t !== "branch") buttons.append(button("Duplicate", duplicateSelection));
   buttons.append(button("Delete", deleteSelection));
   box.append(buttons);
 }
@@ -1543,6 +1567,7 @@ async function load() {
   if (!res.ok) { status(data.error, "error"); return; }
   TILE = data.tile; HALF = TILE / 2;
   sec = data.section;
+  sec.walks ??= [];
   sec.props.forEach((p) => { p.scale ??= 1; p.y ??= 0; });
   savedJSON = JSON.stringify(sec);
   assets = Object.fromEntries(data.assets.map((a) => [a.id, a]));

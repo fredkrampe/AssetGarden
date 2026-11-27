@@ -71,6 +71,8 @@ props:                    # [asset id, x, z, turn], [.., scale] or [.., scale, y
 connectors:
 - {name: North, at: [0, -24], width: 6, kind: road}
 walk: [[0, -24], [0, -14], [3.5, -7], [9, 0]]
+walks:                    # more ways the walker may take (left out when there are none)
+- [[-24, -8], [-18.6, -9.3], [-2.5, -15.35], [-0.5, -15.35]]   # from a connector to a point on the walk
 ```
 
 Frame: x east, z south, both -24..24 m. `turn` in degrees: 0 faces south (+z), 90 east, -90 west, 180 north.
@@ -99,7 +101,8 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
   bed lies below the water) once you save.
 - **Roads, paths, boundaries, streams and the walk path**: select one, then drag its points. Double-click the line to add a point,
   double-click a point to remove it. Line ends and connectors snap onto the tile edge. "Walk along it" copies
-  a road's points to the walk path.
+  a road's points to the walk path; "Walk it too" adds them as another walk (a branch, drawn thinner and
+  paler). A branch can be selected, reshaped, reversed and deleted like the walk path.
 - **Base and canopy**: each prop is drawn filled where it meets the ground (measured from the .glb: the lowest
   10% of its height, so a tree's trunk, a bench's legs) and, if its whole box is much bigger (a tree's canopy,
   a shrub, a table top), with a faint dashed outline around that. Clicking picks bases first, so a shrub under
@@ -134,11 +137,22 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
   (`road`, `path`, ...). Two neighbouring sections connect when their connectors on the shared edge have the
   same offset along it and the same width. The world checks this when it loads (`world: connections ok`).
   A connector facing an empty tile is fine: it is where the world will grow.
-- **Walk path**: a `Path3D` named `WalkPath`, from one connector to another, kept clear of props. Start and
-  end it exactly on connectors: where two sections' paths meet at a shared connector (ends within 1.5 m), the
-  walker carries straight on from one into the other. At an end with no neighbour it turns round. The walker
-  strolls at 1.1 m/s. When the world loads it prints where each path's ends lead
-  (`world: market_lane path start: walks on into mill_road`).
+- **Walk paths**: the main one (`walk`, built as the `Path3D` `WalkPath`) runs from one connector to another;
+  `walks` adds more, such as a footpath that crosses the road or branches off it. Each starts and ends on a
+  connector or on another walk path (within 1.5 m, `JOIN_M`; `ag world` warns otherwise). Keep them clear of
+  props, and never put a gate, wall or anything solid across one.
+  - **Pieces and junctions**: when the scene is built, every walk path is cut where another ends on it or
+    crosses it (`sections.py` `walk_pieces`), and the pieces go under `Walks`. So every junction is where
+    pieces end, and so is every shared connector between two sections.
+  - **Choosing the way**: at the end of a piece, the walker looks for every piece that starts or ends there,
+    in this section or the next (`world.gd` `continue_from`). It takes the one it has walked least lately (a
+    way never walked first, ties at random), and never goes straight back. So a long stroll covers every path
+    in time. Where nothing carries on, it turns round. It strolls at 1.1 m/s.
+  - **Steepness**: keep walk paths under about 30 degrees. The walker climbs up to 45, and the terrain is
+    steepest where two cells' heights differ most (see Hills and terrain). If it is held up and four hops
+    don't get it past (`walker.gd` `GIVE_UP_HOPS`), it turns round rather than stand there.
+  - **At load**, the world prints where each section's main walk leads at its ends
+    (`world: market_lane path start: walks on into mill_road`).
 - **Bending roads**: lay them as a chain of rotated surface patches, one per straight stretch, plus a short
   patch at each bend to fill its outside corner. Dirt ruts follow each patch, so they follow the bend;
   footpaths set `ruts = false`.
@@ -653,6 +667,10 @@ came. On 2026-11-25, walking Brook Fields in the five-section world: the world w
 frame came 4.0 s after launch, GPU time averaged 0.74 ms, and video memory was 1.6 GB. Building the
 sections takes about 0.4 s of that, including the 0.5 m ground grid, and the hills about 0.2 s; the rest is
 loading assets.
+On 2026-11-27, with eleven sections: the world was built in 2.9 s and the first frame came 5.0 s after launch.
+Walking the dense new woods (`deep_woods`, `west_wood`, about 500 props each) GPU time averaged 1.85 ms (p95
+2.9 ms); draw calls averaged 450 to 600 but peaked near 2,300 looking along West Wood's paths, which an
+ordinary GPU will feel more than the 4090 does. Lakeside, with more world round it, went from 1.45 to 1.65 ms.
 
 **Textures are imported VRAM-compressed** (S3TC/BPTC on desktop; normal maps as two-channel normal maps).
 Godot imports the textures it pulls out of a GLB as lossless, which is decoded on the CPU at every load and
@@ -684,8 +702,14 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 
 | name | grid | what it is | connectors |
 |---|---|---|---|
-| `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m), south (road, 6 m) |
-| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard behind a dry-stone wall and a hedge (each with a field gate), a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside) |
-| `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m) |
+| `market_lane` | 0, 0 | village street, fountain square on the west side, market stalls and a tavern on the east; the south end turns to a dirt road into the countryside | north (road, 6 m, to north_common), south (road, 6 m), east (path, 2 m, to hazel_dell) |
+| `mill_road` | 0, -1 | the dirt road from Market Lane bends east through farmland: farmhouse and barn with their yard behind a dry-stone wall and a hedge (each with a field gate), a windmill, a fire pit with stump seats, a hay field with a scarecrow, an ancient oak; a footpath branches south at a signpost | north (road, 6 m, to market_lane), east (road, 6 m, to east_woods), south (path, 2 m, to lakeside), west (path, 2 m, to west_wood) |
+| `east_woods` | 1, -1 | mixed woods (oak, birch, fir, a few dead snags) with bushes, ferns, rocks and fallen logs; the dirt road from Mill Road carries straight on through as a rutted track, the same 6 m width; a small clearing north of the track with a log and a boulder | west (road, 6 m, to mill_road), east (road, 6 m, to deep_woods), north (path, 2 m, to hazel_dell) |
 | `lakeside` | 0, -2 | the mill pond: the footpath from Mill Road winds down the east bank past a bench and a picnic table; a short path leads to a wooden jetty with a rowing boat moored alongside; reeds in clumps along the shore, water lilies on the pond, birches and oaks on the bank, a post-and-rail paddock fence with a gate east of the path; the brook from Brook Fields runs into the pond in the south-west | north (path, 2 m, to mill_road), south (path, 2 m, to brook_fields) |
-| `brook_fields` | 0, -3 | farmland south of the pond: the footpath crosses a brook at a ford with stepping stones; the brook rises at a spring among boulders in the south-east and runs north-west into the mill pond; a sheep pasture behind a dry-stone wall, a cow field behind a post-and-rail fence and a hedge (each with a gate), with a trough; a hay meadow with bales | north (path, 2 m, to lakeside), south (path, 2 m) |
+| `brook_fields` | 0, -3 | farmland south of the pond: the footpath crosses a brook at a ford with stepping stones; the brook rises at a spring among boulders in the south-east and runs north-west into the mill pond; a sheep pasture behind a dry-stone wall, a cow field behind a post-and-rail fence and a hedge (each with a gate), with a trough; a hay meadow with bales | north (path, 2 m, to lakeside), south (path, 2 m, to south_tor) |
+| `north_common` | 0, 1 | the road leaves the village north across an open common; a footpath crosses it east to west at a signpost; an ancient oak with a bench, a pump, a copse in the north-east, sheep in a walled field with a gate and trough, a hedge in the north-west | south (road, 6 m, to market_lane), north (road, 6 m), west (path, 2 m), east (path, 2 m) |
+| `hazel_dell` | 1, 0 | a wooded dell east of the village, climbing towards the crag: a path from Market Lane meets one from East Woods at a signpost, with a bench, a fallen log and an ancient oak, then climbs on east | west (path, 2 m, to market_lane), south (path, 2 m, to east_woods), east (path, 2 m, to crag_knoll) |
+| `crag_knoll` | 2, 0 | a rocky knoll about 24 m up: a stony path climbs from the dell past outcrops of great boulders to a summit cairn, a runestone and a bench looking west over the village, then down to the deep woods; wind-bent firs and dead trees, gorse and bracken | west (path, 2 m, to hazel_dell), south (path, 2 m, to deep_woods) |
+| `deep_woods` | 2, -1 | dense forest, mostly fir, on the hill east of East Woods: the track runs on east, and a footpath from the crag crosses it at a signpost, with log piles beside the track | west (road, 6 m, to east_woods), east (road, 6 m), north (path, 2 m, to crag_knoll), south (path, 2 m) |
+| `west_wood` | -1, -1 | dense woods of birch and oak west of the mill: a footpath from Mill Road winds north, and another branches off west by a fallen log | east (path, 2 m, to mill_road), north (path, 2 m), west (path, 2 m) |
+| `south_tor` | 0, -4 | moorland south of Brook Fields: a stony path climbs through a gap in a dry-stone wall past heather, bracken and sheep to a bench below a tor of great stacked rocks, and on south | north (path, 2 m, to brook_fields), south (path, 2 m) |

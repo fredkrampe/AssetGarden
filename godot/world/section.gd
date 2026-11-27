@@ -9,7 +9,9 @@ extends Node3D
 ##   Props       instanced asset GLBs (res://assets/<id>.glb), each turned to face where it is seen from
 ##   Connectors  Marker3D per road or path leaving the tile, placed ON the tile edge at the path's centre line,
 ##               with metadata `width` (metres) and `kind` ("road", "path", ...)
-##   WalkPath    Path3D the auto-walker follows, from one connector to another
+##   WalkPath    Path3D: the main walk, from one connector to another (screenshots and benches follow it)
+##   Walks       Path3D pieces the auto-walker follows: every walk path cut at its junctions (sections.py
+##               walk_pieces), so it can choose its way where they meet
 ##
 ## `heights` is the ground: one height every GRID_STEP_M, GRID_N x GRID_N, row by row from the north edge, west to east
 ## (assetgarden/terrain.py). Ground patches drape over it and the collision floor is made from it. Empty: flat.
@@ -106,6 +108,19 @@ func height_at(x: float, z: float) -> float:
 
 func walk_path() -> Path3D:
 	return get_node_or_null("WalkPath") as Path3D
+
+
+## The walk paths in pieces (Walks), or just WalkPath in a scene built before there were pieces.
+func walk_pieces() -> Array[Path3D]:
+	var out: Array[Path3D] = []
+	var walks := get_node_or_null("Walks")
+	if walks != null:
+		for c in walks.get_children():
+			if c is Path3D and c.curve != null and c.curve.point_count >= 2:
+				out.append(c)
+	if out.is_empty() and walk_path() != null:
+		out.append(walk_path())
+	return out
 
 
 ## Problems with this section on its own (connectors off the edge, missing width, no walk path).
