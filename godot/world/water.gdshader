@@ -25,23 +25,49 @@ global uniform float wind_strength;  // 0 still .. 1 a breeze .. 2 blustery (wor
 global uniform vec2 wind_direction;
 global uniform float rain_amount;    // 0 dry .. 1 pouring (world.gd)
 
+const float WAVE_SLOPE = 0.14;  // the slope the ripples come to at `ripple` 1
+
 varying vec3 world_pos;
 varying vec2 stream_uv;  // streams: metres across, metres downstream
 
+// hashes without sin(), which loses precision on some GPUs and made the ripples blocky
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
-float noise(vec2 p) {
+vec2 hash2(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+// gradient noise at `p` (x) and its slope (yz), smooth to the second derivative so the light it catches is
+// rounded, with no creases along the cells
+vec3 noise_d(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+	vec2 ga = hash2(i) * 2.0 - 1.0;
+	vec2 gb = hash2(i + vec2(1, 0)) * 2.0 - 1.0;
+	vec2 gc = hash2(i + vec2(0, 1)) * 2.0 - 1.0;
+	vec2 gd = hash2(i + vec2(1, 1)) * 2.0 - 1.0;
+	float va = dot(ga, f);
+	float vb = dot(gb, f - vec2(1, 0));
+	float vc = dot(gc, f - vec2(0, 1));
+	float vd = dot(gd, f - vec2(1, 1));
+	float k = va - vb - vc + vd;
+	return vec3(va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k,
+			ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd) + du * (u.yx * k + vec2(vb, vc) - va));
 }
 
-float waves(vec2 p, float t) {
-	return noise(p * 0.9 + t * vec2(0.06, 0.035)) + 0.5 * noise(p * 2.3 - t * vec2(0.05, 0.08))
-			+ 0.25 * noise(p * 5.1 + t * vec2(-0.09, 0.07));
+// the ripples' slope at `p`: three sizes of wavelet drifting different ways
+vec2 waves(vec2 p, float t) {
+	return noise_d(p * 0.9 + t * vec2(0.06, 0.035)).yz * 0.9
+			+ noise_d(p * 2.3 - t * vec2(0.05, 0.08)).yz * 0.5 * 2.3
+			+ noise_d(p * 5.1 + t * vec2(-0.09, 0.07)).yz * 0.25 * 5.1;
 }
 
 // The slope (x, z) and the crest (z: 0-1, catching the light) of the rings that rain drops make on the water at `p` (metres), one drop at a time in each
@@ -74,15 +100,13 @@ void vertex() {
 void fragment() {
 	// a stream's ripples are carried downstream, stretched along the flow; a lake's drift slowly
 	vec2 p = flow > 0.0 ? vec2(stream_uv.x * 1.6, (stream_uv.y - TIME * flow) * 0.7) : world_pos.xz;
-	float e = 0.05;
-	float h = waves(p, TIME);
 	// how much the wind ruffles it: still, a breeze (as `ripple` says), more when blustery, more in a gust
 	float w = max(wind_strength, 0.0);
 	float gust = 0.7 + 0.6 * clamp(0.5 + 0.5 * sin(0.4 * (dot(world_pos.xz, wind_direction) - 3.0 * TIME)
 			+ 1.3 * sin(0.07 * dot(world_pos.xz, vec2(-wind_direction.y, wind_direction.x)))), 0.0, 1.0);
 	float calm = flow > 0.0 ? 0.6 : still;
 	float ruffle = mix(calm, 1.0, clamp(w, 0.0, 1.0) * mix(1.0, gust, clamp(w, 0.0, 1.0))) + 0.7 * max(w - 1.0, 0.0) * gust;
-	vec2 slope = vec2(h - waves(p + vec2(e, 0.0), TIME), h - waves(p + vec2(0.0, e), TIME)) / e * ripple * 0.1 * ruffle;
+	vec2 slope = -waves(p, TIME) * ripple * WAVE_SLOPE * ruffle;
 	// rain: the rings near by; farther off, where they would be finer than a pixel, the surface only dulls
 	float px = length(fwidth(world_pos.xz));
 	float near = 1.0 - smoothstep(0.02, 0.07, px);

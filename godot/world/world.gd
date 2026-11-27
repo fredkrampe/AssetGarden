@@ -25,6 +25,7 @@ const AMBIENCE := preload("res://world/ambience.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
 const WEATHER := preload("res://world/weather.gd")
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
+const BIRDS := preload("res://world/birds.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
@@ -154,6 +155,11 @@ func _ready() -> void:
 	lights.set_script(NIGHT_LIGHTS)
 	lights.world = self
 	add_child(lights)
+	var birds := Node3D.new()  # the birds and bats you see (in screenshots too)
+	birds.set_script(BIRDS)
+	birds.world = self
+	birds.lakes = world.get("lakes", []) if scene == "" else []
+	add_child(birds)
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)

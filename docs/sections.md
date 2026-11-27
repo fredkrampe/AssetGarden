@@ -22,6 +22,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
+| `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, swallows over the lake, bats at dusk (see Birds and bats) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
@@ -306,6 +307,8 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
     choppy when blustery, with gusts rolling across it in bands; a stream always ripples a little from its
     flow. In rain (the `rain_amount` global) drops ring the water near by, each ring spreading and dying away
     (fewer in lighter rain); farther off, where the rings would be finer than a pixel, the water only dulls.
+    The ripples are smooth gradient noise with its slope worked out exactly (not value noise sampled three
+    times, whose `sin()` hash lost precision on the GPU and showed square facets and sharp glints).
   - **Raindrops**: 9000 thin streaks (`RAIN_DROPS`) falling at about 10 m/s, with a slight slant, in a box
     16 m round the camera that moves with it (the drops themselves fall where they are). They are lit by the
     sky and the lamps (per-vertex), so they are faint at night except near a lamp.
@@ -366,6 +369,36 @@ down as far without a fall, strolling or walking by hand; the view rises smoothl
 the point on the path it walks towards waits for it while it is held up, and if it is still stuck after
 0.6 s it hops. (Until 2026-11-26 it could not step up at all and stuck at Brook Fields' stepping stones.)
 `ag bench` measures sections on their own (`--scene`), without the hills beyond; `--world` includes them.
+
+## Birds and bats
+
+The birds you hear are the Sound section's; these are the ones you see (`godot/world/birds.gd`, made by
+`world.gd`, in screenshots too). Each kind is one MultiMesh of flat silhouettes whose wings beat or are held
+out to glide (`birds.gdshader`), moved every frame round the camera; none has a collision shape.
+- **Rooks** cross over the land by day (`FLOCK_H`, 05:30 to 20:30): a loose flock of three to eight, or one or
+  two alone, 12 to 30 m up, at 9 to 13 m/s, flapping and gliding by turns. One comes every 10 to 28 s
+  (`FLOCK_EVERY_S`). Three in four cross the way you are looking, 25 to 65 m ahead and within 40 degrees of
+  square on (`AHEAD`, `AHEAD_M`), so you see them go over; the rest come from anywhere. Each flies 150 m
+  either side of where it crosses; at most 16 are in the sky.
+- **Small birds** flit round you by day (`SMALL_H`, 05:12 to 20:36): eight of them, each sitting 1.5 to 7 s
+  with its wings folded, then flying in a bounding flight (bursts of wingbeats, dipping with them shut) to
+  another perch 5 to 28 m from you and within 22 m of where it sat, mostly one ahead of you (`SMALL_AHEAD`).
+  They perch out in the trees' crowns, on hedges, bushes, fences, walls, gates, stumps, boulders, stalls,
+  benches, the fountain and wells, right on top of lamps, signs and the scarecrow, and along the houses' roof
+  ridges (`PERCHES`, found from the props' ids and bounds at the start, about 1100 over the world). One left
+  40 m behind moves to a perch 20 to 32 m ahead, too far off to be seen appearing. With nothing to perch on
+  round about (open fields) there are none.
+- **Swallows** skim the nearest lake in the morning (06:30 to 09:30) and evening (16:30 to 20:54): seven of
+  them looping over the water and swooping from just above it to about 2.5 m, beating their wings in bursts.
+- **Bats** flutter in erratic loops over the roofs (6 to 11 m up), 7 to 18 m off, at dusk (20:18 to 23:30)
+  and before first light (03:30 to 04:54). They follow you slowly, so they stay round about.
+- Each comes and goes over 0.4 h at the ends of its hours. How many are out follows the weather's `birds`
+  (`crickets` for the bats): none in rain bar a stray swallow or flock, half in fog, three quarters under a
+  grey sky. With the clock stopped (screenshots, benches) they are seeded the same each time, and a flock is
+  already on its way over if it is their hour.
+- They cost about four draw calls. A sitting small bird is set once as it lands, so it costs nothing a frame, and
+  a perch is searched for only in the 16 m cells near you (`PERCH_CELL_M`). `ag bench` Lakeside: 1.47 ms a
+  frame with the small birds or without.
 
 ## Sound
 
