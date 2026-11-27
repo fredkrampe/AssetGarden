@@ -61,3 +61,4 @@ assets:
           prompt: "pointed Asian-style pavilion roof with upturned corners, curved rows of grey clay tiles and a round stone finial on top, a single roof on its own" },
         { name: bell, kind: mesh, category: prop_small, size_m: 0.8, tri_budget: 4000, offset: [0, 0, 1.8],
           prompt: "single large polished shiny bronze temple bell with a glossy metallic gleaming surface, a thick rim and a loop on top, standing alone" } ] }
+  - { id: god_monument, category: landmark, size_m: 7, status: pending, prompt: "huge ancient weathered stone statue of a fearsome horned god seated on a massive stone throne, snarling fanged face, glaring eyes, clawed hands resting on its knees, standing on a stepped square stone plinth, cracked and mossy grey stone" }
