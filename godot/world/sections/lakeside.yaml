@@ -14,7 +14,11 @@ surfaces:
   width: 1.4
   ruts: false
   points: [[-1.9, 0.4], [-6.9, 0.5]]
-
+- name: east_path
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[2.2, -12.9], [6, -12.4], [11, -11], [17, -11.5], [24, -14]]
 
 boundaries:
 - name: paddock
@@ -48,16 +52,16 @@ props:
 - [log_fallen, 8, 15.5, 30]
 - [bench_park, 0.8, -6, -90]
 - [table_picnic, 7.5, -6, 10]
-- [stump_01, 6, -12, 0]
-- [fern_01, 12, -11, 0]
 - [fern_01, 14.5, -16, 40]
 - [fern_01, 9, 18, 0]
-- [mushrooms_01, 13, -12.5, 0]
 - [jetty_01, -10.1, 0.5, 0, 1, -0.43]
 - [boat_row, -11, 3.3, 95, 1, 0.47]
 
 connectors:
 - {name: North, at: [3, -24], width: 2, kind: path}
 - {name: South, at: [6, 24], width: 2, kind: path}
+- {name: East, at: [24, -14], width: 2, kind: path}
 
 walk: [[3, -24], [2, -17], [-0.5, -10], [-2, -3], [-1.5, 3], [1, 10], [4, 17], [6, 24]]
+walks:
+- [[0.6, -13], [6, -12.4], [11, -11], [17, -11.5], [24, -14]]

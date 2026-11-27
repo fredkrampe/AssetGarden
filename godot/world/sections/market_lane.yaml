@@ -21,6 +21,11 @@ surfaces:
   width: 2
   ruts: false
   points: [[3, 16.8], [6.5, 16.5], [13, 17.5], [24, 17]]
+- name: west_path
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[-24, 15], [-18, 15.2], [-11, 16.5], [-2.8, 16.9]]
 
 buildings:
 - name: HouseL1
@@ -104,7 +109,6 @@ props:
 - [signpost_crossroads, 4.9, 19.5, -90]
 - [hay_bale_01, 8.2, 18.9, 80]
 - [cart_hand, -7.5, 19.5, 35]
-- [trough_water, -5.2, 15.5, 90]
 - [pump_water, -5.2, 13.8, 90]
 - [log_pile_01, 7.5, 13.8, -90]
 - [shrub_01, -9.5, 23, 0]
@@ -139,12 +143,15 @@ props:
 - [barrel_01, -6, -9.5, 0]
 - [sign_street, 4.6, -22, -90]
 - [trash_can, -6, -18.5, 90]
+- [trough_water, -5.4, 12.4, 0]
 
 connectors:
 - {name: South, at: [0, 24], width: 6, kind: road}
 - {name: North, at: [0, -24], width: 6, kind: road}
 - {name: East, at: [24, 17], width: 2, kind: path}
+- {name: West, at: [-24, 15], width: 2, kind: path}
 
 walk: [[0, 24], [0, 14], [-1.5, 6], [-3.5, 0], [-1.5, -6], [0, -14], [0, -24]]
 walks:
 - [[0, 17], [6.5, 16.5], [13, 17.5], [24, 17]]
+- [[-24, 15], [-18, 15.2], [-11, 16.5], [0, 17]]
