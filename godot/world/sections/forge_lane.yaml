@@ -1,0 +1,119 @@
+# Section forge_lane: edit with `ag edit forge_lane` (or by hand). `ag world` builds forge_lane.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: forge_lane
+theme: countryside
+
+surfaces:
+- name: lane
+  kind: dirt
+  width: 2.6
+  points: [[4, 24], [3, 12], [0, 0], [-1, -12], [0, -24]]
+- name: forge_yard
+  kind: cobbles
+  width: 4
+  ruts: false
+  points: [[1.5, -4], [5.5, -4]]
+
+boundaries:
+- name: pound
+  kind: wall
+  points: [[-6, 2], [-6, 14], [-18, 14], [-18, 2], [-6, 2]]
+  gates: [6]
+
+buildings:
+- name: Smithy
+  at: [10, -4]
+  turn: -90
+  size: [7, 3.6, 6]
+  style: stone
+  wall: '#8f877a'
+  roof: '#5a5650'
+  trim: '#2f2a25'
+  roof_height: 2.4
+  chimney: true
+- name: SmithsCottage
+  at: [11, 10]
+  turn: -90
+  size: [7, 4.5, 6]
+  style: plaster
+  wall: '#e3d8bf'
+  roof: '#6a3b2b'
+  trim: '#40614d'
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [anvil, 4.6, -2.2, 70]
+- [fire_pit_hearth, 4.8, -6.4, 0]
+- [trough_water, 2.6, -9.6, 0]
+- [barrel_01, 6.4, -8.6, 0]
+- [barrel_01, 6.2, -0.4, 30]
+- [crate_01, 5.8, 0.6, 15]
+- [crate_01, 5.8, 0.6, 50, 1, 0.34]
+- [log_pile_01, 13.8, -9.4, 0]
+- [cart_hand, 4.4, -13.5, -20]
+- [wheelbarrow, 6.4, 4.6, 120]
+- [bench_park, 6.2, 12.6, 90]
+- [pump_water, 6, 7, 90]
+- [pumpkin_pile_01, 15.5, 16, 0]
+- [planter_flower, 7.1, 15.2, 0]
+- [cow_01, -9, 6, 76.4]
+- [cow_01, -14, 10.5, 122.3]
+- [sheep_01, -15.5, 5, -114.3]
+- [sheep_02, -10.5, 11.5, 179.4]
+- [sheep_02, -12.5, 4.2, -110.1]
+- [trough_water, -16.4, 8, 0]
+- [hay_bale_01, -8.2, 12.4, 60]
+- [tree_oak_ancient, -14, -14, 20]
+- [tree_oak_01, -10.18, 19.84, -11.6, 0.85]
+- [tree_oak_01, -22.18, -15.57, 124.3, 0.97]
+- [tree_oak_02, -0.01, 23.27, -88.6, 1.02]
+- [tree_oak_01, 8.52, 21.63, 53.6, 0.87]
+- [tree_oak_01, 19.96, -8.64, -154.9, 1.07]
+- [tree_oak_01, 13.93, -19.53, -67.2, 0.88]
+- [tree_oak_01, -20.79, -2.31, -18.5, 0.93]
+- [tree_oak_01, -21.74, 22.99, 112.1, 1.03]
+- [bush_02, -13.12, -9.26, -59, 0.79]
+- [bush_01, -3.79, 6.24, -83.7, 0.97]
+- [bush_02, -23.1, 19.23, 105.4, 0.84]
+- [bush_01, 18.77, -13.49, -116.8, 0.83]
+- [bush_01, -18.2, -19.64, -171.5, 0.77]
+- [bush_02, -18.62, -14.91, 1.5, 0.74]
+- [bush_01, -9.11, 8.74, -14.2, 0.98]
+- [bush_02, -4.19, 23.02, 119.8, 0.95]
+- [bush_02, -19.7, 1.45, -21.3, 0.75]
+- [bush_02, -13.44, 22.59, -8.8, 0.87]
+- [bush_02, 17.05, 20.31, -111.7, 0.75]
+- [bush_01, -22.91, -10.53, 43.9, 0.84]
+- [grass_tuft_01, 18.45, -11.09, -9.3, 0.62]
+- [grass_tuft_02, 20.67, -12.12, 24.8, 0.75]
+- [grass_tuft_01, -6.37, -12.76, 163, 0.83]
+- [grass_tuft_02, -7.86, -19.49, 153, 0.68]
+- [grass_tuft_02, 21.66, -1.35, -167.9, 0.67]
+- [grass_tuft_01, 0.89, 21.96, -71.3, 0.85]
+- [grass_tuft_01, -16.86, -18.14, 138.8, 0.83]
+- [grass_tuft_02, 5.21, 9.75, 7, 0.56]
+- [grass_tuft_02, -9.99, 17.84, 28.5, 0.61]
+- [grass_tuft_02, -0.67, 21.61, 147.4, 0.69]
+- [grass_tuft_01, 16.06, -7.04, 49.5, 0.54]
+- [grass_tuft_01, -7.36, 10.85, 174.1, 0.76]
+- [grass_tuft_01, 21.69, -14.04, -28.5, 0.57]
+- [grass_tuft_02, 21.75, 22.52, -11.6, 0.72]
+- [grass_tuft_02, -9.08, -1.41, 60.2, 0.8]
+- [grass_tuft_01, 22.84, -15.78, 126.3, 0.83]
+- [grass_tuft_02, 17.7, -16.99, 10, 0.53]
+- [grass_tuft_01, 11.09, 15.73, 146.4, 0.81]
+- [grass_tuft_01, -15.44, -6.13, 98, 0.84]
+- [grass_tuft_01, -17.5, -15.96, -28, 0.76]
+- [grass_tuft_01, 6.78, -17.64, 128.6, 0.67]
+- [grass_tuft_02, 21.39, 12.93, -98, 0.58]
+- [grass_tuft_02, -3.09, 0.17, 37, 0.8]
+- [grass_tuft_01, -10.55, 10.42, 80.7, 0.55]
+- [grass_tuft_02, -16.82, -23.39, -112.9, 0.87]
+- [grass_tuft_02, -13.76, -18.8, -71.2, 0.67]
+
+connectors:
+- {name: South, at: [4, 24], width: 2, kind: path}
+- {name: North, at: [0, -24], width: 2, kind: path}
+
+walk: [[4, 24], [3, 12], [0, 0], [-1, -12], [0, -24]]

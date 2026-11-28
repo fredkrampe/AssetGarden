@@ -49,8 +49,7 @@ terrain:
     - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
     - [-4, -1, 1.5, 1]    # hay_meadow
     - [-3, 0, -0.8, 0.4]  # duck_mere: a small mere in a hollow
-    - [-4, 0, 2.5, 1]
-    - [-3, 1, 3, 1]
+    - [-3, 1, 3, 1]     # windmill_rise
     - [-1, 3, 4, 1.5]   # woodcutters_clearing
     - [-1, 4, 5, 1.5]   # shrine_crossroads
     - [2, 4, 9, 2.5]    # dolmen_moor
@@ -66,6 +65,12 @@ terrain:
     - [3, 5, 7, 1]      # folly_park: a rise for the folly
     - [5, 3, 6, 2]      # the lough's east rim
     - [5, 4, 8, 2]
+    # west, round Duck Mere: a fair green, a holy well, a windmill, a forge, a beech hanger and a hollow lane
+    - [-4, 0, 2.5, 0.6] # forge_lane (was 2.5, relief 1)
+    - [-4, 1, 6, 2]     # beech_hanger: the hillside under the western hills
+    - [-2, 2, 7, 1.5]   # hollow_lane
+    - [-3, 2, 11, 2]    # rising ground between the lane and the hills
+    - [-5, 1, 8, 2]
     - [0, -6, 6, 2]     # beck_glen
     - [1, -6, 10, 3]
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
@@ -78,7 +83,7 @@ terrain:
     - [-1, 0, 3, 1.5]   # stone_circle
     - [-1, 1, 7, 3]     # old_quarry: a quarried hill
     - [-2, 1, 5, 2]
-    - [-2, 0, 3]
+    - [-2, 0, 3, 0.4]   # fair_green: a level green
     - [-1, 2, 6, 2]
     - [0, 2, 3, 1.5]    # north_heath
     - [-1, -1, 3, 1.8]  # west_wood
@@ -188,3 +193,9 @@ sections:
   - { name: alder_wood, grid: [4, 4], description: "Low wet woodland north of the lough: a brook rises at a mossy spring among boulders and runs south to the water" }
   - { name: manor_garden, grid: [2, 5], description: "An old stone manor house with a formal garden: a fountain, clipped yews, lions by the door, a sundial and iron railings; the drive leaves north" }
   - { name: folly_park, grid: [3, 5], description: "Parkland east of the manor: an avenue of trees, great oaks, sheep, a folly tower on the rise and a sham ruin" }
+  - { name: fair_green, grid: [-2, 0], description: "A fair on a green east of Duck Mere: market stalls in a ring, scales, wine racks and barrels, a roasting hearth, and pens of sheep and cows" }
+  - { name: ladys_well, grid: [-2, 1], description: "A holy well in a quiet dell: a gabled well-head with a robed statue behind it, offerings and benches, under yews and oaks" }
+  - { name: hollow_lane, grid: [-2, 2], description: "An old sunken lane between high hedgebanks with oaks along them; a branch turns east to the shepherds' common" }
+  - { name: windmill_rise, grid: [-3, 1], description: "A post windmill on a gentle rise north of Duck Mere, with sacks, a cart and a hedged hay field" }
+  - { name: forge_lane, grid: [-4, 0], description: "A lane north from the hay meadows past a smithy with its anvil and hearth, the smith's cottage and a walled pound of cows and sheep" }
+  - { name: beech_hanger, grid: [-4, 1], description: "A beech wood hanging on the hillside under the western hills, with a sawyers' clearing and log piles" }
