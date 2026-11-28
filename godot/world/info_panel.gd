@@ -74,7 +74,7 @@ func _ready() -> void:
 
 	for group in [["Time and weather", ["Time", "Sun", "Weather", "Wind", "Ground", "Hearing"]],
 			["Where you are", ["In section", "In world", "Height", "Facing", "Underfoot"]],
-			["The walk", ["Moving", "Walked", "Seen", "Frame rate"]]]:
+			["The walk", ["Moving", "Heading for", "Walked", "Seen", "Frame rate"]]]:
 		box.add_child(_gap(6))
 		var head := _label(12, HEAD)
 		head.text = group[0].to_upper()
@@ -220,6 +220,10 @@ func _refresh() -> void:
 	elif speed > 4.0:
 		how = "running" if not walker.auto else "hurrying along the path"
 	_show_row("Moving", "%s  · %.1f m/s" % [how, speed])
+	var to: String = world.destination
+	var left: float = world.route_left_m(walker)
+	_show_row("Heading for", "nowhere in particular" if to == "" else (to.capitalize() + (": here" if world.arrived else
+			  "  · %s to go" % (("%.1f km" % (left / 1000.0)) if left >= 1000.0 else "%d m" % roundi(left)))))
 	_show_row("Walked", ("%.2f km" % (_walked_m / 1000.0)) if _walked_m >= 1000.0 else "%d m" % roundi(_walked_m))
 	_show_row("Seen", "%d of %d sections" % [_seen.size(), world.descriptions.size()])
 	_show_row("Frame rate", "%d fps" % roundi(Engine.get_frames_per_second()))

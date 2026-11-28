@@ -84,8 +84,8 @@ func _ready() -> void:
 		add_child(_footsteps)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if path != null and path.curve != null and path.curve.point_count >= 2:
-		global_position = _path_point(0.0)
-		rotation.y = _yaw_towards(_path_point(LOOK_AHEAD_M))
+		global_position = _path_point(_offset)  # where it was set to start (world.gd _set_off), facing its way
+		rotation.y = _yaw_towards(_path_point(_offset + _dir * LOOK_AHEAD_M))
 	else:
 		auto = false
 

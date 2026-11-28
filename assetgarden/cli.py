@@ -311,17 +311,37 @@ def world(
     import subprocess
     from pathlib import Path
 
-    from . import world as worldmap
     from .stages.godot_import import GODOT_PROJECT, godot_exe, run_godot
 
     project = load_project()
+    _build_world(project, [section] if section else [])
+    if check:
+        return
+    args = ([f"--section={section}"] if section else []) + _time_args(hour, weather)
+    cfg = project.config
+    if shots:
+        out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
+                                                      + (f"_{weather}" if weather else ""))
+        res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
+                        Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
+        console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
+        raise typer.Exit(0 if res.ok else 1)
+    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse.")
+    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+
+
+def _build_world(project, sections: list[str]):
+    """Check world.yaml (and that each of `sections` is in it), write world.json and rebuild changed scenes."""
+    from . import world as worldmap
+
     try:
         w = worldmap.load_world()
     except Exception as e:
         raise typer.BadParameter(f"world.yaml: {e}")
     names = [s.name for s in w.sections]
-    if section is not None and section not in names:
-        raise typer.BadParameter(f"unknown section {section!r}; world.yaml lists: {', '.join(names)}")
+    for section in sections:
+        if section not in names:
+            raise typer.BadParameter(f"unknown section {section!r}; world.yaml lists: {', '.join(names)}")
     found = worldmap.problems(w, _imported_ids(), {a.id for a in project.assets})
     for msg in found:
         console.print(f"[red]{msg}[/]")
@@ -333,25 +353,42 @@ def world(
                   + (f"; rebuilt {', '.join(f.stem for f in built)}" if built else ""))
     for msg in worldmap.warnings(w):
         console.print(f"[yellow]{msg}[/]")
-    if check:
-        return
-    args = [f"--section={section}"] if section else []
-    if hour is not None:
-        args.append(f"--hour={hour}")
+    return w
+
+
+def _time_args(hour: Optional[float], weather: Optional[str]) -> list[str]:
+    args = [f"--hour={hour}"] if hour is not None else []
     if weather is not None:
         if weather not in ("fair", "overcast", "rain", "fog"):
             raise typer.BadParameter("fair, overcast, rain or fog", param_hint="--weather")
         args.append(f"--weather={weather}")
-    cfg = project.config
-    if shots:
-        out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
-                                                      + (f"_{weather}" if weather else ""))
-        res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
-                        Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
-        console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
-        raise typer.Exit(0 if res.ok else 1)
-    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse.")
-    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+    return args
+
+
+@app.command()
+def walk(
+    start: Annotated[str, typer.Argument(metavar="FROM", help="The section to start in (as named in world.yaml).")],
+    to: Annotated[str, typer.Argument(metavar="TO", help="The section to walk to.")],
+    hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon).")] = None,
+    weather: Annotated[Optional[str], typer.Option("--weather", help="Fix the weather: fair, overcast, rain or fog (default: it changes on its own).")] = None,
+):
+    """Walk from one section to another: the walker takes the shortest way along the walk paths, then strolls on.
+
+    The whole world is loaded. The route is printed at the start, and the info panel (I) shows how far is
+    left. WASD takes over as in `ag world`; P or H gives it back and it finds the way again from there.
+    Shift hurries it along.
+
+    Examples:  ag walk chapel_hill alder_wood   |   ag walk thorn_green reed_lough --hour 19.5
+    """
+    import subprocess
+
+    from .stages.godot_import import GODOT_PROJECT, godot_exe
+
+    project = load_project()
+    _build_world(project, [start, to])
+    args = [f"--from={start}", f"--to={to}", *_time_args(hour, weather)]
+    console.print(f"Walking from {start} to {to}: Shift hurry, WASD take over, P or H hand back, I shows how far is left.")
+    subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
 
 
 @app.command()

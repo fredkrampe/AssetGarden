@@ -28,8 +28,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind, lightning lighting them up |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
-| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path) |
-| `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, distance walked, sections seen, frame rate |
+| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO` sends it to a section) |
+| `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
@@ -156,6 +156,14 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
     10 s, 3 m further along). Strolling, it does this by itself after 10 s without getting 2.5 m from where it
     was (wedged, or turning round and round on one spot; `RESCUE_AFTER_S`), 3 m further along, and prints
     `walker: stuck in <section> at (x, z)`: that line says where a prop or collision shape needs fixing.
+  - **Walking somewhere**: `ag walk chapel_hill alder_wood` loads the whole world, starts the walker in the
+    first section and walks it to the second by the shortest way along the walk paths (`world.gd` `plan_route`:
+    Dijkstra over the pieces, each costing its length, joined where their ends meet within `JOIN_M`, the same
+    rule as Choosing the way). It prints the route (`walker: walking to alder_wood, 303 m by the paths:
+    chapel_hill > thorn_green > ...`) and `walker: reached alder_wood` when it sets off along that section's
+    first piece, then strolls on as usual. The info panel's "Heading for" row shows how far is left. Take over
+    with WASD and hand back with P or H, and at the next piece end it plans again from wherever it is.
+    `--hour` and `--weather` work as for `ag world`; in Godot the arguments are `--from=NAME --to=NAME`.
   - **At load**, the world prints where each section's main walk leads at its ends
     (`world: market_lane path start: walks on into mill_road`).
 - **Bending roads**: lay them as a chain of rotated surface patches, one per straight stretch, plus a short
