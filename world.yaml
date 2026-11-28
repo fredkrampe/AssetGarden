@@ -38,6 +38,11 @@ terrain:
     - [3, 1, 28, 4]     # cloud_peak: the highest top yet
     - [4, 1, 20, 4]
     - [0, 3, 4, 1.5]    # oak_road
+    - [0, 4, 5, 0.6]    # thorn_green: a hamlet on fairly level ground
+    - [0, 5, 9, 2]
+    - [1, 4, 6, 1.5]    # abbey_ruins
+    - [-5, -1, 1, 1]    # bridge_brook
+    - [6, -2, 12, 3]    # east of windy_knoll: the knoll falls away
     - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
     - [-4, -1, 1.5, 1]    # hay_meadow
     - [0, -6, 6, 2]     # beck_glen
@@ -58,7 +63,7 @@ terrain:
     - [-1, -1, 3, 1.8]  # west_wood
     - [-1, -2, -6, 0.4]   # the mill pond's basin
     - [0, -2, 0, 0.8]     # lakeside
-    - [-2, -2, 2]
+    - [-2, -2, 2]       # witch_hollow
     - [-2, -3, 3]
     - [-1, -3, 2]
     - [0, -3, 1.5]
@@ -75,7 +80,7 @@ terrain:
     - [4, -1, 24, 4]    # mountain_foot
     - [5, -1, 26, 4]
     - [4, -2, 18, 4]    # bee_meadow
-    - [5, -2, 20, 4]
+    - [5, -2, 20, 4]    # windy_knoll
     - [5, 1, 20, 4]
     - [6, 1, 24, 4]
     - [-4, 2, 16, 3]
@@ -84,7 +89,7 @@ terrain:
     - [-5, -2, 14, 3]
     - [-6, -2, 18, 3]
     - [-2, -6, 18, 3]
-    - [-1, -6, 15, 3]
+    - [-1, -6, 15, 3]   # hill_fort
     - [3, -6, 22, 4]
     - [4, -6, 26, 4]
     - [0, 6, 16, 3]
@@ -138,3 +143,9 @@ sections:
   - { name: crystal_scar, grid: [3, 2], description: "A rocky scar north of Cloud Peak where crystals break out of the rock and glowing mushrooms grow in the clefts" }
   - { name: bee_meadow, grid: [4, -2], description: "An upland flower meadow east of the idol's wood, with skep hives, a picnic table and woods round its edge" }
   - { name: hay_meadow, grid: [-4, -1], description: "Hedged hay meadows west of the willow carr: hay bales, a scarecrow, a pump and cows in the north field" }
+  - { name: thorn_green, grid: [0, 4], description: "A hamlet where the road runs north out of the oak forest: cottages, an inn, and a green with a bell tower and a well" }
+  - { name: abbey_ruins, grid: [1, 4], description: "The roofless ruins of an abbey in a grassy hollow: arcades, broken walls, a robed saint and an old yew" }
+  - { name: witch_hollow, grid: [-2, -2], description: "A dark hollow in the woods south of the coppice where someone keeps a moon well, spirit lanterns and a cauldron" }
+  - { name: bridge_brook, grid: [-5, -1], description: "A brook rising at a spring under the hills, crossed on an old stone bridge; alders along it, meadow either side" }
+  - { name: windy_knoll, grid: [5, -2], description: "A bare, windy knoll under the mountain with a capped windmill on its crown and sheep grazing" }
+  - { name: hill_fort, grid: [-1, -6], description: "An old hill fort west of the glen: the path climbs through a ring of tumbled walls to a beacon hearth on the top" }
