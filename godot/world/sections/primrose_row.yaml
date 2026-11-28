@@ -1,0 +1,173 @@
+# Section primrose_row: edit with `ag edit primrose_row` (or by hand). `ag world` builds primrose_row.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: primrose_row
+theme: countryside
+
+surfaces:
+- name: lane
+  kind: dirt
+  width: 2.8
+  points: [[-24, -6], [-12, -5], [0, -5], [12, -6], [24, -8]]
+- name: garden_path_0
+  kind: cobbles
+  width: 1.2
+  ruts: false
+  points: [[-14, -3.4], [-14, 3.6]]
+- name: garden_path_1
+  kind: cobbles
+  width: 1.2
+  ruts: false
+  points: [[-2, -3.4], [-2, 3.6]]
+- name: garden_path_2
+  kind: cobbles
+  width: 1.2
+  ruts: false
+  points: [[10, -3.4], [10, 3.6]]
+
+boundaries:
+- name: front_hedge_0
+  kind: hedge
+  points: [[-19, 4], [-19, -2.9], [-9, -2.9], [-9, 4]]
+  gates: [11.9]
+- name: front_hedge_1
+  kind: hedge
+  points: [[-7, 4], [-7, -2.9], [3, -2.9], [3, 4]]
+  gates: [11.9]
+- name: front_hedge_2
+  kind: hedge
+  points: [[5, 4], [5, -2.9], [15, -2.9], [15, 4]]
+  gates: [11.9]
+
+buildings:
+- name: PrimroseCottage
+  at: [-14, 7]
+  turn: 180
+  size: [7, 4.5, 5.5]
+  style: plaster
+  wall: '#efe3c4'
+  roof: '#5e4a3a'
+  trim: '#5a7a52'
+  chimney: true
+- name: RoseCottage
+  at: [-2, 7]
+  turn: 180
+  size: [7.5, 4.6, 5.5]
+  style: timber
+  wall: '#e8dcc0'
+  roof: '#6a3b2b'
+  trim: '#3a2a20'
+  chimney: true
+- name: WillowCottage
+  at: [10, 7]
+  turn: 180
+  size: [7, 4.4, 5.5]
+  style: stone
+  wall: '#b8ad98'
+  roof: '#4f5258'
+  trim: '#7a3a30'
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [gnome, -16.6, 0.2, -13.7]
+- [birdbath, -11.2, 0.6, 38.7]
+- [planter_flower, -10.6, -1.4, 0]
+- [mailbox, -12.4, -3.9, 180]
+- [bench_park, -17.2, 2.9, 180]
+- [sundial, -4.6, 0.2, 36.7]
+- [gnome, 0.8, 0.6, 33.5]
+- [planter_flower, 1.4, -1.4, 0]
+- [mailbox, -0.4, -3.9, 180]
+- [bench_park, -5.2, 2.9, 180]
+- [beehive_skep, 7.4, 0.2, 23.2]
+- [beehive_skep, 12.8, 0.6, 30]
+- [birdbath, 13.4, -1.4, 0]
+- [mailbox, 11.6, -3.9, 180]
+- [bench_park, 6.8, 2.9, 180]
+- [flowers_wild_01, -15.33, 0.9, -152, 0.88]
+- [flowers_foxglove_01, -17.66, 1.49, 8.7, 1.03]
+- [flowers_wild_01, -16.04, 1.91, 17.7, 1.01]
+- [flowers_wild_01, -17.83, 0.33, -119.7, 0.86]
+- [flowers_wild_01, -15.06, -0.63, -4, 0.91]
+- [flowers_foxglove_01, -3.16, 0.86, -129.5, 0.84]
+- [flowers_wild_01, -3.82, -0.32, -80.4, 1.07]
+- [flowers_foxglove_01, -4.9, 1.68, 162.8, 1.01]
+- [flowers_wild_01, -5.71, 2.03, -29.4, 0.93]
+- [flowers_wild_01, -3.54, 1.57, 81.2, 1.08]
+- [flowers_wild_01, 8.78, 2.42, -3, 0.93]
+- [flowers_wild_01, 7.59, 2.18, -140.9, 0.85]
+- [flowers_foxglove_01, 6.57, 0.97, -36.8, 0.93]
+- [flowers_wild_01, 8.74, 0.72, 4.3, 1.06]
+- [flowers_wild_01, 6.45, -0.62, 149.6, 0.85]
+- [pump_water, -6, -9.6, 0]
+- [tree_oak_ancient, 4, -16, 40, 0.9]
+- [bench_park, 4.2, -10.4, 180]
+- [tree_birch_01, -3.51, -16.38, 21.4, 0.63]
+- [tree_birch_02, -22.19, -15.57, 129.8, 0.74]
+- [tree_birch_02, 11.42, -18.83, -56.5, 0.71]
+- [tree_birch_01, -11.34, -18.37, -70, 0.73]
+- [tree_birch_02, -6.05, -21.54, 111.9, 0.85]
+- [tree_birch_02, 22.15, -18.42, -75, 0.68]
+- [tree_birch_02, -17.43, -11.87, -139, 0.78]
+- [tree_oak_01, -0.18, -22.05, 60.1, 0.87]
+- [pumpkin_pile_01, 15.11, 17.57, 85.3, 0.98]
+- [hay_bale_01, -1.6, 14.84, -53.1, 0.94]
+- [pumpkin_pile_01, 20.27, 15.58, 121.7, 0.98]
+- [hay_bale_01, 2.16, 21.1, -50.9, 0.97]
+- [tree_birch_02, -20.93, 20.36, 42.4, 0.96]
+- [tree_oak_02, 7, 17.52, 141.1, 0.82]
+- [tree_oak_02, -3.39, 22.46, 30, 0.91]
+- [tree_oak_02, -12.66, 22.62, -49.5, 0.92]
+- [tree_birch_02, -15.82, 17.39, -59.9, 0.93]
+- [bush_01, 23.48, 4.99, 66.5, 0.82]
+- [bush_02, 22.19, 22.49, -111.3, 0.73]
+- [bush_01, 23.42, 13.26, 145.3, 0.95]
+- [bush_02, -21.78, 5.03, -14.6, 0.82]
+- [bush_02, -18.13, 21.62, -71, 0.82]
+- [bush_02, 21.97, -14.12, -6.1, 0.86]
+- [bush_01, 18.32, 18.61, 129.9, 0.81]
+- [bush_01, -0.87, 19.31, 169.1, 0.77]
+- [bush_02, -20.53, 9.54, -27.1, 0.84]
+- [bush_02, -22.68, -1.22, 177.6, 0.82]
+- [flowers_wild_01, -2.72, -21, 57.6, 0.93]
+- [flowers_wild_01, 13.68, -19, 15.9, 0.89]
+- [flowers_wild_01, 22.43, -9.91, -21, 0.82]
+- [flowers_wild_01, 18.93, -20.05, -105, 0.96]
+- [flowers_wild_01, 3.42, -21.95, -28.8, 0.82]
+- [flowers_wild_01, 10.01, -20.45, -75.3, 0.98]
+- [flowers_wild_01, 23.02, -16.14, -66.9, 1.05]
+- [flowers_wild_01, -13.01, -22.49, -70.2, 0.92]
+- [flowers_wild_01, 11.44, -21.26, 162.1, 0.99]
+- [flowers_wild_01, 8.05, -22.47, -25.9, 0.82]
+- [grass_tuft_01, -3, -12.27, 122.7, 0.88]
+- [grass_tuft_01, 13.18, 16.35, -43.2, 0.65]
+- [grass_tuft_01, -8.32, 15.05, 12.1, 0.7]
+- [grass_tuft_02, -7.62, -20.59, 71.4, 0.54]
+- [grass_tuft_01, -21.31, 11.1, 26.6, 0.56]
+- [grass_tuft_02, 17.65, -12.58, -43.9, 0.6]
+- [grass_tuft_01, 17.66, 6.46, -91.7, 0.61]
+- [grass_tuft_02, -22.28, 6.52, 18.9, 0.72]
+- [grass_tuft_01, -4.92, -18.16, -145.8, 0.6]
+- [grass_tuft_01, -21.78, 19.71, -158, 0.84]
+- [grass_tuft_02, -7.81, 7.06, 136, 0.59]
+- [grass_tuft_02, 9.05, -9.94, 48, 0.84]
+- [grass_tuft_02, 20.23, -2.11, -108.4, 0.75]
+- [grass_tuft_01, 7.71, -18.58, -162.6, 0.54]
+- [grass_tuft_02, -22.55, -12.57, 154.7, 0.85]
+- [grass_tuft_01, 10.36, 21.44, -122.8, 0.77]
+- [grass_tuft_02, 20.54, 13.17, 2.5, 0.72]
+- [grass_tuft_02, -20.1, -20.63, 51.6, 0.54]
+- [grass_tuft_02, -7.77, -14.55, -89.6, 0.59]
+- [grass_tuft_02, -17.26, 16.13, 142, 0.58]
+- [grass_tuft_01, -23.41, 7.05, -176.5, 0.51]
+- [grass_tuft_02, 18.29, 11.08, 162.2, 0.78]
+- [grass_tuft_01, 6.2, 12.01, 64.9, 0.75]
+- [grass_tuft_02, -0.26, 11.43, -3.4, 0.67]
+- [grass_tuft_01, 18.97, 16.91, 123.1, 0.58]
+- [grass_tuft_02, 5.12, -21.98, -116, 0.57]
+
+connectors:
+- {name: West, at: [-24, -6], width: 2, kind: path}
+- {name: East, at: [24, -8], width: 2, kind: path}
+
+walk: [[-24, -6], [-12, -5], [0, -5], [12, -6], [24, -8]]

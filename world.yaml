@@ -102,6 +102,15 @@ terrain:
     - [-1, -4, 8, 3]
     - [1, -5, 10, 3]
     - [-1, -5, 8, 3]
+    - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
+    - [-3, 3, 10, 2]    # rising ground west of the vines
+    - [-2, 4, 2, 1.0]   # moonwell_dell: a wooded dell opening north to the mill
+    - [-3, 4, 9, 2]
+    - [-2, 5, 0, 0.6]   # old_mill: the brook's low meadow
+    - [-3, 5, -1, 1.5]  # ...and its valley on to the west
+    - [-2, 6, 12, 1.0]  # monument_hill
+    - [-1, 6, 5, 1.0]   # lion_gate
+    - [0, 6, 9, 1.5]    # primrose_row
     # hills on the horizon: each spread over a few cells, so it rises over a few hundred metres, not one tile
     - [4, -1, 24, 4]    # mountain_foot
     - [5, -1, 26, 4]
@@ -118,7 +127,6 @@ terrain:
     - [-1, -6, 15, 3]   # hill_fort
     - [3, -6, 22, 4]
     - [4, -6, 26, 4]
-    - [0, 6, 9, 2]
     - [-3, 6, 20, 3]
     # a mountain far to the east: a broad base, a summit ridge
     - [8, -2, 35, 6]
@@ -199,3 +207,9 @@ sections:
   - { name: windmill_rise, grid: [-3, 1], description: "A post windmill on a gentle rise north of Duck Mere, with sacks, a cart and a hedged hay field" }
   - { name: forge_lane, grid: [-4, 0], description: "A lane north from the hay meadows past a smithy with its anvil and hearth, the smith's cottage and a walled pound of cows and sheep" }
   - { name: beech_hanger, grid: [-4, 1], description: "A beech wood hanging on the hillside under the western hills, with a sawyers' clearing and log piles" }
+  - { name: vine_terrace, grid: [-2, 3], description: "Rows of vines on wire trellises climb a south-facing slope above the hollow lane, with a stone press house and its yard" }
+  - { name: moonwell_dell, grid: [-2, 4], description: "A dark wooded dell where an old moon well stands among glowing mushrooms, crystal outcrops and a carved obelisk" }
+  - { name: old_mill, grid: [-2, 5], description: "The meadow brook drops from Brook Meadow past a timber watermill and runs west under a stone footbridge" }
+  - { name: monument_hill, grid: [-2, 6], description: "A bare grassy hill with a great carved monument on its shoulder, benches facing the view and sheep on the gorse" }
+  - { name: lion_gate, grid: [-1, 6], description: "The broken park wall of a vanished estate: stone lions guard the gap, an avenue of old oaks and a dry fountain beyond" }
+  - { name: primrose_row, grid: [0, 6], description: "A lane of three cottages with hedged front gardens, gnomes, a sundial and beehives, and a green with a pump and an old oak over the way" }
