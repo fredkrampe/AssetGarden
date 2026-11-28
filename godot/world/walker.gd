@@ -11,6 +11,10 @@ extends CharacterBody3D
 ## STEP_UP_M, in either mode, and the view rises smoothly instead of popping up. Strolling, the point it walks
 ## towards waits while it is held up, and if it is still stuck after STUCK_S it hops, as you would. If hopping
 ## does not get it past (GIVE_UP_HOPS: something solid across the way), it turns round and walks back.
+##
+## Getting unstuck: H puts it back on the nearest walk path, on its feet, and strolls on from there (in either
+## mode; pressed again within 10 s, RESCUE_ON_M further on). Strolling, it does the same by itself when it has made no headway for RESCUE_AFTER_S (wedged, or
+## turning round and round on the same spot), a little further along the way it was going, and prints where.
 ## Physical key codes throughout, so the project needs no input map.
 
 const FOOTSTEPS := preload("res://world/footsteps.gd")
@@ -34,6 +38,10 @@ const LEAD_M := 1.0  # strolling: the point on the path stays within this far ah
 const STUCK_S := 0.6  # strolling: held up this long (on the ground), it hops
 const HOP_SPEED := 3.6  # about 0.65 m up
 const GIVE_UP_HOPS := 4  # hops in a row that get it nowhere before it turns round
+const RESCUE_AFTER_S := 10.0  # strolling: no headway (never RESCUE_MOVE_M from where it was) for this long
+const RESCUE_MOVE_M := 2.5    # and it is put back. A dead end costs at most about 7 s of this (2.5 m there,
+                              # back, and away again at 1.1 m/s; the pause at the end does not count)
+const RESCUE_ON_M := 3.0  # ...this far on along the way it was going, past whatever held it
 
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
@@ -49,6 +57,9 @@ var _footsteps: Node
 var _air_s := 0.0  # time since last on the ground
 var _stuck_s := 0.0  # strolling: how long it has been held up
 var _hops := 0  # strolling: hops in a row while held up
+var _anchor := Vector3.ZERO  # strolling: where it was when the no-headway clock last started
+var _no_headway_s := 0.0
+var _last_h_ms := -100000  # when H was last pressed
 
 
 func _ready() -> void:
@@ -96,6 +107,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				_go_manual()
 			else:
 				_go_auto()
+		elif event.physical_keycode == KEY_H and path != null:
+			# pressed again soon after (the nearest bit of path was blocked too): on past it
+			var now := Time.get_ticks_msec()
+			put_on_path(RESCUE_ON_M if now - _last_h_ms < 10000 else 0.0)
+			_last_h_ms = now
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -169,6 +185,27 @@ func _stroll(delta: float) -> void:
 		if is_on_floor():  # walking freely again (not just up in the air on a hop)
 			_hops = 0
 
+	# no headway for a long while (wedged, or turning round and round on one spot): put it back on the path
+	# (a pause at a turn holds the clock rather than restarting it, or turning round on the spot would never count)
+	var moved := global_position - _anchor
+	if Vector2(moved.x, moved.z).length() > RESCUE_MOVE_M:
+		_anchor = global_position
+		_no_headway_s = 0.0
+	elif _pause <= 0.0:
+		_no_headway_s += delta
+		if _no_headway_s > RESCUE_AFTER_S:
+			var where := ""
+			if world != null and world.has_method("section_at"):
+				var sec: Node3D = world.section_at(global_position.x, global_position.z)
+				if sec != null:
+					var local := sec.to_local(global_position)
+					where = " in %s at (%.1f, %.1f)" % [sec.section_name, local.x, local.z]
+			print("walker: stuck%s (world %.1f, %.1f, %.1f); put back on the path" \
+					% [where, global_position.x, global_position.y, global_position.z])
+			put_on_path(RESCUE_ON_M)
+			return
+		length = path.curve.get_baked_length()
+
 	var ahead := _path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length))
 	if ahead.distance_to(global_position) > 0.2:
 		rotation.y = lerp_angle(rotation.y, _yaw_towards(ahead), 1.0 - exp(-TURN_RATE * delta))
@@ -238,6 +275,26 @@ func _step_up(motion: Vector3) -> bool:
 	velocity.y = 0.0
 	_camera.position.y -= rise
 	return true
+
+
+## Back on its feet on the nearest walk path, `on` metres further along the way it was going, strolling.
+func put_on_path(on: float) -> void:
+	if world != null:
+		path = world.nearest_path(global_position, path)
+	var length := path.curve.get_baked_length()
+	_offset = clampf(path.curve.get_closest_offset(path.to_local(global_position)) + _dir * on, 0.0, length)
+	global_position = _path_point(_offset) + Vector3.UP * 0.2
+	velocity = Vector3.ZERO
+	rotation.y = _yaw_towards(_path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length)))
+	_camera.rotation = Vector3.ZERO
+	_camera.position.y = EYE_HEIGHT
+	_hops = 0
+	_stuck_s = 0.0
+	_pause = 0.0
+	_anchor = global_position
+	_no_headway_s = 0.0
+	auto = true
+	_idle_look = 0.0
 
 
 func _go_manual() -> void:

@@ -28,7 +28,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind, lightning lighting them up |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
-| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes) |
+| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path) |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, distance walked, sections seen, frame rate |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
@@ -152,6 +152,10 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
   - **Steepness**: keep walk paths under about 30 degrees. The walker climbs up to 45, and the terrain is
     steepest where two cells' heights differ most (see Hills and terrain). If it is held up and four hops
     don't get it past (`walker.gd` `GIVE_UP_HOPS`), it turns round rather than stand there.
+  - **Unstuck**: H puts the walker back on its feet on the nearest walk path and strolls on (pressed again within
+    10 s, 3 m further along). Strolling, it does this by itself after 10 s without getting 2.5 m from where it
+    was (wedged, or turning round and round on one spot; `RESCUE_AFTER_S`), 3 m further along, and prints
+    `walker: stuck in <section> at (x, z)`: that line says where a prop or collision shape needs fixing.
   - **At load**, the world prints where each section's main walk leads at its ends
     (`world: market_lane path start: walks on into mill_road`).
 - **Bending roads**: lay them as a chain of rotated surface patches, one per straight stretch, plus a short
