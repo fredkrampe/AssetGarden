@@ -18,6 +18,7 @@ terrain:
     - { name: duck_mere, at: [-3, 0], level: -0.4 }
     - { name: corrie_lake, at: [4, 0], level: 2.0 }
     - { name: reed_lough, at: [4, 3], level: -1.2 }
+    - { name: lily_mere, at: [3, 6], level: 1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -128,6 +129,15 @@ terrain:
     - [3, -6, 22, 4]
     - [4, -6, 26, 4]
     - [-3, 6, 20, 3]
+    - [1, 6, 5, 0.8]    # drovers_inn: a saddle between Primrose Row and the manor's hill
+    - [2, 6, 4, 0.3]    # yew_maze: level ground for the maze
+    - [3, 6, 0.5, 0.4]  # lily_mere: a hollow holding a mere
+    - [4, 6, 14, 1.5]   # beacon_hill
+    - [4, 5, 6, 1.2]    # keepers_wood
+    - [1, 7, 10, 1.0]   # barrow_down
+    - [2, 7, 6, 0.4]    # kitchen_garden
+    - [3, 7, 11, 0.6]   # castle_motte: a mound for the castle
+    - [4, 7, 8, 1.5]    # ...the beacon's north shoulder, closing the mere's hollow
     # a mountain far to the east: a broad base, a summit ridge
     - [8, -2, 35, 6]
     - [8, 1, 30, 6]
@@ -213,3 +223,11 @@ sections:
   - { name: monument_hill, grid: [-2, 6], description: "A bare grassy hill with a great carved monument on its shoulder, benches facing the view and sheep on the gorse" }
   - { name: lion_gate, grid: [-1, 6], description: "The broken park wall of a vanished estate: stone lions guard the gap, an avenue of old oaks and a dry fountain beyond" }
   - { name: primrose_row, grid: [0, 6], description: "A lane of three cottages with hedged front gardens, gnomes, a sundial and beehives, and a green with a pump and an old oak over the way" }
+  - { name: drovers_inn, grid: [1, 6], description: "A big timbered coaching inn where the lane from Primrose Row meets a drove road north: a cobbled yard with tables, a stable and paddock, troughs and carts" }
+  - { name: yew_maze, grid: [2, 6], description: "A hedge maze on the lawns north of the manor, three rings of clipped hedges round a little garden room with benches; topiary, statues and a fountain about it" }
+  - { name: lily_mere, grid: [3, 6], description: "A shallow mere in a hollow under the beacon, starred with water lilies: reeds, a boathouse and jetty, a boardwalk over the marshy west end, willows round the shore" }
+  - { name: beacon_hill, grid: [4, 6], description: "A bare hilltop with an old beacon on a cairn and a carved trig stone, gorse and wind-bent thorns, sheep grazing and a shepherd's hut below the crest" }
+  - { name: keepers_wood, grid: [4, 5], description: "A wood on the slope between the beacon and the alder wood, where rides cross by a gamekeeper's cottage with its woodpile, kennel yard and a fenced pheasant pen" }
+  - { name: barrow_down, grid: [1, 7], description: "Open chalk down rising to a long barrow: a kerb of great stones with a dolmen at its east end, a row of standing stones leading to it, sheep and wild flowers" }
+  - { name: kitchen_garden, grid: [2, 7], description: "The manor's old walled kitchen garden in a hollow: beds of pumpkins and herbs, fruit trees along the walls, hives, a scarecrow and the gardener's bothy" }
+  - { name: castle_motte, grid: [3, 7], description: "The ruin of a castle on its mound: broken curtain walls round the top, a gateway arch, the stump of the keep, a well and tumbled stone" }

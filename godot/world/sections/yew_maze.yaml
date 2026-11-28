@@ -1,0 +1,137 @@
+# Section yew_maze: edit with `ag edit yew_maze` (or by hand). `ag world` builds yew_maze.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: yew_maze
+theme: countryside
+
+surfaces:
+- name: avenue
+  kind: dirt
+  width: 4
+  points: [[12, 24], [10, 12]]
+- name: lawn_walk
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[10, 12], [10, 0], [8, -14], [0, -24]]
+- name: west_walk
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-24, 0], [-22, -12], [-16, -17], [-4, -18], [8, -14]]
+- name: east_walk
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[10, 2], [17, 3], [24, 4]]
+- name: maze_gate
+  kind: cobbles
+  width: 2
+  ruts: false
+  points: [[10, -2], [5, -2]]
+
+boundaries:
+- name: maze_outer
+  kind: hedge
+  points: [[4, -0.8], [4, 8], [-16, 8], [-16, -12], [4, -12], [4, -3.2]]
+- name: maze_middle
+  kind: hedge
+  points: [[-13, -3.2], [-13, -9], [1, -9], [1, 5], [-13, 5], [-13, -0.8]]
+- name: maze_inner
+  kind: hedge
+  points: [[-4.8, -6], [-2, -6], [-2, 2], [-10, 2], [-10, -6], [-7.2, -6]]
+- name: maze_stop_outer
+  kind: hedge
+  points: [[-6, 5], [-6, 8]]
+- name: maze_stop_middle
+  kind: hedge
+  points: [[-6, 2], [-6, 5]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [statue_robed, -6, -1.5, 0]
+- [bench_park_ornate, -8.4, -1.5, 90]
+- [bench_park_ornate, -3.6, -1.5, -90]
+- [urn_clay, -8.6, 0.6, 0]
+- [urn_clay, -3.4, 0.6, 0]
+- [statue_lion, 5.8, -4.4, -90]
+- [statue_lion, 5.8, 0.4, -90]
+- [lamp_lantern, 7.2, -4, -90]
+- [lamp_lantern, 7.2, 0, -90]
+- [shrub_01, 7.6, 4.6, 172.2, 1.2]
+- [shrub_01, 12.4, 4.6, -160.4, 1.2]
+- [shrub_01, 7.6, 7.6, 81.2, 1.2]
+- [shrub_01, 12.4, 7.6, -5.8, 1.2]
+- [fountain_tiered, 17, -9, 0]
+- [bench_park_ornate, 13.6, -9.2, 86.6]
+- [bench_park_ornate, 17.2, -12.6, -3.2]
+- [bench_park_ornate, 20.4, -8.6, -96.7]
+- [sundial, 16.5, 10.5, 20]
+- [statue_robed_plinth, 20.5, 16, -60]
+- [tree_fir_02, -4.38, 19.7, 178.1, 0.63]
+- [tree_fir_02, -19.22, -4.93, -48.2, 0.78]
+- [tree_fir_01, -16.46, 21.61, 115.2, 0.77]
+- [tree_fir_02, -21.52, 5.74, -85.7, 0.6]
+- [tree_fir_02, -21.46, 0.79, 86.1, 0.63]
+- [tree_fir_02, 3.8, 16.04, -83.5, 0.74]
+- [tree_fir_01, 0.34, 19.86, -17.3, 0.62]
+- [tree_fir_01, -9.94, 16.37, -118.3, 0.77]
+- [tree_oak_01, 15.5, -20.88, 105.2, 0.96]
+- [tree_oak_01, -17.62, -22.34, 28.4, 0.98]
+- [tree_oak_02, 10.88, -23.38, 125.8, 0.93]
+- [tree_oak_02, 22.75, -0.7, 157.9, 1.1]
+- [tree_birch_01, 0.61, -19.22, -139.5, 0.95]
+- [tree_oak_02, 20.97, 5.59, -174.2, 0.93]
+- [tree_oak_02, 7.2, -19.43, 136.1, 0.81]
+- [tree_oak_01, -12.46, -21.59, -156.2, 1.04]
+- [tree_birch_01, 17.17, 22.91, 72.5, 0.94]
+- [shrub_01, -16.81, 10.95, 136.5, 0.84]
+- [shrub_01, 22.39, -5.91, -16, 0.86]
+- [shrub_01, 23.11, -22.01, -71.8, 0.82]
+- [shrub_01, -21.73, 20.55, 73.3, 0.6]
+- [shrub_01, -11.29, 13.4, 100.5, 0.63]
+- [shrub_01, 8.95, 22.22, 62.7, 0.64]
+- [shrub_01, 16.88, -1.19, 107.1, 0.85]
+- [shrub_01, 18.97, -17.55, -8.5, 0.79]
+- [shrub_01, 23.33, -16.96, -83.7, 0.6]
+- [shrub_01, 19.12, 12.71, -128.7, 0.64]
+- [flowers_clover_01, 14.93, -18.58, -77.1, 0.81]
+- [flowers_daisy_01, 15.48, 20.1, 33.3, 0.83]
+- [flowers_clover_01, -11.67, 18.85, 170.8, 0.91]
+- [flowers_clover_01, -3.48, 16.23, 19.5, 0.94]
+- [flowers_daisy_01, 18.42, 10.01, 91.2, 1.03]
+- [flowers_daisy_01, 20.52, 20.34, 135.7, 0.81]
+- [flowers_clover_01, 18.29, 5.42, -138.7, 0.82]
+- [flowers_clover_01, 17.42, -10.71, -120.6, 0.98]
+- [flowers_clover_01, 22.27, 6.62, 101.2, 1.02]
+- [flowers_daisy_01, -7.91, 21.59, 149, 0.95]
+- [flowers_daisy_01, 19.08, -5.38, -19.2, 1.03]
+- [flowers_clover_01, 22.86, -9.69, -139.9, 0.99]
+- [grass_tuft_01, -4.23, -10.98, 128.3, 0.61]
+- [grass_tuft_01, -13.33, -14.93, -79.1, 0.51]
+- [grass_tuft_01, -11.53, 20.12, -37.6, 0.7]
+- [grass_tuft_01, -4.39, 18.12, -168.9, 0.52]
+- [grass_tuft_01, -7.1, -1.57, -120.6, 0.75]
+- [grass_tuft_01, -11.09, 21.74, -163.9, 0.64]
+- [grass_tuft_01, 6.43, -12.66, 143.6, 0.75]
+- [grass_tuft_01, -15.57, -23.17, -124.2, 0.73]
+- [grass_tuft_01, -22.35, -15.53, 166.4, 0.74]
+- [grass_tuft_01, 17.74, 19.84, 87.3, 0.6]
+- [grass_tuft_01, -6.74, -10.97, -51.9, 0.57]
+- [grass_tuft_01, -18.41, 3.54, 98.2, 0.7]
+- [grass_tuft_01, -6.04, -19.66, 15.7, 0.63]
+- [grass_tuft_01, -0.98, -10.7, 96.9, 0.79]
+- [grass_tuft_01, 15.57, -6.98, -55.4, 0.74]
+- [grass_tuft_01, 18.65, -10.91, 15.8, 0.66]
+
+connectors:
+- {name: South, at: [12, 24], width: 4, kind: road}
+- {name: West, at: [-24, 0], width: 2, kind: path}
+- {name: North, at: [0, -24], width: 2, kind: path}
+- {name: East, at: [24, 4], width: 2, kind: path}
+
+walk: [[12, 24], [10, 12], [10, 0], [8, -14], [0, -24]]
+walks:
+- [[-24, 0], [-22, -12], [-16, -17], [-4, -18], [8, -14]]
+- [[10, 2], [17, 3], [24, 4]]
