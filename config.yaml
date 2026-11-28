@@ -17,8 +17,11 @@ concept:
 
 # Triangle budgets, texture sizes and texel-density bars per category (first-person: props are seen up close).
 # texel_target = QA warning below it; texel_floor = QA failure below it (px per metre of surface).
+# import_maps = caps on the maps Godot imports, by kind (the baked maps keep their size): landmarks keep their
+# 4K albedo but import 2K normal and orm maps, which saves about 190 MB of video memory (docs/sections.md).
 categories:
   prop_small:  { tri_budget: 6000,  texture: 1024, size_m_hint: 0.3, texel_target: 256, texel_floor: 128 }
   prop_medium: { tri_budget: 15000, texture: 2048, size_m_hint: 1.2, texel_target: 256, texel_floor: 100 }
   prop_large:  { tri_budget: 30000, texture: 2048, size_m_hint: 3.0, texel_target: 128, texel_floor: 64 }
-  landmark:    { tri_budget: 60000, texture: 4096, size_m_hint: 8.0, texel_target: 64, texel_floor: 32 }
+  landmark:    { tri_budget: 60000, texture: 4096, size_m_hint: 8.0, texel_target: 64, texel_floor: 32,
+                 import_maps: { normal: 2048, orm: 2048 } }

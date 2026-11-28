@@ -6,7 +6,8 @@ The zoo scene (godot/zoo/) reads godot/assets/manifest.json, written here. See `
 
 Textures are imported VRAM-compressed (`vram_compress_textures`): Godot's default for the textures it
 extracts from a GLB is lossless, which is decoded on the CPU at every load and sits uncompressed in video
-memory (the five sections took 25 s to load and 5.4 GB of video memory that way)."""
+memory (the five sections took 25 s to load and 5.4 GB of video memory that way). A category's `import_maps`
+(config.yaml) caps the size of some maps on import: landmarks import 2K normal and orm maps from their 4K bake."""
 from __future__ import annotations
 
 import json
@@ -42,15 +43,37 @@ def run_godot(cfg, args: list[str], log_path: Path, *, timeout_min: float = TIME
 VRAM_COMPRESSED = 2  # compress/mode in a texture's .import file (0 is lossless)
 
 
-def vram_compress_textures(dest: Path) -> list[Path]:
-    """Set every texture in `dest` to import VRAM-compressed (normal maps as normal maps, two channels).
-    Returns the .import files changed; Godot re-imports those textures on the next `--import`."""
+def map_limits(project) -> dict[str, dict[str, int]]:
+    """Asset id -> its category's `import_maps` caps (map kind -> px), for the assets whose category has any."""
+    cats = project.config.categories
+    return {a.id: cats[a.category].import_maps for a in project.assets
+            if a.category in cats and cats[a.category].import_maps}
+
+
+def _size_limit(name: str, ids: list[str], limits: dict[str, dict[str, int]]) -> int:
+    """The `process/size_limit` for texture file `name` (`<asset id>_<material>_<kind>.png`): its asset
+    category's cap for that map kind, or 0 (no limit). `ids` longest first, so `windmill_capped_...`
+    is not taken for `windmill`."""
+    owner = next((i for i in ids if name.startswith(i + "_")), None)
+    kind = name.removesuffix(".png.import").rsplit("_", 1)[-1]
+    return limits.get(owner, {}).get(kind, 0)
+
+
+def vram_compress_textures(dest: Path, limits: dict[str, dict[str, int]] | None = None) -> list[Path]:
+    """Set every texture in `dest` to import VRAM-compressed (normal maps as normal maps, two channels), and
+    shrink the maps that `limits` caps (asset id -> map kind -> px; see `map_limits`). A texture already at or
+    under its cap is not touched by Godot. Returns the .import files changed; Godot re-imports those textures
+    on the next `--import`."""
+    limits = limits or {}
+    ids = sorted({g.stem for g in dest.glob("*.glb")} | set(limits), key=len, reverse=True)  # every asset, so an
+    # uncapped `mill_big`'s maps are not taken for capped `mill`'s
     changed = []
     for f in sorted(dest.glob("*.png.import")):
         text = f.read_text("utf-8")
         new = re.sub(r"(?m)^compress/mode=\d+$", f"compress/mode={VRAM_COMPRESSED}", text)
         if f.name.endswith("_normal.png.import"):
             new = re.sub(r"(?m)^compress/normal_map=\d+$", "compress/normal_map=1", new)
+        new = re.sub(r"(?m)^process/size_limit=\d+$", f"process/size_limit={_size_limit(f.name, ids, limits)}", new)
         if new != text:
             f.write_text(new, "utf-8", newline="\n")
             changed.append(f)
@@ -84,7 +107,7 @@ def run(project, state, assets) -> None:
     logs = Path(cfg.data_root) / "logs"
     res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")
     # a new asset's textures get their .import files on that first import, lossless: compress them and import again
-    if res.ok and vram_compress_textures(dest):
+    if res.ok and vram_compress_textures(dest, map_limits(project)):
         res = run_godot(cfg, ["--headless", "--import"], logs / "godot_import.log")
     errors = _engine_errors(logs / "godot_import.log")
     if not res.ok or errors:

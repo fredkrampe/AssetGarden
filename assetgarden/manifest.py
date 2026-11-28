@@ -27,6 +27,10 @@ class CategoryCfg(BaseModel):
     # fewer texels per metre from the same texture, so each category has its own bar.
     texel_target: float = 256  # below this: QA warning
     texel_floor: float = 100   # below this: QA failure (asset is not game-ready; usually a mesh that fell back to 512)
+    # Caps on the maps Godot imports, by map kind (albedo, normal, orm, ...), e.g. {normal: 2048, orm: 2048}: a
+    # bigger map is shrunk on import (`process/size_limit`), the baked texture stays as it is. Saves video memory
+    # and load time; QA and texel density still see the full-size maps. See assetgarden/stages/godot_import.py.
+    import_maps: dict[str, int] = {}
 
 
 class MeshLimits(BaseModel):

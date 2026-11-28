@@ -711,6 +711,21 @@ tower, the capped windmill, the robed statue, the stone bridge, the gabled well,
 props), each with its own textures, the landmarks' up to 4K: a new asset costs far more than another copy
 of one already placed. `witch_hollow` (dense woods round the moon well) averaged 3.2 ms of GPU time (p95
 4.0 ms, up to 16 M triangles), as heavy as `fern_gully`; the other new sections 0.8 to 1.3 ms.
+Landmark textures were the biggest single maps in the world: the ancient oak's trunk, both windmills' towers and
+the god monument each baked 4096 px albedo, normal and orm maps, about 170 MB of the roughly 1.15 GB of
+textures the world loads (normal maps are the largest part, twice the size of the others once compressed).
+Since 2026-11-27 the `landmark` category in `config.yaml` has `import_maps: { normal: 2048, orm: 2048 }`:
+`ag import` sets `process/size_limit` in those maps' `.import` files, so Godot imports them at 2048 px. The
+albedo, which carries most of the detail you see up close, stays 4K, and so does the baked file (QA and
+texel density still measure it). The windmills keep about 72 px of normal map per metre, above the
+landmark bar of 64. Close-ups at eye height, 1.5 to 2 m from each of the four, look the same side by side,
+even zoomed 2x (mean pixel difference under 1/255, 1.1 to 1.8/255 on the oak). Benched on
+`thorn_green --world`, 41 sections, three runs each: video memory went from
+2,044 to 1,852 MB; the build from 6.97 to 7.03 s down to 6.89 to 6.98 s; the first frame from 9.44 to 9.49 s
+down to 9.33 to 9.48 s. GPU time stayed at 0.87 to 0.89 ms. The memory cut is clear, the load time only
+about 0.08 s (about 1%): load time is mostly the number of distinct assets, not their texture size. New
+landmarks (`watermill`, `dolmen`) get the cap when they are imported. To undo it, remove `import_maps`
+and run `ag import --force`.
 
 **Textures are imported VRAM-compressed** (S3TC/BPTC on desktop; normal maps as two-channel normal maps).
 Godot imports the textures it pulls out of a GLB as lossless, which is decoded on the CPU at every load and

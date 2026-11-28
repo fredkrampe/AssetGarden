@@ -43,5 +43,36 @@ class VramCompress(unittest.TestCase):
         self.assertEqual(vram_compress_textures(self.dir), [])
 
 
+class MapLimits(unittest.TestCase):
+    """A category's `import_maps` caps some maps by kind; other assets and other kinds keep size_limit=0."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.names = ("mill_mill__tower_albedo.png", "mill_mill__tower_normal.png", "mill_mill__tower_orm.png",
+                      "mill_big_mill_big_normal.png")  # mill_big is another asset, not a part of mill
+        for name in self.names:
+            (self.dir / f"{name}.import").write_text(IMPORT + "process/size_limit=0\n", "utf-8")
+        for glb in ("mill.glb", "mill_big.glb"):
+            (self.dir / glb).write_bytes(b"")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def limit(self, name):
+        text = (self.dir / f"{name}.import").read_text("utf-8")
+        return int(text.split("process/size_limit=")[1].split("\n")[0])
+
+    def test_caps_by_asset_and_kind(self):
+        vram_compress_textures(self.dir, {"mill": {"normal": 2048, "orm": 2048}})
+        self.assertEqual([self.limit(n) for n in self.names], [0, 2048, 2048, 0])
+        self.assertEqual(vram_compress_textures(self.dir, {"mill": {"normal": 2048, "orm": 2048}}), [])
+
+    def test_removing_the_cap_restores_full_size(self):
+        vram_compress_textures(self.dir, {"mill": {"normal": 2048}})
+        vram_compress_textures(self.dir, {})
+        self.assertEqual(self.limit("mill_mill__tower_normal.png"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
