@@ -17,6 +17,7 @@ terrain:
     - { name: fen_pond, at: [0, -7], level: -1.0 }
     - { name: duck_mere, at: [-3, 0], level: -0.4 }
     - { name: corrie_lake, at: [4, 0], level: 2.0 }
+    - { name: reed_lough, at: [4, 3], level: -1.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -55,6 +56,16 @@ terrain:
     - [2, 4, 9, 2.5]    # dolmen_moor
     - [4, 0, 0, 0.3]    # corrie_lake: a bowl under the mountain
     - [5, 0, 12, 3]     # closes the bowl on the east
+    # north-east, below the scar: a knoll, a reedy lough where the scree beck ends, a common, a manor and its park
+    - [3, 3, 8, 1.5]    # fairy_knoll
+    - [4, 3, -2, 0.4]   # reed_lough: a hollow holding a lough
+    - [4, 2, 3]         # scree_beck: lifted a little so the lough's hollow closes on the south
+    - [3, 4, 5, 1.2]    # tinkers_common
+    - [4, 4, 3, 1]      # alder_wood
+    - [2, 5, 3, 0.3]    # manor_garden: level ground for the house and garden
+    - [3, 5, 7, 1]      # folly_park: a rise for the folly
+    - [5, 3, 6, 2]      # the lough's east rim
+    - [5, 4, 8, 2]
     - [0, -6, 6, 2]     # beck_glen
     - [1, -6, 10, 3]
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
@@ -171,3 +182,9 @@ sections:
   - { name: brook_meadow, grid: [-1, 5], description: "Low damp meadow north of the shrine where a brook runs under an old stone bridge, with cows and reeds" }
   - { name: chapel_hill, grid: [0, 5], description: "The road from Thorn Green climbs to a stone chapel and bell tower in a walled churchyard on a round hill" }
   - { name: orchard_farm, grid: [1, 5], description: "A farmhouse and barn round a yard, an orchard with hives, and cows in a paddock on low ground north of the abbey" }
+  - { name: fairy_ring, grid: [3, 3], description: "A birch-dotted slope below Crystal Scar where a ring of glowing mushrooms grows round an old thorn, and spirit lanterns hang by the path" }
+  - { name: reed_lough, grid: [4, 3], description: "A reedy lough in a hollow where the scree beck ends: a jetty and a boat, a fisherman's hut, and a walled footbridge over the brook from the alder wood" }
+  - { name: tinkers_common, grid: [3, 4], description: "An open common of gorse and birch where tinkers camp: two wheeled huts, a fire with a cauldron, an anvil and a cart, by a signpost where four paths cross" }
+  - { name: alder_wood, grid: [4, 4], description: "Low wet woodland north of the lough: a brook rises at a mossy spring among boulders and runs south to the water" }
+  - { name: manor_garden, grid: [2, 5], description: "An old stone manor house with a formal garden: a fountain, clipped yews, lions by the door, a sundial and iron railings; the drive leaves north" }
+  - { name: folly_park, grid: [3, 5], description: "Parkland east of the manor: an avenue of trees, great oaks, sheep, a folly tower on the rise and a sham ruin" }
