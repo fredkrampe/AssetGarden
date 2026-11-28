@@ -28,7 +28,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind, lightning lighting them up |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
-| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO` sends it to a section) |
+| `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO...` sends it to sections, F picks one) |
+| `godot/world/destination_picker.gd` | F: every section nearest first by the paths, with how far; type to narrow it, Enter walks there, Ctrl+Enter jumps there |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
@@ -162,8 +163,22 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
     rule as Choosing the way). It prints the route (`walker: walking to alder_wood, 303 m by the paths:
     chapel_hill > thorn_green > ...`) and `walker: reached alder_wood` when it sets off along that section's
     first piece, then strolls on as usual. The info panel's "Heading for" row shows how far is left. Take over
-    with WASD and hand back with P or H, and at the next piece end it plans again from wherever it is.
-    `--hour` and `--weather` work as for `ag world`; in Godot the arguments are `--from=NAME --to=NAME`.
+    with WASD and hand back with P or H, and it plans again from where it is, either way along its path.
+    - **Tours**: name more sections (`ag walk thorn_green fairy_ring ladys_well thorn_green`) and it walks to
+      each in turn, heading straight on to the next as it reaches one (back out the way it came if that is
+      shorter).
+    - **`--stop`**: it stops at each section it reaches, on its path nearest the middle of the tile (at least
+      `HALT_IN_M` in; `walker.gd` `halt_at`) and stands as if you had taken over; P walks on to the next.
+    - **`--scenic`**: a metre of path in a section it has already walked in counts as `SCENIC_SEEN` (3), so it
+      takes a longer way through new ones where there is one (on that tour, back from Fairy Ring over the hills).
+    - **F, in any walk**: the destination picker lists every section nearest first by the paths, with how far;
+      type any part of a name to narrow it, Up and Down to choose, Enter walks there (`world.gd` `walk_to`),
+      Ctrl+Enter jumps there (`jump_to`: onto its path nearest the middle), Esc closes. The walker ignores its
+      keys while it is open.
+    - **`ag world --at NAME`** loads the whole world and starts in that section (`ag world NAME` loads it alone).
+    - `--hour` and `--weather` work as for `ag world`; in Godot the arguments are `--from=NAME --to=A,B,...
+      [--stop] [--scenic]`. The searches keep the piece ends in `JOIN_M` squares, so even the picker's search
+      of the whole world takes a few milliseconds.
   - **At load**, the world prints where each section's main walk leads at its ends
     (`world: market_lane path start: walks on into mill_road`).
 - **Bending roads**: lay them as a chain of rotated surface patches, one per straight stretch, plus a short

@@ -294,6 +294,7 @@ def zoo(
 @app.command()
 def world(
     section: Annotated[Optional[str], typer.Argument(help="Only this section (as named in world.yaml); default: the whole world.")] = None,
+    at: Annotated[Optional[str], typer.Option("--at", help="Load the whole world but start in this section.")] = None,
     check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
@@ -306,7 +307,9 @@ def world(
 
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
 
-    Examples:  ag world   |   ag world market_lane   |   ag world --check   |   ag world --hour 5.5 --weather rain
+    F picks a section to walk to (Enter) or jump to (Ctrl+Enter); `ag walk` sets off to one from the start.
+
+    Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --check   |   ag world --hour 5.5 --weather rain
     """
     import subprocess
     from pathlib import Path
@@ -314,10 +317,12 @@ def world(
     from .stages.godot_import import GODOT_PROJECT, godot_exe, run_godot
 
     project = load_project()
-    _build_world(project, [section] if section else [])
+    if section and at:
+        raise typer.BadParameter("give a section to show alone, or --at to start in one, not both", param_hint="--at")
+    _build_world(project, [s for s in (section, at) if s])
     if check:
         return
-    args = ([f"--section={section}"] if section else []) + _time_args(hour, weather)
+    args = ([f"--section={section}"] if section else []) + ([f"--from={at}"] if at else []) + _time_args(hour, weather)
     cfg = project.config
     if shots:
         out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
@@ -368,26 +373,31 @@ def _time_args(hour: Optional[float], weather: Optional[str]) -> list[str]:
 @app.command()
 def walk(
     start: Annotated[str, typer.Argument(metavar="FROM", help="The section to start in (as named in world.yaml).")],
-    to: Annotated[str, typer.Argument(metavar="TO", help="The section to walk to.")],
+    to: Annotated[list[str], typer.Argument(metavar="TO...", help="The section to walk to; name several for a tour, walked in turn.")],
+    stop: Annotated[bool, typer.Option("--stop", help="Stop near the middle of each section reached (P walks on).")] = False,
+    scenic: Annotated[bool, typer.Option("--scenic", help="Prefer ways through sections not walked in yet, over the shortest.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon).")] = None,
     weather: Annotated[Optional[str], typer.Option("--weather", help="Fix the weather: fair, overcast, rain or fog (default: it changes on its own).")] = None,
 ):
-    """Walk from one section to another: the walker takes the shortest way along the walk paths, then strolls on.
+    """Walk from one section to another (or to several in turn): the shortest way along the walk paths, then on.
 
     The whole world is loaded. The route is printed at the start, and the info panel (I) shows how far is
     left. WASD takes over as in `ag world`; P or H gives it back and it finds the way again from there.
-    Shift hurries it along.
+    Shift hurries it along. F picks somewhere else to walk to, or to jump to with Ctrl+Enter.
 
     Examples:  ag walk chapel_hill alder_wood   |   ag walk thorn_green reed_lough --hour 19.5
+               ag walk thorn_green fairy_ring ladys_well windmill_rise --stop   |   ag walk lakeside duck_mere --scenic
     """
     import subprocess
 
     from .stages.godot_import import GODOT_PROJECT, godot_exe
 
     project = load_project()
-    _build_world(project, [start, to])
-    args = [f"--from={start}", f"--to={to}", *_time_args(hour, weather)]
-    console.print(f"Walking from {start} to {to}: Shift hurry, WASD take over, P or H hand back, I shows how far is left.")
+    _build_world(project, [start, *to])
+    args = [f"--from={start}", f"--to={','.join(to)}", *(["--stop"] if stop else []), *(["--scenic"] if scenic else []),
+            *_time_args(hour, weather)]
+    console.print(f"Walking from {start} to {' then '.join(to)}: Shift hurry, WASD take over, P or H hand back"
+                  f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else.")
     subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
 
 

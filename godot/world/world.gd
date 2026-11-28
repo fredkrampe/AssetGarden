@@ -14,10 +14,13 @@ extends Node3D
 ##                     --weather=NAME  fix the weather (weather.gd ORDER: fair, overcast, rain, fog); without it
 ##                                     it starts fair and drifts
 ##                     --from=NAME     the whole world, the walker starting on that section's walk path
-##                     --to=NAME       the walker walks to that section by the shortest way along the walk paths
-##                                     (plan_route), then strolls on as it likes; taken over with WASD and given
-##                                     back with P or H, it finds the way again from wherever it is
-## Keys: walker keys (see walker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
+##                     --to=NAME,...   the walker walks to that section by the shortest way along the walk paths
+##                                     (plan_route), then to the next one listed, and then strolls on as it likes;
+##                                     taken over with WASD and given back with P or H, it finds the way again from
+##                                     wherever it is
+##                     --stop          ...and stops at each one it reaches (near the middle of the section; P goes on)
+##                     --scenic        ...preferring sections it has not been in yet (SCENIC_SEEN)
+## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
 ## you are, the time, the weather and more).
@@ -35,6 +38,7 @@ const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const INFO_PANEL := preload("res://world/info_panel.gd")
+const PICKER := preload("res://world/destination_picker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -45,6 +49,8 @@ const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -
 const WINDS := [-1.0, 1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc): -1 is the
 # wind the weather and the time of day bring (wind_now), then a breeze, blustery, still
 const JOIN_M := 1.5  # walk paths whose ends are this close (at a shared connector) are walked as one
+const SCENIC_SEEN := 3.0  # --scenic: a metre of path in a section already walked in counts as this many
+const HALT_IN_M := 3.0  # --stop: it stops at least this far into the section it walks to
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const STEP := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
 const START_H := 14.67  # early afternoon: the sun 38 degrees up in the south-west
@@ -68,10 +74,18 @@ const RELIGHT_H := 0.02  # the light is updated when the time has moved this far
 var _env: Environment
 var _walked := {}  # walk piece (Path3D) -> when the walker last set off along it (walked)
 var _walked_n := 0
-var destination := ""  # --to: the section the walker is walking to ("" none: it strolls where it likes)
-var arrived := false  # ...and it has got there
+var destination := ""  # --to or F: the section the walker is walking to ("" none: it strolls where it likes)
+var arrived := false  # ...and it has got there (and to every stop after it)
+var stops: Array = []  # --to=a,b,c: the sections to walk to after destination, in turn
+var halt_on_arrival := false  # --stop
+var scenic := false  # --scenic
+var picking := false  # the destination picker is open: the walker leaves its keys alone
+var _walker: Node
 var _route: Array = []  # the ways still to set off along to get there, in order ({path, offset, dir})
 var _ends := {}  # walk piece -> [its start, its end (global), its length, its section's name] (_piece_ends)
+var _end_cells := {}  # Vector2i (a JOIN_M square) -> [[walk piece, 0 its start or 1 its end], ...] (_ways_from)
+var _visited := {}  # section names the walker has set off along a piece in
+var _by_name := {}  # section name -> section node
 var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _sky_mat: ShaderMaterial
@@ -118,7 +132,12 @@ func _ready() -> void:
 		elif arg.begins_with("--from="):
 			from = arg.substr(7)
 		elif arg.begins_with("--to="):
-			destination = arg.substr(5)
+			stops = Array(arg.substr(5).split(",", false))
+			destination = stops.pop_front() if not stops.is_empty() else ""
+		elif arg == "--stop":
+			halt_on_arrival = true
+		elif arg == "--scenic":
+			scenic = true
 		elif arg.begins_with("--shots="):
 			shots_dir = arg.substr(8)
 		elif arg.begins_with("--scene="):
@@ -165,6 +184,7 @@ func _ready() -> void:
 		section.position = Vector3(grid.x * TILE_M, 0, -grid.y * TILE_M)  # rows run north, which is -z
 		add_child(section)
 		_sections[grid] = section
+		_by_name[entry["name"]] = section
 		if start == null or entry["name"] == only or entry["name"] == from:
 			start = section
 	if start == null:
@@ -200,6 +220,7 @@ func _ready() -> void:
 	var walker := CharacterBody3D.new()
 	walker.set_script(WALKER)
 	walker.path = start.walk_pieces()[0]
+	_walker = walker
 	if destination != "":
 		_set_off(walker, start)
 	walked(walker.path)
@@ -222,32 +243,36 @@ func _ready() -> void:
 	info.world = self
 	info.walker = walker
 	add_child(info)
+	var picker := CanvasLayer.new()  # F: walk or jump to a section
+	picker.set_script(PICKER)
+	picker.world = self
+	add_child(picker)
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name]
-		  + (" to %s" % destination if destination != "" else ""))
+		  + (" to %s" % ", ".join([destination] + stops) if destination != "" else ""))
 
 
-## --to: plans the way from the start of `start`'s walk path to the destination and puts the walker on the
-## first piece of it, facing the right way.
+## --to: plans the way from `start`'s walk paths to the destination and puts the walker on the first piece of
+## it, facing the right way.
 func _set_off(walker: Node, start: Node3D) -> void:
-	var names := {}
-	for grid in _sections:
-		names[_sections[grid].section_name] = true
-	if not names.has(destination):
-		push_error("world: no section %s to walk to" % destination)
-		destination = ""
-		return
+	for to in [destination] + stops:
+		if not _by_name.has(to):
+			push_error("world: no section %s to walk to" % to)
+			destination = ""
+			stops = []
+			return
 	if start.section_name == destination:
-		print("walker: already in %s" % destination)
-		arrived = true
+		_arrive()  # on to the next stop, if there is one
+	if destination == "" or arrived:
 		return
 	var starts := []  # set off from either end of any of the section's own walk pieces
 	for piece in start.walk_pieces():
 		starts.append({"path": piece, "offset": 0.0, "dir": 1.0})
 		starts.append({"path": piece, "offset": _piece_ends(piece)[2], "dir": -1.0})
-	_route = _plan(starts, destination)
+	_route = _search(starts, destination)["route"]
 	if _route.is_empty():
 		push_error("world: no way along the walk paths from %s to %s" % [start.section_name, destination])
 		destination = ""
+		stops = []
 		return
 	print("walker: walking to %s, %s" % [destination, _route_words(_route)])
 	var first: Dictionary = _route.pop_front()
@@ -255,7 +280,77 @@ func _set_off(walker: Node, start: Node3D) -> void:
 	walker._offset = first["offset"]
 	walker._dir = first["dir"]
 	if _route.is_empty():
+		_arrive(first)
+
+
+## F, Enter: walk from where the walker is to the section `name` (instead of any --to stops). Returns the
+## line it printed.
+func walk_to(to: String) -> String:
+	stops = []
+	destination = to
+	arrived = false
+	_walker.halt_path = null
+	if not _walker.auto:
+		_walker._go_auto()  # back on the nearest path
+	var here := section_at(_walker.global_position.x, _walker.global_position.z)
+	if here != null and here.section_name == to:
 		_arrive()
+		return "Here already: %s" % to.capitalize()
+	_route = _search(_walker_starts(), to)["route"]
+	if _route.is_empty():
+		destination = ""
+		print("walker: no way along the walk paths to %s" % to)
+		return "No way there along the paths"
+	var words := _route_words(_route)
+	print("walker: walking to %s, %s" % [to, words])
+	var first: Dictionary = _route.pop_front()  # the piece it is on, one way or the other
+	_walker._dir = first["dir"]
+	if _route.is_empty():
+		_arrive(first)
+	return "Walking to %s, %s" % [to.capitalize(), words.split(":")[0]]
+
+
+## F, Ctrl+Enter: put the walker straight into the section `name`, on its walk path near the middle, strolling.
+func jump_to(to: String) -> void:
+	var sec: Node3D = _by_name[to]
+	destination = ""
+	stops = []
+	_route = []
+	_walker.halt_path = null
+	_walker.global_position = _middle_of(sec)
+	_walker.put_on_path(0.0)
+	walked(_walker.path)
+	print("walker: jumped to %s" % to)
+
+
+## The point on `sec`'s walk paths closest to the middle of the tile.
+func _middle_of(sec: Node3D) -> Vector3:
+	var best := Vector3.INF
+	for piece: Path3D in sec.walk_pieces():
+		var centre := piece.to_local(sec.global_position)
+		var e: Array = _piece_ends(piece)
+		centre.y = piece.to_local((e[0] + e[1]) / 2.0).y
+		var p := piece.to_global(piece.curve.get_closest_point(centre))
+		if best == Vector3.INF or Vector2(p.x - sec.global_position.x, p.z - sec.global_position.z).length() \
+				< Vector2(best.x - sec.global_position.x, best.z - sec.global_position.z).length():
+			best = p
+	return best
+
+
+## How far it is along the walk paths from the walker to each section it can get to (section name -> metres;
+## 0 for the one it is in). For the destination picker.
+func distances() -> Dictionary:
+	var reach: Dictionary = _search(_walker_starts(), "")["reach"]
+	var here := section_at(_walker.global_position.x, _walker.global_position.z)
+	if here != null:
+		reach[here.section_name] = 0.0
+	return reach
+
+
+## The walker's own piece, walked on from where it is either way.
+func _walker_starts() -> Array:
+	return [{"path": _walker.path, "offset": _walker._offset, "dir": 1.0},
+			{"path": _walker.path, "offset": _walker._offset, "dir": -1.0}]
 
 
 ## "1.2 km by the paths: a > b > c" for a route: how far, and the sections it goes through.
@@ -266,15 +361,74 @@ func _route_words(route: Array) -> String:
 		var e: Array = _piece_ends(route[i]["path"])
 		if i < route.size() - 1:
 			m += e[2]
+		if i == 0:  # set off part way along it
+			m -= route[0]["offset"] if route[0]["dir"] > 0.0 else e[2] - route[0]["offset"]
 		if through.is_empty() or through[-1] != e[3]:
 			through.append(e[3])
-	var how := ("%.1f km" % (m / 1000.0)) if m >= 1000.0 else "%d m" % roundi(m)
-	return "%s by the paths: %s" % [how, " > ".join(through)]
+	return "%s by the paths: %s" % [_metres(m), " > ".join(through)]
 
 
-func _arrive() -> void:
-	arrived = true
+static func _metres(m: float) -> String:
+	return ("%.1f km" % (m / 1000.0)) if m >= 1000.0 else "%d m" % roundi(m)
+
+
+## The walker has reached the destination, setting off along `way` (none when it started there): it stops
+## there with --stop, and walks on to the next stop if there is one.
+func _arrive(way: Dictionary = {}) -> void:
 	print("walker: reached %s" % destination)
+	if halt_on_arrival and not way.is_empty() and _walker != null:
+		_walker.halt_path = way["path"]
+		_walker.halt_at = _halt_offset(way)
+	_route = []
+	if stops.is_empty():
+		arrived = true
+	else:
+		destination = stops.pop_front()
+		print("walker: on to %s" % destination)
+
+
+## Where along `way`'s piece to stop: nearest the middle of its section, but at least HALT_IN_M into it.
+func _halt_offset(way: Dictionary) -> float:
+	var piece: Path3D = way["path"]
+	var e: Array = _piece_ends(piece)
+	var mid := piece.to_global(piece.curve.get_closest_point(piece.to_local(_middle_of(_by_name[e[3]]))))
+	var at := piece.curve.get_closest_offset(piece.to_local(mid))
+	var least := minf(HALT_IN_M, e[2])
+	return maxf(at, least) if way["dir"] > 0.0 else minf(at, e[2] - least)
+
+
+## Just reached a stop setting off along `way`, with another to go to: the way on there, which may be straight
+## back out (rather than walking the piece to its end first). With --stop it stands first (walker.gd halt_at),
+## and plans when it strolls on (resumed).
+func _on_to_next(way: Dictionary) -> Dictionary:
+	if arrived or destination == "" or halt_on_arrival:
+		return way
+	var back := {"path": way["path"], "offset": way["offset"], "dir": -way["dir"]}
+	var r: Array = _search([way, back], destination)["route"]
+	if r.is_empty():
+		return way
+	_route = r
+	print("walker: walking to %s, %s" % [destination, _route_words(_route)])
+	var first: Dictionary = _route.pop_front()
+	if _route.is_empty():
+		_arrive(first)
+	return first
+
+
+## The walker strolls again (P, H, or put back by itself): walking somewhere, it plans the way from where it is
+## now, either way along the piece it is on, rather than carry on the way it was going.
+func resumed() -> void:
+	if destination == "" or arrived or _walker == null:
+		return
+	var r: Array = _search(_walker_starts(), destination)["route"]
+	if r.is_empty():
+		return  # continue_from tries again at the end of the piece
+	_route = r
+	print("walker: walking to %s, %s" % [destination, _route_words(_route)])
+	var first: Dictionary = _route.pop_front()
+	_walker._dir = first["dir"]
+	if _route.is_empty():
+		_arrive(first)
 
 
 ## How far the walker still has to go along the walk paths to reach the destination (0 once there, or with
@@ -282,6 +436,8 @@ func _arrive() -> void:
 func route_left_m(walker: Node) -> float:
 	if destination == "" or arrived:
 		return 0.0
+	if _route.is_empty():  # standing at a stop (--stop): the way on is planned when it strolls on
+		return _search(_walker_starts(), destination)["reach"].get(destination, 0.0)
 	var length: float = walker.path.curve.get_baked_length()
 	var m: float = (length - walker._offset) if walker._dir > 0.0 else walker._offset
 	for i in _route.size() - 1:  # the last piece is in the destination: the walk ends where it starts
@@ -290,10 +446,10 @@ func route_left_m(walker: Node) -> float:
 
 
 ## Where to walk on from the end of `path` at `point`: another walk piece that starts or ends there (at a
-## junction in a section, or at the connector two sections share). Where there are several ways on, the one
-## walked least lately (one never walked first), so a long stroll goes everywhere in time;
-## never straight back. Returns {path, offset, dir}, walking away from the meeting point, or {} when the way
-## ends here.
+## junction in a section, or at the connector two sections share). Walking to a destination, the next piece of
+## the way there (planned again from here if it has gone off it). Otherwise, where there are several ways on, the
+## one walked least lately (one never walked first), so a long stroll goes everywhere in time; never straight
+## back. Returns {path, offset, dir}, walking away from the meeting point, or {} when the way ends here.
 func continue_from(path: Path3D, point: Vector3) -> Dictionary:
 	var ways := _ways_from(point, path)
 	if destination != "" and not arrived:
@@ -302,15 +458,18 @@ func continue_from(path: Path3D, point: Vector3) -> Dictionary:
 				if w["path"] == _route[0]["path"] and w["dir"] == _route[0]["dir"]:
 					_route.pop_front()
 					if _route.is_empty():
-						_arrive()
+						_arrive(w)
+						return _on_to_next(w)
 					return w
-		# off the planned way (walked somewhere by hand, or put back on the path): find it again from here
+		# off the planned way (walked somewhere by hand, put back on the path, or on to the next stop): find it
+		# again from here
 		_route = plan_route(point, path, destination)
 		if not _route.is_empty():
 			print("walker: walking to %s from %s, %s" % [destination, _piece_ends(path)[3], _route_words(_route)])
 			var w: Dictionary = _route.pop_front()
 			if _route.is_empty():
-				_arrive()
+				_arrive(w)
+				return _on_to_next(w)
 			return w
 		# no way on from here but back: turn round, and plan again at the other end
 		return {}
@@ -325,19 +484,35 @@ func continue_from(path: Path3D, point: Vector3) -> Dictionary:
 
 
 ## The ways on from `point`: every walk piece but `path` that starts or ends within JOIN_M of it, as
-## {path, offset, dir} walking away from it.
+## {path, offset, dir} walking away from it. The piece ends are kept in JOIN_M squares, so only the nine
+## round `point` are looked in.
 func _ways_from(point: Vector3, path: Path3D) -> Array:
+	if _end_cells.is_empty():
+		for grid in _sections:
+			for piece in _sections[grid].walk_pieces():
+				var e: Array = _piece_ends(piece)
+				for which in 2:
+					var c := _end_cell(e[which])
+					if not _end_cells.has(c):
+						_end_cells[c] = []
+					_end_cells[c].append([piece, which])
 	var ways := []
-	for grid in _sections:
-		for other in _sections[grid].walk_pieces():
-			if other == path:
-				continue
-			var e: Array = _piece_ends(other)
-			if e[0].distance_to(point) < JOIN_M:
-				ways.append({"path": other, "offset": 0.0, "dir": 1.0})
-			elif e[1].distance_to(point) < JOIN_M:
-				ways.append({"path": other, "offset": e[2], "dir": -1.0})
+	var c := _end_cell(point)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for entry in _end_cells.get(c + Vector2i(dx, dz), []):
+				var piece: Path3D = entry[0]
+				if piece == path:
+					continue
+				var e: Array = _piece_ends(piece)
+				if e[entry[1]].distance_to(point) < JOIN_M:
+					ways.append({"path": piece, "offset": 0.0 if entry[1] == 0 else e[2],
+								 "dir": 1.0 if entry[1] == 0 else -1.0})
 	return ways
+
+
+static func _end_cell(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / JOIN_M), floori(p.z / JOIN_M))
 
 
 ## [start, end (global), length, section name] of a walk piece (they never move, so worked out once).
@@ -354,19 +529,24 @@ func _piece_ends(path: Path3D) -> Array:
 
 ## The shortest way along the walk paths from `point` (not back along `path`, which may be null) into the
 ## section named `to`: the ways to set off along in turn ({path, offset, dir}, as continue_from returns them),
-## the last one the first piece walked in that section; [] when there is no way there. Dijkstra over
-## (piece, which way it is walked), each piece costing its length.
+## the last one the first piece walked in that section; [] when there is no way there.
 func plan_route(point: Vector3, path: Path3D, to: String) -> Array:
-	return _plan(_ways_from(point, path), to)
+	return _search(_ways_from(point, path), to)["route"]
 
 
-## plan_route from any of the ways `starts` ({path, offset, dir}).
-func _plan(starts: Array, to: String) -> Array:
-	var best := {}  # state key -> {cost, way, prev key}
+## Dijkstra over (walk piece, which way it is walked), from any of the ways `starts` ({path, offset, dir}; one
+## part way along its piece counts only the rest of it). Each piece costs its length, SCENIC_SEEN times that in
+## a section already walked in with --scenic. Returns {route (as plan_route), reach: section name -> metres
+## along the paths to where it is first entered}; with `to` "" it looks everywhere and the route is [].
+func _search(starts: Array, to: String) -> Dictionary:
+	var best := {}  # state key -> {cost, m (metres), way, prev key}
 	var open := {}  # state keys not yet settled
+	var reach := {}
 	for w in starts:
 		var k := _state_key(w)
-		best[k] = {"cost": 0.0, "way": w, "prev": ""}
+		var length: float = _piece_ends(w["path"])[2]
+		var done: float = w["offset"] if w["dir"] > 0.0 else length - w["offset"]  # already behind it
+		best[k] = {"cost": -done, "m": -done, "way": w, "prev": ""}
 		open[k] = true
 	while not open.is_empty():
 		var k := ""
@@ -376,19 +556,23 @@ func _plan(starts: Array, to: String) -> Array:
 		open.erase(k)
 		var way: Dictionary = best[k]["way"]
 		var e: Array = _piece_ends(way["path"])
+		if not reach.has(e[3]):
+			reach[e[3]] = maxf(best[k]["m"], 0.0)
 		if e[3] == to:
 			var route := []
 			while k != "":
 				route.push_front(best[k]["way"])
 				k = best[k]["prev"]
-			return route
-		var cost: float = best[k]["cost"] + e[2]
+			return {"route": route, "reach": reach}
+		var weight := SCENIC_SEEN if scenic and _visited.has(e[3]) else 1.0
+		var cost: float = best[k]["cost"] + e[2] * weight
+		var m: float = best[k]["m"] + e[2]
 		for w in _ways_from(e[1] if way["dir"] > 0.0 else e[0], way["path"]):
 			var n := _state_key(w)
 			if not best.has(n) or cost < best[n]["cost"]:
-				best[n] = {"cost": cost, "way": w, "prev": k}
+				best[n] = {"cost": cost, "m": m, "way": w, "prev": k}
 				open[n] = true
-	return []
+	return {"route": [], "reach": reach}
 
 
 static func _state_key(way: Dictionary) -> String:
@@ -399,6 +583,7 @@ static func _state_key(way: Dictionary) -> String:
 func walked(path: Path3D) -> void:
 	_walked_n += 1
 	_walked[path] = _walked_n
+	_visited[_piece_ends(path)[3]] = true
 
 
 ## The walk path closest to `point` (for resuming the stroll after walking somewhere by hand).
@@ -795,6 +980,11 @@ func _save(dir: String, name: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F \
+			and _walker != null:
+		for c in get_children():
+			if c.get_script() == PICKER:
+				c.open()
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
 		_wind = (_wind + 1) % WINDS.size()
 		print("world: the wind %s" % ["follows the weather", "a breeze", "blustery", "still"][_wind])

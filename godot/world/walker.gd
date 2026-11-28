@@ -15,6 +15,9 @@ extends CharacterBody3D
 ## Getting unstuck: H puts it back on the nearest walk path, on its feet, and strolls on from there (in either
 ## mode; pressed again within 10 s, RESCUE_ON_M further on). Strolling, it does the same by itself when it has made no headway for RESCUE_AFTER_S (wedged, or
 ## turning round and round on the same spot), a little further along the way it was going, and prints where.
+## Halting: strolling along `halt_path` past `halt_at` (world.gd sets them: `ag walk --stop` arriving), it stops
+## there and stands, as if you had taken over; P strolls on. While the world's destination picker is open (F,
+## world.gd `picking`) its keys are typed into that, not walked with.
 ## Physical key codes throughout, so the project needs no input map.
 
 const FOOTSTEPS := preload("res://world/footsteps.gd")
@@ -46,6 +49,8 @@ const RESCUE_ON_M := 3.0  # ...this far on along the way it was going, past what
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
+var halt_path: Path3D  # strolling along this piece past halt_at, it stops and stands (world.gd _arrive)
+var halt_at := -1.0
 
 var _camera: Camera3D
 var _offset := 0.0    # distance along the path, metres
@@ -133,7 +138,7 @@ func _physics_process(delta: float) -> void:
 
 func _stroll(delta: float) -> void:
 	var length := path.curve.get_baked_length()
-	var speed := STROLL_SPEED * (2.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
+	var speed := STROLL_SPEED * (2.5 if _key(KEY_SHIFT) else 1.0)
 	if _pause > 0.0:
 		_pause -= delta
 		speed = 0.0
@@ -141,6 +146,13 @@ func _stroll(delta: float) -> void:
 	if Vector2(behind.x, behind.z).length() > LEAD_M:  # held up: the path waits
 		speed = 0.0
 	_offset += _dir * speed * delta
+	if path == halt_path and halt_at >= 0.0 and (_offset - halt_at) * _dir >= 0.0:
+		_offset = halt_at
+		halt_path = null
+		halt_at = -1.0
+		_go_manual()
+		print("walker: stopped here; P strolls on")
+		return
 	# reaching the end it is walking towards (not the one it just turned round at, while it pauses there)
 	if (_dir > 0.0 and _offset >= length) or (_dir < 0.0 and _offset <= 0.0):
 		var overshoot := (_offset - length) if _offset >= length else -_offset
@@ -219,23 +231,23 @@ func _stroll(delta: float) -> void:
 
 func _manual(delta: float) -> void:
 	var move := Vector3.ZERO
-	if Input.is_physical_key_pressed(KEY_W):
+	if _key(KEY_W):
 		move.z -= 1.0
-	if Input.is_physical_key_pressed(KEY_S):
+	if _key(KEY_S):
 		move.z += 1.0
-	if Input.is_physical_key_pressed(KEY_A):
+	if _key(KEY_A):
 		move.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_D):
+	if _key(KEY_D):
 		move.x += 1.0
 	move = global_transform.basis * move
 	move.y = 0.0
 	move = move.normalized()
-	var speed := RUN_SPEED if Input.is_physical_key_pressed(KEY_SHIFT) else WALK_SPEED
+	var speed := RUN_SPEED if _key(KEY_SHIFT) else WALK_SPEED
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	elif Input.is_physical_key_pressed(KEY_SPACE):
+	elif _key(KEY_SPACE):
 		velocity.y = JUMP_SPEED
 	_move(delta)
 	_bob(delta, speed if move != Vector3.ZERO else 0.0)
@@ -295,6 +307,8 @@ func put_on_path(on: float) -> void:
 	_no_headway_s = 0.0
 	auto = true
 	_idle_look = 0.0
+	if world != null and world.has_method("resumed"):
+		world.resumed()
 
 
 func _go_manual() -> void:
@@ -310,6 +324,8 @@ func _go_auto() -> void:
 	_offset = path.curve.get_closest_offset(local)
 	auto = true
 	_idle_look = 0.0
+	if world != null and world.has_method("resumed"):
+		world.resumed()  # walking somewhere: which way along this path that is from here
 
 
 func _bob(delta: float, speed: float) -> void:
@@ -323,9 +339,14 @@ func _bob(delta: float, speed: float) -> void:
 	_camera.position.y = lerpf(_camera.position.y, target, 1.0 - exp(-10.0 * delta))
 
 
+## A key held down, unless it is being typed into the destination picker.
+func _key(key: Key) -> bool:
+	return Input.is_physical_key_pressed(key) and not (world != null and world.get("picking"))
+
+
 func _wasd_pressed() -> bool:
-	return Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_A) \
-			or Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_D)
+	return _key(KEY_W) or _key(KEY_A) \
+			or _key(KEY_S) or _key(KEY_D)
 
 
 func _path_point(offset: float) -> Vector3:
