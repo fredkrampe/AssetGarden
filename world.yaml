@@ -19,6 +19,7 @@ terrain:
     - { name: corrie_lake, at: [4, 0], level: 2.0 }
     - { name: reed_lough, at: [4, 3], level: -1.2 }
     - { name: lily_mere, at: [3, 6], level: 1.0 }
+    - { name: black_tarn, at: [5, 6], level: 2.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -65,7 +66,7 @@ terrain:
     - [2, 5, 3, 0.3]    # manor_garden: level ground for the house and garden
     - [3, 5, 7, 1]      # folly_park: a rise for the folly
     - [5, 3, 6, 2]      # the lough's east rim
-    - [5, 4, 8, 2]
+    - [5, 4, 8, 2]      # ...and ghost_chapel, on the rim
     # west, round Duck Mere: a fair green, a holy well, a windmill, a forge, a beech hanger and a hollow lane
     - [-4, 0, 2.5, 0.6] # forge_lane (was 2.5, relief 1)
     - [-4, 1, 6, 2]     # beech_hanger: the hillside under the western hills
@@ -138,6 +139,15 @@ terrain:
     - [2, 7, 6, 0.4]    # kitchen_garden
     - [3, 7, 11, 0.6]   # castle_motte: a mound for the castle
     - [4, 7, 8, 1.5]    # ...the beacon's north shoulder, closing the mere's hollow
+    - [5, 7, 12, 2.0]   # wolfs_gill: high ground the gill cuts down through
+    - [6, 7, 10, 0.8]   # hollow_hill: a round knoll, the fairy mound
+    - [5, 6, 0.5, 0.3]  # black_tarn: a deep hollow between the beacon and the crags
+    - [6, 6, 9, 0.3]    # wisp_mire: a level shelf of bog under the crags
+    - [7, 6, 15, 2.5]   # ...the crags east of the mire
+    - [7, 7, 16, 2.5]   # ...and north-east of it
+    - [7, 5, 15, 2.5]   # ...and south-east
+    - [5, 5, 7, 1.5]    # gloam_wood
+    - [6, 5, 11, 1.0]   # elder_grove: a hilltop grove
     # a mountain far to the east: a broad base, a summit ridge
     - [8, -2, 35, 6]
     - [8, 1, 30, 6]
@@ -231,3 +241,11 @@ sections:
   - { name: barrow_down, grid: [1, 7], description: "Open chalk down rising to a long barrow: a kerb of great stones with a dolmen at its east end, a row of standing stones leading to it, sheep and wild flowers" }
   - { name: kitchen_garden, grid: [2, 7], description: "The manor's old walled kitchen garden in a hollow: beds of pumpkins and herbs, fruit trees along the walls, hives, a scarecrow and the gardener's bothy" }
   - { name: castle_motte, grid: [3, 7], description: "The ruin of a castle on its mound: broken curtain walls round the top, a gateway arch, the stump of the keep, a well and tumbled stone" }
+  - { name: crone_oak, grid: [4, 7], description: "A vast hollow oak on a dark rise, where something old is still tended: a cauldron on a fire beneath it, a ring of glowing toadstools round its roots, lights drifting in its branches" }
+  - { name: wolfs_gill, grid: [5, 7], description: "A deep fir wood on high ground where a beck rises among crystal-veined rocks and runs down a dark cut towards the tarn" }
+  - { name: hollow_hill, grid: [6, 7], description: "A green knoll ringed with standing stones, a door into the hill half sunk in the turf, glowing flowers and motes of light about it" }
+  - { name: black_tarn, grid: [5, 6], description: "A deep black tarn in a hollow under the beacon, crystals growing on its stony shore, dead trees standing in the water and an obelisk on the point" }
+  - { name: wisp_mire, grid: [6, 6], description: "A bog on the slope under the crags, a beck winding through it to the tarn, dead trees and will-o'-wisps over the pools, a boardwalk across" }
+  - { name: gloam_wood, grid: [5, 5], description: "A dark wood where spirit lanterns line the paths, rings of glowing toadstools grow in the moss and a robed statue stands forgotten in a clearing" }
+  - { name: elder_grove, grid: [6, 5], description: "A ring of ancient oaks on a wooded hill round an altar with a glowing orb and a circle of carved stones" }
+  - { name: ghost_chapel, grid: [5, 4], description: "A lonely chapel in the dark wood on the lough's rim, its walled churchyard full of leaning stones, lanterns at the door and lights among the graves" }

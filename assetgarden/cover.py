@@ -32,6 +32,13 @@ MIXES: dict[str, list[tuple[str, float, str]]] = {
         ("flowers_wild_01", 0.06, "drifts"),
         ("flowers_foxglove_01", 0.2, "verge"),
     ],
+    "mystic": [  # listed first ("mystic, woods"): thin grass, ferns, glowing toadstools and flowers
+        ("grass_tuft_02", 0.35, "open"),
+        ("fern_01", 0.16, "drifts"),
+        ("mushrooms_glow_01", 0.03, "drifts"),
+        ("flower_glow_01", 0.012, "drifts"),
+        ("flowers_foxglove_01", 0.10, "verge"),
+    ],
     "countryside": [  # fields, verges, the village's corners
         ("grass_tuft_01", 0.35, "open"),
         ("grass_tuft_02", 0.25, "open"),
