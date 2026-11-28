@@ -93,3 +93,5 @@ assets:
   - { id: sheep_02, category: prop_medium, size_m: 1.2, status: pending, prompt: "white woolly sheep lying down resting on the grass with its legs tucked under, head up, side view, plain background" }
   - { id: cow_01, category: prop_large, size_m: 2.4, status: pending, prompt: "brown and white dairy cow standing on four legs, side view, plain background" }
   - { id: stepping_stone_01, category: prop_small, size_m: 0.7, status: pending, prompt: "single flat grey stepping stone, a broad low rounded slab of weathered rock with patches of moss, plain background" }
+  - { id: wayside_shrine, category: prop_large, size_m: 2.2, status: pending, prompt: "small old wayside shrine, a weathered wooden post with a little pitched roof sheltering a carved figure niche, on a stone base, a few wild flowers at its foot, plain background" }
+  - { id: shepherds_hut, category: prop_large, size_m: 4.5, status: pending, prompt: "traditional shepherd's hut, a small curved-roof wooden hut painted green on four iron wheels, a little door and steps at one end, a stove pipe, plain background" }

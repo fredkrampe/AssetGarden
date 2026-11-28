@@ -62,3 +62,5 @@ assets:
         { name: bell, kind: mesh, category: prop_small, size_m: 0.8, tri_budget: 4000, offset: [0, 0, 1.8],
           prompt: "single large polished shiny bronze temple bell with a glossy metallic gleaming surface, a thick rim and a loop on top, standing alone" } ] }
   - { id: god_monument, category: landmark, size_m: 7, status: pending, prompt: "huge ancient weathered stone statue of a fearsome horned god seated on a massive stone throne, snarling fanged face, glaring eyes, clawed hands resting on its knees, standing on a stepped square stone plinth, cracked and mossy grey stone" }
+  - { id: watermill, category: landmark, size_m: 9, status: pending, prompt: "old stone watermill with a large wooden water wheel on its side, slate roof, small wooden door, mossy weathered stone walls, plain background" }
+  - { id: dolmen, category: landmark, size_m: 4.5, status: pending, prompt: "ancient dolmen, a huge flat capstone resting on three rough upright standing stones, weathered grey granite with lichen, plain background" }

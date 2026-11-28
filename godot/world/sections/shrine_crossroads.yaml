@@ -1,0 +1,128 @@
+# Section shrine_crossroads: edit with `ag edit shrine_crossroads` (or by hand). `ag world` builds shrine_crossroads.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: shrine_crossroads
+theme: countryside
+
+surfaces:
+- name: north_south
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[4, 24], [2, 12], [-2, -10], [0, -24]]
+- name: east_west
+  kind: dirt
+  width: 2
+  ruts: false
+  points: [[24, -6], [12, -3], [0, 2], [-12, 1], [-24, 3]]
+
+boundaries:
+- name: ne_hedge
+  kind: hedge
+  points: [[5, -24], [3, -10], [5, -6], [24, -10]]
+  gates: [22]
+- name: nw_hedge
+  kind: hedge
+  points: [[-24, -2], [-12, -3], [-5, -4], [-6, -12], [-4, -24]]
+- name: se_hedge
+  kind: hedge
+  points: [[24, -1], [12, 2], [6, 6], [8, 24]]
+  gates: [16]
+- name: sw_hedge
+  kind: hedge
+  points: [[-24, 8], [-12, 6], [-4, 7], [-2, 24]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [wayside_shrine, 3.6, 5.8, 230]
+- [bench_park, -2.8, 4.2, 160]
+- [tree_oak_01, -6, 4.2, -83, 1.1]
+- [tree_oak_01, 10.54, 10.55, -113.4, 0.97]
+- [tree_oak_01, 19.07, -19.92, 37.3, 1.06]
+- [tree_oak_02, 7.09, -17.49, 13.1, 1.05]
+- [tree_birch_01, 13.3, -21.47, -12.2, 1.05]
+- [tree_oak_01, -13.71, 11.61, 147.4, 1.01]
+- [tree_oak_01, -11.18, 22.26, 67.4, 0.87]
+- [tree_oak_01, -15.1, 14.53, 140.4, 0.92]
+- [tree_oak_02, 23.17, -14.74, -130.1, 1.04]
+- [tree_oak_01, -17.89, -10.21, -41.3, 1.07]
+- [tree_birch_01, -19.22, 16.17, 170.9, 0.98]
+- [flowers_wild_01, -3.08, -1.2, -4, 1.1]
+- [flowers_wild_01, 2.83, -1.3, 129.9, 1.11]
+- [flowers_daisy_01, 1.11, -3.8, 28.6, 1.07]
+- [flowers_daisy_01, -2.47, -1.19, -71.2, 1.08]
+- [flowers_wild_01, -4.82, 5.53, 29, 1.11]
+- [flowers_daisy_01, -1.98, 6.36, -96.5, 0.97]
+- [flowers_daisy_01, -3.63, -1.82, 98.2, 1.13]
+- [cow_01, -14, -14, -150.9]
+- [cow_01, -11, -19, 30.5]
+- [hay_bale_01, 13, 12, 20]
+- [hay_bale_01, 18, 16, 70]
+- [hay_bale_01, 15, 19, -10]
+- [flowers_clover_01, -13.92, 9.26, -37.4, 0.92]
+- [flowers_meadow_01, -11.08, 10.61, 126.1, 1.1]
+- [flowers_clover_01, -10.5, 18.95, -34.7, 1.04]
+- [flowers_meadow_01, -21.27, 10.23, -179.9, 0.99]
+- [flowers_meadow_01, -12.03, 17.14, 90.5, 1.14]
+- [flowers_meadow_01, -9.82, 14.7, 37.1, 0.92]
+- [flowers_clover_01, -20.33, 11.64, 64.9, 1.05]
+- [flowers_meadow_01, -13.32, 15.53, -97.7, 0.9]
+- [flowers_clover_01, -18.44, 10.37, -31.2]
+- [flowers_clover_01, -17.8, 19.95, 120.7, 1.11]
+- [flowers_clover_01, -9.76, 17.65, -69.6, 1.12]
+- [flowers_meadow_01, -7.27, 8.5, -28.9, 0.93]
+- [flowers_meadow_01, -10.37, 13.33, 179.7, 1.07]
+- [flowers_meadow_01, -10.03, 8.64, 98.4, 0.9]
+- [flowers_clover_01, -22.9, 22.8, -64.8, 0.9]
+- [flowers_meadow_01, -6.65, 8.53, 9.1, 0.97]
+- [flowers_clover_01, -22.46, 11.65, 91.1, 1.06]
+- [flowers_meadow_01, -23.35, 11.67, -66.7, 0.87]
+- [flowers_meadow_01, -10.81, 8.37, -165.2, 1.06]
+- [flowers_meadow_01, -16.17, 8.15, -168.1, 0.87]
+- [flowers_meadow_01, -16.18, 22.98, -78.3]
+- [flowers_clover_01, -12, 14.21, -40.4, 1.1]
+- [flowers_meadow_01, -14.77, 20.03, -45.8, 0.99]
+- [flowers_clover_01, -6.88, 15.11, -72.8, 1.01]
+- [flowers_meadow_01, -12.35, 13.7, -130.2, 1.12]
+- [flowers_meadow_01, -8.74, 15.61, -163.4, 1.01]
+- [flowers_meadow_01, -22.17, 16.31, 66.5, 0.86]
+- [flowers_clover_01, -18.49, 13.76, 34.9, 0.87]
+- [flowers_meadow_01, -15.74, 11.01, -179.9, 0.93]
+- [flowers_clover_01, -12.71, 8.02, 8.6, 0.97]
+- [flowers_poppy_01, 20.19, -14.07, -25.3, 1.11]
+- [flowers_poppy_01, 22.24, -20.43, -7.4, 0.97]
+- [flowers_poppy_01, 17.21, -9.95, -69.7, 0.99]
+- [flowers_poppy_01, 12.04, -20.25, -137.8, 0.96]
+- [flowers_poppy_01, 9.46, -23.04, 112.1, 0.88]
+- [flowers_poppy_01, 8.16, -11.56, 144.5, 0.98]
+- [flowers_poppy_01, 19.14, -17.41, 150.6, 1.1]
+- [flowers_poppy_01, 10.62, -23.38, 29.5, 1.08]
+- [flowers_poppy_01, 15.85, -10.92, 94.8, 1.11]
+- [flowers_poppy_01, 20.45, -23.17, -142.3]
+- [flowers_poppy_01, 14.51, -18.49, 95.6, 0.97]
+- [flowers_poppy_01, 13.44, -13.4, -140.8, 0.91]
+- [flowers_poppy_01, 8.97, -11.53, -93.8, 1.08]
+- [flowers_poppy_01, 16.05, -21.97, -20.9, 1.14]
+- [flowers_poppy_01, 16.31, -20.12, 61.1, 1.1]
+- [flowers_poppy_01, 11.71, -18.52, 59.2, 1.03]
+- [flowers_poppy_01, 19.93, -17.57, 164.9, 1.05]
+- [flowers_poppy_01, 13.44, -10.67, -61.8, 0.99]
+- [flowers_poppy_01, 19.46, -21.43, 65.5, 0.86]
+- [flowers_poppy_01, 13.74, -15.9, -144.9, 1.09]
+- [tree_oak_02, -17.4, 11.73, -70.7, 1.03]
+- [tree_oak_01, -14.54, 23.14, 134, 0.93]
+- [tree_oak_01, -8.29, 10.91, -54.4, 1.14]
+- [tree_oak_02, -22.26, 19.17, 102, 0.95]
+- [tree_oak_01, -20, 20.44, 158.7, 0.9]
+- [tree_oak_01, -18.19, 18.43, -21.7, 0.85]
+
+connectors:
+- {name: South, at: [4, 24], width: 2, kind: path}
+- {name: North, at: [0, -24], width: 2, kind: path}
+- {name: East, at: [24, -6], width: 2, kind: path}
+- {name: West, at: [-24, 3], width: 2, kind: path}
+
+walk: [[4, 24], [2, 12], [-2, -10], [0, -24]]
+walks:
+- [[24, -6], [12, -3], [0, 2], [-12, 1], [-24, 3]]

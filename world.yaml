@@ -15,6 +15,7 @@ terrain:
     - { name: mill_pond, at: [-1, -2], level: -1.0 }
     - { name: tarn, at: [2, 2], level: 3.0 }
     - { name: fen_pond, at: [0, -7], level: -1.0 }
+    - { name: duck_mere, at: [-3, 0], level: -0.4 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -45,6 +46,12 @@ terrain:
     - [6, -2, 12, 3]    # east of windy_knoll: the knoll falls away
     - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
     - [-4, -1, 1.5, 1]    # hay_meadow
+    - [-3, 0, -0.8, 0.4]  # duck_mere: a small mere in a hollow
+    - [-4, 0, 2.5, 1]
+    - [-3, 1, 3, 1]
+    - [-1, 3, 4, 1.5]   # woodcutters_clearing
+    - [-1, 4, 5, 1.5]   # shrine_crossroads
+    - [2, 4, 9, 2.5]    # dolmen_moor
     - [0, -6, 6, 2]     # beck_glen
     - [1, -6, 10, 3]
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
@@ -149,3 +156,9 @@ sections:
   - { name: bridge_brook, grid: [-5, -1], description: "A brook rising at a spring under the hills, crossed on an old stone bridge; alders along it, meadow either side" }
   - { name: windy_knoll, grid: [5, -2], description: "A bare, windy knoll under the mountain with a capped windmill on its crown and sheep grazing" }
   - { name: hill_fort, grid: [-1, -6], description: "An old hill fort west of the glen: the path climbs through a ring of tumbled walls to a beacon hearth on the top" }
+  - { name: shepherds_common, grid: [-1, 2], description: "A rough common west of the heath, gorse and birches among outcrops, where a shepherd keeps a wheeled hut beside a fold of sheep" }
+  - { name: woodcutters_clearing, grid: [-1, 3], description: "A woodcutter's timber cottage in a clearing deep in oak and fir woods, with log piles, a chopping stump and a cart" }
+  - { name: shrine_crossroads, grid: [-1, 4], description: "Two field paths cross between hedged pastures at an old wayside shrine under an oak" }
+  - { name: mill_leat, grid: [-1, -7], description: "A beck from a spring under the hill fort turns an old watermill and runs east into the fen; the path fords it below the mill" }
+  - { name: dolmen_moor, grid: [2, 4], description: "High heather moor where an ancient dolmen stands in a ring of small stones; crags, a cairn and wide views" }
+  - { name: duck_mere, grid: [-3, 0], description: "A small shallow mere in a hollow, ringed with reeds and marsh, with a jetty and a moored rowing boat" }
