@@ -34,6 +34,7 @@ const DAYLIGHT := preload("res://world/daylight.gd")
 const WEATHER := preload("res://world/weather.gd")
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const BIRDS := preload("res://world/birds.gd")
+const CRITTERS := preload("res://world/critters.gd")
 const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
@@ -206,6 +207,11 @@ func _ready() -> void:
 	birds.world = self
 	birds.lakes = world.get("lakes", []) if scene == "" else []
 	add_child(birds)
+	var critters := Node3D.new()  # rabbits, squirrels, butterflies, fireflies, wisps, fairies, fish (in screenshots too)
+	critters.set_script(CRITTERS)
+	critters.world = self
+	critters.lakes = world.get("lakes", []) if scene == "" else []
+	add_child(critters)
 	var smoke := Node3D.new()  # chimney smoke (in screenshots too)
 	smoke.set_script(SMOKE)
 	smoke.world = self

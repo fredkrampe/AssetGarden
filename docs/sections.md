@@ -23,6 +23,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
+| `godot/world/critters.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | small wildlife that moves: rabbits, squirrels, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (see Small wildlife) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
@@ -499,6 +500,47 @@ out to glide (`birds.gdshader`), moved every frame round the camera; none has a 
 - They cost about five draw calls. A sitting small bird is set once as it lands, so it costs nothing a frame, and
   a perch is searched for only in the 16 m cells near you (`PERCH_CELL_M`). `ag bench` Lakeside: 1.47 ms a
   frame with the small birds or without.
+
+## Small wildlife
+
+`godot/world/critters.gd` (made by `world.gd` after the birds, in screenshots too) keeps a few small animals
+round the camera, as the birds are kept: they appear 15 to 30 m off, mostly ahead, and are put away when left
+behind. None has a collision shape. How many are out follows the hour and the weather like the birds' (the
+weather's `birds` by day, `crickets` by night: none in rain); with the clock stopped they are seeded.
+- **Where**: a downward ray must land on a section's `Floor` (so never on a prop, a roof or a lake's wading
+  floor), level enough (normal 0.88 up) and above any lake's water. The props each kind looks for are found by
+  words in their ids: `COVER` (bush, shrub, hedge, fallen log, fern, tree), trees (`tree_`), `FLOWERS` (flowers,
+  planters, foxgloves, beehives, bushes) and `MYSTIC` (glowing mushrooms and flowers, crystals, lanterns, the
+  moon well, dolmens, obelisks, orb pedestals, cauldrons).
+- **Rabbits** (six, `rabbit_01`): on open grass in countryside sections, all of them out at dawn and dusk
+  (`RABBIT_H`, 04:48 to 10:30 and 15:30 to 21:42), a third through the middle of the day. They graze (the nose
+  dipping), then hop one to four short hops (0.75 m, 0.32 s) and graze again. Within `ALERT_M` (13 m) one sits
+  up side-on to you; within `FLEE_M` (7.5 m) it bolts in long hops (1.5 m, 0.27 s) for the nearest cover on its
+  far side within 22 m, and is gone into it. The body squashes and stretches through each hop.
+- **Squirrels** (four, `squirrel_01`): by day (06:00 to 19:30) round the trees, four in five in woods sections.
+  They forage in dashes (2.6 m/s) and pauses near a tree, now and then going to another tree near by; within
+  `SQ_FLEE_M` (9 m) one races (5 m/s) to its trunk and spirals up it out of sight. A tree's trunk is found from
+  the low part of its collision hull (`_trunk`), since the hull wraps the whole tree.
+- **Butterflies** (twelve): by day in sunshine (`BUTTERFLY_H`, 08:30 to 18:30; a quarter of them under an
+  overcast sky), each round a flower prop, fluttering in loops up to 1.2 m from it, settling on it with its
+  wings folded up for a few seconds, then moving to another flower near by. White, brimstone yellow, orange,
+  red-brown and blue: wing cards beating in `critter_wings.gdshader`.
+- **Fireflies** (48): after dusk (`FIREFLY_H`, 20:24 to 23:48), drifting 0.3 to 1.5 m over the ground within
+  28 m of you, each blinking yellow-green for a moment every 2.5 to 5.5 s (`critter_glow.gdshader`).
+- **Will-o'-wisps** (five) at night (20:36 to 05:12) round mystic props within 40 m: pale blue orbs drifting
+  and bobbing 1 to 1.5 m up. Walk within `WISP_DRAW_M` (10 m) of one and it comes and circles you at arm's
+  length and a bit for 8 to 16 s, then floats off ahead and fades. The nearest casts a little blue light
+  (one `OmniLight3D`, 5 m range).
+- **Fairies** (six), dusk to dawn (19:36 to 06:00) round the same places: small glowing wings (pink, gold,
+  green, violet) with a glow about them, darting about the mystic things and hovering, and now and then darting
+  up in front of you.
+- **Fish** jump in the lakes every 5 to 16 s by day (fewer at dusk), 7 to 38 m from you where the water is open
+  (down to the wading floor): a silver fish arcs half a metre up and a metre along, with a ring of ripples
+  where it leaves the water and where it goes back in (`critter_ripple.gdshader`).
+- **Models**: rabbits and squirrels are the `rabbit_01` and `squirrel_01` assets, turned by `MODEL_TURN` to face
+  the way they go (`MODEL_FACING` corrects a model whose nose isn't on +z: the rabbit's is on +x); with the model
+  missing a stand-in made of spheres takes its place. Their collision shapes are removed. Butterflies, fairies,
+  fish and the lights are made in code.
 
 ## Sound
 
