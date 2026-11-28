@@ -23,7 +23,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, and lit street lamps (see Sky and light) |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
-| `godot/world/critters.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | small wildlife that moves: rabbits, squirrels, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (see Small wildlife) |
+| `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
@@ -503,7 +503,8 @@ out to glide (`birds.gdshader`), moved every frame round the camera; none has a 
 
 ## Small wildlife
 
-`godot/world/critters.gd` (made by `world.gd` after the birds, in screenshots too) keeps a few small animals
+`godot/world/critters.gd`, with `beasts.gd` on top of it (`world.gd` makes one `beasts.gd` node after the
+birds, in screenshots too; it extends `critters.gd` and uses its helpers), keeps a few animals
 round the camera, as the birds are kept: they appear 15 to 30 m off, mostly ahead, and are put away when left
 behind. None has a collision shape. How many are out follows the hour and the weather like the birds' (the
 weather's `birds` by day, `crickets` by night: none in rain); with the clock stopped they are seeded.
@@ -541,6 +542,35 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   the way they go (`MODEL_FACING` corrects a model whose nose isn't on +z: the rabbit's is on +x); with the model
   missing a stand-in made of spheres takes its place. Their collision shapes are removed. Butterflies, fairies,
   fish and the lights are made in code.
+- **Ducks** (six, `duck_01`) on the lakes by day (05:00 to 21:00, rain or shine), out on open water at least
+  0.25 m deep, a few together: they paddle about slowly (0.3 m/s), turn idly, now and then upend to dabble, and
+  leave rings on the water as they go. Within `DUCK_SHY_M` (7 m) they paddle off away from you (or to one
+  side, if the shore is behind them). A duck that comes to the shore or a jetty stops.
+- **Frogs** (four, `frog_01`) at the water's edge from 06:00 to 23:30, on the bank no more than 0.45 m over the
+  water and within a leap of it (3.2 m), facing it and hopping a little now and then. Within `FROG_JUMP_M`
+  (4.5 m) one leaps into the water with a plop (a ring) and is gone.
+- **Bees** (twenty) in sunshine from 08:00 to 18:30 round the beehives and skeps within 22 m (`HIVES`), flying
+  out to the flowers within 12 m of their hive, hovering at each, and back. With no hive near, five at most,
+  round the flowers.
+- **Deer** (three, `deer_01`) at the edge of the woods (by trees in woods sections), 35 to 65 m off ahead of
+  you, a few together, at dawn and dusk (04:30 to 09:30, 16:00 to 21:30) and a quarter as many by day. They
+  graze and walk a few steps; within `DEER_ALERT_M` (32 m) they stop and watch you, within `DEER_FLEE_M`
+  (22 m) all of them bound off away from you (2.6 m bounds, round whatever is in the way, steeper ground than
+  the others will cross) and are gone.
+- **A fox** (`fox_01`) at dusk, at night and at dawn (04:00 to 08:00, 17:30 to 23:30), trotting along a hedge,
+  wall or fence (`EDGES`, from the sections' `Boundaries`) 1.3 m off it on your side, or across the open where
+  there is none, now and then stopping to look at you. Within `FOX_FLEE_M` (12 m) it runs off and is gone.
+- **An owl** (`owl_01`) at night (20:30 to 05:30) on a stump, a post, a gate, a wall, a fence, a cairn or a
+  stone (`OWL_PERCHES`; the top found by a ray down onto it), turning to watch you in jerks when you are within
+  25 m. Within `OWL_FLUSH_M` (7 m) it drops off its perch and glides away low and silent, a silhouette
+  (`birds.gdshader`).
+- **The dragon**, very rarely: by day (07:00 to 19:00) in fair or overcast weather, every four to ten minutes
+  of walking, it spirals in from far off to circle over the highest point of the far hills (the mountain in
+  the east), 45 to 75 m above it, for one to two minutes, beating its wings in bursts and gliding, then
+  spirals away. A dark silhouette 25 m across (`_dragon_mesh`: bat wings, a long neck and a spaded tail),
+  drawn through the haze so that it can be made out at a few hundred metres. Never in screenshots.
+- **More models**: ducks, frogs, deer, the fox and the owl are the `duck_01`, `frog_01`, `deer_01`, `fox_01`
+  and `owl_01` assets (`FACING` in `beasts.gd` corrects any whose nose isn't on +z).
 
 ## Sound
 

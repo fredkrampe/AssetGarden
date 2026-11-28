@@ -1,5 +1,6 @@
 extends Node3D
-## Small wildlife that moves (the birds and bats are birds.gd's), kept round the camera as you walk:
+## Small wildlife that moves (the birds and bats are birds.gd's; beasts.gd extends this with more), kept round the
+## camera as you walk:
 ##
 ## - Rabbits on open grass in the countryside, most at dawn and dusk (RABBIT_H), fewer at midday. They graze,
 ##   hop a few hops and graze again; come within ALERT_M and one sits up, within FLEE_M it bolts in long fast
