@@ -120,5 +120,5 @@ assets:
   - { id: moss_01, category: prop_small, size_m: 0.7, tri_budget: 400,
       prompt: "low flat cushion of bright green moss on the ground, a soft rounded mound, no stones, plain background" }
   - { id: squirrel_01, category: prop_small, size_m: 0.4, status: approved, prompt: "red squirrel crouching on all fours, big bushy tail curled up over its back, tufted ears, side view, plain background" }
-  - { id: deer_01, category: prop_large, size_m: 1.6, status: pending, prompt: "roe deer buck standing alert on four slender legs, head up, small antlers, reddish brown coat, white rump, side view, plain background" }
-  - { id: owl_01, category: prop_small, size_m: 0.4, status: pending, prompt: "tawny owl perched upright, round head, large dark eyes, mottled brown feathers, wings folded, talons gripping, front three-quarter view, plain background" }
+  - { id: deer_01, category: prop_large, size_m: 1.6, status: approved, prompt: "roe deer buck standing alert on four slender legs, head up, small antlers, reddish brown coat, white rump, side view, plain background" }
+  - { id: owl_01, category: prop_small, size_m: 0.4, status: approved, prompt: "tawny owl perched upright, round head, large dark eyes, mottled brown feathers, wings folded, talons gripping, front three-quarter view, plain background" }

@@ -570,7 +570,9 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   spirals away. A dark silhouette 25 m across (`_dragon_mesh`: bat wings, a long neck and a spaded tail),
   drawn through the haze so that it can be made out at a few hundred metres. Never in screenshots.
 - **More models**: ducks, frogs, deer, the fox and the owl are the `duck_01`, `frog_01`, `deer_01`, `fox_01`
-  and `owl_01` assets (`FACING` in `beasts.gd` corrects any whose nose isn't on +z).
+  and `owl_01` assets. `FACING` in `beasts.gd` turns those whose nose isn't on +z (the frog and the deer face
+  +x, the owl -x), `SIZE` shrinks the deer (built 1.6 m to its antler tips) to a roe deer's 1.15 m, and any glow
+  the build gave a model is turned off (the duck's green head came out glowing).
 
 ## Sound
 

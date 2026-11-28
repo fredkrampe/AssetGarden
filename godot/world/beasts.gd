@@ -28,7 +28,9 @@ const FROG_SCENE := "res://assets/frog_01.glb"
 const DEER_SCENE := "res://assets/deer_01.glb"
 const FOX_SCENE := "res://assets/fox_01.glb"
 const OWL_SCENE := "res://assets/owl_01.glb"
-const FACING := {}  # how far a model's nose is turned off +z (as MODEL_FACING), for the models here
+const FACING := {"frog": PI / 2, "deer": PI / 2, "owl": -PI / 2}  # how far a model's nose is turned off +z (as
+		# MODEL_FACING): frog_01 and deer_01 face +x, owl_01 -x
+const SIZE := {"deer": 0.72}  # deer_01 stands 1.6 m to its antler tips: a roe deer is smaller
 
 const DUCKS := 6
 const DUCK_H := Vector2(5.0, 21.0)
@@ -943,8 +945,19 @@ func _update_dragon(delta: float) -> void:
 
 func _creature(scene_path: String, kind: String) -> Node3D:
 	var root := super(scene_path, kind)
-	if FACING.has(kind) and root.get_child_count() > 0:
-		(root.get_child(0) as Node3D).rotation.y -= FACING[kind]
+	if root.get_child_count() == 0:
+		return root
+	var model := root.get_child(0) as Node3D
+	model.rotation.y -= FACING.get(kind, 0.0)
+	model.scale *= SIZE.get(kind, 1.0)
+	for m in model.find_children("*", "MeshInstance3D", true, false):  # none of them glows (duck_01's head came out so)
+		var mesh: Mesh = m.mesh
+		for k in mesh.get_surface_count():
+			var mat := m.get_active_material(k) as BaseMaterial3D
+			if mat != null and mat.emission_enabled:
+				mat = mat.duplicate()
+				mat.emission_enabled = false
+				m.set_surface_override_material(k, mat)
 	return root
 
 
