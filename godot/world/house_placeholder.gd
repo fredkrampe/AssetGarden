@@ -6,11 +6,26 @@ extends Node3D
 ##
 ## Styles: plaster (textured render), timber (half-timbered: dark beams over light infill), stone (with
 ## lighter corner quoins). Windows are framed, with sills and shutters in the trim colour, spaced to fit the
-## width, on every floor of the front and back and one per floor on each gable end. Floors are 3 m.
+## width, on every floor of the front and back and one per floor on each gable end.
+##
+## Floors (storeys) are fitted to the wall height (storeys()): about 3 m each, as many as fit with a ground
+## floor at least GROUND_MIN_M and upper floors at least UPPER_MIN_M high, the height shared out between them.
+## Each window sits in its floor with HEAD_M clear above its frame (under the floor above, or the eaves), so no
+## window ever reaches the roof; a wall too low for a window gets none.
 
 enum Style { PLASTER, TIMBER, STONE }
 
-const FLOOR_M := 3.0
+const FLOOR_M := 3.0  # a floor's usual height
+const PLINTH_M := 0.55
+const WINDOW_H := 1.3  # the glass; its frame is 0.08 more all round...
+const FRAME_M := 0.08
+const SILL_M := 0.17  # ...and the sill reaches this far below the frame
+const HEAD_M := 0.25  # clear wall above a window's frame, under the floor above or the eaves
+const SILL_GAP_M := 0.05  # clear wall under an upper window's sill, over the floor line
+const WINDOW_Y := 1.55  # a window's middle above its floor, where the floor is high enough
+const DOOR_TOP_M := 2.63  # the top of the door's frame
+const GROUND_MIN_M := PLINTH_M + SILL_M + WINDOW_H + 2 * FRAME_M + HEAD_M  # the lowest floors a window fits in:
+const UPPER_MIN_M := SILL_GAP_M + SILL_M + WINDOW_H + 2 * FRAME_M + HEAD_M  # 2.43 m and 1.93 m
 
 @export var size := Vector3(8, 6, 8):  ## width (x), wall height (y), depth (z), metres
 	set(v):
@@ -81,7 +96,7 @@ func _rebuild() -> void:
 	var w := size.x
 	var h := size.y
 	var d := size.z
-	var floors := maxi(1, int(round(h / FLOOR_M)))
+	var levels := storeys(h)
 	var timber := Color(0.20, 0.13, 0.08)
 	var stone := Color(0.42, 0.40, 0.37)
 
@@ -92,15 +107,21 @@ func _rebuild() -> void:
 	roof.size = Vector3(d + 0.7, roof_height, w + 0.5)
 	var roof_node := _mesh(roof, Vector3(0, h + roof_height / 2.0, 0), _mat(roof_color))
 	roof_node.rotation_degrees.y = 90
-	_box(Vector3(w + 0.5, 0.12, d + 0.7), Vector3(0, h + 0.02, 0), roof_color.darkened(0.3))  # eaves
+	roof_node.set_meta("roof", true)  # the roof's parts: the rest must keep to the walls (layout_problems)
+	_box(Vector3(w + 0.5, 0.12, d + 0.7), Vector3(0, h + 0.02, 0), roof_color.darkened(0.3)).set_meta("roof", true)  # eaves
 	if chimney:
-		_box(Vector3(0.7, roof_height + 1.0, 0.7), Vector3(w * 0.3, h + roof_height * 0.5 + 0.5, -d * 0.12), stone, false, true)
-		_box(Vector3(0.85, 0.15, 0.85), Vector3(w * 0.3, h + roof_height + 1.05, -d * 0.12), stone.darkened(0.2))
+		_box(Vector3(0.7, roof_height + 1.0, 0.7), Vector3(w * 0.3, h + roof_height * 0.5 + 0.5, -d * 0.12), stone, false,
+				true).set_meta("roof", true)
+		_box(Vector3(0.85, 0.15, 0.85), Vector3(w * 0.3, h + roof_height + 1.05, -d * 0.12), stone.darkened(0.2)).set_meta("roof",
+				true)
 
 	# style details
 	if style == Style.TIMBER:
-		for f in range(floors + 1):  # beams at every floor line, under the eaves and above the plinth
-			var y := clampf(f * FLOOR_M, 0.6, h - 0.1)
+		var lines := [0.0]
+		for lv in levels:
+			lines.append(lv.y)
+		for line in lines:  # beams at every floor line, under the eaves and above the plinth
+			var y := clampf(line, 0.6, h - 0.12)  # the top one just under the eaves (the beam is 0.22 m deep)
 			for z_side in [1.0, -1.0]:
 				_box(Vector3(w + 0.04, 0.22, 0.08), Vector3(0, y, z_side * (d / 2.0 + 0.02)), timber)
 			for x_side in [1.0, -1.0]:
@@ -110,7 +131,8 @@ func _rebuild() -> void:
 				_box(Vector3(0.24, h, 0.24), Vector3(x, h / 2.0, z), timber)
 	elif style == Style.STONE:
 		var quoin := wall_color.lightened(0.25)
-		for i in range(int(h / 0.5)):  # alternating long and short blocks up each front corner
+		for i in range(int((h - 0.8 - 0.21 - 0.05) / 0.5) + 1):  # alternating long and short blocks up each corner,
+			# from 0.8 m (over the plinth) to just under the eaves
 			var long := i % 2 == 0
 			for x_side in [1.0, -1.0]:
 				for z_side in [1.0, -1.0]:
@@ -119,28 +141,34 @@ func _rebuild() -> void:
 
 	# front: door, ground-floor windows or shop front, upper windows
 	var door_x := door_offset * (w - 2.0)
-	_door(Vector3(door_x, 0, d / 2.0), 0.0)
+	_door(Vector3(door_x, 0, d / 2.0), 0.0, levels[0].y)
 	var columns := _columns(w)
-	for f in range(floors):
-		var y := f * FLOOR_M + 1.55
+	for f in levels.size():
+		var y := window_y(levels, f)
 		if f == 0 and shop_front:
-			_shop_front(door_x, d / 2.0, w)
+			_shop_front(door_x, d / 2.0, w, levels[0].y)
+			continue
+		if is_nan(y):
 			continue
 		for x in columns:
 			if f == 0 and absf(x - door_x) < 1.4:
 				continue
 			_window(Vector3(x, y, d / 2.0), 0.0, f > 0)
 	# back
-	for f in range(floors):
-		for x in columns:
-			_window(Vector3(x, f * FLOOR_M + 1.55, -d / 2.0), 180.0, f > 0)
+	for f in levels.size():
+		var y := window_y(levels, f)
+		if not is_nan(y):
+			for x in columns:
+				_window(Vector3(x, y, -d / 2.0), 180.0, f > 0)
 	# gable ends: one window per floor, and a small one up in the gable
 	for x_side in [1.0, -1.0]:
 		var rot := 90.0 if x_side > 0 else -90.0
-		for f in range(floors):
-			_window(Vector3(x_side * w / 2.0, f * FLOOR_M + 1.55, 0), rot, f > 0)
+		for f in levels.size():
+			var y := window_y(levels, f)
+			if not is_nan(y):
+				_window(Vector3(x_side * w / 2.0, y, 0), rot, f > 0)
 		if roof_height > 1.8:
-			_window(Vector3(x_side * w / 2.0, h + roof_height * 0.35, 0), rot, false, 0.6)
+			_window(Vector3(x_side * w / 2.0, h + roof_height * 0.35, 0), rot, false, 0.6).set_meta("roof", true)
 
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -150,6 +178,69 @@ func _rebuild() -> void:
 	shape.position.y = size.y / 2.0
 	body.add_child(shape)
 	_root.add_child(body)
+	for problem in layout_problems():
+		push_warning("house %s (walls %.2f m): %s" % [name, h, problem])
+
+
+## What is out of place: any part of the walls (windows, quoins, beams, the door, a shop front) poking up over
+## the walls' top onto the roof (only the parts marked "roof" may), a window frame within HEAD_M of its floor's
+## top, or a sill below its floor or onto the plinth. Empty for a sound house; _rebuild warns of any, and
+## godot/tests/house_windows.gd checks every wall height.
+func layout_problems() -> Array[String]:
+	var out: Array[String] = []
+	for m in _root.find_children("*", "MeshInstance3D", true, false):
+		if m.has_meta("roof") or m.get_parent().has_meta("roof"):
+			continue
+		var box: AABB = global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		if box.end.y > size.y + 0.001:
+			out.append("a part of the walls reaches %.2f m, over their top" % box.end.y)
+	var levels := storeys(size.y)
+	for pane in panes:
+		var y := to_local(pane.global_position).y
+		if y > size.y:
+			continue  # the small window up in a gable
+		var half := (pane.mesh as BoxMesh).size.y / 2.0 + FRAME_M
+		var top := y + half
+		var bottom := y - half - SILL_M
+		var level := -1
+		for f in levels.size():
+			if y >= levels[f].x and y < levels[f].y:
+				level = f
+		if level < 0:
+			out.append("a window at %.2f m is in no floor" % y)
+			continue
+		var lv: Vector2 = levels[level]
+		if top > minf(lv.y, size.y) - HEAD_M + 0.001:
+			out.append("a window on floor %d reaches %.2f m, within %.2f m of the floor's top at %.2f m" % [level,
+					top, HEAD_M, lv.y])
+		if bottom < (PLINTH_M if level == 0 else lv.x) - 0.001:
+			out.append("a window on floor %d comes down to %.2f m, under the floor or onto the plinth" % [level, bottom])
+	return out
+
+
+## The floors of a house whose walls are `wall_h` high, ground floor first: Vector2(its bottom, its top). About
+## FLOOR_M each, as many as fit (a ground floor of at least GROUND_MIN_M, upper floors of at least UPPER_MIN_M);
+## the height is shared out evenly, the ground floor taking more where an even share would be too low for it.
+static func storeys(wall_h: float) -> Array[Vector2]:
+	var fit := 1 + maxi(0, floori((wall_h - GROUND_MIN_M) / UPPER_MIN_M + 0.001))
+	var n := clampi(roundi(wall_h / FLOOR_M), 1, fit)
+	var ground := maxf(wall_h / n, GROUND_MIN_M) if n > 1 else wall_h
+	var upper := (wall_h - ground) / (n - 1) if n > 1 else 0.0
+	var out: Array[Vector2] = [Vector2(0.0, ground)]
+	for i in range(1, n):
+		out.append(Vector2(ground + (i - 1) * upper, ground + i * upper))
+	return out
+
+
+## Where the middle of a window on floor `f` of `levels` (storeys()) goes: WINDOW_Y up, or lower where the floor
+## is too low for that, so that HEAD_M of wall stays clear above its frame; NAN if no window fits (its sill would
+## come down onto the plinth or the floor below).
+static func window_y(levels: Array[Vector2], f: int) -> float:
+	var lv: Vector2 = levels[f]
+	var half := WINDOW_H / 2.0 + FRAME_M
+	var y := minf(lv.x + WINDOW_Y, lv.y - HEAD_M - half)
+	var lowest := (PLINTH_M if f == 0 else lv.x + SILL_GAP_M) + SILL_M + half
+	return y if y >= lowest - 0.001 else NAN
 
 
 ## Window centres across a wall of this width: about one per 2.4 m, at least one.
@@ -162,15 +253,15 @@ func _columns(width: float) -> Array:
 
 
 ## A window centred at `at` on a wall facing `rot_deg` (0 = +Z). Shutters on the upper floors.
-func _window(at: Vector3, rot_deg: float, shutters: bool, scale := 1.0) -> void:
+func _window(at: Vector3, rot_deg: float, shutters: bool, scale := 1.0) -> Node3D:
 	var node := Node3D.new()
 	node.position = at
 	node.rotation_degrees.y = rot_deg
 	_root.add_child(node)
 	var frame := Color(0.88, 0.86, 0.80)
 	var ww := 0.95 * scale
-	var wh := 1.3 * scale
-	_box(Vector3(ww + 0.16, wh + 0.16, 0.08), Vector3(0, 0, 0.02), frame, false, false, node)
+	var wh := WINDOW_H * scale
+	_box(Vector3(ww + 2.0 * FRAME_M, wh + 2.0 * FRAME_M, 0.08), Vector3(0, 0, 0.02), frame, false, false, node)
 	_box(Vector3(ww, wh, 0.06), Vector3(0, 0, 0.05), Color(0.10, 0.13, 0.17), false, false, node, true)
 	_box(Vector3(0.05, wh, 0.07), Vector3(0, 0, 0.07), frame, false, false, node)  # mullion
 	_box(Vector3(ww, 0.05, 0.07), Vector3(0, wh * 0.1, 0.07), frame, false, false, node)  # transom
@@ -178,12 +269,16 @@ func _window(at: Vector3, rot_deg: float, shutters: bool, scale := 1.0) -> void:
 	if shutters:
 		for side in [-1.0, 1.0]:
 			_box(Vector3(ww * 0.5, wh + 0.1, 0.05), Vector3(side * (ww * 0.75 + 0.12), 0, 0.05), trim_color, false, false, node)
+	return node
 
 
-func _door(at: Vector3, rot_deg: float) -> void:
+## The front door; on a ground floor lower than DOOR_TOP_M + HEAD_M it is made shorter to keep under the floor's
+## `top` (the floor beam, or the windows above).
+func _door(at: Vector3, rot_deg: float, top: float) -> void:
 	var node := Node3D.new()
 	node.position = at
 	node.rotation_degrees.y = rot_deg
+	node.scale.y = minf(1.0, (top - HEAD_M) / DOOR_TOP_M)
 	_root.add_child(node)
 	var frame := Color(0.88, 0.86, 0.80) if style != Style.TIMBER else Color(0.20, 0.13, 0.08)
 	_box(Vector3(1.45, 2.45, 0.1), Vector3(0, 1.4, 0.03), frame, false, false, node)
@@ -192,17 +287,21 @@ func _door(at: Vector3, rot_deg: float) -> void:
 	_box(Vector3(1.7, 0.18, 0.55), Vector3(0, 0.09, 0.3), Color(0.50, 0.48, 0.45), false, true, node)  # step
 
 
-func _shop_front(door_x: float, front_z: float, width: float) -> void:
+func _shop_front(door_x: float, front_z: float, width: float, top: float) -> void:
 	# one wide display window filling the front on the far side of the door, a sign board above it and a
-	# striped awning
+	# striped awning, all under the ground floor's `top` (made for a 3 m floor: on a lower one all of it comes down
+	# with the sign board, which keeps under the floor's top)
+	var lift := minf(2.95, top - 0.25) - 2.95
 	var lo := -width / 2.0 + 0.5 if door_x >= 0.0 else door_x + 1.0
 	var hi := door_x - 1.0 if door_x >= 0.0 else width / 2.0 - 0.5
 	var span := maxf(1.5, hi - lo)
 	var cx := (lo + hi) / 2.0
 	var frame := Color(0.88, 0.86, 0.80)
-	_box(Vector3(span + 0.2, 1.9, 0.1), Vector3(cx, 1.65, front_z + 0.03), frame)
-	_box(Vector3(span, 1.7, 0.06), Vector3(cx, 1.65, front_z + 0.07), Color(0.10, 0.13, 0.17), false, false, null, true)
-	_box(Vector3(span + 0.4, 0.45, 0.06), Vector3(cx, 2.95, front_z + 0.05), trim_color)
+	var glass_h := 1.7 + lift  # a lower floor: a lower window, its bottom staying 0.8 m up
+	_box(Vector3(span + 0.2, glass_h + 0.2, 0.1), Vector3(cx, 0.8 + glass_h / 2.0, front_z + 0.03), frame)
+	_box(Vector3(span, glass_h, 0.06), Vector3(cx, 0.8 + glass_h / 2.0, front_z + 0.07), Color(0.10, 0.13, 0.17), false,
+			false, null, true)
+	_box(Vector3(span + 0.4, 0.45, 0.06), Vector3(cx, 2.95 + lift, front_z + 0.05), trim_color)
 	var stripes := 6
 	var aw := span + 0.6
 	for i in stripes:
@@ -211,7 +310,7 @@ func _shop_front(door_x: float, front_z: float, width: float) -> void:
 		bm.size = Vector3(aw / stripes, 0.04, 1.3)
 		stripe.mesh = bm
 		stripe.material_override = _mat(awning_color if i % 2 == 0 else Color(0.92, 0.90, 0.84))
-		stripe.position = Vector3(cx - aw / 2.0 + aw * (i + 0.5) / stripes, 2.75, front_z + 0.6)
+		stripe.position = Vector3(cx - aw / 2.0 + aw * (i + 0.5) / stripes, 2.75 + lift, front_z + 0.6)
 		stripe.rotation_degrees.x = 22
 		_root.add_child(stripe)
 

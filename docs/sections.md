@@ -36,7 +36,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
 | `assetgarden/sounds.py`, `sounds/`, `godot/world/ambience.gd` | ambient sound: synthesized loops or your recordings, placed by theme, stream, wind and time of day (see Sound) |
-| `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning |
+| `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning; floors fitted to the wall height (see Placeholder houses) |
+| `godot/tests/house_windows.gd`, `tests/test_houses.py` | builds a house in each style at every wall height from 2 to 10 m and fails if anything on the walls pokes onto the roof or a window leaves its floor |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
 
@@ -63,7 +64,7 @@ buildings:
 - name: Farmhouse
   at: [13, -15]
   turn: -90               # the front (door) faces this way
-  size: [9, 5.5, 8]       # width, wall height, depth
+  size: [9, 5.5, 8]       # width, wall height, depth (floors are fitted to the wall height: see below)
   style: timber           # plaster, timber or stone
   wall: '#ebe0c7'
   roof: '#6b5433'
@@ -697,6 +698,27 @@ A section's `boundaries` are lines, like roads, along which `ag world` lays a fi
   updates any asset id that the code names in quotes, such as the ground cover in `cover.py`).
 - **A new segment asset**: measure where its posts are (if any) and set `join` to match. The vertices of the
   imported .glb can be read with `assetgarden/footprint.py` `points`.
+
+## Placeholder houses
+
+`house_placeholder.gd` builds each `buildings` entry. Its floors are fitted to the wall height (`storeys()`):
+about 3 m each, as many as fit with a ground floor of at least 2.43 m and upper floors of at least 1.93 m (the
+heights a window needs: over the plinth or the floor below, with 0.25 m of wall clear above its frame), the
+height shared out evenly, the ground floor taking more where an even share would be too low for it. So walls of
+4.5 m are a 2.43 m ground floor and a 2.07 m upper one, 5 m two of 2.5 m, 6 m two of 3 m, 7.5 m three of 2.5 m;
+under 4.5 m a house has one floor. A window sits 1.55 m up its floor, or lower in a low floor so that its top
+stays 0.25 m under the floor above or the eaves (`window_y()`); the door, a shop front and the timber beams follow
+the floor lines too, and the stone quoins stop under the eaves.
+
+Earlier the floors were a fixed 3 m, counted by rounding: walls of 4.5 to 5.4 m got a second row of windows whose
+tops (5.28 m) ran up under or into the roof, and walls of 7.5 m a third row doing the same.
+
+To keep it from coming back, `layout_problems()` lists anything out of place: a part of the walls reaching over
+their top (only the roof, eaves, chimney and the small window up in a gable may), a window frame within 0.25 m of
+its floor's top, or a sill under its floor or on the plinth. A house warns of any when it is built, and
+`tests/test_houses.py` runs `godot/tests/house_windows.gd`, which builds 966 houses (each style, with and without
+a shop front, walls from 2 to 10 m every 5 cm) and fails on any problem. Any wall height is safe in a section;
+under 2.43 m a wall is too low for windows and gets none.
 
 ## Woods floor and ground cover
 
