@@ -16,6 +16,7 @@ terrain:
     - { name: tarn, at: [2, 2], level: 3.0 }
     - { name: fen_pond, at: [0, -7], level: -1.0 }
     - { name: duck_mere, at: [-3, 0], level: -0.4 }
+    - { name: corrie_lake, at: [4, 0], level: 2.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -40,7 +41,7 @@ terrain:
     - [4, 1, 20, 4]
     - [0, 3, 4, 1.5]    # oak_road
     - [0, 4, 5, 0.6]    # thorn_green: a hamlet on fairly level ground
-    - [0, 5, 9, 2]
+    - [0, 5, 11, 0.3]   # chapel_hill: a round hilltop
     - [1, 4, 6, 1.5]    # abbey_ruins
     - [-5, -1, 1, 1]    # bridge_brook
     - [6, -2, 12, 3]    # east of windy_knoll: the knoll falls away
@@ -52,6 +53,8 @@ terrain:
     - [-1, 3, 4, 1.5]   # woodcutters_clearing
     - [-1, 4, 5, 1.5]   # shrine_crossroads
     - [2, 4, 9, 2.5]    # dolmen_moor
+    - [4, 0, 0, 0.3]    # corrie_lake: a bowl under the mountain
+    - [5, 0, 12, 3]     # closes the bowl on the east
     - [0, -6, 6, 2]     # beck_glen
     - [1, -6, 10, 3]
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
@@ -99,7 +102,7 @@ terrain:
     - [-1, -6, 15, 3]   # hill_fort
     - [3, -6, 22, 4]
     - [4, -6, 26, 4]
-    - [0, 6, 16, 3]
+    - [0, 6, 9, 2]
     - [-3, 6, 20, 3]
     # a mountain far to the east: a broad base, a summit ridge
     - [8, -2, 35, 6]
@@ -162,3 +165,9 @@ sections:
   - { name: mill_leat, grid: [-1, -7], description: "A beck from a spring under the hill fort turns an old watermill and runs east into the fen; the path fords it below the mill" }
   - { name: dolmen_moor, grid: [2, 4], description: "High heather moor where an ancient dolmen stands in a ring of small stones; crags, a cairn and wide views" }
   - { name: duck_mere, grid: [-3, 0], description: "A small shallow mere in a hollow, ringed with reeds and marsh, with a jetty and a moored rowing boat" }
+  - { name: corrie_lake, grid: [4, 0], description: "A lake in a bowl under the mountain, scree on its slopes, with a stone bothy on the north shore" }
+  - { name: high_saddle, grid: [4, 1], description: "A high windswept saddle: the path zigzags up to a waymark stone and a cairn where paths part, by an old sheepfold" }
+  - { name: scree_beck, grid: [4, 2], description: "A beck runs down a valley of scree and firs below Crystal Scar; the path fords it on stepping stones" }
+  - { name: brook_meadow, grid: [-1, 5], description: "Low damp meadow north of the shrine where a brook runs under an old stone bridge, with cows and reeds" }
+  - { name: chapel_hill, grid: [0, 5], description: "The road from Thorn Green climbs to a stone chapel and bell tower in a walled churchyard on a round hill" }
+  - { name: orchard_farm, grid: [1, 5], description: "A farmhouse and barn round a yard, an orchard with hives, and cows in a paddock on low ground north of the abbey" }
