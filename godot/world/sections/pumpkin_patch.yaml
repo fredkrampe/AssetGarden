@@ -1,0 +1,139 @@
+# Section pumpkin_patch: edit with `ag edit pumpkin_patch` (or by hand). `ag world` builds pumpkin_patch.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: pumpkin_patch
+theme: countryside
+
+surfaces:
+- name: field_path
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-24, 6], [-4, 2], [10, -2], [24, -2]]
+
+boundaries:
+- name: pumpkin_field
+  kind: fence
+  points: [[-14, 9], [16, 9], [16, 21], [-14, 21], [-14, 9]]
+  gates: [15]
+
+buildings:
+- name: PumpkinBarn
+  at: [-12, -13]
+  turn: 0
+  size: [8, 4.5, 6]
+  style: timber
+  wall: '#8c5a3a'
+  roof: '#4a3e36'
+  trim: '#2a2218'
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [pumpkin_pile_01, -9.87, 11.64, -102.6, 0.72]
+- [pumpkin_pile_01, -8.23, 11.43, 140.3, 0.96]
+- [pumpkin_pile_01, -6.25, 11.33, 118.1, 0.71]
+- [pumpkin_pile_01, -4.24, 11.28, 8.4, 0.76]
+- [pumpkin_pile_01, -1.86, 11.63, -30.6, 0.94]
+- [pumpkin_pile_01, 0.2, 11.35, -47.1, 0.87]
+- [pumpkin_pile_01, 3.98, 11.35, -78.7, 0.76]
+- [pumpkin_pile_01, 12.13, 11.38, -6.6, 0.74]
+- [pumpkin_pile_01, 13.85, 11.26, 151, 0.73]
+- [pumpkin_pile_01, -11.88, 13.75, -5.3]
+- [pumpkin_pile_01, -7.84, 14.13, -75, 0.86]
+- [pumpkin_pile_01, -6.06, 14.19, -20.1, 0.92]
+- [pumpkin_pile_01, -4.03, 13.73, 52.9, 0.96]
+- [pumpkin_pile_01, -1.96, 14.07, -97.5, 0.82]
+- [pumpkin_pile_01, 0.09, 13.93, -8.1, 0.8]
+- [pumpkin_pile_01, 2.11, 13.9, 66.6, 0.95]
+- [pumpkin_pile_01, 4.29, 13.89, 151, 0.75]
+- [pumpkin_pile_01, 6.19, 13.72, 41.2, 0.96]
+- [pumpkin_pile_01, 9.91, 13.9, 47.2, 0.72]
+- [pumpkin_pile_01, 12.23, 14.08, -121.4, 0.83]
+- [pumpkin_pile_01, 14.22, 13.87, 80.8, 0.92]
+- [pumpkin_pile_01, -12.15, 16.51, -36.1, 0.88]
+- [pumpkin_pile_01, -9.82, 16.45, -131, 0.93]
+- [pumpkin_pile_01, -5.97, 16.72, 156.2, 0.7]
+- [pumpkin_pile_01, -4.29, 16.4, -92.9, 0.84]
+- [pumpkin_pile_01, -1.78, 16.36, -175.8]
+- [pumpkin_pile_01, 0.03, 16.27, -161.1, 0.98]
+- [pumpkin_pile_01, 2.22, 16.67, 90.4, 0.94]
+- [pumpkin_pile_01, 3.85, 16.46, 96.3, 0.94]
+- [pumpkin_pile_01, 6.05, 16.49, -110.1, 0.9]
+- [pumpkin_pile_01, 8.01, 16.64, 172.5, 0.98]
+- [pumpkin_pile_01, 9.87, 16.57, 68.3, 0.79]
+- [pumpkin_pile_01, 14.16, 16.23, -79.5, 0.71]
+- [pumpkin_pile_01, -11.99, 19.27, 38.4, 0.8]
+- [pumpkin_pile_01, -10.07, 18.82, -141.2, 0.89]
+- [pumpkin_pile_01, -8.03, 19.13, -81.3, 0.83]
+- [pumpkin_pile_01, -6.11, 19.1, -144.5, 0.82]
+- [pumpkin_pile_01, -3.9, 18.88, 167.4, 0.84]
+- [pumpkin_pile_01, -1.99, 19.19, 72.3, 0.89]
+- [pumpkin_pile_01, -0.21, 19.15, -31.7, 0.99]
+- [pumpkin_pile_01, 2.19, 19.15, 166.7, 0.9]
+- [pumpkin_pile_01, 5.86, 18.77, -89.1, 0.97]
+- [pumpkin_pile_01, 7.73, 18.72, -14.2, 0.86]
+- [pumpkin_pile_01, 9.71, 18.86, 135.7, 0.92]
+- [pumpkin_pile_01, 11.86, 19.1, -109, 0.79]
+- [scarecrow, -4.5, 15.2, 180]
+- [scarecrow, 9.2, 17.8, 160]
+- [wheelbarrow, 3.8, 7.4, 80]
+- [crate_01, -0.6, 7, 20]
+- [stall_market_awning, 4, -4.8, 0]
+- [pumpkin_pile_01, 2.4, -3.6, 0, 0.6]
+- [scale_balance, 5.6, -3.4, 0]
+- [hay_bale_01, -6.4, -12.9, 0]
+- [hay_bale_01, -7.06, -12.9, 0]
+- [hay_bale_01, -6.73, -12.9, 90, 1, 0.47]
+- [cart_hand, -17.6, -8, 120]
+- [barrel_01, -15.6, -9.6, 0]
+- [bench_park, 16.6, -5.4, 0]
+- [tree_oak_01, -17.27, -19.71, 81.5, 1.12]
+- [tree_oak_02, 21.67, 4.33, 176, 0.93]
+- [tree_oak_02, 10.03, -14.92, 0.9, 1.17]
+- [tree_oak_01, -3.16, -21.31, 61.2, 1.16]
+- [tree_oak_02, 0.52, -11.46, 3.1, 1.19]
+- [tree_oak_02, 18.86, -22, 139.9, 1.2]
+- [tree_oak_01, -23.13, -12.49, 23.8, 0.95]
+- [tree_oak_01, 22.14, 14.91, 84.6, 1.1]
+- [tree_oak_01, -22.49, 22.2, 93.6, 1.03]
+- [bush_02, 1.64, -21.27, 86.9, 1.05]
+- [bush_02, 7.49, -19.69, 151.6, 1.03]
+- [bush_02, 6.43, -16.49, -46, 0.89]
+- [bush_01, 13.94, -9.34, -144.5, 0.8]
+- [bush_02, -3.09, -0.28, 4, 0.88]
+- [bush_02, -18.76, -15.62, 75.7, 0.77]
+- [bush_02, 22.67, -22.34, -109.8, 0.98]
+- [bush_01, 19.7, 20.55, 29.4, 1.08]
+- [bush_01, -17.73, -4.79, -56.4, 1.01]
+- [bush_02, -21.14, 2.35, 103, 0.7]
+- [bush_02, -20.52, 9.49, -127.6, 0.73]
+- [bush_02, -3.81, -4.2, -4.1, 0.96]
+- [bush_02, -22.68, -0.71, 118, 0.92]
+- [bush_02, 14.27, 4.37, -37.2, 0.89]
+- [bush_01, 20.05, 12.76, -19.6, 0.84]
+- [bush_02, -22.1, -9.67, -145.5, 0.92]
+- [bush_02, 22.45, 11.96, -129.5, 0.78]
+- [bush_01, 11.87, -0.37, 15.5, 0.91]
+- [flowers_meadow_01, 23.21, -10.69, -116.8, 0.99]
+- [flowers_meadow_01, -0.42, -10.66, -12.5]
+- [flowers_meadow_01, -4.01, 6.39, -11.5, 1.04]
+- [flowers_daisy_01, 3.87, -19.03, -140, 0.93]
+- [flowers_daisy_01, 16.18, 22.54, 93.3, 0.91]
+- [flowers_daisy_01, 17.19, -14.58, -96.4, 0.95]
+- [flowers_daisy_01, -4.56, -7.83, 162.3, 0.83]
+- [flowers_meadow_01, 12.35, 4.62, -162.9, 1.07]
+- [flowers_meadow_01, -20.16, -0.81, 152.3, 0.81]
+- [flowers_meadow_01, -20.34, 21.44, 171.4, 0.81]
+- [flowers_meadow_01, 23.16, 17.79, -43.8]
+- [flowers_poppy_01, -20.22, 14.13, -27.6, 0.81]
+- [flowers_daisy_01, 19.81, 7.5, 29.9, 0.92]
+- [flowers_daisy_01, 2.04, 7.64, 104, 0.93]
+- [flowers_poppy_01, 0.63, 4.18, 8.5]
+- [flowers_daisy_01, -18.64, -0.14, 170.4, 0.84]
+- [flowers_meadow_01, 11.46, 6.71, -125.8, 1.06]
+- [flowers_meadow_01, -1, 4.78, -55.6, 1.06]
+
+connectors:
+- {name: West, at: [-24, 6], width: 2, kind: path}
+- {name: East, at: [24, -2], width: 2, kind: path}
+
+walk: [[-24, 6], [-4, 2], [10, -2], [24, -2]]

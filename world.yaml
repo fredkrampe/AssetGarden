@@ -131,12 +131,18 @@ terrain:
     - [8, -3, 16, 2.5]  # watch_tower
     - [8, -4, 12, 2]    # capped_mill
     - [8, -5, 1, 0.6]   # lily_moss: the mere's hollow...
-    - [7, -6, 8, 2]     # ...closed round by higher ground (no sections yet)
-    - [8, -6, 9, 2]
-    - [9, -6, 9, 2]
-    - [9, -5, 10, 2]
-    - [9, -4, 16, 3]    # the land rising east towards the mountains (no sections yet)
-    - [9, -3, 24, 4]
+    - [7, -6, 8, 2]     # ...closed round by higher ground: pumpkin_patch
+    - [8, -6, 9, 2]     # villa_ruins
+    - [9, -6, 9, 2]     # rookery
+    - [9, -5, 10, 2]    # troy_town
+    - [9, -4, 16, 3]    # lime_kilns: the land rising east towards the mountains
+    - [9, -3, 24, 4]    # lead_mine
+    - [5, -6, 1, 1]     # cress_beds: the packhorse beck's valley, under the hill at [4, -6]
+    - [6, -6, 3, 1.5]   # potters_yard
+    - [10, -3, 40, 6]   # the mountainside east of the mine (no sections yet)
+    - [10, -4, 26, 4]
+    - [10, -5, 16, 3]
+    - [10, -6, 12, 2]
     - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
     - [-3, 3, 10, 2]    # rising ground west of the vines
     - [-2, 4, 2, 1.0]   # moonwell_dell: a wooded dell opening north to the mill
@@ -306,3 +312,11 @@ sections:
   - { name: watch_tower, grid: [8, -3], description: "A lone lookout tower and its beacon brazier on the ridge where the land rises to the eastern mountains" }
   - { name: toll_house, grid: [8, -4], description: "The market road climbing east past a little toll house with its milestone, a signpost and a fenced paddock" }
   - { name: decoy_pond, grid: [8, -5], description: "A duck decoy pond in a reedy hollow below the toll road: the decoyman's hut, a jetty and punt, and lilies on the water" }
+  - { name: cress_beds, grid: [5, -6], description: "Watercress beds in the valley below the dark wood: spring channels running down to the beck between rows of cress, stepping stones and a packing shed" }
+  - { name: potters_yard, grid: [6, -6], description: "A potter's yard on the slope: the workshop and a stone kiln, rows of clay pots and urns drying in the sun, and the clay pit" }
+  - { name: pumpkin_patch, grid: [7, -6], description: "A fenced pumpkin field below the hollow with scarecrows keeping watch, a farm stall by the path, a barn, carts and hay" }
+  - { name: villa_ruins, grid: [8, -6], description: "The ruins of an old villa on a level shoulder: low broken walls round mosaic floors, a lone portico, toppled statues and urns among the brambles" }
+  - { name: rookery, grid: [9, -6], description: "A dark wood of tall old trees where the rooks nest, with fallen trunks, ferns and moss under the canopy" }
+  - { name: troy_town, grid: [9, -5], description: "A turf labyrinth cut into a level green on the slope below the kilns, with sheep grazing round it and a bench to watch the walkers" }
+  - { name: lime_kilns, grid: [9, -4], description: "Stone lime kilns built into the slope above the road east, smoking, with heaps of burnt lime, the burner's cottage, carts and fuel" }
+  - { name: lead_mine, grid: [9, -3], description: "A lead mine on the mountainside: the adit in the hill, spoil heaps and loose stone, ore carts and ladders, the miners' hut and forge" }
