@@ -1,0 +1,102 @@
+# Section cricket_green: edit with `ag edit cricket_green` (or by hand). `ag world` builds cricket_green.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: cricket_green
+theme: countryside
+
+surfaces:
+- name: outfield
+  kind: grass
+  width: 26
+  ruts: false
+  points: [[-6, -8], [-6, 16]]
+- name: pitch
+  kind: dirt
+  width: 3
+  ruts: false
+  points: [[-8, -6], [-4, 14]]
+- name: green_path
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-24, -2], [-16, -12], [0, -14], [12, -8], [24, -4]]
+- name: market_path
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[8, -10.2], [8, 6], [2, 24]]
+
+buildings:
+- name: Pavilion
+  at: [14.5, 8]
+  turn: -90
+  size: [9, 3.6, 5.5]
+  style: timber
+  wall: '#f4f1e8'
+  roof: '#3d5a3a'
+  trim: '#3d5a3a'
+  door_offset: 0
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [bollard, -7.95, -5, 0, 0.45]
+- [bollard, -7.65, -5, 0, 0.45]
+- [bollard, -4.35, 13, 0, 0.45]
+- [bollard, -4.05, 13, 0, 0.45]
+- [barrel_01, 11, 13.6, 90]
+- [bench_park, 11.2, 3, -90]
+- [bench_park, 11.2, 8, -90]
+- [bench_park, 11.2, 13, -90]
+- [bench_park, -13.6, 17.16, 150]
+- [bench_park, -20.28, 9.2, 110]
+- [bench_park, -20.28, -1.2, 70]
+- [bench_park, -13.6, -9.16, 30]
+- [table_picnic, 18.2, 15.6, 15]
+- [lamp_lantern, 11.4, 5.5, 0]
+- [lamp_lantern, 11.4, 10.5, 0]
+- [sign_street, 9.8, -6.6, 0]
+- [trash_can, 10.8, 15.4, 0]
+- [tree_oak_ancient, 20.47, -17.47, -129.8, 1.17]
+- [tree_oak_01, 14.44, -21.39, 39.1, 1.25]
+- [tree_oak_ancient, 21.38, 5.68, 34.4, 1.21]
+- [tree_oak_ancient, 7.44, -18.29, -50.4, 1.03]
+- [tree_oak_ancient, -21.12, -13.07, 136, 1.05]
+- [tree_oak_01, 21.63, -9.56, -111.9, 1.05]
+- [tree_oak_01, -20, -20.05, -76.6, 1.24]
+- [tree_oak_02, -10.06, -21.57, 141.7, 1.04]
+- [tree_oak_02, 12.13, 22.6, -16, 1.15]
+- [tree_oak_02, 19.49, 23.05, -99.4, 1.11]
+- [tree_oak_01, -21.57, 17.3, 21.3, 1.11]
+- [bush_01, 13.76, -18.22, -123.3, 0.74]
+- [bush_01, 20.55, -6.87, 67.5, 0.98]
+- [bush_02, 20.35, -2.03, -53.6, 0.98]
+- [bush_01, 22.4, 16.6, 176.4, 0.84]
+- [bush_01, 19.38, 8.54, -146.3, 0.71]
+- [bush_01, 5.65, -20.11, 126, 1.01]
+- [bush_02, 19.34, -14.58, -174.7, 0.81]
+- [bush_02, 21.77, 2.53, -55.3, 0.86]
+- [bush_01, -3.66, -21.57, 123.5, 0.91]
+- [bush_01, 15.98, -18.47, -94.2, 0.96]
+- [bush_02, 19.6, 19, 57.7, 0.98]
+- [bush_01, 17.25, 21.84, 132.3, 0.96]
+- [bush_02, 5.54, -16.67, 161, 0.72]
+- [bush_01, -23.26, -19.39, 73.5, 0.76]
+- [bush_02, -19.96, -17.79, -42, 0.96]
+- [bush_01, 3.47, -19.51, 132.9, 0.84]
+- [flowers_clover_01, -19.59, 5.49, 34.5, 1.01]
+- [flowers_daisy_01, -21.56, -0.43, -56.1, 1.07]
+- [flowers_daisy_01, -20.19, 6.85, 23.7, 0.9]
+- [flowers_clover_01, -22.44, 3.46, 148.7, 0.9]
+- [flowers_clover_01, 9.34, 0.04, 173.8, 1.04]
+- [flowers_daisy_01, -21.59, 8.73, 105.4, 0.88]
+- [flowers_clover_01, -22.71, 5.84, -73.7, 0.87]
+- [flowers_daisy_01, 9.51, 1.56, 35.5, 1.05]
+- [flowers_clover_01, 8.48, 10.52, 94.5, 0.85]
+
+connectors:
+- {name: West, at: [-24, -2], width: 2, kind: path}
+- {name: East, at: [24, -4], width: 2, kind: path}
+- {name: South, at: [2, 24], width: 2, kind: path}
+
+walk: [[-24, -2], [-16, -12], [0, -14], [12, -8], [24, -4]]
+walks:
+- [[8, -10.2], [8, 6], [2, 24]]

@@ -1,0 +1,132 @@
+# Section toll_house: edit with `ag edit toll_house` (or by hand). `ag world` builds toll_house.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: toll_house
+theme: countryside
+
+surfaces:
+- name: toll_road
+  kind: dirt
+  width: 4
+  points: [[-24, 0], [-4, 0], [10, 1], [24, 2]]
+- name: tower_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[-2, -24], [-3, -12], [-4, 0]]
+- name: pond_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[-4, 0], [2, 12], [6, 24]]
+
+boundaries:
+- name: paddock
+  kind: fence
+  points: [[8, 7], [20, 7], [20, 19], [8, 19], [8, 7]]
+  gates: [42]
+
+buildings:
+- name: TollHouse
+  at: [-11, -7]
+  turn: 0
+  size: [5, 3.6, 4.5]
+  style: stone
+  wall: '#cfc4ae'
+  roof: '#4a4d52'
+  trim: '#2f2f2f'
+  door_offset: 0
+  chimney: true
+- name: Stable
+  at: [-17, 8.5]
+  turn: 180
+  size: [6, 3.2, 4]
+  style: timber
+  wall: '#7a6650'
+  roof: '#4a3e36'
+  trim: '#2a2218'
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [sign_street, -8, -3.2, 0]
+- [lamp_lantern, -13.8, -3.6, 0]
+- [bench_park, -6.4, -6.2, -90]
+- [mailbox, -14.6, -4, 0]
+- [runestone, 6, -3, 180, 0.6]
+- [signpost_crossroads, -6.6, 3.2, -30]
+- [trough_water, -12.6, 4.4, 0]
+- [cart_hand, -21, 4.8, 200]
+- [hay_bale_01, -20.4, 12.2, 0]
+- [barrel_01, -9, -10.4, 0]
+- [log_pile_01, -15.2, -11, 90]
+- [cow_01, 13, 11.5, 60]
+- [cow_01, 16.4, 15, -120]
+- [trough_water, 18.2, 9.4, 90]
+- [bush_01, -3.34, 23.27, 114, 1.07]
+- [bush_01, -6.2, -20.17, 62.2, 0.88]
+- [bush_02, 11.67, -18.36, 11.5, 0.73]
+- [shrub_01, -19.67, -20.58, 105.8, 0.73]
+- [bush_01, -14.21, -19.78, -92.2, 0.94]
+- [bush_01, 8.97, -23.4, -1.6, 1.05]
+- [shrub_01, -21.23, 19.85, 139, 0.99]
+- [bush_01, 1.58, 5.22, -94.3, 0.92]
+- [bush_02, -4.31, 13.04, 42, 0.88]
+- [bush_02, 4.82, -10.25, 174, 1.05]
+- [bush_01, 15.47, -7.94, 15, 0.73]
+- [shrub_01, 23.21, 9.26, -104.6, 0.93]
+- [bush_02, -14.67, 16.16, 37.8, 0.73]
+- [bush_02, 0.16, 17.26, 6.2, 0.88]
+- [bush_02, -15.91, 18.26, 78.6, 0.71]
+- [bush_02, -18.49, 21.02, 52.5, 0.93]
+- [bush_01, -16.95, 3.84, 53.1, 0.87]
+- [bush_02, -17.63, -17.52, 107.3, 0.8]
+- [bush_01, -23.39, -5.2, 7.4, 0.92]
+- [shrub_01, 10.23, 20.06, 37.9, 0.86]
+- [shrub_01, -2.69, 8.93, -44.8, 0.87]
+- [shrub_01, -12.72, -13.09, -106.5, 0.82]
+- [shrub_01, 17.27, 20.09, -9.3, 0.9]
+- [bush_01, 0.41, -6.57, -128.9, 0.93]
+- [bush_01, 12.97, -2.07, 120.8, 1.07]
+- [shrub_01, -11.63, 22.25, -17.5, 1.09]
+- [tree_oak_01, 2.37, -19.92, -19.6, 1.17]
+- [tree_oak_01, 17.61, -14.65, 133.1, 1.19]
+- [tree_oak_02, 20.92, -22.98, 118.8, 1.05]
+- [tree_oak_01, 23.04, -6.05, 173.6, 0.95]
+- [flowers_clover_01, -0.37, 14.12, 146, 1.07]
+- [flowers_clover_01, 6.69, -23.3, -19.9, 1.09]
+- [flowers_clover_01, -16.65, 22.51, -93.6, 0.87]
+- [flowers_clover_01, 8.8, -21.6, -143.5, 0.98]
+- [flowers_meadow_01, -22.69, -18.49, 45.5, 0.8]
+- [flowers_meadow_01, 14.37, 20.31, 139.9, 0.88]
+- [flowers_clover_01, 17.42, -5.59, -58, 0.95]
+- [flowers_clover_01, -23.46, -8.12, -104, 0.86]
+- [flowers_clover_01, 8.78, 20.81, -49.1, 0.82]
+- [flowers_meadow_01, 4.27, 5.01, 128.1, 0.82]
+- [flowers_meadow_01, 12.81, -5.12, -38.9, 0.98]
+- [flowers_meadow_01, -17.86, -5.46, -128.8, 0.83]
+- [flowers_meadow_01, -2.32, 10.49, -123.3, 0.84]
+- [flowers_clover_01, -1.29, -9.05, 7.9, 0.96]
+- [grass_tuft_02, -17.31, 14.48, -90.7, 1.09]
+- [grass_tuft_02, -15.15, 17.4, 100.4, 0.84]
+- [grass_tuft_02, 14.89, 8.53, 2.7, 1.16]
+- [grass_tuft_02, 7.73, -8.42, 79.7, 1.17]
+- [grass_tuft_01, 11.07, -1.96, 156.8, 1.01]
+- [grass_tuft_01, -13.46, -15.59, 137, 0.9]
+- [grass_tuft_02, -1.32, 10.23, -64, 0.98]
+- [grass_tuft_02, -21.84, 6.38, 18.1, 1.08]
+- [grass_tuft_02, -1.54, 12.62, -153.9, 0.88]
+- [grass_tuft_02, -18.61, -20.73, 81.5, 0.91]
+- [grass_tuft_01, 1.59, -4.51, 15.7, 1.15]
+- [grass_tuft_02, 15.46, 20.46, -4.9, 1.02]
+- [grass_tuft_01, -14.91, -18.64, -121.8, 1.15]
+- [grass_tuft_02, -5.52, 5.17, 20, 0.83]
+
+connectors:
+- {name: West, at: [-24, 0], width: 4, kind: road}
+- {name: East, at: [24, 2], width: 4, kind: road}
+- {name: North, at: [-2, -24], width: 2, kind: path}
+- {name: South, at: [6, 24], width: 2, kind: path}
+
+walk: [[-24, 0], [-4, 0], [10, 1], [24, 2]]
+walks:
+- [[-2, -24], [-3, -12], [-4, 0]]
+- [[-4, 0], [2, 12], [6, 24]]
