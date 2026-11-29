@@ -1,0 +1,125 @@
+# Section cider_orchard: edit with `ag edit cider_orchard` (or by hand). `ag world` builds cider_orchard.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: cider_orchard
+theme: countryside
+
+surfaces:
+- name: orchard_track
+  kind: dirt
+  width: 2.2
+  points: [[-24, -6], [-10, -4], [2, 2], [14, 4], [24, 4]]
+- name: south_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[2, 2], [-2, 12], [-4, 24]]
+- name: press_yard
+  kind: cobbles
+  width: 3.5
+  ruts: false
+  points: [[-9, -9], [-1, -9]]
+
+buildings:
+- name: CiderHouse
+  at: [-5, -15]
+  turn: 0
+  size: [9, 4.6, 6]
+  style: timber
+  wall: '#e6d7b8'
+  roof: '#6a3b2b'
+  trim: '#3a2a20'
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [rack_wine, -10.6, -10.8, 0]
+- [rack_wine_split, 0.6, -11, 0]
+- [barrel_01, -8, -10.6, 2.1]
+- [barrel_01, -7.2, -10.4, -16.8]
+- [barrel_01, -7.6, -9.8, 20.9]
+- [barrel_01, -7.6, -10.2, 0, 1, 0.98]
+- [cart_hand, 3.6, -8, 60]
+- [bench_park, -3.2, -10.6, 0]
+- [tree_oak_01, 4.86, -19.6, -126.4, 0.6]
+- [tree_oak_02, 10.41, -20.6, -76.1, 0.55]
+- [tree_oak_01, 14.77, -20.44, -103.8, 0.61]
+- [tree_oak_01, 20.45, -19.93, 178.1, 0.62]
+- [tree_oak_01, 5.8, -15.14, 54.1, 0.57]
+- [tree_oak_02, 11.24, -15.58, -54.2, 0.55]
+- [tree_oak_01, 16.44, -14.9, -121.3, 0.65]
+- [tree_oak_01, 21.2, -14.55, 151.2, 0.53]
+- [tree_oak_01, 4.52, -10.37, 44.6, 0.54]
+- [tree_oak_02, 10.42, -10.56, 12.7, 0.52]
+- [tree_oak_01, 15.42, -10.14, -167.1, 0.55]
+- [tree_oak_02, 20.52, -9.77, 145, 0.56]
+- [tree_oak_01, -21.48, 9.52, -26.4, 0.53]
+- [tree_oak_02, -16.57, 9.29, 68.9, 0.55]
+- [tree_oak_01, -11.26, 9.09, -10.6, 0.58]
+- [tree_oak_01, 4.87, 9.39, -81.2, 0.64]
+- [tree_oak_02, 10.38, 8.89, -25.3, 0.62]
+- [tree_oak_01, 15.31, 8.57, 6.6, 0.52]
+- [tree_oak_02, 19.49, 9.38, -160.1, 0.62]
+- [tree_oak_02, -20.98, 13.59, -118.2, 0.51]
+- [tree_oak_02, -15.41, 13.88, 67.8, 0.63]
+- [tree_oak_02, -10.4, 13.67, 81.6, 0.61]
+- [tree_oak_02, 4.53, 13.86, -3.1, 0.56]
+- [tree_oak_01, 9.48, 13.59, 176.1, 0.58]
+- [tree_oak_01, 15.2, 13.56, 46.2, 0.61]
+- [tree_oak_02, 20.43, 13.69, -142, 0.6]
+- [tree_oak_01, -21.01, 18.45, -120.1, 0.56]
+- [tree_oak_01, -16.09, 18.93, -126, 0.63]
+- [tree_oak_02, -10.7, 18.95, -88.5, 0.55]
+- [tree_oak_02, 5.06, 18.83, 136, 0.6]
+- [tree_oak_02, 9.61, 19.55, -179.3, 0.55]
+- [tree_oak_01, 15.46, 18.68, 2.2, 0.58]
+- [tree_oak_02, 19.5, 19.17, 122.8, 0.5]
+- [ladder_step, 11, -13.2, 40]
+- [ladder_step, -12.4, 13.4, -20]
+- [crate_01, 13.2, -12, -56.4]
+- [crate_01, 12.4, -11.4, -84.5]
+- [crate_01, -10.6, 15, 16.2]
+- [crate_01, 16.6, 15.6, -62.6]
+- [wheelbarrow, -14.4, 9.8, 120]
+- [beehive_skep, 21, -21, 0]
+- [beehive_skep, 22.2, -21, 0]
+- [sheep_02, -0.87, 16.91, -133.2, 1.1]
+- [sheep_02, 23.04, 8.98, -109.5, 0.91]
+- [sheep_02, 1.74, 15.45, -37.3, 1.09]
+- [sheep_02, 8.39, 7.09, 97.3, 0.97]
+- [sheep_02, -1.63, 22.46, -39.9, 0.91]
+- [sheep_01, 0.96, 18.95, -51.7, 1.01]
+- [sheep_01, -5.91, 16.72, 172.9, 1.04]
+- [sheep_01, -8.03, 7.4, 6.8, 1.05]
+- [flowers_clover_01, 4.26, -13.03, -134.8, 1.03]
+- [flowers_daisy_01, -23.26, 13.24, -15.1, 0.86]
+- [flowers_clover_01, 8.03, 19.93, -93.3, 0.88]
+- [flowers_clover_01, -11.59, -19.31, -156.1, 0.93]
+- [flowers_daisy_01, 19.89, 8.24, 158, 1.04]
+- [flowers_clover_01, -3.19, 8.53, -168.9, 0.85]
+- [flowers_daisy_01, -7.7, 17.96, -152.9]
+- [flowers_clover_01, 12.94, 22.28, 96.1, 0.84]
+- [flowers_daisy_01, -4.52, 11.73, -33.5, 0.91]
+- [flowers_clover_01, -4.7, -21.69, -161.3, 0.92]
+- [flowers_clover_01, -8.85, 9.67, 44, 0.8]
+- [flowers_clover_01, 22.74, -7.11, 146.3, 1.08]
+- [flowers_clover_01, -3.4, -6.42, 64.1, 1.1]
+- [flowers_daisy_01, 3.37, -6.76, -122.7, 1.02]
+- [flowers_daisy_01, 18.61, 14.87, 35.7, 0.81]
+- [flowers_clover_01, 2.2, 18.56, 117.8, 0.94]
+- [bush_01, -21.31, -3.16, -155.6, 0.75]
+- [bush_02, 12.61, -22.71, -71.3, 0.77]
+- [bush_01, 21.47, -17.44, 146.4, 0.99]
+- [bush_01, 1.11, -22.73, -135.6, 0.93]
+- [bush_02, -9.52, -21.95, -57.9, 0.78]
+- [bush_01, -17.48, -21.29, 168.8, 0.87]
+- [bush_01, -21.01, -12.96, -80.3, 0.7]
+- [bush_01, -22.86, 22.74, -79.7, 0.82]
+
+connectors:
+- {name: West, at: [-24, -6], width: 2, kind: path}
+- {name: East, at: [24, 4], width: 2, kind: path}
+- {name: South, at: [-4, 24], width: 2, kind: path}
+
+walk: [[-24, -6], [-10, -4], [2, 2], [14, 4], [24, 4]]
+walks:
+- [[2, 2], [-2, 12], [-4, 24]]

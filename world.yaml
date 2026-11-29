@@ -20,6 +20,7 @@ terrain:
     - { name: reed_lough, at: [4, 3], level: -1.2 }
     - { name: lily_mere, at: [3, 6], level: 1.0 }
     - { name: black_tarn, at: [5, 6], level: 2.0 }
+    - { name: swan_mere, at: [6, -4], level: -1.1 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -47,7 +48,7 @@ terrain:
     - [0, 5, 11, 0.3]   # chapel_hill: a round hilltop
     - [1, 4, 6, 1.5]    # abbey_ruins
     - [-5, -1, 1, 1]    # bridge_brook
-    - [6, -2, 12, 3]    # east of windy_knoll: the knoll falls away
+    - [6, -2, 12, 3]    # hermits_rock: east of windy_knoll, where the knoll falls away
     - [-3, -1, 0.5, 0.8]  # willow_carr: low wet ground
     - [-4, -1, 1.5, 1]    # hay_meadow
     - [-3, 0, -0.8, 0.4]  # duck_mere: a small mere in a hollow
@@ -111,10 +112,19 @@ terrain:
     - [2, -4, 5, 0.6]   # kingfisher_ford
     - [3, -4, 3.5, 0.6] # osier_beds
     - [4, -4, 2, 0.5]   # water_meadows
-    - [2, -5, 9, 2]     # ...hills south of the valley
-    - [3, -5, 10, 2]
-    - [4, -5, 8, 2]
-    - [5, -4, 0.5, 0.5] # ...where the Wend runs on east
+    - [2, -5, 9, 2]     # gorse_warren, on the hills south of the valley
+    - [3, -5, 10, 2]    # pilgrims_way
+    - [4, -5, 8, 2]     # charcoal_wood
+    - [5, -4, 1.5, 0.5] # otter_mill: where the Wend runs on east
+    # east of the valley: an orchard, a tea garden, a hermit's rock, and the mere where the Wend ends
+    - [5, -3, 6, 0.8]   # cider_orchard
+    - [6, -3, 5, 0.5]   # tea_garden
+    - [6, -4, -2, 0.3]  # swan_mere: the Wend ends in it
+    - [7, -4, 6, 1.5]   # ...hills closing the mere on the east and south
+    - [7, -3, 8, 1.5]
+    - [6, -5, 7, 2]
+    - [5, -5, 8, 2]
+    - [7, -5, 8, 2]
     - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
     - [-3, 3, 10, 2]    # rising ground west of the vines
     - [-2, 4, 2, 1.0]   # moonwell_dell: a wooded dell opening north to the mill
@@ -268,3 +278,11 @@ sections:
   - { name: kingfisher_ford, grid: [2, -4], description: "Where the farm path fords the Wend on stepping stones, with a stone bridge downstream, willows on the banks, a picnic table and a fisherman's bench" }
   - { name: osier_beds, grid: [3, -4], description: "Willow beds along the Wend, cut for baskets: a basket-maker's cottage, bundles of withies, a boat drawn up on the bank" }
   - { name: water_meadows, grid: [4, -4], description: "Wet pasture where the Wend meanders east, a ditch feeding it, pollard willows on the banks, a footbridge, cattle and a fishing hut" }
+  - { name: cider_orchard, grid: [5, -3], description: "An apple orchard on the slope below Windy Knoll, a timbered cider house with its press, barrels and racks, ladders and apple crates under the trees, sheep grazing the grass" }
+  - { name: hermits_rock, grid: [6, -2], description: "A rocky hillside east of Windy Knoll where a hermit keeps a little stone cell, a shrine and a well, beehives and a herb plot, with great boulders tumbling down the crag" }
+  - { name: tea_garden, grid: [6, -3], description: "A tea room with a green awning over a walled-in garden of cafe tables round a fountain, a sundial, a birdbath, lanterns and an iron fence" }
+  - { name: otter_mill, grid: [5, -4], description: "A watermill on the north bank of the Wend, the miller's house, sacks, barrels and a cart in the yard, a weir of stones across the river and alders on the banks" }
+  - { name: swan_mere, grid: [6, -4], description: "The mere where the Wend ends, with a boathouse and jetty, rowing boats, a bird hide on the far shore and willows round the water" }
+  - { name: gorse_warren, grid: [2, -5], description: "Gorse heath on the hills south of the ford, a rabbit warren with the warrener's stone lodge, boulders and a signpost where the paths meet" }
+  - { name: pilgrims_way, grid: [3, -5], description: "An old pilgrims' path along the hillside past a little chantry chapel among dark yews, a robed saint, a wayside shrine and a well" }
+  - { name: charcoal_wood, grid: [4, -5], description: "A dense wood on the hills where charcoal burners work a clearing: smoking hearths, stacked logs, sacks, a cart and the burners' hut" }
