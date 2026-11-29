@@ -283,8 +283,20 @@ def walk_pieces(s: "Section") -> list[list[Point]]:
 
 # ---------------------------------------------------------------------------------------------------- files
 
+_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # libyaml when installed: many times faster
+_parsed: dict[str, tuple[tuple[int, int], dict]] = {}  # path -> ((mtime_ns, size), parsed yaml)
+
+
 def load(path: Path) -> Section:
-    return Section(**(yaml.safe_load(path.read_text("utf-8")) or {}))
+    """A section file. `ag world` reads each one several times, so the parsed YAML is kept until the file
+    changes; every call still builds a fresh Section, so callers may change theirs."""
+    st = path.stat()
+    stamp = (st.st_mtime_ns, st.st_size)
+    hit = _parsed.get(str(path))
+    if hit is None or hit[0] != stamp:
+        hit = stamp, (yaml.load(path.read_text("utf-8"), Loader=_LOADER) or {})
+        _parsed[str(path)] = hit
+    return Section(**hit[1])
 
 
 def _n(v: float) -> str:

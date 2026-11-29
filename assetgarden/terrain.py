@@ -168,6 +168,33 @@ class StreamBed:
         return None if bed is None else (best, bed)
 
 
+BUCKET_M = 12.0  # World's spatial index: square buckets this size
+
+
+def _leveller_box(lv: Leveller) -> tuple[float, float, float, float]:
+    """(x0, z0, x1, z1) outside which `lv` does not pull the ground at all."""
+    if lv.kind == "road":
+        if not lv.points:
+            return math.inf, math.inf, -math.inf, -math.inf  # pulls nowhere: in no bucket
+        reach = lv.half_w + lv.shoulder + lv.ease
+        xs, zs = [p[0] for p in lv.points], [p[1] for p in lv.points]
+        return min(xs) - reach, min(zs) - reach, max(xs) + reach, max(zs) + reach
+    r = math.hypot(*lv.half) + PLOT_MARGIN_M + PLOT_EASE_M
+    return lv.centre[0] - r, lv.centre[1] - r, lv.centre[0] + r, lv.centre[1] + r
+
+
+def _index(boxes: list[tuple[tuple[float, float, float, float], int]]) -> dict[tuple[int, int], list[int]]:
+    """{bucket: indices of the boxes overlapping it, in their original order}."""
+    out: dict[tuple[int, int], list[int]] = {}
+    for (x0, z0, x1, z1), k in boxes:
+        if not x0 <= x1:
+            continue
+        for i in range(math.floor(x0 / BUCKET_M), math.floor(x1 / BUCKET_M) + 1):
+            for j in range(math.floor(z0 / BUCKET_M), math.floor(z1 / BUCKET_M) + 1):
+                out.setdefault((i, j), []).append(k)
+    return out
+
+
 def streams_for(section, origin: tuple[float, float]) -> list[StreamLine]:
     """The streams of a section whose centre is at `origin` (world frame)."""
     ox, oz = origin
@@ -202,6 +229,10 @@ class World:
     def __post_init__(self):
         self._cells = {(h[0], h[1]): (h[2], h[3] if len(h) > 3 else self.terrain.relief) for h in self.terrain.heights}
         self.beds = [self._bed(ln) for ln in chain_streams(self.streams)]
+        # height() only looks at the levellers and beds whose reach overlaps the sample's bucket: without this
+        # every sample visits every road and building in the world, and building it grows with its square
+        self._lv_index = _index([(_leveller_box(lv), k) for k, lv in enumerate(self.levellers)])
+        self._bed_index = _index([(b.box, k) for k, b in enumerate(self.beds)])
 
     def _bed(self, line: StreamLine) -> StreamBed:
         """A stream's bed: STREAM_DEPTH_M under the natural ground along its line, but never rising."""
@@ -243,15 +274,17 @@ class World:
         h = self.natural(x, z)
         total_w = best_w = 0.0
         acc = 0.0
-        for lv in self.levellers:
-            w, level = self._pull(lv, x, z)
+        key = (math.floor(x / BUCKET_M), math.floor(z / BUCKET_M))
+        for k in self._lv_index.get(key, ()):
+            w, level = self._pull(self.levellers[k], x, z)
             if w > 0:
                 total_w += w
                 acc += w * level
                 best_w = max(best_w, w)
         if total_w > 0:
             h += (acc / total_w - h) * best_w
-        for b in self.beds:  # streams cut through everything, roads included (a ford)
+        for k in self._bed_index.get(key, ()):  # streams cut through everything, roads included (a ford)
+            b = self.beds[k]
             hit = b.nearest(x, z, b.half_w + STREAM_REACH_M)
             if hit is not None:
                 h = min(h, hit[1] + max(0.0, hit[0] - b.half_w) * STREAM_BANK_SLOPE)

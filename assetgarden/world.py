@@ -163,18 +163,62 @@ def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
     """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written."""
     written = []
+    stamp_file = sections_dir / ".scenes_stamp"
+    stamp = _inputs_stamp(world, sections_dir)
+    if (stamp_file.exists() and stamp_file.read_text("utf-8") == stamp
+            and all(section_file(s.name, sections_dir).with_suffix(".tscn").exists() for s in world.sections)):
+        return written  # nothing they are built from has changed since the last build
     loaded = load_sections(world, sections_dir)
     ground = terrain_world(world, loaded)
     lakes = lake_areas(world, ground)
-    for s in world.sections:
-        if s.name not in loaded:
-            continue
-        dest = section_file(s.name, sections_dir).with_suffix(".tscn")
-        text = scene_text(world, s.name, loaded, ground, lakes)
+    names = [s.name for s in world.sections if s.name in loaded]
+    texts = _scene_texts(world, names, loaded, ground, lakes)
+    for name, text in zip(names, texts):
+        dest = section_file(name, sections_dir).with_suffix(".tscn")
         if not dest.exists() or dest.read_text("utf-8") != text:
             dest.write_text(text, "utf-8", newline="\n")
             written.append(dest)
+    stamp_file.write_text(stamp, "utf-8", newline="\n")
     return written
+
+
+def _inputs_stamp(world: World, sections_dir: Path) -> str:
+    """A hash of everything the section scenes are built from: the world map, every section file, the asset
+    manifests, which assets are imported, and this package's code."""
+    import hashlib
+    from .manifest import asset_files
+    h = hashlib.sha256(world.model_dump_json().encode())
+    files = [section_file(s.name, sections_dir) for s in world.sections]
+    files += list(asset_files(ROOT)) + sorted(Path(__file__).parent.glob("*.py"))
+    for f in files:
+        h.update(f.name.encode())
+        h.update(f.read_bytes() if f.exists() else b"-")
+    h.update(",".join(sorted(f.stem for f in (ROOT / "godot" / "assets").glob("*.glb"))).encode())
+    return h.hexdigest()
+
+
+_job: tuple | None = None  # a build_scenes worker's (world, loaded, ground, lakes)
+
+
+def _start_worker(*job) -> None:
+    global _job
+    _job = job
+
+
+def _worker_scene(name: str) -> str:
+    return scene_text(*_job[:1], name, *_job[1:])
+
+
+def _scene_texts(world: World, names: list[str], loaded, ground, lakes) -> list[str]:
+    """scene_text for each of `names`. Sampling a tile's ground is most of the work and the tiles do not depend
+    on each other, so a big world is built on all the cores (the scenes come out exactly the same)."""
+    import os
+    workers = min(len(names) // 4, (os.cpu_count() or 1) - 1, 12)
+    if workers < 2:
+        return [scene_text(world, n, loaded, ground, lakes) for n in names]
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(world, loaded, ground, lakes)) as pool:
+        return list(pool.map(_worker_scene, names, chunksize=2))
 
 
 def far_terrain(world: World, ground: terrain.World) -> dict:

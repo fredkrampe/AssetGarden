@@ -6,5 +6,6 @@ godot/.godot/
 godot/assets/
 godot/world/world.json
 godot/world/sections/*.tscn
+godot/world/sections/.scenes_stamp
 godot/sounds/
 sounds/originals/
