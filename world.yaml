@@ -22,6 +22,7 @@ terrain:
     - { name: black_tarn, at: [5, 6], level: 2.0 }
     - { name: swan_mere, at: [6, -4], level: -1.1 }
     - { name: decoy_pond, at: [8, -5], level: 2.4 }
+    - { name: mirk_pool, at: [3, 8], level: 2.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -187,6 +188,16 @@ terrain:
     - [7, 5, 15, 2.5]   # ...and south-east
     - [5, 5, 7, 1.5]    # gloam_wood
     - [6, 5, 11, 1.0]   # elder_grove: a hilltop grove
+    - [1, 8, 20, 2.0]   # raven_tor: a granite tor high above the barrow
+    - [2, 8, 9, 1.0]    # fern_cleft: a cleft between the tor and the pool
+    - [3, 8, 1.5, 0.3]  # mirk_pool: a black pool in a hollow
+    - [4, 8, 13, 1.5]   # wildwood
+    - [5, 8, 20, 2.5]   # grey_crags: a broken scarp above the gill
+    - [6, 8, 15, 1.5]   # blackfir_wood
+    - [4, 9, 24, 1.5]   # giants_scree: the high boulder field
+    - [5, 9, 18, 1.5]   # stag_glade
+    - [3, 9, 10, 1.0]   # ...the rim north of the pool
+    - [2, 9, 4, 0.5]    # ...where the cleft's beck runs out north
     # a mountain far to the east: a broad base, a summit ridge
     - [8, -2, 35, 6]
     - [8, 1, 30, 6]
@@ -320,3 +331,11 @@ sections:
   - { name: troy_town, grid: [9, -5], description: "A turf labyrinth cut into a level green on the slope below the kilns, with sheep grazing round it and a bench to watch the walkers" }
   - { name: lime_kilns, grid: [9, -4], description: "Stone lime kilns built into the slope above the road east, smoking, with heaps of burnt lime, the burner's cottage, carts and fuel" }
   - { name: lead_mine, grid: [9, -3], description: "A lead mine on the mountainside: the adit in the hill, spoil heaps and loose stone, ore carts and ladders, the miners' hut and forge" }
+  - { name: raven_tor, grid: [1, 8], description: "A granite tor high above the barrow: piled crags and a skirt of fallen boulders, wind-bent firs and dead snags, ravens' rock" }
+  - { name: fern_cleft, grid: [2, 8], description: "A narrow cleft between boulder walls where a beck falls through ferns and moss under firs towards the black pool" }
+  - { name: mirk_pool, grid: [3, 8], description: "A still black pool in a hollow, drowned trees standing in it, crags on its shore and lights over the water" }
+  - { name: wildwood, grid: [4, 8], description: "The old wildwood: a dense, dim wood of vast ancient oaks, mossy boulders, fallen giants and ferns" }
+  - { name: grey_crags, grid: [5, 8], description: "A broken scarp of grey crags above the gill, a path picking its way between great rocks, firs clinging in the clefts" }
+  - { name: blackfir_wood, grid: [6, 8], description: "The darkest wood in the world: close-set tall firs, glowing toadstools, an owl, a forgotten shrine" }
+  - { name: giants_scree, grid: [4, 9], description: "A high boulder field under a crown of crags, where giants are said to have thrown the stones; a lone ancient oak" }
+  - { name: stag_glade, grid: [5, 9], description: "A small glade deep in a tall wood where deer come to graze, ringed by old oaks, a mossy standing stone at its heart" }
