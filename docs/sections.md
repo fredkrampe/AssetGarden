@@ -397,6 +397,12 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
     late as the strike is far (343 m/s: a 3 km strike rumbles 9 s later), from the strike's side; within
     1.5 km (`NEAR_M`) it cracks (`thunder_near`), farther off it is a low roll (`thunder_far`), quieter with
     distance. Screenshots and benches have no storm, since it flashes at random.
+- **The walker's glow** (`glow.gd`): L lights or puts out a warm, magical glow carried with you, to see by at
+  night. A wide soft-edged spot on the camera (52 degrees each side, tipped 14 degrees down, 16 m, soft
+  shadows) lights the way ahead and to the sides; a small aura (6.5 m) lights the ground round your feet; a
+  few golden motes drift up in front of you and fade. The light breathes slowly and drifts between gold and
+  amber, and fades in and out over 0.9 s. By day the sun drowns it. `ag world SECTION --hour 23 --shots
+  --glow` renders screenshots with it lit (to `qa/world/SECTION_23h_glow`).
 - **Relighting** happens when the time has moved 0.02 h (about once a second), not every frame: each change
   re-renders the sky's ambient light. While the weather changes, it is relit every 2% of the way. Neither
   costs anything measurable.

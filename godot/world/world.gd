@@ -21,7 +21,7 @@ extends Node3D
 ##                     --stop          ...and stops at each one it reaches (near the middle of the section; P goes on)
 ##                     --scenic        ...preferring sections it has not been in yet (SCENIC_SEEN)
 ## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
-## night), T stops or starts the clock, G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
+## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
 ## you are, the time, the weather and more).
 ##
@@ -39,6 +39,7 @@ const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const INFO_PANEL := preload("res://world/info_panel.gd")
+const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
@@ -118,6 +119,7 @@ var _mist_mat: ShaderMaterial
 var _sections := {}  # Vector2i grid -> section node
 var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
 var lakes := []  # world.json's lakes (rect, level, name)
+var shots_glow := false  # --glow: screenshots with the walker's glow lit (glow.gd)
 
 
 func _ready() -> void:
@@ -139,6 +141,8 @@ func _ready() -> void:
 			halt_on_arrival = true
 		elif arg == "--scenic":
 			scenic = true
+		elif arg == "--glow":
+			shots_glow = true
 		elif arg.begins_with("--shots="):
 			shots_dir = arg.substr(8)
 		elif arg.begins_with("--scene="):
@@ -888,6 +892,10 @@ func _take_shots(section: Node3D, dir: String) -> void:
 	camera.fov = 75
 	add_child(camera)
 	camera.make_current()
+	if shots_glow:
+		var glow := GLOW.new()
+		camera.add_child(glow)
+		glow.light_now()
 	var path: Path3D = section.walk_path()
 	var length := path.curve.get_baked_length()
 	camera.position = section.global_position + Vector3(30, 38, 34)

@@ -18,9 +18,12 @@ extends CharacterBody3D
 ## Halting: strolling along `halt_path` past `halt_at` (world.gd sets them: `ag walk --stop` arriving), it stops
 ## there and stands, as if you had taken over; P strolls on. While the world's destination picker is open (F,
 ## world.gd `picking`) its keys are typed into that, not walked with.
+## Glow: L lights or puts out a warm, magical glow carried with you (glow.gd), to see the way ahead and to the
+## sides at night.
 ## Physical key codes throughout, so the project needs no input map.
 
 const FOOTSTEPS := preload("res://world/footsteps.gd")
+const GLOW := preload("res://world/glow.gd")
 
 const STROLL_SPEED := 1.1
 const WALK_SPEED := 3.0
@@ -53,6 +56,7 @@ var halt_path: Path3D  # strolling along this piece past halt_at, it stops and s
 var halt_at := -1.0
 
 var _camera: Camera3D
+var _glow: Node3D
 var _offset := 0.0    # distance along the path, metres
 var _dir := 1.0       # +1 forward along the path, -1 walking it back
 var _pause := 0.0
@@ -81,6 +85,8 @@ func _ready() -> void:
 	_camera.fov = 75
 	add_child(_camera)
 	_camera.make_current()
+	_glow = GLOW.new()
+	_camera.add_child(_glow)
 	floor_snap_length = SNAP_DOWN_M
 	if world != null:
 		_footsteps = FOOTSTEPS.new()
@@ -117,6 +123,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			var now := Time.get_ticks_msec()
 			put_on_path(RESCUE_ON_M if now - _last_h_ms < 10000 else 0.0)
 			_last_h_ms = now
+		elif event.physical_keycode == KEY_L and not (world != null and world.get("picking")):
+			_glow.lit = not _glow.lit
+			print("walker: the glow %s" % ("lit" if _glow.lit else "out"))
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

@@ -299,11 +299,12 @@ def world(
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
     weather: Annotated[Optional[str], typer.Option("--weather", help="Fix the weather: fair, overcast, rain or fog (default: it changes on its own). R changes it while walking.")] = None,
+    glow: Annotated[bool, typer.Option("--glow", help="Screenshots with the walker's glow lit (L while walking).")] = False,
 ):
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
-    N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+    N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, L lights a warm glow to see by at night, Esc releases the mouse. Conventions for building sections: docs/sections.md.
 
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
 
@@ -326,8 +327,9 @@ def world(
     cfg = project.config
     if shots:
         out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
-                                                      + (f"_{weather}" if weather else ""))
-        res = run_godot(cfg, ["res://world/world.tscn", "--", *args, f"--shots={out.as_posix()}"],
+                                                      + (f"_{weather}" if weather else "") + ("_glow" if glow else ""))
+        res = run_godot(cfg, ["res://world/world.tscn", "--", *args, *(["--glow"] if glow else []),
+                              f"--shots={out.as_posix()}"],
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
