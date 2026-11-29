@@ -534,8 +534,12 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   far side within 22 m, and is gone into it. The body squashes and stretches through each hop.
 - **Squirrels** (four, `squirrel_01`): by day (06:00 to 19:30) round the trees, four in five in woods sections.
   They forage in dashes (2.6 m/s) and pauses near a tree, now and then going to another tree near by; within
-  `SQ_FLEE_M` (9 m) one races (5 m/s) to its trunk and spirals up it out of sight. A tree's trunk is found from
-  the low part of its collision hull (`_trunk`), since the hull wraps the whole tree.
+  `SQ_FLEE_M` (9 m) one races (5 m/s) to its trunk and spirals up it, on the bark, into the leaves and out of
+  sight. Each tree model's trunk is traced once from its bark mesh (`_climb_of`): its middle and radius every
+  25 cm up, following the stem it is on through forks, so the squirrel keeps to a trunk that tapers, leans or
+  forks. It climbs `TRUNK_INTO_CROWN_M` (0.9 m) into the lowest leaves round the trunk (at least 2 m up), never
+  above where the trunk can be traced. On a bare tree (`tree_dead_01`) it stops 0.6 m short of the top and
+  keeps still, edging round to the far side from you, until you have gone.
 - **Butterflies** (twelve): by day in sunshine (`BUTTERFLY_H`, 08:30 to 18:30; a quarter of them under an
   overcast sky), each round a flower prop, fluttering in loops up to 1.2 m from it, settling on it with its
   wings folded up for a few seconds, then moving to another flower near by. White, brimstone yellow, orange,

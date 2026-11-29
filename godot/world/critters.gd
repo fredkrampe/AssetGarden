@@ -6,8 +6,9 @@ extends Node3D
 ##   hop a few hops and graze again; come within ALERT_M and one sits up, within FLEE_M it bolts in long fast
 ##   hops for the nearest cover (a bush, a hedge, a fallen log) and is gone.
 ## - Squirrels by day round the trees, mostly in the woods: they forage in dashes and pauses near a tree,
-##   now and then run to another; come within SQ_FLEE_M and one races to its tree and spirals up the trunk
-##   out of sight.
+##   now and then run to another; come within SQ_FLEE_M and one races to its tree and spirals up the trunk,
+##   on the bark (each tree's trunk is traced from its mesh, _climb_of), into the leaves and out of sight; on
+##   a tree with nowhere to hide it keeps still at the top of its climb, round the far side from you.
 ## - Butterflies by day in sunshine (BUTTERFLY_H), fluttering round flowers, planters and bushes, settling on
 ##   them with their wings folded up, then moving on.
 ## - Fireflies after dusk (FIREFLY_H), blinking low over the grass.
@@ -52,9 +53,13 @@ const SQ_FLEE_M := 9.0
 const SQ_DASH := 2.6  # m/s foraging, in dashes...
 const SQ_RUN := 5.0  # ...and racing for its tree
 const SQ_CLIMB := 1.8  # m/s up the trunk
-const SQ_GONE_M := 6.0  # gone into the crown this far up
-const TRUNK_R := {"tree_oak_ancient": 0.95, "tree_oak": 0.38, "tree_birch": 0.17, "tree_fir": 0.28, "tree_dead": 0.26}
-const TRUNK_LOW_M := 0.6  # a trunk is measured from its collision hull's points this low
+const SQ_ON_BARK_M := 0.01  # its feet this far off the bark
+const TRUNK_STEP_M := 0.25  # a trunk is traced up its bark mesh in steps this far apart...
+const TRUNK_BAND_M := 0.2  # ...from the points this near each step's height
+const TRUNK_ROUND := 1.6  # a band drawn out more than this (longest spread / shortest) is two stems, not one
+const TRUNK_INTO_CROWN_M := 0.9  # a squirrel climbs this far up into the leaves and is gone...
+const TRUNK_MIN_CLIMB_M := 2.0  # ...but at least this high (a fir's skirt of needles nearly meets the ground)
+const TRUNK_TIP_M := 0.6  # with no leaves to hide in, it stops this far below the top of the bark
 const WOODS_SHARE := 0.8  # this share of squirrels come in the woods (theme), the rest by any tree
 
 const BUTTERFLIES := 12
@@ -251,15 +256,9 @@ func _find_things() -> void:
 						_add(_cover, at)
 						break
 				if id.begins_with("tree_"):
-					var trunk := _trunk(prop)
-					if trunk.is_empty():
-						var r := 0.3
-						for k in TRUNK_R:
-							if id.begins_with(k):
-								r = TRUNK_R[k]
-								break
-						trunk = [at, r * prop.scale.x]
-					_add(_trees, [trunk[0], trunk[1], woods])
+					var trunk := _trunk(prop, woods)
+					if not trunk.is_empty():
+						_add(_trees, trunk)
 				for word in FLOWERS:
 					if id.contains(word):
 						var top := 0.5 if word in ["flower", "foxglove"] else (0.9 if word == "planter" else 1.1)
@@ -271,30 +270,210 @@ func _find_things() -> void:
 						break
 
 
-## Where a tree's trunk stands and how thick it is ([base, radius], world frame), from the low part of its
-## collision hull (the hull wraps the whole tree, so its middle is not the trunk's); [] if it has none.
-func _trunk(prop: Node3D) -> Array:
+## A tree as the squirrels see it: [trunk base, trunk radius (world frame), in the woods, the tree's transform,
+## its climb (_climb_of)]; [] if its trunk could not be traced.
+func _trunk(prop: Node3D, woods: bool) -> Array:
 	var key := prop.scene_file_path
 	if not _trunk_cache.has(key):
-		_trunk_cache[key] = []
-		for c in prop.find_children("*", "CollisionShape3D", true, false):
-			if not c.shape is ConvexPolygonShape3D:
-				continue
-			var lo := Vector3.INF
-			var hi := -Vector3.INF
-			for q in (c.shape as ConvexPolygonShape3D).points:
-				if q.y < TRUNK_LOW_M:
-					lo = lo.min(q)
-					hi = hi.max(q)
-			if lo != Vector3.INF:
-				var local: Transform3D = prop.global_transform.affine_inverse() * c.global_transform
-				_trunk_cache[key] = [local * Vector3((lo.x + hi.x) / 2.0, 0.0, (lo.z + hi.z) / 2.0),
-						minf(hi.x - lo.x, hi.z - lo.z) / 2.0]
-			break
-	var t: Array = _trunk_cache[key]
-	if t.is_empty():
+		_trunk_cache[key] = _climb_of(prop)
+	var c: Dictionary = _trunk_cache[key]
+	if c.is_empty():
 		return []
-	return [prop.global_transform * t[0], clampf(float(t[1]) * prop.scale.x, 0.12, 1.2)]
+	var p: PackedFloat32Array = c["path"]
+	var xf := prop.global_transform
+	return [xf * Vector3(p[1], 0.0, p[2]), p[3] * prop.scale.x, woods, xf, c]
+
+
+## The way up a tree's trunk, traced from its bark mesh in the tree's own frame: {"path": [height, centre x,
+## centre z, radius] every TRUNK_STEP_M up the trunk (through a fork it follows the thicker stem), "top": how
+## high a squirrel climbs, "crown": whether it is then hidden in the leaves (else it clings there, still)}.
+## {} if the tree has no mesh to trace.
+func _climb_of(prop: Node3D) -> Dictionary:
+	var bark := PackedVector3Array()
+	var other := PackedVector3Array()
+	var leaves := PackedVector3Array()
+	var to_prop := prop.global_transform.affine_inverse()
+	for mi in prop.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		var xf: Transform3D = to_prop * (mi as MeshInstance3D).global_transform
+		for i in mesh.get_surface_count():
+			var mat := (mi as MeshInstance3D).get_active_material(i)
+			var what := ((mat.resource_name if mat != null else "") + " " + mi.name).to_lower()
+			var vs: PackedVector3Array = xf * (mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			if what.contains("foliage") or what.contains("leaves") or what.contains("needles"):
+				leaves.append_array(vs)
+			elif what.contains("trunk") or what.contains("bark"):
+				bark.append_array(vs)
+			else:
+				other.append_array(vs)
+	if bark.is_empty():
+		bark = other  # one material for the whole tree (the dead one)
+	if bark.is_empty():
+		return {}
+	var path := _trace_trunk(bark)
+	if path.is_empty():
+		return {}
+	var traced := path[path.size() - 4]
+	var low := INF  # the leaves round the trunk start here
+	for v in leaves:
+		if v.y < low and Vector2(v.x - path[1], v.z - path[2]).length() < 2.5:
+			low = v.y
+	if low < INF and low + TRUNK_INTO_CROWN_M < traced:
+		return {"path": path, "top": minf(maxf(low + TRUNK_INTO_CROWN_M, TRUNK_MIN_CLIMB_M), traced), "crown": true}
+	var tip := -INF
+	for v in bark:
+		tip = maxf(tip, v.y)
+	# up to where it can climb no further (just under the leaves: into them), short of a bare trunk's tip
+	return {"path": path, "top": minf(traced, tip - TRUNK_TIP_M), "crown": low < traced + 0.5}
+
+
+## Follows a trunk up from its foot (see _climb_of): in each band of points the stem's middle and radius, until
+## the points run out or the stem it is on splits into ones too thin or too far apart to follow.
+func _trace_trunk(pts: PackedVector3Array) -> PackedFloat32Array:
+	var bins := {}  # tenth of a metre of height -> points
+	var foot_x := []
+	var foot_z := []
+	for v in pts:
+		var k := floori(v.y * 10.0)
+		if not bins.has(k):
+			bins[k] = []  # an Array, not a packed one: those are copied, and the append would be lost
+		bins[k].append(v)
+		if v.y > 0.4 and v.y < 0.8:
+			foot_x.append(v.x)
+			foot_z.append(v.z)
+	if foot_x.is_empty():
+		return PackedFloat32Array()
+	foot_x.sort()
+	foot_z.sort()
+	var c := Vector2(foot_x[foot_x.size() / 2], foot_z[foot_z.size() / 2])
+	var r := 0.6
+	var thinnest := INF
+	var out := PackedFloat32Array()
+	var h := 0.6
+	while true:
+		var band: Array[Vector2] = []
+		for k in range(floori((h - TRUNK_BAND_M) * 10.0), floori((h + TRUNK_BAND_M) * 10.0) + 1):
+			for v: Vector3 in bins.get(k, []):
+				if absf(v.y - h) < TRUNK_BAND_M and Vector2(v.x, v.z).distance_to(c) < r * 1.5 + 0.15:
+					band.append(Vector2(v.x, v.z))
+		if band.size() < 8:
+			break
+		var fit := _fit_stem(band)
+		var swollen := fit.z > thinnest * 1.6 + 0.08
+		if not out.is_empty() and (swollen or fit.w > TRUNK_ROUND):
+			# perhaps a fork, or a branch leaving: if the band splits into two stems clear of each other, keep
+			# to the one it is on; if not, it is one stem (bumpy bark), and it stops where that swells
+			var halves := _split_stems(band)
+			var apart := false
+			var fa := fit
+			var fb := fit
+			if halves[0].size() >= 8 and halves[1].size() >= 8:
+				fa = _fit_stem(halves[0])
+				fb = _fit_stem(halves[1])
+				apart = Vector2(fa.x, fa.y).distance_to(Vector2(fb.x, fb.y)) > 0.85 * (fa.z + fb.z)
+			if apart:
+				var on_a := Vector2(fa.x, fa.y).distance_to(c) <= Vector2(fb.x, fb.y).distance_to(c)
+				fit = fa if on_a else fb
+				if fit.z > thinnest * 1.6 + 0.08:
+					break
+			elif swollen:
+				break
+		c = Vector2(fit.x, fit.y)
+		r = fit.z
+		thinnest = minf(thinnest, r)
+		if out.is_empty():
+			out.append_array([0.0, c.x, c.y, r])  # down to the ground as it is here
+		out.append_array([h, c.x, c.y, r])
+		h += TRUNK_STEP_M
+	return _smoothed(out)
+
+
+## A traced trunk with each step's middle and radius averaged with its neighbours' (bark knobs and branch
+## stubs make them jump a few centimetres from one step to the next).
+func _smoothed(path: PackedFloat32Array) -> PackedFloat32Array:
+	var n := path.size() / 4
+	var out := path.duplicate()
+	for i in range(2, n - 1):  # the ground and the first traced step stay as they are
+		for j in [1, 2, 3]:
+			out[i * 4 + j] = (path[(i - 1) * 4 + j] + 2.0 * path[i * 4 + j] + path[(i + 1) * 4 + j]) / 4.0
+	return out
+
+
+## (middle x, middle z, radius, how drawn out it is) of one band of a stem's points: the last is the ratio of its
+## longest spread to its shortest, about 1 round a single stem and more for two side by side.
+func _fit_stem(band: Array[Vector2]) -> Vector4:
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	var m := Vector2.ZERO
+	for p in band:
+		lo = lo.min(p)
+		hi = hi.max(p)
+		m += p
+	m /= band.size()
+	var mid := (lo + hi) / 2.0
+	var ds: Array[float] = []
+	var sxx := 0.0
+	var szz := 0.0
+	var sxz := 0.0
+	for p in band:
+		ds.append(p.distance_to(mid))
+		var q := p - m
+		sxx += q.x * q.x
+		szz += q.y * q.y
+		sxz += q.x * q.y
+	ds.sort()
+	var half := (sxx + szz) / 2.0
+	var spread := sqrt(pow((sxx - szz) / 2.0, 2) + sxz * sxz)
+	return Vector4(mid.x, mid.y, ds[ds.size() / 2], sqrt((half + spread) / maxf(half - spread, 1e-9)))
+
+
+## The two clusters a band splits into (two-means from its two furthest-apart points).
+func _split_stems(band: Array[Vector2]) -> Array:
+	var a := band[0]
+	for p in band:
+		if p.distance_to(band[0]) > a.distance_to(band[0]):
+			a = p
+	var b := a
+	for p in band:
+		if p.distance_to(a) > b.distance_to(a):
+			b = p
+	var one: Array[Vector2] = []
+	var two: Array[Vector2] = []
+	for i in 6:
+		one = []
+		two = []
+		for p in band:
+			if p.distance_to(a) <= p.distance_to(b):
+				one.append(p)
+			else:
+				two.append(p)
+		if one.is_empty() or two.is_empty():
+			break
+		a = Vector2.ZERO
+		for p in one:
+			a += p
+		a /= one.size()
+		b = Vector2.ZERO
+		for p in two:
+			b += p
+		b /= two.size()
+	return [one, two]
+
+
+## Where a climbing squirrel's trunk is `h` up (the tree's own frame): Vector3(centre x, centre z, radius).
+func _trunk_at(path: PackedFloat32Array, h: float) -> Vector3:
+	var n := path.size() / 4
+	for i in range(1, n):
+		if path[i * 4] >= h:
+			var a := (i - 1) * 4
+			var b := i * 4
+			var f := clampf((h - path[a]) / maxf(path[b] - path[a], 0.001), 0.0, 1.0)
+			return Vector3(lerpf(path[a + 1], path[b + 1], f), lerpf(path[a + 2], path[b + 2], f),
+					lerpf(path[a + 3], path[b + 3], f))
+	var e := (n - 1) * 4
+	return Vector3(path[e + 1], path[e + 2], path[e + 3])
 
 
 static func _cell(p: Vector3) -> Vector2i:
@@ -523,19 +702,27 @@ func _update_squirrel(s: Dictionary, wanted: bool, cam: Vector3, delta: float) -
 				s["state"] = "pause"
 				s["wait"] = _rng.randf_range(0.6, 2.8)
 		"race":
-			var foot: Vector3 = trunk + Vector3(s["at"].x - trunk.x, 0, s["at"].z - trunk.z).normalized() * float(tree[1])
+			var foot: Vector3 = trunk + Vector3(s["at"].x - trunk.x, 0, s["at"].z - trunk.z).normalized() \
+					* (float(tree[1]) + SQ_ON_BARK_M)
 			foot.y = s["at"].y
 			if _run_to(s, foot, SQ_RUN, delta):
 				s["state"] = "climb"
 				s["angle"] = atan2(s["at"].z - trunk.z, s["at"].x - trunk.x)
 				s["up"] = 0.0
 		"climb":
-			s["angle"] += delta * 2.2
-			s["up"] += delta * SQ_CLIMB
-			if s["up"] > SQ_GONE_M:
+			var climb: Dictionary = tree[4]
+			var scale_y: float = (tree[3] as Transform3D).basis.get_scale().y
+			var top: float = float(climb["top"]) * scale_y
+			s["up"] = minf(float(s["up"]) + delta * SQ_CLIMB, top)
+			if s["up"] < top:
+				s["angle"] += delta * 2.2
+			elif climb["crown"]:  # up into the leaves: gone
 				s["out"] = false
 				s["wait"] = _rng.randf_range(10.0, 22.0)
 				return
+			else:  # nowhere to hide: it keeps still, on the far side from you, until you have gone
+				var away := atan2(float(s["at"].z) - cam.z, float(s["at"].x) - cam.x)
+				s["angle"] = lerp_angle(float(s["angle"]), away, minf(1.0, delta * 1.5))
 	_pose_squirrel(s, delta)
 
 
@@ -576,11 +763,15 @@ func _run_to(s: Dictionary, goal: Vector3, speed: float, delta: float) -> bool:
 func _pose_squirrel(s: Dictionary, delta: float) -> void:
 	var node: Node3D = s["node"]
 	if s["state"] == "climb":
-		var trunk: Vector3 = s["tree"][0]
-		var r: float = float(s["tree"][1]) + 0.06
+		# round the bark as it is this far up (trunks taper, lean and fork), in the tree's frame
+		var xf: Transform3D = s["tree"][3]
+		var sc := xf.basis.get_scale()
+		var h: float = float(s["up"]) / sc.y
+		var at := _trunk_at(s["tree"][4]["path"], h)
 		var a: float = s["angle"]
 		var out := Vector3(cos(a), 0, sin(a))
-		node.global_position = Vector3(trunk.x, s["at"].y + s["up"], trunk.z) + out * r
+		var mid := xf * Vector3(at.x, h, at.y)
+		node.global_position = Vector3(mid.x, s["at"].y + s["up"], mid.z) + out * (at.z * sc.x + SQ_ON_BARK_M)
 		# nose up the trunk, back to the outside, leaning round the way it spirals
 		var up := Vector3.UP.lerp(Vector3(-sin(a), 0, cos(a)), 0.35).normalized()
 		var z := -up
