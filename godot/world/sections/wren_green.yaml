@@ -1,0 +1,141 @@
+# Section wren_green: edit with `ag edit wren_green` (or by hand). `ag world` builds wren_green.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: wren_green
+theme: street, countryside
+
+surfaces:
+- name: street
+  kind: cobbles
+  width: 4
+  ruts: false
+  points: [[-24, -2], [-8, -2], [8, 0], [24, 0]]
+- name: north_lane
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-6, -24], [-6, -12], [-6, -1.75]]
+- name: green_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[0, -1], [0, 10], [0, 24]]
+
+buildings:
+- name: WrenCottage
+  at: [-15, -9]
+  turn: 0
+  size: [7, 5, 5.5]
+  style: plaster
+  wall: '#efe6cf'
+  roof: '#5e4a3a'
+  trim: '#4f6b8a'
+  chimney: true
+- name: VillageShop
+  at: [5, -8.5]
+  turn: 0
+  size: [8, 5.5, 6]
+  style: plaster
+  wall: '#e8dcc0'
+  roof: '#5a4636'
+  trim: '#2f5a40'
+  chimney: true
+  shop_front: true
+  awning: '#2f6b4a'
+- name: SmithysHouse
+  at: [16, -9]
+  turn: 0
+  size: [7, 4.8, 5.5]
+  style: stone
+  wall: '#b5aa95'
+  roof: '#4f5258'
+  trim: '#6a3a2e'
+  chimney: true
+- name: BakersCottage
+  at: [-17, 8]
+  turn: 180
+  size: [7, 4.6, 5.5]
+  style: timber
+  wall: '#ebdfc6'
+  roof: '#6a3b2b'
+  trim: '#3a2a20'
+  chimney: true
+- name: ElmCottage
+  at: [16, 8.5]
+  turn: 180
+  size: [7, 4.4, 5.5]
+  style: stone
+  wall: '#bdb29c'
+  roof: '#55473c'
+  trim: '#3d4a3a'
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [bell_tower_pavilion, 6, 11, 0]
+- [bench_park, 6, 15.6, 180]
+- [bench_park, 10.6, 11, -90]
+- [well_stone_gabled, -6, 9, 15]
+- [tree_oak_ancient, -7, 17, 40, 0.85]
+- [bench_park_ornate, -3.2, 15.4, -67.2]
+- [phone_booth, -10.6, 2.8, 180]
+- [mailbox, 1.2, -4.2, 0]
+- [clock_street, -3.2, 2.6, 0]
+- [lamp_street, -18, -4.6, 0]
+- [lamp_street, -4, -4.6, 0]
+- [lamp_street, 11, -4.4, 0]
+- [lamp_street, 22, -4.4, 0]
+- [lamp_street, -12, 2.9, 180]
+- [lamp_street, 3.2, 2.9, 180]
+- [lamp_street, 17, 2.6, 180]
+- [bollard, 2.4, -3.4, 0]
+- [bollard, 7.6, -3.2, 0]
+- [trash_can, 9.6, -4, 0]
+- [planter_flower, 1.8, -5, 0]
+- [planter_flower, 8.4, -5, 0]
+- [sign_street, -7.8, -4.4, 0]
+- [hydrant, 12.4, -3.4, 0]
+- [anvil, 20.6, -5.6, 30]
+- [tree_oak_02, 15.16, -18.09, 20.8, 0.94]
+- [tree_birch_01, -12.9, -20.12, 71, 1.05]
+- [tree_oak_02, -18.81, 14.17, -103.7, 1.01]
+- [tree_oak_02, 1.78, -18.5, 99.7, 0.93]
+- [tree_birch_01, -22.9, 22.79, 47.7, 0.82]
+- [tree_birch_01, 8.85, -20.87, 69.1, 0.94]
+- [tree_oak_01, 17.11, 22.3, 127.9, 0.83]
+- [tree_oak_01, -19.46, -15.78, 165, 0.81]
+- [tree_oak_01, -8.69, -14.39, -47.5, 0.88]
+- [bush_02, 22.8, 12.58, -38.2, 0.9]
+- [bush_02, 22.05, -11.52, 135.1, 0.99]
+- [bush_02, 9.21, -13.53, 44.3, 0.95]
+- [bush_01, 21.68, -17.86, -134, 0.91]
+- [bush_01, 11.13, -23.26, 123.6, 0.83]
+- [bush_02, -22.02, 13.2, 102.6, 0.71]
+- [bush_02, 14.93, 20.52, 117, 0.89]
+- [bush_01, 23.22, -9.08, -57.8, 0.9]
+- [bush_02, -12.89, -16.07, 119.3, 0.9]
+- [bush_02, 21.85, 19.25, -24.5, 0.87]
+- [bush_02, -22.54, -19.9, 169.7, 0.8]
+- [bush_02, 19.18, -15.72, -74.1, 0.85]
+- [flowers_daisy_01, 21.05, 17.99, 98.2]
+- [flowers_wild_01, -22.35, 4.16, -24.6, 0.95]
+- [flowers_wild_01, 10.33, 4.05, 155.4, 1.08]
+- [flowers_wild_01, 15.45, 13.8, 161.3, 0.88]
+- [flowers_wild_01, -2.35, 7.45, -138.8, 1.08]
+- [flowers_daisy_01, 13.77, 21.41, -61.3, 1.02]
+- [flowers_daisy_01, -22.24, 21.34, 167.9, 0.87]
+- [flowers_wild_01, -12.43, 12.42, -59.9, 0.84]
+- [flowers_daisy_01, -15.51, 22.25, -3.3, 1.09]
+- [flowers_daisy_01, 5.19, 19.06, 153.2, 0.81]
+- [flowers_daisy_01, 12.32, 20.5, 92, 1.07]
+- [flowers_wild_01, -7.52, 7.02, 144.7, 0.97]
+
+connectors:
+- {name: West, at: [-24, -2], width: 2, kind: path}
+- {name: East, at: [24, 0], width: 2, kind: path}
+- {name: North, at: [-6, -24], width: 2, kind: path}
+- {name: South, at: [0, 24], width: 2, kind: path}
+
+walk: [[-24, -2], [-8, -2], [8, 0], [24, 0]]
+walks:
+- [[-6, -24], [-6, -12], [-6, -1.75]]
+- [[0, -1], [0, 10], [0, 24]]

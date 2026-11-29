@@ -1,0 +1,100 @@
+# Section dairy_farm: edit with `ag edit dairy_farm` (or by hand). `ag world` builds dairy_farm.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: dairy_farm
+theme: countryside
+
+surfaces:
+- name: farm_track
+  kind: dirt
+  width: 2.6
+  points: [[-24, 2], [-8, 0], [6, -2], [24, -2]]
+- name: south_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[6, -2], [6, 10], [6, 24]]
+- name: farmyard
+  kind: cobbles
+  width: 4
+  ruts: false
+  points: [[-6, -6], [16, -6]]
+
+boundaries:
+- name: west_pasture_wall
+  kind: wall
+  points: [[-22, 6], [2, 6], [2, 22], [-22, 22], [-22, 6]]
+  gates: [12]
+- name: east_pasture_hedge
+  kind: hedge
+  points: [[10, 6], [22, 6], [22, 22], [10, 22], [10, 6]]
+  gates: [6]
+
+buildings:
+- name: DairyFarmhouse
+  at: [-4, -12]
+  turn: 0
+  size: [9, 5.5, 6]
+  style: stone
+  wall: '#c2b59c'
+  roof: '#55473c'
+  trim: '#3d4a3a'
+  chimney: true
+- name: Byre
+  at: [14, -12]
+  turn: 0
+  size: [10, 3.4, 6]
+  style: stone
+  wall: '#a69c88'
+  roof: '#4a4d52'
+  trim: '#4a3a2a'
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [churn_milk, 9.6, -8.4, -46.6]
+- [churn_milk, 10.2, -8.4, 162.1]
+- [churn_milk, 10.8, -8.4, -108]
+- [churn_milk, 10.2, -7.8, 40]
+- [trough_water, 4, -7.6, 0]
+- [pump_water, 2.2, -8.6, 0]
+- [cart_hand, -11.6, -6.8, 70]
+- [wheelbarrow, 20.6, -7.4, 200]
+- [hay_bale_01, 21.4, -11, 0]
+- [hay_bale_01, 21.4, -13, 10]
+- [hay_bale_01, 21.4, -12, 5, 1, 1]
+- [bench_park, -6.4, -8.4, 0]
+- [planter_flower, -1.2, -8.6, 0]
+- [cow_01, -16, 12, 30]
+- [cow_01, -8, 16, -60]
+- [cow_01, -3, 10, 150]
+- [cow_01, -14, 19, 100]
+- [cow_01, 15, 12, -20]
+- [cow_01, 18, 18, 70]
+- [trough_water, -19.4, 9, 90]
+- [tree_oak_ancient, -10, 14, 60, 0.85]
+- [tree_oak_02, 1.98, -22.33, 150.1, 1.05]
+- [tree_oak_01, 12.42, -19.38, 64.8, 1.06]
+- [tree_oak_01, -5.78, -17.85, 166.9, 0.89]
+- [tree_oak_01, 21.67, -22.85, 58.1]
+- [tree_oak_02, -17.07, -19.7, -179.7, 0.91]
+- [tree_oak_02, -23.3, -20.12, 111.1, 0.94]
+- [bush_01, 20.12, -16.65, -146.8, 0.93]
+- [bush_01, 9.63, -21.93, 105.4, 0.75]
+- [bush_01, -22.71, -16.64, 178.9, 0.89]
+- [bush_02, 14.78, -20.59, -9.9, 0.81]
+- [bush_01, -5.37, -22, -106.1, 0.75]
+- [bush_01, -18.89, -16.08, -115.6, 0.88]
+- [bush_01, -22.43, -6.7, 5.9, 0.99]
+- [bush_02, 1.16, -17.14, -93.8, 0.84]
+- [bush_02, -16.62, -16.97, -13.8, 0.96]
+- [bush_02, -8.41, -20.04, -143.6, 0.98]
+- [bush_02, -0.72, -21.29, 48.5, 0.97]
+- [bush_01, 23.12, 14.91, 157.3, 0.9]
+
+connectors:
+- {name: West, at: [-24, 2], width: 2, kind: path}
+- {name: East, at: [24, -2], width: 2, kind: path}
+- {name: South, at: [6, 24], width: 2, kind: path}
+
+walk: [[-24, 2], [-8, 0], [6, -2], [24, -2]]
+walks:
+- [[6, -2], [6, 10], [6, 24]]

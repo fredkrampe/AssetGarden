@@ -1,0 +1,100 @@
+# Section mill_hill: edit with `ag edit mill_hill` (or by hand). `ag world` builds mill_hill.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: mill_hill
+theme: countryside
+
+surfaces:
+- name: mill_track
+  kind: dirt
+  width: 2.2
+  points: [[-4, -24], [-2, -14], [0, -2], [-2, 12], [-2, 24]]
+- name: west_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[-24, 0], [-12, -2], [0, -2]]
+- name: east_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[0, -2], [12, -4], [24, -6]]
+
+buildings:
+- name: MillHouse
+  at: [11, 8]
+  turn: -90
+  size: [7, 5, 5.5]
+  style: plaster
+  wall: '#efe4c8'
+  roof: '#6b4a36'
+  trim: '#5a3a2a'
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [windmill_capped, -11, -12, 60, 1.6]
+- [crate_01, -7.4, -9.6, 10]
+- [crate_01, -7.4, -9.6, 40, 1, 0.34]
+- [crate_01, -6.6, -10.4, 70]
+- [scale_balance, -6, -8.4, 20]
+- [ladder_step, -13.6, -8.2, 150]
+- [cart_hand, -15.6, -14.2, -20]
+- [wheelbarrow, -8.6, -16.2, 100]
+- [bench_park, -9, -20.2, 180]
+- [hay_bale_01, 15.6, 3.2, 20]
+- [barrel_01, 7.2, 11.6, 0]
+- [trough_water, 7, 4, 90]
+- [sheep_01, -18.99, 19.95, -87.4, 1.05]
+- [sheep_02, 18.81, 7.31, -35.7, 1.08]
+- [sheep_01, 19.74, 10.49, -58.5, 0.97]
+- [sheep_02, 13.14, 21.54, -160.6, 0.97]
+- [sheep_01, 10.02, 16.11, 60.8, 1.03]
+- [sheep_02, 19.38, 21.34, 131.6, 0.92]
+- [sheep_01, -18.3, 8.26, 104.6, 0.95]
+- [sheep_02, -4.28, 8.36, -177.7, 1.03]
+- [sheep_02, -9.27, 8.08, 134.8]
+- [tree_oak_01, 17.74, -18.31, -170.3, 0.86]
+- [tree_oak_02, 22.78, -23.18, 103.4, 0.81]
+- [tree_oak_01, 18.5, -10.24, 44.3, 1.06]
+- [tree_oak_02, -7.53, 17.34, -105.6, 0.86]
+- [tree_oak_02, 22.72, -0.98, 93.1, 1.08]
+- [tree_oak_02, 0.17, 21.28, -84, 0.92]
+- [bush_02, 21.51, -17.04, -105.5, 0.77]
+- [bush_02, -20.1, -12.56, -61.2, 0.96]
+- [bush_01, -21.16, 10.07, 120.1, 0.71]
+- [bush_02, -7.52, 11.88, -86.1, 0.75]
+- [bush_01, -21.75, -22.61, 63.1, 0.81]
+- [bush_01, 16.61, -22.3, 130.2, 0.92]
+- [bush_01, -14.66, 14.8, 174.1, 0.83]
+- [bush_02, -14.65, 18.78, -162.5, 0.85]
+- [bush_01, 15.62, -8.49, 5.2, 0.96]
+- [bush_01, -4.89, 18.03, -54.6, 0.91]
+- [bush_02, 8.18, 18.78, 155.9, 0.76]
+- [bush_01, 19.86, -13.52, -124.3, 0.95]
+- [bush_01, -19.32, -16.11, 154.2, 0.9]
+- [bush_02, -7.54, 23.04, 80.2, 0.89]
+- [flowers_meadow_01, -10.61, -16.05, 76.5, 0.81]
+- [flowers_meadow_01, -4.91, 0.63, -173.7, 0.81]
+- [flowers_meadow_01, -3.08, 6.16, 120.5, 0.85]
+- [flowers_poppy_01, -7.92, -18, 163.2, 1.04]
+- [flowers_meadow_01, 14.04, -16.47, 108, 1.1]
+- [flowers_poppy_01, -6.57, 2.19, 58.2, 0.91]
+- [flowers_poppy_01, 9.12, 22.03, -99.8]
+- [flowers_meadow_01, -14.2, 10.39, -146.1, 1.05]
+- [flowers_meadow_01, -6.16, 0.13, 143.3, 0.92]
+- [flowers_poppy_01, 10.41, 21.39, -177.3, 1.01]
+- [flowers_poppy_01, -9.23, -22.49, 164]
+- [flowers_poppy_01, 19.95, -22.61, 178.7, 1.06]
+- [flowers_poppy_01, -9.71, -6.08, -13.8, 0.81]
+- [flowers_meadow_01, 23.37, 21.38, -53.6, 0.88]
+
+connectors:
+- {name: North, at: [-4, -24], width: 2, kind: path}
+- {name: West, at: [-24, 0], width: 2, kind: path}
+- {name: South, at: [-2, 24], width: 2, kind: path}
+- {name: East, at: [24, -6], width: 2, kind: path}
+
+walk: [[-4, -24], [-2, -14], [0, -2], [-2, 12], [-2, 24]]
+walks:
+- [[-24, 0], [-12, -2], [0, -2]]
+- [[0, -2], [12, -4], [24, -6]]

@@ -96,14 +96,25 @@ terrain:
     - [-1, -3, 2]
     - [0, -3, 1.5]
     - [-2, -1, 2, 1.8]  # coppice_wood
-    - [1, -3, 4]
+    - [1, -3, 6, 1.2]   # bluebell_wood
     - [0, 1, 1, 1.0]    # north_common
     - [0, -4, 15, 3.5]  # south_tor: moorland rising to a tor
     - [0, -5, 11, 3]    # pine_moor
-    - [1, -4, 9, 3]
+    - [1, -4, 7, 1.0]   # heron_springs: a hollow under the tor where the river rises
     - [-1, -4, 8, 3]
     - [1, -5, 10, 3]
     - [-1, -5, 8, 3]
+    # south of the woods: farms and a hamlet, the river Wend in its valley below
+    - [2, -3, 7, 0.8]   # dairy_farm
+    - [3, -3, 8, 0.6]   # wren_green
+    - [4, -3, 11, 1.0]  # mill_hill: a rise for the windmill
+    - [2, -4, 5, 0.6]   # kingfisher_ford
+    - [3, -4, 3.5, 0.6] # osier_beds
+    - [4, -4, 2, 0.5]   # water_meadows
+    - [2, -5, 9, 2]     # ...hills south of the valley
+    - [3, -5, 10, 2]
+    - [4, -5, 8, 2]
+    - [5, -4, 0.5, 0.5] # ...where the Wend runs on east
     - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
     - [-3, 3, 10, 2]    # rising ground west of the vines
     - [-2, 4, 2, 1.0]   # moonwell_dell: a wooded dell opening north to the mill
@@ -249,3 +260,11 @@ sections:
   - { name: gloam_wood, grid: [5, 5], description: "A dark wood where spirit lanterns line the paths, rings of glowing toadstools grow in the moss and a robed statue stands forgotten in a clearing" }
   - { name: elder_grove, grid: [6, 5], description: "A ring of ancient oaks on a wooded hill round an altar with a glowing orb and a circle of carved stones" }
   - { name: ghost_chapel, grid: [5, 4], description: "A lonely chapel in the dark wood on the lough's rim, its walled churchyard full of leaning stones, lanterns at the door and lights among the graves" }
+  - { name: bluebell_wood, grid: [1, -3], description: "A bright old wood of tall oaks and birches carpeted with bluebells, a bench under a great oak and a path looping through the glades" }
+  - { name: dairy_farm, grid: [2, -3], description: "A stone farmhouse and byre round a cobbled yard on the farm track, churns by the byre door, cows in walled and hedged pastures falling to the valley" }
+  - { name: wren_green, grid: [3, -3], description: "A hamlet on a cobbled street round a sloping green: cottages and a village shop, a bandstand, a phone box, a street clock, a well and an old oak" }
+  - { name: mill_hill, grid: [4, -3], description: "A windmill on the crown of a hill above the hamlet, the miller's house below it, sacks, carts and scales about the mill" }
+  - { name: heron_springs, grid: [1, -4], description: "A hollow under the tor where the river Wend rises among mossy stones, with a stone well-head over the main spring, reeds, birches and alders" }
+  - { name: kingfisher_ford, grid: [2, -4], description: "Where the farm path fords the Wend on stepping stones, with a stone bridge downstream, willows on the banks, a picnic table and a fisherman's bench" }
+  - { name: osier_beds, grid: [3, -4], description: "Willow beds along the Wend, cut for baskets: a basket-maker's cottage, bundles of withies, a boat drawn up on the bank" }
+  - { name: water_meadows, grid: [4, -4], description: "Wet pasture where the Wend meanders east, a ditch feeding it, pollard willows on the banks, a footbridge, cattle and a fishing hut" }
