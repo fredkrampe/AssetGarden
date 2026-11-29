@@ -18,7 +18,7 @@ surfaces:
 streams:
 - name: wend
   width: 2.4
-  points: [[-24, 0], [-16, -1], [-10, -1]]
+  points: [[-24.8, 0], [-16.8, -1], [-10.8, -1]]
 
 buildings:
 - name: Boathouse
@@ -43,7 +43,7 @@ props:
 - [jetty_01, -4.5, -10, 90, 1, -0.46]
 - [boat_row, -2.6, -9.2, 5, 1, 0.3]
 - [boat_row, -9, -15, 160]
-- [boat_row, -16.4, -16, -150]
+- [boat_row, -16.1, -14.4, -150]
 - [barrel_01, -9.6, -20.4, 0]
 - [crate_01, -7.6, -20.6, 25]
 - [lamp_lantern, -6, -15.6, 0]
