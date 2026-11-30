@@ -99,7 +99,7 @@ terrain:
     - [-1, -2, -6, 0.4]   # the mill pond's basin
     - [0, -2, 0, 0.8]     # lakeside
     - [-2, -2, 2]       # witch_hollow
-    - [-2, -3, 3]
+    - [-2, -3, 4, 1]    # tower_mill: a rise for the windmill (was 3)
     - [-1, -3, 2]
     - [0, -3, 1.5]
     - [-2, -1, 2, 1.8]  # coppice_wood
@@ -108,9 +108,9 @@ terrain:
     - [0, -4, 15, 3.5]  # south_tor: moorland rising to a tor
     - [0, -5, 11, 3]    # pine_moor
     - [1, -4, 7, 1.0]   # heron_springs: a hollow under the tor where the river rises
-    - [-1, -4, 8, 3]
+    - [-1, -4, 9, 2]    # adder_heath (was 8, relief 3)
     - [1, -5, 10, 3]
-    - [-1, -5, 8, 3]
+    - [-1, -5, 9, 1.5]  # moot_hill (was 8, relief 3)
     # south of the woods: farms and a hamlet, the river Wend in its valley below
     - [2, -3, 7, 0.8]   # dairy_farm
     - [3, -3, 8, 0.6]   # wren_green
@@ -169,7 +169,7 @@ terrain:
     - [-5, 3, 18, 3]
     - [-5, -2, 15, 1.5] # sky_temple: a rounded summit
     - [-6, -2, 18, 3]   # kestrel_edge: a gritstone edge
-    - [-2, -6, 18, 3]
+    - [-2, -6, 16, 1.5] # long_barrow: a high down west of the hill fort (was 18, relief 3)
     - [-1, -6, 15, 3]   # hill_fort
     - [3, -6, 22, 4]
     - [4, -6, 26, 4]
@@ -251,6 +251,11 @@ terrain:
     - [-7, 1, 6, 1.5]   # ...the lake's rim, north-west
     - [-7, 0, 3, 1]     # ...the lake's rim, west
     - [-7, -1, 5, 1.5]  # ...the lake's rim, south-west
+    # the southern uplands west of the moor: hart_park, tithe_barn, tower_mill, sheep_wash, adder_heath, moot_hill, prospect_pavilion, long_barrow
+    - [-4, -3, 4, 1.5]  # hart_park: a deer park below the glen
+    - [-3, -3, 0.5, 0.5] # tithe_barn: a farmstead in the vale, low enough for the brook
+    - [-2, -4, 4, 1]    # sheep_wash: a beck valley
+    - [-2, -5, 11, 1.5] # prospect_pavilion: a rounded hill
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -407,3 +412,11 @@ sections:
   - { name: sky_temple, grid: [-5, -2], description: "An old temple to a sky god on a rounded summit, a pillared gateway and a statue looking over the vale" }
   - { name: goblin_glen, grid: [-4, -2], description: "A deep dark dene of firs and oaks falling east, glowing toadstools and crystals, said to be goblin haunted" }
   - { name: wisewife_croft, grid: [-3, -2], description: "A wise woman's cottage at the wood edge, her herb garden, skeps of bees, a well and a cauldron by the door" }
+  - { name: hart_park, grid: [-4, -3], description: "An old deer park below the goblin glen: a paling fence, great oaks, a hunting lodge and deer grazing in the glades" }
+  - { name: tithe_barn, grid: [-3, -3], description: "A farmstead with a great stone tithe barn, a threshing yard, hay ricks, carts and milk churns" }
+  - { name: tower_mill, grid: [-2, -3], description: "A capped tower mill on a rise south of the witch's hollow, the miller's yard with sacks, crates and a cart" }
+  - { name: sheep_wash, grid: [-2, -4], description: "A beck dammed into a stone pool where sheep are washed before shearing, pens, a shepherd's hut and a footbridge" }
+  - { name: adder_heath, grid: [-1, -4], description: "A dry heath of gorse and heather on the slope under the tor, birch scrub, sandy hollows and an old waymark stone" }
+  - { name: moot_hill, grid: [-1, -5], description: "The hundred's moot mound, a ring of old stones and a speaking stone where the folk met, at the edge of the pine wood" }
+  - { name: prospect_pavilion, grid: [-2, -5], description: "A summer pavilion built on a rounded hill for the view, benches and urns, a tree-lined walk up to it" }
+  - { name: long_barrow, grid: [-2, -6], description: "A long barrow on the high down west of the hill fort, a stone chamber at its east end and runestones along it" }
