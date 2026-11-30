@@ -28,8 +28,8 @@ const FROG_SCENE := "res://assets/frog_01.glb"
 const DEER_SCENE := "res://assets/deer_01.glb"
 const FOX_SCENE := "res://assets/fox_01.glb"
 const OWL_SCENE := "res://assets/owl_01.glb"
-const FACING := {"frog": PI / 2, "deer": PI / 2, "owl": -PI / 2}  # how far a model's nose is turned off +z (as
-		# MODEL_FACING): frog_01 and deer_01 face +x, owl_01 -x
+const FACING := {"frog": PI / 2, "deer": -PI / 2, "owl": -PI / 2}  # how far a model's nose is turned off +z (as
+		# MODEL_FACING): frog_01 faces +x, deer_01 and owl_01 -x (deer_01's antlers are at -x)
 const SIZE := {"deer": 0.72}  # deer_01 stands 1.6 m to its antler tips: a roe deer is smaller
 
 const DUCKS := 6
