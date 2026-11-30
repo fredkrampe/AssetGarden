@@ -3,8 +3,10 @@
 // The ripples follow the wind (the wind_strength global): a lake lies glassy in a still dawn or fog, ruffles in
 // a breeze and is choppy in a blustery wind, with gusts darkening it in bands; a stream always ripples a
 // little from its flow. In rain (the rain_amount global) drops ring the surface.
-// The sky's reflection comes from the low roughness. Drawn in the transparent pass (it reads the screen
-// and the depth buffer behind it).
+// The sky's reflection comes from the low roughness; banks, trees and crags are mirrored by marching the
+// reflected view ray through the depth buffer (screen-space: what is off screen is not reflected, and the
+// mirror fades out towards the screen's edges). Drawn in the transparent pass (it reads the screen and the
+// depth buffer behind it).
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_disabled, specular_schlick_ggx;
 
@@ -20,6 +22,8 @@ uniform float edge_m = 0.12;       // the pale line at the edge: where the water
 uniform float feather_m = 0.0;     // fade the surface out where it is shallower than this, so the shore line is soft
 uniform float still = 0.1;         // a lake's ripples in a dead calm, against a breeze's (streams: stream_water.gd)
 uniform float rings = 0.5;         // how strongly rain drops ring the surface
+uniform float mirror = 1.0;        // reflections of the banks, trees and crags (0 = the sky's only)
+uniform float mirror_m = 50.0;     // ...up to this far along the reflected ray
 
 global uniform float wind_strength;  // 0 still .. 1 a breeze .. 2 blustery (world.gd)
 global uniform vec2 wind_direction;
@@ -92,6 +96,17 @@ vec3 drop_rings(vec2 p, float t, float cell, float seed) {
 	return vec3((dist > 0.0001 ? off / dist : vec2(0.0)) * -2.0 * x / width * bump * fade, bump * fade);
 }
 
+// view-space depth (z) of the scene in the depth buffer at screen point `uv`
+float scene_z(sampler2D depth, vec2 uv, mat4 inv_proj) {
+	vec4 p = inv_proj * vec4(uv * 2.0 - 1.0, texture(depth, uv).r, 1.0);
+	return p.z / p.w;
+}
+
+vec2 to_screen(vec3 v, mat4 proj) {
+	vec4 c = proj * vec4(v, 1.0);
+	return c.xy / c.w * 0.5 + 0.5;
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	stream_uv = UV;
@@ -130,10 +145,56 @@ void fragment() {
 	float fade = 1.0 - exp(-thickness * murk);
 	float edge = 1.0 - smoothstep(0.0, edge_m, thickness);
 
+	// the mirror: march the reflected ray out from the surface, steps growing as it goes; where it passes
+	// just behind something in the depth buffer it has met it: home in, and take the colour there
+	vec3 view_dir = normalize(VERTEX);
+	vec3 n_mirror = normalize((VIEW_MATRIX * vec4(normalize(vec3(slope.x * 0.6, 1.0, slope.y * 0.6)), 0.0)).xyz);
+	vec3 ray = reflect(view_dir, n_mirror);
+	float hit = 0.0;
+	vec3 seen = vec3(0.0);
+	if (mirror > 0.0) {
+		float t = 0.2;
+		vec3 prev = VERTEX;
+		for (int i = 0; i < 26; i++) {
+			t *= 1.24;
+			vec3 pos = VERTEX + ray * t;
+			if (pos.z >= -0.05 || t > mirror_m) {
+				break;
+			}
+			vec2 uv = to_screen(pos, PROJECTION_MATRIX);
+			if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+				break;
+			}
+			float behind_by = scene_z(depth_tex, uv, INV_PROJECTION_MATRIX) - pos.z;
+			if (behind_by > 0.0) {
+				if (behind_by < 0.4 + t * 0.12) {
+					vec3 a = prev;
+					vec3 b = pos;
+					for (int j = 0; j < 5; j++) {
+						vec3 m = (a + b) * 0.5;
+						if (scene_z(depth_tex, to_screen(m, PROJECTION_MATRIX), INV_PROJECTION_MATRIX) > m.z) {
+							b = m;
+						} else {
+							a = m;
+						}
+					}
+					vec2 at = to_screen(b, PROJECTION_MATRIX);
+					seen = textureLod(screen_tex, at, 0.0).rgb;
+					vec2 e = smoothstep(vec2(0.0), vec2(0.07), at) * smoothstep(vec2(0.0), vec2(0.07), 1.0 - at);
+					hit = e.x * e.y * (1.0 - smoothstep(0.7 * mirror_m, mirror_m, t)) * mirror;
+				}
+				break;  // behind something too thick to be what it sees (a ray passing behind a trunk): give up
+			}
+			prev = pos;
+		}
+	}
+	float cos_v = clamp(dot(-view_dir, n_mirror), 0.0, 1.0);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - cos_v, 5.0);
+
 	ALBEDO = deep_color * fade + vec3(0.5) * edge * 0.25 + vec3(0.18) * crest;
-	EMISSION = under * (1.0 - fade);
+	EMISSION = under * (1.0 - fade) + seen * fresnel * hit;
 	ROUGHNESS = mix(0.04, 0.12, rain_amount * (1.0 - near * 0.5));
 	METALLIC = 0.0;
-	SPECULAR = 0.5;
+	SPECULAR = 0.5 * (1.0 - hit);  // where the mirror found the banks, Godot's sky reflection gives way to it
 	ALPHA = feather_m > 0.0 ? smoothstep(0.0, feather_m, thickness) : 1.0;
 }
