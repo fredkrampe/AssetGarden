@@ -46,6 +46,7 @@ const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
 const SKY := preload("res://world/sky.gdshader")
 const MIST := preload("res://world/mist.gdshader")
+const GRADING := preload("res://world/grading.gd")
 const TILE_M := 48.0
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
 const WINDS := [-1.0, 1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc): -1 is the
@@ -676,6 +677,7 @@ func _build_environment() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.08
 	env.adjustment_saturation = 1.08
+	env.adjustment_color_correction = GRADING.lut()  # a gentle photographic grade (grading.gd)
 	env.sdfgi_enabled = true
 	env.ssao_enabled = true
 	env.glow_enabled = true
