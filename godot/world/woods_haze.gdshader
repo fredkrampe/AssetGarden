@@ -10,7 +10,7 @@ uniform vec4 woods_rect = vec4(0.0, 0.0, 1.0, 1.0);  // where `woods` lies: x0, 
 uniform sampler2D ground : filter_linear_mipmap, repeat_disable;  // the mist's ground map (mist.gdshader)
 uniform vec4 ground_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float amount = 0.0;    // 0 none (night) .. 1 full day
-uniform float density = 0.007;
+uniform float density = 0.0035;
 uniform float top_m = 22.0;    // fades out up to this far above the ground
 uniform vec3 colour : source_color = vec3(1.0, 0.98, 0.95);
 
