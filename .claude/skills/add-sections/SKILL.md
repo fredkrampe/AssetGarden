@@ -26,7 +26,9 @@ scratchpad, where the batch's own files go):
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
 
-Write files with the Write tool, not shell heredocs (a heredoc holding Python has broken on quoting before).
+Write files with the Write tool, and edit them with Edit, not shell heredocs or `python -c`: shell quoting has
+broken scripts before and silently turned `\b` in a regex into a backspace character. Keep each batch's files in
+their own folder (`$SCRATCH/bNN/`: register.yaml, s_*.py, docs.yaml, base.json).
 Python's text mode on Windows writes CRLF; the scripts here all write LF.
 
 ## 1. Pick the cells
@@ -56,9 +58,16 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    south) to plan where paths go. For a lake, `probe.py --lake C,R --levels ...` and pick a level whose water stays
    inside the tile; raise a rim cell if it spills or leaves it (Mirk Pool needed `[3, 9]` and `[2, 9]` raised, Reed
    Lough `[4, 2]`).
-4. Paths across a cell edge meet at a connector, whose pad is levelled across the edge: put connectors where the
-   ground is gentle on both sides. A pad on a steep cross-slope makes a step (Wildwood/Giant's Scree hit 34-37
-   degrees until the connector moved and the scree's relief came down from 3 to 1.5).
+4. Every path levels the ground under it to the natural height at its centre line, and round its ends (a path
+   ending at a connector, a branch leaving another walk) that makes a small flat pad. On a steep slope a pad leaves
+   a step, so put connectors where the ground across the edge is gentle on both sides (under ~20 degrees), keep two
+   connectors of one section well apart (not both by the same corner), and run paths along the contour on a
+   hillside rather than straight down it. Wildwood/Giant's Scree hit 34-37 degrees until the connector moved and the
+   scree's relief came down from 3 to 1.5; Linn Pool's west and south connectors had to move apart. Check a cell
+   edge's cross-slope with `probe.py --step 4` on both cells before fixing a connector there.
+5. Lowering a cell steepens its neighbours' walks toward it (Linn Pool's hollow made Blackfir Wood's east path 29
+   degrees until its connector moved). A connector of an existing section that only faces an empty cell can be
+   moved: edit that section's script, regenerate it with the batch, and docs.py relinks it.
 
 ## 3. Lay out
 
@@ -104,15 +113,20 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    - `ag world --check`: `clean`, or its warnings (walks that don't join, gates that don't fit, unknown assets,
      dry or spilling lakes);
    - slopes vs `$SCRATCH/base.json`: existing sections must not get meaningfully steeper, lakes keep their size;
-   - the steepest walk points of each new section, one per stretch, flagging over 30 degrees and points by an edge
-     connector (see 2.4). Walks stay under about 30 degrees; a ford or stepping stones down a bank may go over.
-   `--no-gen` re-checks without regenerating, `--no-check` skips the slow world build.
+   - the steepest walk points of each named section (slope over 2 m, like slopes.py), one per stretch, flagging
+     over 30 degrees, points by an edge connector (see 2.4) and stream crossings (a ford reads steep where the bed
+     cuts the path). Walks stay under about 30 degrees; stepping stones down a bank may go over.
+   Name existing sections you regenerated too (an edited neighbour): their slope change still shows against the
+   base. `--no-gen` re-checks without regenerating, `--no-check` skips the slow world build; a quick loop while
+   moving paths is `batch.py $SCRATCH NAME --no-check`.
 2. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
 3. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
    `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
    `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,
-   props in paths, odd turns, crags hidden by trees. STALE means the shot is older than the section file (it may
-   only have been regenerated unchanged).
+   props in paths, odd turns, crags hidden by trees, big boulders looming over a path (keep a crag's centre a few
+   metres further off a path than its radius). The walk shots follow the walk route, which runs on into the
+   neighbours, so a shot may show a neighbour's props; one past an open connector looks out over empty land. STALE
+   means the shot is older than the section file (it may only have been regenerated unchanged).
 4. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
    `uv run python -m unittest discover -s tests`.
 

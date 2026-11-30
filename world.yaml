@@ -23,6 +23,7 @@ terrain:
     - { name: swan_mere, at: [6, -4], level: -1.1 }
     - { name: decoy_pond, at: [8, -5], level: 2.4 }
     - { name: mirk_pool, at: [3, 8], level: 2.6 }
+    - { name: linn_pool, at: [7, 8], level: -1.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -211,6 +212,13 @@ terrain:
     - [11, 0, 80, 10]
     - [8, -1, 40, 6]
     - [8, 0, 38, 6]
+    # the falls and the ridge east of the mire: linn_pool, force_crag, cairn_ridge, fox_hanger
+    - [7, 8, -2.5, 0.3] # linn_pool: the pool under the falls
+    - [8, 8, 6, 1.0]    # ...its rim to the east
+    - [7, 9, 6, 1.0]    # ...and north
+    - [8, 9, 6, 1.0]    # ...and north-east
+    - [6, 9, 4, 1.0]    # ...and north-west
+    - [8, 7, 6, 1.0]    # ...and south-east, under the falls
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -339,3 +347,7 @@ sections:
   - { name: blackfir_wood, grid: [6, 8], description: "The darkest wood in the world: close-set tall firs, glowing toadstools, an owl, a forgotten shrine" }
   - { name: giants_scree, grid: [4, 9], description: "A high boulder field under a crown of crags, where giants are said to have thrown the stones; a lone ancient oak" }
   - { name: stag_glade, grid: [5, 9], description: "A small glade deep in a tall wood where deer come to graze, ringed by old oaks, a mossy standing stone at its heart" }
+  - { name: linn_pool, grid: [7, 8], description: "A dark pool under the falls ringed by alders and boulders, where the force beck comes down off the crag; otters' rocks, mist and ferns" }
+  - { name: force_crag, grid: [7, 7], description: "A crag top where a beck rises among rocks and drops north over a broken face as a white force, firs and rowans clinging beside it" }
+  - { name: cairn_ridge, grid: [7, 6], description: "A bare windswept ridge east of the mire: a tall old cairn on the crest, wind-bent thorns and firs, rough grass and scattered rocks" }
+  - { name: fox_hanger, grid: [7, 5], description: "A steep hanging wood of oak and birch on the ridge's flank, foxes denning among the roots and boulders, bracken and fallen trees" }

@@ -28,8 +28,16 @@ def main():
     ap.add_argument('--step', type=float, default=6)
     ap.add_argument('--lake', type=cell, help='cell to flood')
     ap.add_argument('--levels', nargs='+', type=float, default=[])
-    # a negative column ("-2,6") would read as an option: a leading space keeps it positional
-    a = ap.parse_args([' ' + s if re.match(r'^-\d+,-?\d+$', s) else s for s in sys.argv[1:]])
+    # cells may come anywhere, even after --levels: pull them out (all but the one after --lake) and put them
+    # first, with a leading space so a negative column ("-2,6") doesn't read as an option
+    argv, cells_first = sys.argv[1:], []
+    rest = []
+    for i, s in enumerate(argv):
+        if re.match(r'^-?\d+,-?\d+$', s) and not (i and argv[i - 1] == '--lake'):
+            cells_first.append(' ' + s)
+        else:
+            rest.append(' ' + s if re.match(r'^-\d+,-?\d+$', s) else s)
+    a = ap.parse_args(cells_first + rest)
     cells, levels = a.cells, a.levels
     wd = W.load_world()
     g = W.terrain_world(wd, W.load_sections(wd))
@@ -44,7 +52,7 @@ def main():
             try:
                 ar = T.flood(g, T.Lake(name='probe', at=a.lake, level=lvl))
             except ValueError as e:
-                print(f'  {lvl:5.2f}  spills: {e}')
+                print(f'  {lvl:5.2f}  no lake: {e}')
                 continue
             x0, z0, x1, z1 = ar.rect
             rel = [x0 - ox, z0 - oz, x1 - ox, z1 - oz]

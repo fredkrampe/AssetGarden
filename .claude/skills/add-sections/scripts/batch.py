@@ -10,8 +10,9 @@ Run from the repo root:
 3. `ag world --check`: prints only its warnings (and the failure, if it fails).
 4. slopes.py against BASE (default SCRIPT_DIR/base.json, written by `slopes.py SCRIPT_DIR/base.json` before the
    terrain was touched): which existing sections got steeper, lake sizes.
-5. The steepest walk points of each new section, with where they are (walk 0 is `walk`, 1.. are `walks`) and a
-   note when one is by an edge connector (a step where a levelled connector pad meets a slope: move the connector
+5. The steepest walk points of each named section (slope over 2 m, as slopes.py), with where they are (walk 0 is
+   `walk`, 1.. are `walks`), a note at a stream crossing (a ford reads steep: the bed cuts the path), and a note
+   when one is by an edge connector (a step where a levelled connector pad meets a slope: move the connector
    along the edge to gentler ground, or soften the cell's relief). Over 30 degrees is flagged.
 """
 import argparse
@@ -22,6 +23,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+BASE_M = 2.0  # steepest walk points: slope measured over this distance along the walk
 
 
 def run(cmd, env=None, quiet=False):
@@ -34,7 +36,10 @@ def run(cmd, env=None, quiet=False):
 
 def steepest(names, top):
     sys.path.insert(0, '.')
-    from assetgarden import world as W
+    from assetgarden import world as W, sections as S
+
+    def seg_dist(p, line):
+        return S._line_dist(p, line)[0] if len(line) > 1 else math.dist(p, line[0])
     wd = W.load_world()
     loaded = W.load_sections(wd)
     g = W.terrain_world(wd, loaded)
@@ -44,22 +49,34 @@ def steepest(names, top):
         sec = loaded[name]
         pts = []
         for k, ln in enumerate([sec.walk] + list(sec.walks)):
+            # sample every 0.5 m along the whole walk, and measure each slope over BASE_M (as slopes.py does): a
+            # shorter baseline reads the small kinks where levelled paths blend as cliffs
+            s = []
             for a, b in zip(ln, ln[1:]):
                 n = max(1, int(math.dist(a, b) / 0.5))
-                for i in range(n):
-                    p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
-                    q = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
-                    dh = g.height(ox + q[0], oz + q[1]) - g.height(ox + p[0], oz + p[1])
-                    pts.append((math.degrees(math.atan2(abs(dh), math.dist(p, q))), k, p))
+                s += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
+            s.append(tuple(ln[-1]))
+            hs = [g.height(ox + x, oz + z) for x, z in s]
+            j = 0
+            for i in range(len(s)):
+                while j < len(s) - 1 and math.dist(s[i], s[j]) < BASE_M:
+                    j += 1
+                d = math.dist(s[i], s[j])
+                if d < BASE_M * 0.75:
+                    break
+                mid = ((s[i][0] + s[j][0]) / 2, (s[i][1] + s[j][1]) / 2)
+                pts.append((math.degrees(math.atan2(abs(hs[j] - hs[i]), d)), k, mid))
         pts.sort(reverse=True)
         shown, out = [], []
         for deg, k, p in pts:
             if any(math.dist(p, s) < 3 for s in shown):
                 continue  # one entry per stretch
             shown.append(p)
-            near = [c.name for c in sec.connectors if math.dist(p, c.at) < 4 and max(abs(c.at[0]), abs(c.at[1])) >= 24]
+            edge = [(math.dist(p, c.at), c.name) for c in sec.connectors
+                    if math.dist(p, c.at) < 4 and max(abs(c.at[0]), abs(c.at[1])) >= 24]
+            ford = any(seg_dist(p, st.points) < st.width / 2 + 2.5 for st in sec.streams)
             flag = ' OVER 30' if deg > 30 else ''
-            note = f' by {near[0]} connector' if near else ''
+            note = (f' by {min(edge)[1]} connector' if edge else '') + (' (stream crossing)' if ford else '')
             out.append(f'{deg:4.1f}{flag} walk {k} at ({p[0]:.1f}, {p[1]:.1f}){note}')
             if len(out) == top:
                 break
@@ -109,10 +126,9 @@ def main():
     print(f'== slopes vs {base.name}')
     if base.exists():
         p = run([py, str(HERE / 'slopes.py'), str(sd / 'after.json'), str(base)], quiet=True)
-        new = set(a.names)
         for ln in p.stdout.splitlines():
-            if ln.split(' ')[0] not in new:
-                print('  ' + ln)
+            if ' None -> ' not in ln or ln.startswith('lake:'):
+                print('  ' + ln)  # new sections have no base value: their slopes are listed below instead
     else:
         print(f'  no {base} (snapshot it with slopes.py before touching the terrain)')
 

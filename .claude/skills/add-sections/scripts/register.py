@@ -82,11 +82,11 @@ def main():
         if k is not None:
             old = lines[k]
             keep = old[old.index('#'):] if '#' in old and comment is None else (f'# {comment}' if comment else '')
-            lines[k] = f'{body:<24}{keep}'.rstrip()
+            lines[k] = f'{body:<23} {keep}'.rstrip()
             report.append(f'height [{h[0]}, {h[1]}] ' + ('unchanged' if lines[k] == old else
                                                           f'updated: {old.strip()}  ->  {lines[k].strip()}'))
         else:
-            new_h.append(f'{body:<24}{"# " + comment if comment else ""}'.rstrip())
+            new_h.append(f'{body:<23} {"# " + comment if comment else ""}'.rstrip())
             report.append(f'height [{h[0]}, {h[1]}] added')
     if new_h:
         end = i_sections
@@ -103,8 +103,8 @@ def main():
         if lk['name'] in names:
             k = find(lambda l: l.startswith(f"    - {{ name: {lk['name']},"), i_lakes, i_heights)
             tail = lines[k][lines[k].index('}') + 1:]
-            lines[k] = text + tail
-            report.append(f"lake {lk['name']} updated")
+            was, lines[k] = lines[k], text + tail
+            report.append(f"lake {lk['name']} " + ('unchanged' if lines[k] == was else 'updated'))
         else:
             k = i_heights
             lines[k:k] = [text]
@@ -117,8 +117,8 @@ def main():
         text = '  - ' + flow({'name': s['name'], 'grid': s['grid'], 'description': s['description']})
         k = find(lambda l: l.startswith(f"  - {{ name: {s['name']}, grid:"), i_sections)
         if k is not None:
-            lines[k] = text
-            report.append(f"section {s['name']} updated")
+            was, lines[k] = lines[k], text
+            report.append(f"section {s['name']} " + ('unchanged' if lines[k] == was else 'updated'))
         else:
             end = len(lines)
             while end > 0 and lines[end - 1].strip() == '':

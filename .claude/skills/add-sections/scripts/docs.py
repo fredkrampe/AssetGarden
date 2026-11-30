@@ -14,6 +14,7 @@ A row already in the table is replaced; new rows go at the end of the table. Eve
 faces a built section gets ", to <new>" added on that neighbour's row (its "north (path, 2 m)" entry for the
 facing edge), unless that entry already names somewhere. Lake comments are wrapped to the block's layout.
 """
+import re
 import sys
 import textwrap
 
@@ -22,6 +23,15 @@ import yaml
 DOC = 'docs/sections.md'
 COL = 55  # where lake comments start in the "## Lakes" block
 WIDTH = 118
+
+
+def wrap(text, width):
+    """Wrap a comment without splitting "[8, 8]" or "28 m" across lines."""
+    nb = '\ue000'  # a private-use character: textwrap breaks on no-break spaces, not on this
+    text = re.sub(r'\[[^\]]*\]', lambda m: m.group(0).replace(' ', nb), text)
+    text = re.sub(r'(\d) (m|x)\b', lambda m: m.group(1) + nb + m.group(2), text)
+    text = re.sub(r'\b(x) (\d)', lambda m: m.group(1) + nb + m.group(2), text)
+    return [ln.replace(nb, ' ') for ln in textwrap.wrap(text, width, break_on_hyphens=False)]
 
 
 def edge(at):
@@ -64,8 +74,8 @@ def main():
         row = f'| `{name}` | {c}, {r} | {text.strip()} | {", ".join(parts)} |'
         k = row_index(name)
         if k is not None:
-            lines[k] = row
-            report.append(f'row {name} replaced')
+            was, lines[k] = lines[k], row
+            report.append(f'row {name} ' + ('unchanged' if was == row else 'replaced'))
         else:
             last = max(i for i, l in enumerate(lines) if i > i_sec and l.startswith('| `'))
             lines.insert(last + 1, row)
@@ -96,7 +106,7 @@ def main():
     for name, comment in (spec.get('lakes') or {}).items():
         lk = lakes[name]
         entry = f"    - {{ name: {name}, at: [{lk['at'][0]}, {lk['at'][1]}], level: {lk['level']} }}"
-        body = textwrap.wrap(comment.strip(), WIDTH - COL - 2)
+        body = wrap(comment.strip(), WIDTH - COL - 2)
         block = [f'{entry:<{COL}}# {body[0]}'] + [f'{"":<{COL}}# {b}' for b in body[1:]]
         start = next(i for i in range(i_l, len(lines)) if lines[i].startswith('```yaml'))
         end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith('```'))
@@ -105,8 +115,9 @@ def main():
             j = old + 1
             while j < end and lines[j].startswith(' ' * COL + '#'):
                 j += 1
+            was = lines[old:j]
             lines[old:j] = block
-            report.append(f'lake {name} replaced')
+            report.append(f'lake {name} ' + ('unchanged' if was == block else 'replaced'))
         else:
             lines[end:end] = block
             report.append(f'lake {name} added')
