@@ -24,6 +24,8 @@ terrain:
     - { name: decoy_pond, at: [8, -5], level: 2.4 }
     - { name: mirk_pool, at: [3, 8], level: 2.6 }
     - { name: linn_pool, at: [7, 8], level: -1.2 }
+    - { name: blind_tarn, at: [8, 6], level: 1.0 }
+    - { name: drowned_wood, at: [7, 4], level: -1.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -214,11 +216,21 @@ terrain:
     - [8, 0, 38, 6]
     # the falls and the ridge east of the mire: linn_pool, force_crag, cairn_ridge, fox_hanger
     - [7, 8, -2.5, 0.3] # linn_pool: the pool under the falls
-    - [8, 8, 6, 1.0]    # ...its rim to the east
+    - [8, 8, 6, 1.5]    # owl_wood: a dark wood on the rim east of the pool
     - [7, 9, 6, 1.0]    # ...and north
     - [8, 9, 6, 1.0]    # ...and north-east
     - [6, 9, 4, 1.0]    # ...and north-west
-    - [8, 7, 6, 1.0]    # ...and south-east, under the falls
+    - [8, 7, 10, 3]     # raven_gill: a crag-walled gill falling south
+    # the wild country east of the falls: owl_wood, raven_gill, blind_tarn, deer_fell, moss_oaks, hob_crags, drowned_wood, corpse_road
+    - [8, 6, -1, 0.3]   # blind_tarn: a hollow under the gill, with no outflow
+    - [9, 7, 8, 1.5]    # ...its rim to the north-east
+    - [9, 5, 6, 1.5]    # ...and south-east
+    - [9, 6, 12, 3]     # deer_fell: open fell east of the tarn
+    - [8, 5, 7, 2.5]    # moss_oaks: stunted oaks among mossy boulders
+    - [8, 4, 10, 3]     # hob_crags: a tumble of crags
+    - [7, 4, -2, 0.3]   # drowned_wood: a flooded hollow under the fox wood
+    - [7, 3, 4, 1]      # ...its rim to the south
+    - [6, 4, 5, 1.5]    # corpse_road: the old coffin way through the yews
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -351,3 +363,11 @@ sections:
   - { name: force_crag, grid: [7, 7], description: "A crag top where a beck rises among rocks and drops north over a broken face as a white force, firs and rowans clinging beside it" }
   - { name: cairn_ridge, grid: [7, 6], description: "A bare windswept ridge east of the mire: a tall old cairn on the crest, wind-bent thorns and firs, rough grass and scattered rocks" }
   - { name: fox_hanger, grid: [7, 5], description: "A steep hanging wood of oak and birch on the ridge's flank, foxes denning among the roots and boulders, bracken and fallen trees" }
+  - { name: owl_wood, grid: [8, 8], description: "A dark old wood on the rim east of Linn Pool, owls in the hollow oaks, dead snags and deep moss" }
+  - { name: raven_gill, grid: [8, 7], description: "A narrow gill between crags where a beck rises and tumbles south, ravens on the rocks" }
+  - { name: blind_tarn, grid: [8, 6], description: "A still black tarn with no outflow in a hollow under the crags, frogs and lilies in its margins" }
+  - { name: deer_fell, grid: [9, 6], description: "High open fell of boulders, heather and wind-bent snags where the red deer graze" }
+  - { name: moss_oaks, grid: [8, 5], description: "A strange wood of stunted ancient oaks growing out of a field of mossy boulders, ferns in every crack" }
+  - { name: hob_crags, grid: [8, 4], description: "A wild tumble of crags and boulder caves round an old dolmen, the hob's house" }
+  - { name: drowned_wood, grid: [7, 4], description: "A flooded hollow where dead trees stand in black water, alders on the shore and lights over the water" }
+  - { name: corpse_road, grid: [6, 4], description: "The old coffin way through dark firs, a wayside shrine and resting stones, spirit lanterns" }

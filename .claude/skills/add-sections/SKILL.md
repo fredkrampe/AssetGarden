@@ -91,7 +91,8 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
   the scale); `put` applies it when `y` is not given.
 - Crags: `crag(L, cx, cz, r, n, scale=(2.6, 4.6))` crowds n boulders within r, biggest in the middle (up to
   1.35x the range); under scale ~2.5 they read as lone rocks. `skirt()` lays fallen stones round one. Keep trees
-  off a crag (a scatter predicate a few metres clear of its centre), or the canopy hides it from above.
+  off a crag (a scatter predicate keeping them r + 5 m from its centre; r + 2.5 still let the canopy hide Hob
+  Crags' rocks from above).
 - Dark sections: the `woods` theme gives the dark floor; darkness itself comes from many tall trees (scale
   1.2-1.7, 60-110 per tile) and small clearings. Glowing props (`mushrooms_glow_01`, `lantern_mote`,
   `lantern_spirit`, `flower_glow_01`) give the mystery.
