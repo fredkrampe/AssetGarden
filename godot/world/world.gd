@@ -1124,6 +1124,10 @@ func _set_light() -> void:
 	_sun.light_energy = l["sun"]
 	_sun.light_color = l["sun_color"]
 	_sun.visible = l["sun"] > 0.001
+	# for shaders that fake light through thin things seen against the sun (foliage.gdshader)
+	RenderingServer.global_shader_parameter_set("sun_direction", sun_dir)
+	var sc: Color = l["sun_color"]
+	RenderingServer.global_shader_parameter_set("sun_light", Vector3(sc.r, sc.g, sc.b) * float(l["sun"]))
 	_moon.basis = Basis.looking_at(-moon_dir, Vector3.UP)
 	_moon.light_energy = l["moon"]
 	_moon.visible = l["moon"] > 0.001
