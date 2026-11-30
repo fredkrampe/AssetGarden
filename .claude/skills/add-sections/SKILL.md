@@ -7,103 +7,125 @@ description: Add new world sections (48 m tiles) to AssetGarden — pick empty c
 
 The conventions live in `docs/sections.md` (read "The section file", "Rules every section follows", "Hills and
 terrain", "Lakes", "Streams", "Hedges, walls and fences" before starting). This skill is the working method that
-has produced the batches of six so far. Run everything from the repo root, `C:\Users\user\Claude\AssetGarden`;
-`ag` is `uv run ag`.
+has produced the batches of six and eight so far. Run everything from the repo root,
+`C:\Users\user\Claude\AssetGarden`; `ag` is `uv run ag`.
 
-Helper scripts are in `.claude/skills/add-sections/scripts/` (call it `$K`):
+Helper scripts are in `.claude/skills/add-sections/scripts/` (call it `$K`; `$SCRATCH` is the session
+scratchpad, where the batch's own files go):
 
 | script | what it does |
 |---|---|
 | `cells.py` | empty grid cells that existing connectors face, with height and neighbours |
-| `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and each lake's size; prints what changed vs BASE |
-| `match.py [new ...]` | checks every connector against its neighbour's; lists the open ones of the new sections |
-| `gen.py` | `Layout` class: skeleton, ground heights, prop placement with clearance, save |
-| `examples/*.py` | real section scripts from the last batch, to copy |
+| `register.py SPEC.yaml [--dry-run]` | adds/updates heights, lakes and sections in `world.yaml`, keeping its layout; refuses a taken cell |
+| `probe.py C,R ... [--step 6] [--lake C,R --levels L ...]` | height grids of cells; flood-tests a lake at several levels (extent, size, depth, leaves its tile?) |
+| `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `ring`, `reeds_along`, `along` |
+| `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
+| `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
+| `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
+| `match.py [new ...]` | connector check on its own (batch.py runs it) |
+| `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
+| `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
 
-Write your own section scripts in the session scratchpad, not in the repo.
+Write files with the Write tool, not shell heredocs (a heredoc holding Python has broken on quoting before).
+Python's text mode on Windows writes CRLF; the scripts here all write LF.
 
 ## 1. Pick the cells
 
 1. `uv run python $K/cells.py`. Each empty cell is listed with the connectors that face it (section, edge,
    offset). Every connector into a cell must be met by one at the same offset and width on the new section.
-2. Choose a cluster of cells (six per batch so far), so the new sections connect to each other as well as to the
-   world. Look at `world.yaml` `sections` and the table at the end of `docs/sections.md` for what already exists,
-   and give each new section a clearly different character (a lake, a camp, a manor, a wood, a mystic spot...).
+2. Choose a cluster of cells, so the new sections connect to each other as well as to the world. Look at
+   `world.yaml` `sections` and the table at the end of `docs/sections.md` for what already exists, and give each
+   new section a clearly different character (a lake, a camp, a manor, a wood, a mystic spot...).
 3. Only put a connector on an edge facing a built section if that section has one there. A connector facing an
    empty cell is fine (that's where the world grows); list those as open in the docs.
 4. Prefer imported assets (`ls godot/assets/*.glb`). Count how often each is used
    (`grep -l "\[ID," godot/world/sections/*.yaml | wc -l`) and favour ones never or rarely placed. A new asset
-   needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section.
+   needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section. There is no crag
+   or cliff model: build crags with `crag()` (great overlapping boulders).
 
-## 2. Shape the land
+## 2. Shape the land and register
 
 1. Snapshot first: `uv run python $K/slopes.py $SCRATCH/base.json`.
-2. Add `heights` rows for the new cells to `world.yaml` (`[col, row, metres, relief]`, commented with the section
-   name). Unlisted cells sit at `base` (0). The surface is Catmull-Rom through cell centres, so a cell affects
-   tiles up to two cells away, and a steep neighbour makes it overshoot (a hollow next to a high cell has its lowest
-   point pulled off-centre).
-3. For a lake add a `terrain.lakes` row and probe levels: flood with `terrain.flood` and print the rect relative
-   to the tile centre (cell `[c, r]` centre is `x = 48c, z = -48r`). Keep the water inside its tile; raise a rim
-   cell if it spills or runs off into a neighbour (Reed Lough needed `[4, 2]` lifted to 3 m).
-4. Print a 9x9 height grid for each new cell (`g.height(ox + x, oz + z)` every 6 m) to plan where paths go.
-5. Re-run `slopes.py NEW.json base.json`: existing sections must not get meaningfully steeper. Walks stay under
-   about 30 degrees.
+2. Write `$SCRATCH/register.yaml` with the batch's `heights` (`[col, row, metres, relief, "name: comment"]`),
+   `lakes` and `sections` (`{ name, grid, description }`), and a `heading:` line for the new heights, then
+   `uv run python $K/register.py $SCRATCH/register.yaml`. Re-run it after tuning: a cell already listed is
+   updated in place. Unlisted cells sit at `base` (0). The surface is Catmull-Rom through cell centres, so a cell
+   affects tiles up to two cells away, and a steep neighbour makes it overshoot (a hollow next to a high cell has
+   its lowest point pulled off-centre); diagonal neighbours count too.
+3. `uv run python $K/probe.py C,R ...` prints each new cell's heights (columns x west to east, rows z north to
+   south) to plan where paths go. For a lake, `probe.py --lake C,R --levels ...` and pick a level whose water stays
+   inside the tile; raise a rim cell if it spills or leaves it (Mirk Pool needed `[3, 9]` and `[2, 9]` raised, Reed
+   Lough `[4, 2]`).
+4. Paths across a cell edge meet at a connector, whose pad is levelled across the edge: put connectors where the
+   ground is gentle on both sides. A pad on a steep cross-slope makes a step (Wildwood/Giant's Scree hit 34-37
+   degrees until the connector moved and the scree's relief came down from 3 to 1.5).
 
-## 3. Register and lay out
+## 3. Lay out
 
-1. Append the sections to `world.yaml` `sections:` (`{ name, grid: [c, r], description }`). Editing by hand is
-   fine; `ag new NAME --next-to X --side S` also works for a single section.
-2. For each section, write a script that builds a `Layout` (copy the nearest example):
-   - `surfaces` (paths: dirt, width 1.8, `ruts=False`; roads 4-6 m with ruts), `connectors`, `walk` (connector to
-     connector), `walks` (each starts and ends on a connector or another walk, within 1.5 m: no dead-end spurs;
-     a jetty or yard can have a surface with no walk), `streams`, `buildings`, `boundaries`, `lake` level.
+1. For each section, write `$SCRATCH/s_NAME.py`, a script that builds a `Layout` (copy the nearest example):
+   - `surfaces` (paths: dirt, width 1.6-1.8, `ruts=False`; roads 4-6 m with ruts), `connectors`, `walk`
+     (connector to connector), `walks` (each starts and ends on a connector or another walk, within 1.5 m: no
+     dead-end spurs; a jetty or yard can have a surface with no walk), `streams`, `buildings`, `boundaries`,
+     `lake` level.
    - `L.ground()` saves the skeleton and loads the ground **with this section's levelling**, so heights for
      jetties, boats and bridges are right. Then `put` the set pieces by hand and `scatter`/`cluster` the
      filler (`scatter` keeps clear of walks, surfaces, streams, buildings, boundaries, water and other props).
    - Frame: x east, z south, -24..24. `turn` 0 faces south (+z), 90 east. `face(frm, to)` turns a prop to look
      at a point; `turn_along(a, b)` lays a long prop (bridge, jetty, boardwalk) along a line.
-3. Generate in dependency order: a stream that runs from one new section into another must exist upstream first,
-   because the downstream bed (and a bridge's `y`) depends on the chained stream. Re-run the downstream script
-   after the upstream one.
-4. Run: `PYTHONPATH=$K uv run python $SCRATCH/s_NAME.py`.
+2. A stream that runs from one new section into another chains when its start is within 0.5 m of the other's
+   end (same name); the upstream section must be generated first, because the downstream bed (and a bridge's `y`)
+   depends on it. A stream may end in a lake.
 
 ### Placement rules worth remembering
 
 - Boulders and stones sink: `gen.SINK` (boulder_01 0.48, boulder_03 0.44, boulder_02 0.21, stones_01 0.15 times
   the scale); `put` applies it when `y` is not given.
+- Crags: `crag(L, cx, cz, r, n, scale=(2.6, 4.6))` crowds n boulders within r, biggest in the middle (up to
+  1.35x the range); under scale ~2.5 they read as lone rocks. `skirt()` lays fallen stones round one. Keep trees
+  off a crag (a scatter predicate a few metres clear of its centre), or the canopy hides it from above.
+- Dark sections: the `woods` theme gives the dark floor; darkness itself comes from many tall trees (scale
+  1.2-1.7, 60-110 per tile) and small clearings. Glowing props (`mushrooms_glow_01`, `lantern_mote`,
+  `lantern_spirit`, `flower_glow_01`) give the mystery.
 - Jetty (`jetty_01`, deck top 1.21 m): `y = level + 0.2 - 1.21 - ground`. Moored boat: `y = level - 0.3 - ground`.
-- Bridge (`bridge_stone`, `bridge_stone_walled`, scale 1.3, ends at 2.6 m along its x): centre on the crossing,
-  `turn_along` the walk, `y = min(ground at both ends) - ground at centre - 0.85`.
+- Bridge: `bridge(L, a, b, stream)` seats `bridge_stone` (scale 1.3, ends at 2.6 m) where walk segment a-b
+  crosses the stream. Stepping stones: `stones_across(L, a, b, stream, width)`.
+- Over water: a prop's `y` is relative to the lake bed, so a light over a lake takes `L.lake - L.h(x, z) + 1.2`.
 - Stacking: `y` = height of what it rests on (`crate_01` is 0.34 m tall; measure others with
   `footprint.points`). Stack exactly over the lower prop, or it floats.
 - Hovering props (`lantern_mote`) take a `y` of 1-1.5 m.
 - Archways are solid: never across a walk. Gates: `gates` on a boundary, never across a walk.
 - Wall gate distances are metres along the boundary line from its first point to the gate's middle.
 
-## 4. Check
+## 4. Generate and check
 
-1. `uv run python $K/match.py NAME1 NAME2 ...`: must print `connectors ok`; it lists the open connectors.
-2. `uv run ag world --check` (builds all scenes and checks; it prints warnings for walks that don't join, gates
-   that don't fit, unknown assets, dry or spilling lakes). **Never run plain `ag world` in a script**: it opens an
-   interactive walker window and waits.
-3. `uv run python $K/slopes.py $SCRATCH/after.json $SCRATCH/base.json` once more, and look for walk points under
-   a lake's level if there is water.
-4. `uv run ag world NAME --shots` per section (renders and exits; about a minute each) to
-   `D:/AssetGarden/qa/world/NAME/`. Read `00_overview.png` and a couple of walk views; fix floating props,
-   props in paths, odd turns.
-5. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
+1. `uv run python $K/batch.py $SCRATCH NAME1 NAME2 ...` (upstream sections first). It runs every `s_NAME.py`,
+   then:
+   - connectors: must print `connectors ok`; lists the open connectors;
+   - `ag world --check`: `clean`, or its warnings (walks that don't join, gates that don't fit, unknown assets,
+     dry or spilling lakes);
+   - slopes vs `$SCRATCH/base.json`: existing sections must not get meaningfully steeper, lakes keep their size;
+   - the steepest walk points of each new section, one per stretch, flagging over 30 degrees and points by an edge
+     connector (see 2.4). Walks stay under about 30 degrees; a ford or stepping stones down a bank may go over.
+   `--no-gen` re-checks without regenerating, `--no-check` skips the slow world build.
+2. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
+3. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
+   `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
+   `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,
+   props in paths, odd turns, crags hidden by trees. STALE means the shot is older than the section file (it may
+   only have been regenerated unchanged).
+4. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
    `uv run python -m unittest discover -s tests`.
 
 ## 5. Document and commit
 
-1. `docs/sections.md`: add a table row per section at the end of "## Sections" (name, grid, a detailed
-   description naming the assets used, connectors with "to <neighbour>"), update the neighbours' rows where a
-   connector now leads somewhere ("north (path, 2 m)" becomes "north (path, 2 m, to NAME)"), and add any new lake
-   to the code block under "## Lakes" with a comment on how it holds and its size.
-2. Edit files with LF line endings. Python's text mode on Windows writes CRLF: use
-   `open(..., newline='\n')`, or fix afterwards with `sed -i 's/\r$//' FILE`.
-3. Only commit when the user asks. Previous batches used one commit titled like
-   "Add six more sections: a fairy ring, a lough, a tinkers' camp and a manor", with a body saying where they
+1. Write `$SCRATCH/docs.yaml` with `rows:` (each new section's description column: a detailed description
+   naming the theme and the assets used, counts and scales of the main filler) and `lakes:` (each new lake's
+   comment: how it holds and its size and depth, from `probe.py`), then `uv run python $K/docs.py
+   $SCRATCH/docs.yaml`. It fills in the grid and connectors columns, adds "to NAME" to the neighbours' rows and
+   places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, fix its
+   comment by hand.
+2. Only commit when the user asks. Previous batches used one commit titled like
+   "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
    are, what each is, and any terrain changes to existing cells. `.tscn` files are build output and gitignored.
-4. Optional: `ag bench thorn_green --world` (three runs) to add a cost note under "Dense sections and render
+3. Optional: `ag bench thorn_green --world` (three runs) to add a cost note under "Dense sections and render
    cost", as some earlier batches did.

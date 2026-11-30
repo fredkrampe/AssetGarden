@@ -5,7 +5,8 @@ loads the world's ground with it), places props with put()/scatter()/cluster(), 
 root with this folder on the path:
     PYTHONPATH=.claude/skills/add-sections/scripts uv run python path/to/my_section.py
 See examples/ (reed_lough: lake, jetty, boat, bridge, building; manor_garden: buildings, boundaries, rows of props;
-fairy_ring: a ring of props, hovering props).
+fairy_ring: a ring of props, hovering props; grey_crags: crags, dark woods).
+Set pieces at the end of this file: bridge, stones_across, ring, reeds_along, along, crag, skirt.
 """
 import math, random, sys
 from pathlib import Path
@@ -137,3 +138,111 @@ def turn_along(a, b):
 def face(frm, to):
     """turn so an asset at `frm` faces `to` (assets face +z at turn 0)."""
     return math.degrees(math.atan2(to[0] - frm[0], to[1] - frm[1]))
+
+
+# --- set pieces shared by many sections -------------------------------------------------------------------------
+
+def _crossing(a, b, line):
+    """The point on walk segment a-b nearest to `line` (where the walk crosses a stream)."""
+    best = None
+    for i in range(1, 400):
+        t = i / 400
+        p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        d = seg_dist(p, line)
+        if best is None or d < best[0]:
+            best = (d, p)
+    return best[1]
+
+
+def bridge(L, a, b, stream, asset='bridge_stone', scale=1.3):
+    """A bridge where the walk segment a-b crosses `stream` (points), seated by the lower bank."""
+    bx, bz = _crossing(a, b, stream)
+    tb = turn_along(a, b)
+    r = math.radians(tb)
+    ends = [L.h(bx + k * 2.6 * math.cos(r), bz - k * 2.6 * math.sin(r)) for k in (-1, 1)]
+    L.put(asset, bx, bz, tb, scale, min(ends) - L.h(bx, bz) - 0.85)
+    print('  bridge at', round(bx, 2), round(bz, 2), 'ends', [round(e, 2) for e in ends], 'bed', round(L.h(bx, bz), 2))
+    return bx, bz
+
+
+def stones_across(L, a, b, stream, width, n=5, y=0.22, scale=1.1):
+    """Stepping stones where the walk segment a-b crosses `stream`, every top at one height just out of the water."""
+    cx, cz = _crossing(a, b, stream)
+    d = math.dist(a, b)
+    ux, uz = (b[0] - a[0]) / d, (b[1] - a[1]) / d
+    span = width + 1.2
+    top = L.h(cx, cz) + y
+    for k in range(n):
+        s = -span / 2 + span * k / (n - 1)
+        x, z = cx + ux * s, cz + uz * s
+        L.put('stepping_stone_01', x, z, L.rng.uniform(-180, 180), scale, max(-0.05, top - L.h(x, z)))
+    print('  stepping stones at', round(cx, 2), round(cz, 2))
+
+
+def ring(L, asset, cx, cz, r, n, start=0.0, scale=(1.0, 1.0), face_in=True, y=None, skip=None):
+    """n props evenly round a circle; `skip(x, z)` leaves a spot out."""
+    for i in range(n):
+        a = math.radians(start + 360 * i / n)
+        x, z = cx + r * math.cos(a), cz + r * math.sin(a)
+        if skip and skip(x, z):
+            continue
+        t = math.degrees(math.atan2(cx - x, cz - z)) if face_in else L.rng.uniform(-180, 180)
+        L.put(asset, x, z, t, L.rng.uniform(*scale), y)
+
+
+def reeds_along(L, stream, width, walks, per=4, asset='reeds_01'):
+    """Clumps of reeds just off both banks of a stream, kept off the walks."""
+    off = width / 2 + 0.5
+    for i, (p, q) in enumerate(zip(stream, stream[1:])):
+        d = math.dist(p, q)
+        n = max(1, int(per * d / 8))
+        for k in range(n):
+            t = (k + 0.5) / n
+            x, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+            nx, nz = -(q[1] - p[1]) / d, (q[0] - p[0]) / d
+            s = off if (i + k) % 2 else -off
+            rx, rz = x + nx * s, z + nz * s
+            if abs(rx) < 23.5 and abs(rz) < 23.5 and all(seg_dist((rx, rz), w) > 2.0 for w in walks):
+                L.put(asset, rx, rz, L.rng.uniform(-180, 180), L.rng.uniform(0.9, 1.25))
+
+
+def along(L, asset, line, every, side, start=0.0, y=None, scale=1.0):
+    """Props every `every` metres along a polyline, `side` metres off it (alternating sides if side < 0)."""
+    d_total, k, nxt = 0.0, 0, start
+    for a, b in zip(line, line[1:]):
+        seg = math.dist(a, b)
+        ux, uz = (b[0] - a[0]) / seg, (b[1] - a[1]) / seg
+        while nxt <= d_total + seg:
+            t = nxt - d_total
+            s = abs(side) * (1 if side > 0 or k % 2 == 0 else -1)
+            x, z = a[0] + ux * t - uz * s, a[1] + uz * t + ux * s
+            L.put(asset, x, z, L.rng.uniform(-180, 180), scale, y)
+            k += 1
+            nxt += every
+        d_total += seg
+
+
+def crag(L, cx, cz, r, n, scale=(2.2, 4.2), ids=('boulder_01', 'boulder_03', 'boulder_01', 'boulder_02'), walk_m=1.0,
+         tries=80):
+    """A crag: n great boulders crowded together (they may overlap) within r of (cx, cz), the biggest in the middle
+    (up to 1.35x the scale range there), kept off walks, paths, streams and water. Scale 2-4 reads as a lone rock,
+    3-6 as a crag; trees scattered later keep clear of the stones' bases."""
+    done = 0
+    for k in range(n):
+        a = ids[k % len(ids)]
+        for _ in range(tries):
+            d = r * math.sqrt(L.rng.random())
+            t = L.rng.uniform(0, 2 * math.pi)
+            x, z = cx + d * math.cos(t), cz + d * math.sin(t)
+            s = L.rng.uniform(*scale) * 1.35 * (1 - 0.35 * d / max(r, 0.01))
+            if L.clear(x, z, radius(a) * s * 0.8, walk_m=walk_m, others=False):
+                L.put(a, x, z, L.rng.uniform(-180, 180), s)
+                done += 1
+                break
+    return done
+
+
+def skirt(L, cx, cz, r0, r1, n, scale=(0.6, 1.6), gap=1.2):
+    """Fallen boulders and stones lying round a crag, between r0 and r1 from it."""
+    return L.scatter({'boulder_01': 2, 'boulder_02': 3, 'boulder_03': 2, 'stones_01': 3}, n,
+                     lambda x, z: r0 < math.dist((x, z), (cx, cz)) < r1, scale=scale, gap=gap)
