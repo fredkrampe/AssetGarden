@@ -46,6 +46,7 @@ const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
 const SKY := preload("res://world/sky.gdshader")
 const MIST := preload("res://world/mist.gdshader")
+const WOODS_HAZE := preload("res://world/woods_haze.gdshader")
 const GRADING := preload("res://world/grading.gd")
 const TILE_M := 48.0
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
@@ -66,6 +67,9 @@ const RAIN_BOX_M := 16.0  # ...within this far of it, either way
 const MIST_STEP_M := 2.0  # the mist's ground map (_build_mist): a height every this far...
 const MIST_MARGIN_M := 120.0  # ...out to this far beyond the loaded tiles
 const MIST_BOX := Vector3(150.0, 16.0, 150.0)  # the box the mist is drawn in, round the camera
+const HAZE_BOX := Vector3(120.0, 40.0, 120.0)  # the woods' haze (_build_haze), round the camera
+const HAZE_AMBIENT := 0.1  # how much the sky lights the woods' haze (the mist: 0.7)
+const HAZE_SUN := 1.15  # the sun's energy at which the woods' haze is full (daylight.gd DAY)
 const WIND_DIR := Vector2(0.8, 0.6)  # the way the wind blows (x, z): the wind_direction shader global's
 const CLOUD_SPEED := 0.006  # cloud-noise units a second the clouds drift, in a breeze (about 6 m/s)
 const CLOUD_EVERY_S := 0.05
@@ -117,6 +121,12 @@ var _rain: GPUParticles3D
 var _rain_mat: StandardMaterial3D
 var _mist: FogVolume
 var _mist_mat: ShaderMaterial
+var _mist_on := false
+var _haze: FogVolume
+var _haze_mat: ShaderMaterial
+var _haze_amount := 0.0
+var _woods_img: Image  # a pixel per tile: 1 where the section is a wood (_build_haze)
+var _woods_rect := Vector4()
 var _sections := {}  # Vector2i grid -> section node
 var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
 var lakes := []  # world.json's lakes (rect, level, name)
@@ -693,6 +703,7 @@ func _build_environment() -> void:
 	env.volumetric_fog_sky_affect = 0.0
 	env.volumetric_fog_ambient_inject = 0.7  # lit by the sky in the shade too, not only by the sun
 	env.volumetric_fog_length = 96.0  # the mist shows this far off
+	env.volumetric_fog_anisotropy = 0.6  # light scatters mostly onwards: shafts and mist brightest towards the sun
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -1058,6 +1069,9 @@ func _process(delta: float) -> void:
 		_rain.global_position = camera.global_position + Vector3(0, 8.0, 0)
 		if _mist != null:
 			_mist.global_position = Vector3(camera.global_position.x, _mist.global_position.y, camera.global_position.z)
+		if _haze != null:
+			_haze.global_position = camera.global_position + Vector3(0.0, HAZE_BOX.y * 0.25, 0.0)
+			_update_volumetric()
 
 
 ## Begin turning to the weather `to`, which lasts weather.gd spell_h() once it has come.
@@ -1162,7 +1176,11 @@ func _set_light() -> void:
 		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
 	_wind_to = wind_now(l)
 	var mist: float = l["lowmist"] * maxf(0.0, 1.0 - MIST_WIND * _wind_to)
-	_env.volumetric_fog_enabled = _mist != null and mist > 0.01  # it costs nothing while it is gone
+	_mist_on = _mist != null and mist > 0.01
+	_haze_amount = clampf(float(l["sun"]) / HAZE_SUN, 0.0, 1.0)
+	if _haze != null:
+		_haze_mat.set_shader_parameter("amount", _haze_amount)
+	_update_volumetric()
 	if _mist != null:
 		_mist_mat.set_shader_parameter("amount", mist)
 		_mist.visible = mist > 0.01
@@ -1209,6 +1227,70 @@ func _build_mist(far: Dictionary, lakes: Array) -> void:
 	_mist.material = _mist_mat
 	_mist.position.y = maxf(bottom, -4.0) + MIST_BOX.y / 2.0 - 1.0
 	add_child(_mist)
+	_build_haze()
+
+
+## The woods' haze (woods_haze.gdshader): a fog volume round the camera that the sun, cut by the canopy's
+## shadows, lights in shafts; and its map of which tiles are woods (a section whose theme names woods).
+func _build_haze() -> void:
+	if _sections.is_empty():
+		return
+	var lo := Vector2i(1 << 20, 1 << 20)
+	var hi := -lo
+	for grid in _sections:
+		lo = Vector2i(mini(lo.x, grid.x), mini(lo.y, grid.y))
+		hi = Vector2i(maxi(hi.x, grid.x), maxi(hi.y, grid.y))
+	var n := hi - lo + Vector2i.ONE
+	_woods_img = Image.create(n.x, n.y, false, Image.FORMAT_RF)
+	for grid in _sections:
+		var wood := 1.0 if String(_sections[grid].theme).contains("woods") else 0.0
+		_woods_img.set_pixel(grid.x - lo.x, hi.y - grid.y, Color(wood, 0.0, 0.0))  # image rows run south
+	_woods_rect = Vector4(lo.x * TILE_M - TILE_M / 2.0, -hi.y * TILE_M - TILE_M / 2.0, n.x * TILE_M, n.y * TILE_M)
+	_haze_mat = ShaderMaterial.new()
+	_haze_mat.shader = WOODS_HAZE
+	_haze_mat.set_shader_parameter("woods", ImageTexture.create_from_image(_woods_img))
+	_haze_mat.set_shader_parameter("woods_rect", _woods_rect)
+	_haze_mat.set_shader_parameter("ground", _mist_mat.get_shader_parameter("ground"))
+	_haze_mat.set_shader_parameter("ground_rect", _mist_mat.get_shader_parameter("ground_rect"))
+	_haze_mat.set_shader_parameter("amount", _haze_amount)
+	_haze = FogVolume.new()
+	_haze.name = "WoodsHaze"
+	_haze.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	_haze.size = HAZE_BOX
+	_haze.material = _haze_mat
+	add_child(_haze)
+
+
+## How much of a wood is round (x, z): the woods map, blended between tile centres; 0 off the map.
+func _woods_at(x: float, z: float) -> float:
+	if _woods_img == null:
+		return 0.0
+	var u := (x - _woods_rect.x) / TILE_M - 0.5
+	var v := (z - _woods_rect.y) / TILE_M - 0.5
+	var i := floori(u)
+	var j := floori(v)
+	var fu := u - i
+	var fv := v - j
+	var w := _woods_img.get_width()
+	var h := _woods_img.get_height()
+	var at := func(a: int, b: int) -> float:
+		return _woods_img.get_pixel(clampi(a, 0, w - 1), clampi(b, 0, h - 1)).r
+	return lerpf(lerpf(at.call(i, j), at.call(i + 1, j), fu), lerpf(at.call(i, j + 1), at.call(i + 1, j + 1), fu), fv)
+
+
+## Volumetric fog costs its time only while something uses it: the low mist, or the woods' haze by day
+## with a wood within reach of the camera.
+func _update_volumetric() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var woods := 0.0
+	if camera != null and _haze_amount > 0.01:
+		woods = _woods_at(camera.global_position.x, camera.global_position.z)
+	var haze_on := _haze != null and _haze_amount > 0.01 and woods > 0.02
+	if _haze != null:
+		_haze.visible = haze_on
+	_env.volumetric_fog_enabled = _mist_on or haze_on
+	# the mist is lit by the sky in the shade too; the haze mostly by the sun, or the shafts drown in it
+	_env.volumetric_fog_ambient_inject = 0.7 if _mist_on else HAZE_AMBIENT
 
 
 ## The height of world.json's far_terrain at (x, z), between its grid points; 0 without one.
