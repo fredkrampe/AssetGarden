@@ -18,7 +18,7 @@ scratchpad, where the batch's own files go):
 | `cells.py` | empty grid cells that existing connectors face, with height and neighbours |
 | `register.py SPEC.yaml [--dry-run]` | adds/updates heights, lakes and sections in `world.yaml`, keeping its layout; refuses a taken cell |
 | `probe.py C,R ... [--step 6] [--lake C,R --levels L ...]` | height grids of cells; flood-tests a lake at several levels (extent, size, depth, leaves its tile?) |
-| `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `ring`, `reeds_along`, `along` |
+| `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `boardwalk`, `ring`, `reeds_along`, `along` |
 | `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
 | `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
@@ -97,6 +97,8 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
   1.2-1.7, 60-110 per tile) and small clearings. Glowing props (`mushrooms_glow_01`, `lantern_mote`,
   `lantern_spirit`, `flower_glow_01`) give the mystery.
 - Jetty (`jetty_01`, deck top 1.21 m): `y = level + 0.2 - 1.21 - ground`. Moored boat: `y = level - 0.3 - ground`.
+- Boardwalk over a bog or marsh: `boardwalk(L, stretch)` lays the pieces along a stretch of the walk at one deck
+  height; split the path's dirt surface so it stops at both ends of the stretch (Peat Hags).
 - Bridge: `bridge(L, a, b, stream)` seats `bridge_stone` (scale 1.3, ends at 2.6 m) where walk segment a-b
   crosses the stream. Stepping stones: `stones_across(L, a, b, stream, width)`.
 - Over water: a prop's `y` is relative to the lake bed, so a light over a lake takes `L.lake - L.h(x, z) + 1.2`.
@@ -137,8 +139,9 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    naming the theme and the assets used, counts and scales of the main filler) and `lakes:` (each new lake's
    comment: how it holds and its size and depth, from `probe.py`), then `uv run python $K/docs.py
    $SCRATCH/docs.yaml`. It fills in the grid and connectors columns, adds "to NAME" to the neighbours' rows and
-   places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, fix its
-   comment by hand.
+   places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, list it
+   under `lakes:` too with its full new comment (docs.py replaces the entry and rewraps it); an existing section
+   whose connectors moved goes under `rows:` with its whole description.
 2. Only commit when the user asks. Previous batches used one commit titled like
    "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
    are, what each is, and any terrain changes to existing cells. `.tscn` files are build output and gitignored.

@@ -71,7 +71,7 @@ terrain:
     - [4, 4, 3, 1]      # alder_wood
     - [2, 5, 3, 0.3]    # manor_garden: level ground for the house and garden
     - [3, 5, 7, 1]      # folly_park: a rise for the folly
-    - [5, 3, 6, 2]      # the lough's east rim
+    - [5, 3, 9, 1.5]    # stone_row: a heather moor (still closing the lough's hollow on the east)
     - [5, 4, 8, 2]      # ...and ghost_chapel, on the rim
     # west, round Duck Mere: a fair green, a holy well, a windmill, a forge, a beech hanger and a hollow lane
     - [-4, 0, 2.5, 0.6] # forge_lane (was 2.5, relief 1)
@@ -229,8 +229,17 @@ terrain:
     - [8, 5, 7, 2.5]    # moss_oaks: stunted oaks among mossy boulders
     - [8, 4, 10, 3]     # hob_crags: a tumble of crags
     - [7, 4, -2, 0.3]   # drowned_wood: a flooded hollow under the fox wood
-    - [7, 3, 4, 1]      # ...its rim to the south
+    - [7, 3, 6, 1.5]    # devils_bridge: the beck's gorge, falling north to the drowned wood
     - [6, 4, 5, 1.5]    # corpse_road: the old coffin way through the yews
+    # the foothills under the mountains: stone_row, blasted_heath, devils_bridge, logan_tor, old_pines, peat_hags, holy_spring, black_scar
+    - [6, 3, 8, 1.5]    # blasted_heath
+    - [8, 3, 12, 2.5]   # logan_tor
+    - [5, 2, 12, 2]     # old_pines
+    - [6, 2, 10, 0.5]   # peat_hags: a shelf of bog
+    - [7, 2, 12, 1.5]   # holy_spring: where the beck rises
+    - [8, 2, 20, 4]     # black_scar: a dark scarp at the mountain foot
+    # the foothills under the mountains: stone_row, blasted_heath, devils_bridge, logan_tor, old_pines, peat_hags, holy_spring, black_scar
+    - [7, 1, 22, 4]     # ...the mountain behind the spring (no section yet)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -371,3 +380,11 @@ sections:
   - { name: hob_crags, grid: [8, 4], description: "A wild tumble of crags and boulder caves round an old dolmen, the hob's house" }
   - { name: drowned_wood, grid: [7, 4], description: "A flooded hollow where dead trees stand in black water, alders on the shore and lights over the water" }
   - { name: corpse_road, grid: [6, 4], description: "The old coffin way through dark firs, a wayside shrine and resting stones, spirit lanterns" }
+  - { name: stone_row, grid: [5, 3], description: "A heather moor south of the chapel crossed by a long row of ancient standing stones, nobody knows why" }
+  - { name: blasted_heath, grid: [6, 3], description: "A dark heath of lightning-blasted trees round a burnt ancient oak, toadstools and bones of old trunks" }
+  - { name: devils_bridge, grid: [7, 3], description: "A deep gorge between crags where the holy beck runs north, crossed by an old walled bridge the devil built" }
+  - { name: logan_tor, grid: [8, 3], description: "A granite tor with a great rocking stone balanced on its top, crags and boulders round it" }
+  - { name: old_pines, grid: [5, 2], description: "A remnant of the old pine forest: tall dark pines, a huge granny pine, deadwood and blaeberry" }
+  - { name: peat_hags, grid: [6, 2], description: "A shelf of black peat bog, hags and pools, an old boardwalk, bog cotton and lights over the wet" }
+  - { name: holy_spring, grid: [7, 2], description: "A spring rising in a ring of mossy rocks in a dark grove, offerings left by it, the holy beck flowing away north" }
+  - { name: black_scar, grid: [8, 2], description: "A dark scarp at the foot of the mountains, a wall of crags over a fan of scree, dead pines clinging on" }

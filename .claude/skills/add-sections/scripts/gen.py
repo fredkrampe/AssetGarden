@@ -6,7 +6,7 @@ root with this folder on the path:
     PYTHONPATH=.claude/skills/add-sections/scripts uv run python path/to/my_section.py
 See examples/ (reed_lough: lake, jetty, boat, bridge, building; manor_garden: buildings, boundaries, rows of props;
 fairy_ring: a ring of props, hovering props; grey_crags: crags, dark woods).
-Set pieces at the end of this file: bridge, stones_across, ring, reeds_along, along, crag, skirt.
+Set pieces at the end of this file: bridge, stones_across, boardwalk, ring, reeds_along, along, crag, skirt.
 """
 import math, random, sys
 from pathlib import Path
@@ -177,6 +177,25 @@ def stones_across(L, a, b, stream, width, n=5, y=0.22, scale=1.1):
         x, z = cx + ux * s, cz + uz * s
         L.put('stepping_stone_01', x, z, L.rng.uniform(-180, 180), scale, max(-0.05, top - L.h(x, z)))
     print('  stepping stones at', round(cx, 2), round(cz, 2))
+
+
+def boardwalk(L, line, deck=None, piece=4.0, overlap=0.3):
+    """boardwalk_01 pieces end to end along `line` (a stretch of a walk), every deck at one height: by default 0.4 m
+    over the lake, or (no lake) 0.45 m over the lowest ground under it. Leave the path's dirt surface off this
+    stretch (docs/sections.md, "Boardwalks over marsh"). Returns the deck height."""
+    spots = []
+    for a, b in zip(line, line[1:]):
+        n = max(1, math.ceil(math.dist(a, b) / (piece - overlap)))
+        for i in range(n):
+            t = (i + 0.5) / n
+            spots.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, turn_along(a, b)))
+    gs = [L.h(x, z) for x, z, _ in spots]
+    if deck is None:
+        deck = L.lake + 0.4 if L.lake is not None else min(gs) + 0.45
+    for (x, z, t), g in zip(spots, gs):
+        L.put('boardwalk_01', x, z, t, 1.0, min(0.0, deck - 0.49 - g))
+    print('  boardwalk:', len(spots), 'pieces, deck', round(deck, 2), 'ground', round(min(gs), 2), '-', round(max(gs), 2))
+    return deck
 
 
 def ring(L, asset, cx, cz, r, n, start=0.0, scale=(1.0, 1.0), face_in=True, y=None, skip=None):
