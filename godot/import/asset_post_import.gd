@@ -32,6 +32,11 @@ const VIEW_MARGIN_M := 4.0            # hysteresis, so a prop at the limit doesn
 const FOLIAGE_ALPHA_CUT := 0.3        # leaf cards: cut-out threshold (see above)
 const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
 const FOLIAGE_SHADOW_SHADER := preload("res://world/foliage_shadow.gdshader")
+const ROCK_SHADER := preload("res://world/rock.gdshader")
+## Natural stone: its glTF materials become res://world/rock.gdshader (moss on top, lichen, wet in rain),
+## with how mossy each is. Dressed stone (bridges, wells) keeps its own material.
+const ROCKS := {"boulder_01": 0.6, "boulder_02": 0.6, "boulder_03": 0.6, "stones_01": 0.5, "dolmen": 0.6,
+		"runestone": 0.45, "stepping_stone_01": 0.35, "wall_stone_01": 0.4}
 
 
 func _post_import(scene: Node) -> Object:
@@ -49,6 +54,9 @@ func _post_import(scene: Node) -> Object:
 		var mesh_instance := node as MeshInstance3D
 		# Static props contribute to and receive global illumination (SDFGI).
 		mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+		var rock_id := source.get_file().get_basename()
+		if ROCKS.has(rock_id) and not String(mesh_instance.name).ends_with("_foliage"):
+			_rock_materials(mesh_instance.mesh, ROCKS[rock_id])
 		if String(mesh_instance.name).ends_with("_foliage"):
 			_foliage_materials(mesh_instance.mesh, (_transform_to(scene, mesh_instance) * mesh_instance.mesh.get_aabb()).end.y)
 		if size < NO_SHADOW_BELOW_M:
@@ -90,6 +98,34 @@ func _foliage_materials(mesh: Mesh, top_m: float) -> void:
 		m.set_shader_parameter("texture_normal", src.normal_texture if src.normal_enabled else null)
 		m.set_shader_parameter("normal_scale", src.normal_scale)
 		_set_sway(m, top_m)
+		mesh.surface_set_material(s, m)
+
+
+## Stone materials become the mossy rock shader (see ROCKS), with the same textures and settings.
+func _rock_materials(mesh: Mesh, moss: float) -> void:
+	for s in mesh.get_surface_count():
+		var src := mesh.surface_get_material(s) as BaseMaterial3D
+		if src == null:
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = ROCK_SHADER
+		m.resource_name = src.resource_name
+		m.set_shader_parameter("texture_albedo", src.albedo_texture)
+		m.set_shader_parameter("albedo_color", src.albedo_color)
+		m.set_shader_parameter("texture_orm", src.roughness_texture)
+		m.set_shader_parameter("roughness_channel", _channel(src.roughness_texture_channel))
+		m.set_shader_parameter("metallic_channel", _channel(src.metallic_texture_channel))
+		m.set_shader_parameter("roughness", src.roughness)
+		m.set_shader_parameter("metallic", src.metallic)
+		m.set_shader_parameter("specular", src.metallic_specular)
+		m.set_shader_parameter("texture_normal", src.normal_texture if src.normal_enabled else null)
+		m.set_shader_parameter("normal_scale", src.normal_scale)
+		m.set_shader_parameter("moss", moss)
+		if src.emission_enabled:
+			m.set_shader_parameter("emission", src.emission)
+			m.set_shader_parameter("texture_emission", src.emission_texture)
+			m.set_shader_parameter("emission_energy", src.emission_energy_multiplier)
+			m.set_shader_parameter("emission_multiply", src.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY)
 		mesh.surface_set_material(s, m)
 
 
