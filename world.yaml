@@ -28,6 +28,7 @@ terrain:
     - { name: drowned_wood, at: [7, 4], level: -1.2 }
     - { name: teal_water, at: [-6, 0], level: -2.2 }
     - { name: rush_mere, at: [-3, -4], level: -2.2 }
+    - { name: broad_water, at: [-4, -7], level: -1.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -264,6 +265,17 @@ terrain:
     - [-2, -7, 3, 1.5]  # fox_covert: the foot of the down
     - [-2, -8, 2, 1]    # poppy_leys: hedged fields
     - [-3, -5, 2.5, 0.5] # the rim that holds rush_mere on the south (empty)
+    # round the broad water, west of the down, and south of the inn: broad_water, pinfold, lake_hanger, obelisk_rise, fisher_row, tilt_yard, boatwright, sheep_fair
+    - [-4, -7, -4, 0.3] # broad_water: a wide bowl, the lake filling most of the tile
+    - [-4, -6, 7, 1.5]  # lake_hanger: a wooded hill above the lake's north shore
+    - [-3, -6, 7, 1.5]  # obelisk_rise: the slope under the long barrow
+    - [-3, -7, 5, 1]    # fisher_row: the lake's east shore
+    - [-3, -8, 5, 1]    # tilt_yard: level ground south-east of the lake
+    - [-4, -8, 6, 1]    # boatwright: the lake's south shore
+    - [-5, -7, 6, 1.5]  # west of broad_water, holding it (empty)
+    - [-5, -6, 6, 1.5]  # north-west of broad_water (empty)
+    - [-5, -8, 6, 1.5]  # south-west of broad_water (empty)
+    - [0, -9, 2.5, 1]   # sheep_fair: a fair field on the road south of the inn
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -436,3 +448,11 @@ sections:
   - { name: physic_garden, grid: [-1, -8], description: "A hedged herb garden on a sunny knoll: herb beds, a sundial, a well, bee skeps and a gardener's cottage" }
   - { name: plough_inn, grid: [0, -8], description: "A wayside inn south of the fen: tables outside, barrels, a stable yard and a signpost at the crossroads" }
   - { name: eagle_crag, grid: [-5, 2], description: "The windswept summit above the bell knoll: great crags, a cairn, stunted pines and a long view" }
+  - { name: broad_water, grid: [-4, -7], description: "A broad lake filling the hollow, a path all the way round it, a boathouse, jetties and an islet of reeds" }
+  - { name: pinfold, grid: [-3, -5], description: "A stone pound for stray beasts where the lanes meet below the mere, and the pinder's cottage" }
+  - { name: lake_hanger, grid: [-4, -6], description: "A steep hanging wood above the lake, a heron's lookout and a woodman's shelter" }
+  - { name: obelisk_rise, grid: [-3, -6], description: "A folly on the slope under the long barrow: an obelisk on a terrace, lions and a view over the broad water" }
+  - { name: fisher_row, grid: [-3, -7], description: "A row of fishermen's cottages on the lake's east shore: nets, a smokehouse, boats drawn up" }
+  - { name: tilt_yard, grid: [-3, -8], description: "An old tilt yard: a railed list, a stand and pavilions, banners and a judge's bench" }
+  - { name: boatwright, grid: [-4, -8], description: "A boatbuilder's yard on the lake's south shore: boats on the stocks, a long shed and timber stacks" }
+  - { name: sheep_fair, grid: [0, -9], description: "A fair field on the road south of the inn: sheep pens, market stalls and a trough" }
