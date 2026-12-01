@@ -27,6 +27,7 @@ terrain:
     - { name: blind_tarn, at: [8, 6], level: 1.0 }
     - { name: drowned_wood, at: [7, 4], level: -1.2 }
     - { name: teal_water, at: [-6, 0], level: -2.2 }
+    - { name: rush_mere, at: [-3, -4], level: -2.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -85,8 +86,8 @@ terrain:
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
     - [-1, -7, 2.5, 1]
     - [1, -7, 2, 1]
-    - [0, -8, 3, 1]
-    - [-1, -8, 5, 2]
+    - [0, -8, 3, 1]     # plough_inn: by the road south of the fen
+    - [-1, -8, 5, 1]    # physic_garden: a sunny knoll (relief was 2)
     - [1, -8, 4, 2]
     - [1, 0, 7, 2]      # hazel_dell: climbing towards the crag
     - [-1, 0, 3, 1.5]   # stone_circle
@@ -165,7 +166,7 @@ terrain:
     - [5, 1, 20, 4]
     - [6, 1, 24, 4]
     - [-4, 2, 16, 3]
-    - [-5, 2, 20, 3]
+    - [-5, 2, 20, 2.5]  # eagle_crag: the summit above bell_knoll (relief was 3)
     - [-5, 3, 18, 3]
     - [-5, -2, 15, 1.5] # sky_temple: a rounded summit
     - [-6, -2, 18, 3]   # kestrel_edge: a gritstone edge
@@ -256,6 +257,13 @@ terrain:
     - [-3, -3, 0.5, 0.5] # tithe_barn: a farmstead in the vale, low enough for the brook
     - [-2, -4, 4, 1]    # sheep_wash: a beck valley
     - [-2, -5, 11, 1.5] # prospect_pavilion: a rounded hill
+    # the far south-west and the summit above bell_knoll: coney_garth, rush_mere, holly_hagg, fox_covert, poppy_leys, physic_garden, plough_inn, eagle_crag
+    - [-4, -4, 1.5, 0.5] # coney_garth: a warren on the low meadow by the mere
+    - [-3, -4, -3, 0.4] # rush_mere: the mere's basin, fed by carr_brook
+    - [-4, -5, 3, 1.5]  # holly_hagg: a holly and yew wood
+    - [-2, -7, 3, 1.5]  # fox_covert: the foot of the down
+    - [-2, -8, 2, 1]    # poppy_leys: hedged fields
+    - [-3, -5, 2.5, 0.5] # the rim that holds rush_mere on the south (empty)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -420,3 +428,11 @@ sections:
   - { name: moot_hill, grid: [-1, -5], description: "The hundred's moot mound, a ring of old stones and a speaking stone where the folk met, at the edge of the pine wood" }
   - { name: prospect_pavilion, grid: [-2, -5], description: "A summer pavilion built on a rounded hill for the view, benches and urns, a tree-lined walk up to it" }
   - { name: long_barrow, grid: [-2, -6], description: "A long barrow on the high down west of the hill fort, a stone chamber at its east end and runestones along it" }
+  - { name: coney_garth, grid: [-4, -4], description: "A medieval rabbit warren on the meadow below the deer park: pillow mounds, the warrener's lodge and rabbits everywhere" }
+  - { name: rush_mere, grid: [-3, -4], description: "A reedy mere where the brook from the tithe barn ends, a boathouse jetty, a punt and water lilies" }
+  - { name: holly_hagg, grid: [-4, -5], description: "A dark wood of hollies and yews, a woodward's hut, and spirit lights in the deep shade" }
+  - { name: fox_covert, grid: [-2, -7], description: "A thorn and gorse covert at the foot of the down where the hunt meets, a fox slipping away" }
+  - { name: poppy_leys, grid: [-2, -8], description: "Hedged fields red with poppies, field gates, a field barn and hay ricks" }
+  - { name: physic_garden, grid: [-1, -8], description: "A hedged herb garden on a sunny knoll: herb beds, a sundial, a well, bee skeps and a gardener's cottage" }
+  - { name: plough_inn, grid: [0, -8], description: "A wayside inn south of the fen: tables outside, barrels, a stable yard and a signpost at the crossroads" }
+  - { name: eagle_crag, grid: [-5, 2], description: "The windswept summit above the bell knoll: great crags, a cairn, stunted pines and a long view" }
