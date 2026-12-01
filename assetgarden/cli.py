@@ -226,7 +226,7 @@ def _show_zoo(project: Project, chosen: list[Asset], rebuilt: set[str], filtered
         console.print(f"zoo screenshots: {out}" if res.ok else f"[red]zoo failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
     console.print("WASD move, mouse look, Shift run, Space jump, N day/night, Esc release mouse. Close the window to exit.")
-    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), *(["--", *args] if args else [])])
+    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", *(["--", *args] if args else [])])
 
 
 def _facts(project: Project, state: State, a: Asset) -> dict[str, str]:
@@ -334,7 +334,7 @@ def world(
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
     console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse.")
-    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+    subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args])
 
 
 def _build_world(project, sections: list[str]):
@@ -400,7 +400,7 @@ def walk(
             *_time_args(hour, weather)]
     console.print(f"Walking from {start} to {' then '.join(to)}: Shift hurry, WASD take over, P or H hand back"
                   f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else.")
-    subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "res://world/world.tscn", "--", *args])
+    subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args])
 
 
 @app.command()
@@ -527,7 +527,7 @@ def edit_cmd(
 
     project = load_project()
     try:
-        cmd = [godot_exe(project.config), "--path", str(GODOT_PROJECT)]
+        cmd = [godot_exe(project.config), "--path", str(GODOT_PROJECT), "--fullscreen"]
     except Exception:
         cmd = None
     try:
