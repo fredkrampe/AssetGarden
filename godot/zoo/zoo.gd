@@ -4,7 +4,8 @@ extends Node3D
 ## to judge scale, collision and look under the one shared WorldEnvironment.
 ##
 ## Built in code from res://assets/manifest.json so new assets appear without editing a scene.
-## Controls: WASD move, mouse look, Shift run, Space jump, N day/night, Esc release/capture mouse.
+## Controls: WASD move, mouse look, Shift run, Space jump, N day/night, Esc release/capture mouse,
+## F11 window/full screen, F10 next monitor (window_keys.gd).
 ## Screenshot mode (no player):  godot --path godot -- --shots=<folder>
 ## Subset:  godot --path godot -- --ids=bench_park,crate_01   (normally passed by `ag zoo`)
 

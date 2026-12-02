@@ -9,6 +9,10 @@ config/name="AssetGarden Zoo"
 run/main_scene="res://zoo/zoo.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
+[autoload]
+
+WindowKeys="*res://window_keys.gd"
+
 [display]
 
 window/size/viewport_width=1280

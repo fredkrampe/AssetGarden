@@ -225,7 +225,7 @@ def _show_zoo(project: Project, chosen: list[Asset], rebuilt: set[str], filtered
                         Path(cfg.data_root) / "logs" / "godot_zoo.log", timeout_min=5)
         console.print(f"zoo screenshots: {out}" if res.ok else f"[red]zoo failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
-    console.print("WASD move, mouse look, Shift run, Space jump, N day/night, Esc release mouse. Close the window to exit.")
+    console.print("WASD move, mouse look, Shift run, Space jump, N day/night, Esc release mouse, F11 window/full screen, F10 next monitor. Close the window to exit.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", *(["--", *args] if args else [])])
 
 
@@ -304,7 +304,8 @@ def world(
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
     The walker strolls the section's path on its own; WASD takes over, P resumes strolling, Shift hurries,
-    N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, L lights a warm glow to see by at night, Esc releases the mouse. Conventions for building sections: docs/sections.md.
+    N hurries on to the next part of the day, T stops the clock, G changes the wind, R the weather, L lights a warm glow to see by at night, Esc releases the mouse,
+    F11 switches between full screen and a window, F10 moves it to the next monitor. Conventions for building sections: docs/sections.md.
 
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
 
@@ -333,7 +334,7 @@ def world(
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
-    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse.")
+    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse, F11 window/full screen, F10 next monitor.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args])
 
 
@@ -399,7 +400,7 @@ def walk(
     args = [f"--from={start}", f"--to={','.join(to)}", *(["--stop"] if stop else []), *(["--scenic"] if scenic else []),
             *_time_args(hour, weather)]
     console.print(f"Walking from {start} to {' then '.join(to)}: Shift hurry, WASD take over, P or H hand back"
-                  f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else.")
+                  f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else, F11 window/full screen, F10 next monitor.")
     subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args])
 
 
