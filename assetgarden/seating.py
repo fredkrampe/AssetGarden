@@ -13,7 +13,8 @@ its base hanging. When a section is built (sections.build_tscn), every prop is s
   bushes, ferns and stumps). A trunk sunk into the bank is how a tree grows on a slope.
 - **Keep**: bridges, jetties, boardwalks, boats and stepping stones (their height is worked out when they are
   placed), props standing in water, and props with a base height above SET_Y_M (stacked on another prop, or
-  hanging in the air) keep exactly the height the section gives them.
+  hanging in the air) keep exactly the height the section gives them, except that a prop stacked on another
+  is lowered as far as the one under it was (seat_all, supports), so a stack of crates or bales stays together.
 
 A prop's own base height (`y`, negative: sunk on purpose) is kept when it is already deeper than seating asks;
 one sunk deeper than SUNK_Y_M gets no pad.
@@ -47,6 +48,9 @@ KEEP_PREFIXES = ("bridge_", "jetty_", "boardwalk_", "boat_", "stepping_stone", "
 SET_Y_M = 0.05          # a base height above this is set on purpose (stacked, hovering): keep it
 SUNK_Y_M = -0.3         # a base height below this is sunk on purpose (an arch set into a hill, a cart sunk in the
                         # peat): no pad levels the ground round it, it only sinks further if it still hangs
+STACK_REACH_M = 0.15    # supports(): the footprints overlap (with this to spare, and half the stacked prop's own)...
+STACK_ABOVE_M = 0.2     # ...and the stacked prop's base is no more than this above the support's top...
+STACK_LOW = 0.25        # ...and no lower than this share of the support's height (a pot in a fire pit is on it)
 HOVER_WARN_M = 0.15     # hovering(): a corner this far above the ground after seating is worth a warning
 
 
@@ -147,11 +151,54 @@ def seat(p, ground, water=None) -> tuple[list[list[float]], float, float]:
     return basis, y, max(0.0, hover)
 
 
+def supports(p, props) -> list[int]:
+    """The indices in `props` of the props that `p` is stacked on: lower ones whose contact footprint (turned)
+    overlaps p's, and whose top p's base is near (from STACK_LOW of their height up to STACK_ABOVE_M above it).
+    A bale laid across two others rests on both; a cauldron sits in its fire pit."""
+    cp = contact(p.id)
+    own = 0.0 if cp is None else max(cp["bw"], cp["bd"]) * p.scale / 4  # half of p's own half size
+    out = []
+    for i, s in enumerate(props):
+        if s is p or s.y >= p.y:
+            continue
+        c = contact(s.id)
+        if c is None:
+            continue
+        height = (c["hi"] - c["lo"]) * s.scale
+        if not s.y + STACK_LOW * height <= p.y <= s.y + height + STACK_ABOVE_M:
+            continue
+        r = math.radians(s.turn)
+        dx, dz = p.x - s.x, p.z - s.z
+        lx = (math.cos(r) * dx - math.sin(r) * dz) / s.scale - c["bx"]  # p's origin in s's own frame
+        lz = (math.sin(r) * dx + math.cos(r) * dz) / s.scale - c["bz"]
+        reach = (STACK_REACH_M + own) / s.scale
+        if abs(lx) <= c["bw"] / 2 + reach and abs(lz) <= c["bd"] / 2 + reach:
+            out.append(i)
+    return out
+
+
+def seat_all(props, ground, water=None) -> list[tuple[list[list[float]], float, float]]:
+    """seat() for every prop of a section, in order, with stacked props (base height above SET_Y_M, resting on
+    others: supports()) lowered as far as what they rest on was, so a stack stays together. Resting on several
+    that dropped by different amounts, it follows the one that dropped least: that is the one holding it up."""
+    out: list = [None] * len(props)
+    drops: dict[int, float] = {}
+    for i in sorted(range(len(props)), key=lambda i: props[i].y):  # what a prop rests on is seated first
+        p = props[i]
+        basis, y, hover = seat(p, ground, water)
+        if p.y > SET_Y_M:
+            under = [drops[s] for s in supports(p, props) if s in drops]
+            if under:
+                y += max(under)  # drops are <= 0: the least lowered
+        drops[i] = y - (ground(p.x, p.z) + p.y)
+        out[i] = (basis, y, hover)
+    return out
+
+
 def hovering(section, ground, water=None) -> list[tuple[str, float, float, float]]:
     """(asset id, x, z, metres in the air) of the props still above the ground after seating."""
     out = []
-    for p in section.props:
-        _, _, hover = seat(p, ground, water)
+    for p, (_, _, hover) in zip(section.props, seat_all(section.props, ground, water)):
         if hover > HOVER_WARN_M:
             out.append((p.id, p.x, p.z, round(hover, 2)))
     return out

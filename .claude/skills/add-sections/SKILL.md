@@ -91,7 +91,8 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
   the scale); `put` applies it when `y` is not given.
 - On slopes the builder seats props for you (`assetgarden/seating.py`, docs "Placing assets"). Benches, tables,
   carts and landmarks get a level pad, rocks lean, and trees and the rest sink until no foot hangs. Don't work
-  out a slope sink by hand: a `y` below -0.3 counts as sunk on purpose and skips the pad. `batch.py`'s
+  out a slope sink by hand: a `y` below -0.3 counts as sunk on purpose and skips the pad. Stacks (crates, bales,
+  cairns: `y` set to the top of what's under) come down with what they rest on, so stack as before. `batch.py`'s
   `ag world --check` lists anything still more than 15 cm in the air.
 - Crags: `crag(L, cx, cz, r, n, scale=(2.6, 4.6))` crowds n boulders within r, biggest in the middle (up to
   1.35x the range); under scale ~2.5 they read as lone rocks. `skirt()` lays fallen stones round one. Keep trees

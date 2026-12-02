@@ -386,10 +386,10 @@ def _xform(x: float, z: float, turn: float, scale: float = 1.0, y: float = 0.0) 
     return f"Transform3D({_g(c)}, 0, {_g(s)}, 0, {_g(scale)}, 0, {_g(-s)}, 0, {_g(c)}, {_g(x)}, {_g(y)}, {_g(z)})"
 
 
-def _xform_seated(p: "Prop", ground, water, hover_out: list | None = None) -> str:
-    # a prop seated on the slope (seating.py): turned, scaled, perhaps tilted, and lowered onto the ground
+def _xform_seated(p: "Prop", seated, hover_out: list | None = None) -> str:
+    # a prop seated on the slope (seating.seat_all): turned, scaled, perhaps tilted, and lowered onto the ground
     from . import seating
-    basis, y, hover = seating.seat(p, ground, water)
+    basis, y, hover = seated
     if hover_out is not None and hover > seating.HOVER_WARN_M:
         hover_out.append([p.id, p.x, p.z, round(hover, 2)])
     rows = ", ".join(_g(round(v, 5)) for row in basis for v in row)
@@ -621,11 +621,12 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
 
     out += ["", '[node name="Props" type="Node3D" parent="."]']
     seen: dict[str, int] = {}
-    for p in s.props:
+    from . import seating
+    for p, seated in zip(s.props, seating.seat_all(s.props, y, water)):
         seen[p.id] = seen.get(p.id, 0) + 1
         name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
         out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
-                f"transform = {_xform_seated(p, y, water, hover_out)}"]
+                f"transform = {_xform_seated(p, seated, hover_out)}"]
 
     if s.boundaries:
         out += ["", '[node name="Boundaries" type="Node3D" parent="."]']

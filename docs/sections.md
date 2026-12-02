@@ -846,6 +846,12 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
     grass and stumps, which are mounds of leaves.
   - **Keep**: bridges, jetties, boardwalks, boats, stepping stones and lilies, props standing in water, and
     props with `y` above 0.05 (stacked on another, or hanging in the air) keep exactly the height given.
+  - **Stacks stay together**: a prop with `y` above 0.05 that rests on others comes down as far as they did.
+    It rests on them when their footprints overlap and its base is between a quarter of their height and
+    0.2 m above their top. Examples: crates on crates, a bale across two bales, a cairn's stones, a cauldron in
+    its fire pit, an owl on a stump, a light hanging in an oak's branches. Resting on several that dropped by
+    different amounts, it follows the one that dropped least, which is the one holding it up. Something in the
+    air with nothing under it keeps its height.
   - A prop's own negative `y` is kept when it is already deeper than seating asks. Below -0.3 it counts as sunk
     on purpose (an arch set into a hill, a cart sunk in peat, the stag on Stag Summit): it gets no pad.
   - Whatever is still more than 15 cm in the air after seating, `ag world` lists as a warning, per section with

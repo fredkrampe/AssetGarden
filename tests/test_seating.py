@@ -102,6 +102,26 @@ class SeatingTest(unittest.TestCase):
 
         self.assertLess(steepest(w), steepest(w_tight) * 0.75)
 
+    def test_a_stack_sinks_together(self):
+        props = [Prop(id="crate_01", x=0, z=0), Prop(id="crate_01", x=0, z=0, y=0.34),
+                 Prop(id="crate_01", x=0.05, z=0, y=0.68)]
+        (_, y0, _), (_, y1, _), (_, y2, _) = seating.seat_all(props, slope)
+        self.assertLess(y0, 0.0)  # the bottom crate sank on the slope...
+        self.assertAlmostEqual(y1 - y0, 0.34, places=6)  # ...and the ones on it came down with it
+        self.assertAlmostEqual(y2 - y0, 0.015 + 0.68, places=6)  # (the top one is 5 cm uphill)
+
+    def test_a_bale_across_two_follows_the_one_that_holds_it(self):
+        props = [Prop(id="crate_01", x=-0.3, z=0), Prop(id="crate_01", x=0.3, z=0),
+                 Prop(id="crate_01", x=0, z=0, y=0.34)]
+        (_, a, _), (_, b, _), (_, top, _) = seating.seat_all(props, lambda x, z: 0.3 * x if x < 0 else 0)
+        self.assertLess(a, -0.05)  # the west one stands on the slope and sank
+        self.assertAlmostEqual(b, 0.0)  # the east one is on the flat
+        self.assertAlmostEqual(top, 0.34)  # the top one stays on the east one
+
+    def test_something_hanging_in_the_air_alone_keeps_its_height(self):
+        props = [Prop(id="tree_oak_01", x=5, z=5), Prop(id="crate_01", x=0, z=0, y=1.5)]
+        self.assertAlmostEqual(seating.seat_all(props, slope)[1][1], 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()
