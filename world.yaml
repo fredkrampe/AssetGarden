@@ -29,6 +29,7 @@ terrain:
     - { name: teal_water, at: [-6, 0], level: -2.2 }
     - { name: rush_mere, at: [-3, -4], level: -2.2 }
     - { name: broad_water, at: [-4, -7], level: -1.2 }
+    - { name: bittern_mere, at: [1, -10], level: -1.8 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -86,10 +87,10 @@ terrain:
     - [1, -6, 10, 3]
     - [0, -7, -1.4, 0.6]  # fen_pond: a shallow bowl, a pond ringed with marsh and swamp
     - [-1, -7, 2.5, 1]
-    - [1, -7, 2, 1]
+    - [1, -7, 3, 1.5]   # lyde_spring: a hollow under the hill where the Lyde rises
     - [0, -8, 3, 1]     # plough_inn: by the road south of the fen
     - [-1, -8, 5, 1]    # physic_garden: a sunny knoll (relief was 2)
-    - [1, -8, 4, 2]
+    - [1, -8, 1.5, 1]   # lyde_bridge: the Lyde's valley east of the inn
     - [1, 0, 7, 2]      # hazel_dell: climbing towards the crag
     - [-1, 0, 3, 1.5]   # stone_circle
     - [-1, 1, 7, 3]     # old_quarry: a quarried hill
@@ -276,6 +277,15 @@ terrain:
     - [-5, -6, 6, 1.5]  # north-west of broad_water (empty)
     - [-5, -8, 6, 1.5]  # south-west of broad_water (empty)
     - [0, -9, 2.5, 1]   # sheep_fair: a fair field on the road south of the inn
+    # the Lyde valley east of the inn and the fair: lyde_spring, lyde_bridge, post_green, bittern_mere, butts_field, hare_down, parish_church, ice_house
+    - [1, -9, 0.5, 0.5] # post_green: a hamlet green on the valley floor
+    - [1, -10, -2.5, 0.3] # bittern_mere: the hollow where the Lyde ends
+    - [0, -10, 1.5, 0.6] # butts_field: a level field south of the fair
+    - [2, -8, 6, 1.5]   # hare_down: open down above the valley
+    - [2, -9, 2.5, 0.8] # parish_church: the churchyard on the valley side
+    - [2, -7, 8, 2]     # ice_house: a beech hanger under the high hill
+    - [2, -10, 2, 1]    # south-east rim of bittern_mere (empty)
+    - [1, -11, 2, 1]    # south rim of bittern_mere (empty)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -456,3 +466,11 @@ sections:
   - { name: tilt_yard, grid: [-3, -8], description: "An old tilt yard: a railed list, a stand and pavilions, banners and a judge's bench" }
   - { name: boatwright, grid: [-4, -8], description: "A boatbuilder's yard on the lake's south shore: boats on the stocks, a long shed and timber stacks" }
   - { name: sheep_fair, grid: [0, -9], description: "A fair field on the road south of the inn: sheep pens, market stalls and a trough" }
+  - { name: lyde_spring, grid: [1, -7], description: "A dark hollow of alders under the hill where the Lyde rises at an old moon well, frogs and glowing toadstools" }
+  - { name: lyde_bridge, grid: [1, -8], description: "The lane from the inn crosses the Lyde on a walled stone bridge, a horse trough by the lane, the bridge keeper's cottage and willows" }
+  - { name: post_green, grid: [1, -9], description: "A hamlet round a green on the valley floor: cottages, a phone box and post box, street lamps, a pump and the Lyde along its edge" }
+  - { name: bittern_mere, grid: [1, -10], description: "A reedy mere where the Lyde ends, a boardwalk out to a bird hide, ducks and frogs" }
+  - { name: butts_field, grid: [0, -10], description: "An archery ground south of the fair: straw butts down a mown field, a rail fence, benches and the fletcher's hut" }
+  - { name: hare_down, grid: [2, -8], description: "Open down above the valley where hares run among the cowslips, junipers, a waymark stone and a fox watching" }
+  - { name: parish_church, grid: [2, -9], description: "The parish church above the green: a churchyard of old headstones and yews, a robed statue and a bell tower" }
+  - { name: ice_house, grid: [2, -7], description: "A beech hanger under the high hill where the manor's old ice house is sunk into the slope, log piles and a woodman's track" }
