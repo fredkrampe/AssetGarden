@@ -30,6 +30,7 @@ terrain:
     - { name: rush_mere, at: [-3, -4], level: -2.2 }
     - { name: broad_water, at: [-4, -7], level: -1.2 }
     - { name: bittern_mere, at: [1, -10], level: -1.8 }
+    - { name: hammer_pond, at: [5, -8], level: -1.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -286,6 +287,19 @@ terrain:
     - [2, -7, 8, 2]     # ice_house: a beech hanger under the high hill
     - [2, -10, 2, 1]    # south-east rim of bittern_mere (empty)
     - [1, -11, 2, 1]    # south rim of bittern_mere (empty)
+    # under the high hill east of the Lyde, where the packhorse beck runs on south: chalk_pit, beech_ring, fulling_mill, timber_yard, dovecote_farm, hammer_pond, almshouses, grotto_garden
+    - [3, -7, 10, 2]    # chalk_pit: a pit cut into the foot of the high hill
+    - [4, -7, 10, 1.5]  # beech_ring: an earthwork on the hill's shoulder
+    - [5, -7, 1.5, 0.6] # fulling_mill: the packhorse beck's valley below the cress beds
+    - [3, -8, 5, 1.2]   # timber_yard: the slope east of the down
+    - [4, -8, 3.5, 1]   # dovecote_farm: farmland west of the hammer pond
+    - [5, -8, -2.5, 0.3] # hammer_pond: the hollow behind the old dam
+    - [3, -9, 2.5, 0.6] # almshouses: level ground east of the church
+    - [4, -9, 2, 0.6]   # grotto_garden: a little park south-west of the pond
+    - [5, -9, 3, 1]     # south rim of hammer_pond: the dam (empty)
+    - [6, -8, 3, 1]     # east rim of hammer_pond (empty)
+    - [6, -9, 3, 1]     # south-east rim of hammer_pond (empty)
+    - [6, -7, 2.5, 1]   # north-east rim of hammer_pond (empty)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -474,3 +488,11 @@ sections:
   - { name: hare_down, grid: [2, -8], description: "Open down above the valley where hares run among the cowslips, junipers, a waymark stone and a fox watching" }
   - { name: parish_church, grid: [2, -9], description: "The parish church above the green: a churchyard of old headstones and yews, a robed statue and a bell tower" }
   - { name: ice_house, grid: [2, -7], description: "A beech hanger under the high hill where the manor's old ice house is sunk into the slope, log piles and a woodman's track" }
+  - { name: chalk_pit, grid: [3, -7], description: "An old chalk pit cut into the foot of the high hill: white crag walls, spoil and fallen blocks, a ladder and a cart, kestrels over it" }
+  - { name: beech_ring, grid: [4, -7], description: "An old earthwork ring on the hill's shoulder with a clump of tall beeches inside it, where lights are seen at night" }
+  - { name: fulling_mill, grid: [5, -7], description: "The packhorse beck turns a fulling mill below the cress beds: the mill, tenter frames for the cloth, the fuller's cottage" }
+  - { name: timber_yard, grid: [3, -8], description: "A timber yard on the slope: a saw pit and trestles, stacked trunks and planks, the sawyers' shed and a cart" }
+  - { name: dovecote_farm, grid: [4, -8], description: "A farm with a square stone dovecote in its yard, the farmhouse and barn, hay ricks, cows and a pump" }
+  - { name: hammer_pond, grid: [5, -8], description: "An old hammer pond where the packhorse beck ends behind a stone dam, the ruined forge on its bank, dead trees in the water" }
+  - { name: almshouses, grid: [3, -9], description: "A walled court of almshouses east of the church: a row of little cottages round a garden, a pump and benches" }
+  - { name: grotto_garden, grid: [4, -9], description: "A little pleasure garden with a rock grotto, a tiered fountain, statues and urns along gravel walks" }
