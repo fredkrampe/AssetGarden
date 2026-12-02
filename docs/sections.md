@@ -10,6 +10,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 |---|---|
 | `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
 | `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes, stream beds |
+| `assetgarden/seating.py` | how each prop meets the ground on a slope: a level pad, a lean, or sunk so no foot hangs (see Placing assets) |
 | `godot/world/water.gdshader` | lake and stream water: ripples (carried downstream in a stream) that follow the wind, rings from rain drops, what lies under it showing through, darker with depth |
 | `godot/world/stream_water.gd` | a stream's water: a ribbon along its line where it crosses a section |
 | `godot/world/sections/<name>.yaml` | one section as data: roads and paths, buildings, props, connectors, walk path. **The source**; edit it with `ag edit <name>` or by hand |
@@ -214,7 +215,8 @@ terrain:
 - **Levelling**: every road and path is level across its width (it still climbs and falls along its length),
   with a shoulder before the ground eases back to the hills: over 6 m beside a 6 m road, less beside a
   narrower one (1.5 times its width: 3 m for a 2 m footpath). Every building stands on a level plot
-  with 1.5 m to spare, easing back over 5 m. Roads in neighbouring sections are levelled too, so the levelling
+  with 1.5 m to spare, easing back over 5 m. Benches, tables, carts, wells and other wide or rigid props stand on
+  a small level pad (see Placing assets). Roads in neighbouring sections are levelled too, so the levelling
   matches across tile edges.
 - **In the scene**: the section's root holds the heights on a 0.5 m grid (`heights`, 97 x 97; `terrain.py` `GRID_STEP_M`). The ground patches
   drape over it (the base patch has a vertex on every sample, and roads lie 4 cm or more above it), the collision floor
@@ -830,6 +832,25 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
   `Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, x, 0, z)` and makes an asset face +x.
   Writing the numbers column by column turns everything the wrong way round.
 - Assets stand on their base at their origin, so `y = 0` puts them on the ground.
+- **On a slope** (`assetgarden/seating.py`), the builder seats every prop so none stands with feet in the air.
+  It does this by asset kind, measured from the asset's contact footprint (its bottom 15 cm: a trunk, a
+  bench's feet; `footprint.contact`):
+  - **Pad**: benches, tables, carts, log piles, wells, troughs, pumps, sundials, fountains, stalls, and anything
+    whose footprint is wider than 2.5 m that is not a tree (landmarks, huts). The ground under it is levelled to
+    the height at its middle, with 0.4 m to spare, easing back over at least 1.8 m and over a wider bank where
+    the pad cuts or fills more (at most 0.4 m rise per metre). It stands upright on flat ground.
+  - **Tilt**: rocks, stones, fallen logs, moss and crystals lean with the ground, up to 35 degrees, then sink
+    as below.
+  - **Sink**: everything else (trees, shrubs, ferns, crates, animals) stays upright and is lowered until no
+    part of its footprint is above the ground. It sinks at most 35% of its height, or 60% for bushes, ferns,
+    grass and stumps, which are mounds of leaves.
+  - **Keep**: bridges, jetties, boardwalks, boats, stepping stones and lilies, props standing in water, and
+    props with `y` above 0.05 (stacked on another, or hanging in the air) keep exactly the height given.
+  - A prop's own negative `y` is kept when it is already deeper than seating asks. Below -0.3 it counts as sunk
+    on purpose (an arch set into a hill, a cart sunk in peat, the stag on Stag Summit): it gets no pad.
+  - Whatever is still more than 15 cm in the air after seating, `ag world` lists as a warning, per section with
+    the worst four. The last build writes it to `godot/world/sections/.hovering.json`. After seating, about 10
+    of the world's 31,000 props were more than 20 cm in the air (it was 2,400 before).
 - Use the ids from `assets/*.yaml`; `ag world` stops if a section uses an asset that is unknown or not imported.
   `ag rename` updates the section files that place the renamed asset, and code that names it in quotes.
 - For things placed many times, prefer the `_NN` families (`crate_01`, `shrub_01`), so variants can be swapped in.

@@ -18,6 +18,7 @@ from .manifest import NAME_RE, ROOT
 
 GODOT_WORLD = ROOT / "godot" / "world"
 SECTIONS_DIR = GODOT_WORLD / "sections"
+HOVERING_FILE = ".hovering.json"  # props left in the air after seating, by section (build_scenes writes it)
 
 
 class SectionEntry(BaseModel):
@@ -100,6 +101,13 @@ def warnings(world: World, sections_dir: Path = SECTIONS_DIR) -> list[str]:
         f = section_file(s.name, sections_dir)
         if f.exists():
             out += [f"{s.name}: {msg}" for msg in sections.load(f).problems()]
+    hover_file = sections_dir / HOVERING_FILE
+    if hover_file.exists():  # written by the last build_scenes
+        for name, props in sorted(json.loads(hover_file.read_text("utf-8")).items()):
+            worst = sorted(props, key=lambda p: -p[3])
+            listed = ", ".join(f"{a} at ({x:g}, {z:g}) {h:g} m" for a, x, z, h in worst[:4])
+            more = f" and {len(worst) - 4} more" if len(worst) > 4 else ""
+            out.append(f"{name}: {len(worst)} prop(s) still in the air on the slope: {listed}{more}")
     return out
 
 
@@ -150,14 +158,16 @@ def lake_areas(world: World, ground: terrain.World) -> list[terrain.LakeArea]:
 
 
 def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
-               ground: terrain.World | None = None, lakes: list[terrain.LakeArea] | None = None) -> str:
-    """The .tscn for section `name` (its data from `loaded`, which may hold an unsaved edit)."""
+               ground: terrain.World | None = None, lakes: list[terrain.LakeArea] | None = None,
+               hover_out: list | None = None) -> str:
+    """The .tscn for section `name` (its data from `loaded`, which may hold an unsaved edit). `hover_out`
+    collects [asset id, x, z, metres] of props left in the air after seating (seating.py)."""
     entry = next(s for s in world.sections if s.name == name)
     ground = ground or terrain_world(world, loaded)
     lakes = lake_areas(world, ground) if lakes is None else lakes
     return sections.build_tscn(loaded[name], neighbour_themes(world, name, loaded),
                                tile_ground=terrain.sample_tile(ground, origin(entry)),
-                               lakes=lakes, origin=origin(entry), streams=ground.beds)
+                               lakes=lakes, origin=origin(entry), streams=ground.beds, hover_out=hover_out)
 
 
 def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
@@ -172,7 +182,10 @@ def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
     ground = terrain_world(world, loaded)
     lakes = lake_areas(world, ground)
     names = [s.name for s in world.sections if s.name in loaded]
-    texts = _scene_texts(world, names, loaded, ground, lakes)
+    built = _scene_texts(world, names, loaded, ground, lakes)
+    texts = [t for t, _ in built]
+    hovering = {n: h for n, (_, h) in zip(names, built) if h}
+    (sections_dir / HOVERING_FILE).write_text(json.dumps(hovering, indent=1, sort_keys=True), "utf-8", newline="\n")
     for name, text in zip(names, texts):
         dest = section_file(name, sections_dir).with_suffix(".tscn")
         if not dest.exists() or dest.read_text("utf-8") != text:
@@ -184,7 +197,7 @@ def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
 
 def _inputs_stamp(world: World, sections_dir: Path) -> str:
     """A hash of everything the section scenes are built from: the world map, every section file, the asset
-    manifests, which assets are imported, and this package's code."""
+    manifests, the imported assets, and this package's code."""
     import hashlib
     from .manifest import asset_files
     h = hashlib.sha256(world.model_dump_json().encode())
@@ -193,7 +206,9 @@ def _inputs_stamp(world: World, sections_dir: Path) -> str:
     for f in files:
         h.update(f.name.encode())
         h.update(f.read_bytes() if f.exists() else b"-")
-    h.update(",".join(sorted(f.stem for f in (ROOT / "godot" / "assets").glob("*.glb"))).encode())
+    # which assets are imported, and each one's size and time: a re-meshed asset seats differently (seating.py)
+    h.update(",".join(f"{f.stem}:{f.stat().st_size}:{f.stat().st_mtime_ns}"
+                      for f in sorted((ROOT / "godot" / "assets").glob("*.glb"))).encode())
     return h.hexdigest()
 
 
@@ -205,17 +220,22 @@ def _start_worker(*job) -> None:
     _job = job
 
 
-def _worker_scene(name: str) -> str:
-    return scene_text(*_job[:1], name, *_job[1:])
+def _scene_and_hover(world: World, name: str, loaded, ground, lakes) -> tuple[str, list]:
+    hover: list = []
+    return scene_text(world, name, loaded, ground, lakes, hover), hover
 
 
-def _scene_texts(world: World, names: list[str], loaded, ground, lakes) -> list[str]:
-    """scene_text for each of `names`. Sampling a tile's ground is most of the work and the tiles do not depend
+def _worker_scene(name: str) -> tuple[str, list]:
+    return _scene_and_hover(*_job[:1], name, *_job[1:])
+
+
+def _scene_texts(world: World, names: list[str], loaded, ground, lakes) -> list[tuple[str, list]]:
+    """(scene_text, props left in the air) for each of `names`. Sampling a tile's ground is most of the work and the tiles do not depend
     on each other, so a big world is built on all the cores (the scenes come out exactly the same)."""
     import os
     workers = min(len(names) // 4, (os.cpu_count() or 1) - 1, 12)
     if workers < 2:
-        return [scene_text(world, n, loaded, ground, lakes) for n in names]
+        return [_scene_and_hover(world, n, loaded, ground, lakes) for n in names]
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(world, loaded, ground, lakes)) as pool:
         return list(pool.map(_worker_scene, names, chunksize=2))

@@ -103,3 +103,38 @@ def cached_base(path: Path) -> dict | None:
         return None
     _cache[key] = (mtime, b)
     return b
+
+
+CONTACT_BAND_M = 0.15  # contact(): the bottom this many metres of an asset is what stands on the ground
+
+_contact_cache: dict[str, tuple[float, dict]] = {}
+
+
+def contact(path: Path) -> dict | None:
+    """Where the asset touches the ground, for seating it on a slope (seating.py): the box round the vertices in
+    its bottom CONTACT_BAND_M (a tree's trunk, not the low branches base() can catch; a bench's feet), as
+    bw/bd/bx/bz like base(), plus lo and hi, its lowest and highest y. Remembered per file until it changes;
+    None if the file can't be read."""
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return None
+    key = str(path)
+    if key in _contact_cache and math.isclose(_contact_cache[key][0], mtime):
+        return _contact_cache[key][1]
+    try:
+        pts = points(path)
+    except (ValueError, KeyError, struct.error, json.JSONDecodeError):
+        return None
+    if not pts:
+        return None
+    lo = min(p[1] for p in pts)
+    hi = max(p[1] for p in pts)
+    low = [p for p in pts if p[1] <= lo + CONTACT_BAND_M]
+    x0, x1 = min(p[0] for p in low), max(p[0] for p in low)
+    z0, z1 = min(p[2] for p in low), max(p[2] for p in low)
+    r = lambda v: round(v, 3)  # noqa: E731
+    c = {"bw": r(max(x1 - x0, 0.05)), "bd": r(max(z1 - z0, 0.05)), "bx": r((x0 + x1) / 2), "bz": r((z0 + z1) / 2),
+         "lo": r(lo), "hi": r(hi)}
+    _contact_cache[key] = (mtime, c)
+    return c

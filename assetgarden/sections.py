@@ -386,6 +386,16 @@ def _xform(x: float, z: float, turn: float, scale: float = 1.0, y: float = 0.0) 
     return f"Transform3D({_g(c)}, 0, {_g(s)}, 0, {_g(scale)}, 0, {_g(-s)}, 0, {_g(c)}, {_g(x)}, {_g(y)}, {_g(z)})"
 
 
+def _xform_seated(p: "Prop", ground, water, hover_out: list | None = None) -> str:
+    # a prop seated on the slope (seating.py): turned, scaled, perhaps tilted, and lowered onto the ground
+    from . import seating
+    basis, y, hover = seating.seat(p, ground, water)
+    if hover_out is not None and hover > seating.HOVER_WARN_M:
+        hover_out.append([p.id, p.x, p.z, round(hover, 2)])
+    rows = ", ".join(_g(round(v, 5)) for row in basis for v in row)
+    return f"Transform3D({rows}, {_g(p.x)}, {round(y, 3):.7g}, {_g(p.z)})"  # height to the mm (hills are 100 m up)
+
+
 def _xform_stretched(x: float, z: float, turn: float, stretch: float, y: float = 0.0, height: float = 1.0) -> str:
     # as _xform, but stretched `stretch` times along the asset's own x (along a boundary line), `height` up
     r = math.radians(turn)
@@ -489,7 +499,7 @@ def is_woods(theme: str) -> bool:
 
 def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
                sizes: dict[str, float] | None = None, tile_ground=None, lakes=(), origin=(0.0, 0.0),
-               streams=()) -> str:
+               streams=(), hover_out: list | None = None) -> str:
     """The Godot scene for a section (see the module docstring). `neighbour_themes` ({edge: theme} of the
     sections next to it) lets a woods floor fade to grass towards a neighbour that is not woods; `sizes`
     (asset id -> size_m, default from assets/*.yaml) is what keeps ground cover out from under props;
@@ -615,7 +625,7 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
         seen[p.id] = seen.get(p.id, 0) + 1
         name = p.id if seen[p.id] == 1 else f"{p.id}_{seen[p.id]}"
         out += ["", f'[node name="{name}" parent="Props" instance=ExtResource("a_{p.id}")]',
-                f"transform = {_xform(p.x, p.z, p.turn, p.scale, p.y + y(p.x, p.z))}"]
+                f"transform = {_xform_seated(p, y, water, hover_out)}"]
 
     if s.boundaries:
         out += ["", '[node name="Boundaries" type="Node3D" parent="."]']

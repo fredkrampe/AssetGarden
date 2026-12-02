@@ -125,6 +125,10 @@ class Leveller:
     centre: tuple[float, float] = (0, 0)  # plot
     axes: tuple[tuple[float, float], tuple[float, float]] = ((1, 0), (0, 1))  # plot: unit width / depth axes
     half: tuple[float, float] = (0, 0)  # plot: half width, half depth
+    margin: float = PLOT_MARGIN_M       # plot: level ground round the rectangle...
+    plot_ease: float = PLOT_EASE_M      # ...then back to the hills over this distance (a prop's pad: less)
+    bank: float | None = None           # plot: if set, widen the ease so the bank is no steeper than this (rise
+                                        # per metre), however much ground the plot cuts or fills
 
 
 @dataclass
@@ -179,7 +183,7 @@ def _leveller_box(lv: Leveller) -> tuple[float, float, float, float]:
         reach = lv.half_w + lv.shoulder + lv.ease
         xs, zs = [p[0] for p in lv.points], [p[1] for p in lv.points]
         return min(xs) - reach, min(zs) - reach, max(xs) + reach, max(zs) + reach
-    r = math.hypot(*lv.half) + PLOT_MARGIN_M + PLOT_EASE_M
+    r = math.hypot(*lv.half) + lv.margin + lv.plot_ease
     return lv.centre[0] - r, lv.centre[1] - r, lv.centre[0] + r, lv.centre[1] + r
 
 
@@ -228,11 +232,23 @@ class World:
 
     def __post_init__(self):
         self._cells = {(h[0], h[1]): (h[2], h[3] if len(h) > 3 else self.terrain.relief) for h in self.terrain.heights}
+        for lv in self.levellers:
+            if lv.kind == "plot" and lv.bank:
+                lv.plot_ease = max(lv.plot_ease, self._plot_drop(lv) / lv.bank)
         self.beds = [self._bed(ln) for ln in chain_streams(self.streams)]
         # height() only looks at the levellers and beds whose reach overlaps the sample's bucket: without this
         # every sample visits every road and building in the world, and building it grows with its square
         self._lv_index = _index([(_leveller_box(lv), k) for k, lv in enumerate(self.levellers)])
         self._bed_index = _index([(b.box, k) for k, b in enumerate(self.beds)])
+
+    def _plot_drop(self, lv: Leveller) -> float:
+        """How far the natural ground round a plot's edge lies from its level (the height at its centre)."""
+        level = self.natural(*lv.centre)
+        (ax, az), (bx, bz) = lv.axes
+        reach = (lv.half[0] + lv.margin, lv.half[1] + lv.margin)
+        return max(abs(self.natural(lv.centre[0] + u * reach[0] * ax + v * reach[1] * bx,
+                                    lv.centre[1] + u * reach[0] * az + v * reach[1] * bz) - level)
+                   for u in (-1, 0, 1) for v in (-1, 0, 1))
 
     def _bed(self, line: StreamLine) -> StreamBed:
         """A stream's bed: STREAM_DEPTH_M under the natural ground along its line, but never rising."""
@@ -314,9 +330,9 @@ class World:
         a = abs(rx * lv.axes[0][0] + rz * lv.axes[0][1]) - lv.half[0]
         b = abs(rx * lv.axes[1][0] + rz * lv.axes[1][1]) - lv.half[1]
         out = math.hypot(max(a, 0.0), max(b, 0.0))
-        if out >= PLOT_MARGIN_M + PLOT_EASE_M:
+        if out >= lv.margin + lv.plot_ease:
             return 0.0, 0.0
-        return 1.0 - _smooth((out - PLOT_MARGIN_M) / PLOT_EASE_M), self.natural(*lv.centre)
+        return 1.0 - _smooth((out - lv.margin) / lv.plot_ease), self.natural(*lv.centre)
 
 
 def stream_level(beds: list[StreamBed], x: float, z: float) -> float | None:
@@ -337,7 +353,8 @@ def in_stream_bed(beds: list[StreamBed], x: float, z: float) -> bool:
 
 
 def levellers_for(section, origin: tuple[float, float]) -> list[Leveller]:
-    """The roads and building plots of a section whose centre is at `origin` (world frame)."""
+    """The roads, building plots and props' level pads (seating.py) of a section whose centre is at `origin`
+    (world frame)."""
     ox, oz = origin
     out = []
     for s in section.surfaces:
@@ -350,6 +367,12 @@ def levellers_for(section, origin: tuple[float, float]) -> list[Leveller]:
         ax, az = (math.cos(r), -math.sin(r)), (math.sin(r), math.cos(r))
         out.append(Leveller("plot", [], centre=(ox + b.at[0], oz + b.at[1]), axes=(ax, az),
                             half=(b.size[0] / 2, b.size[2] / 2)))
+    from . import seating
+    for x, z, turn, hw, hd in seating.pads(section):
+        r = math.radians(turn)
+        ax, az = (math.cos(r), -math.sin(r)), (math.sin(r), math.cos(r))
+        out.append(Leveller("plot", [], centre=(ox + x, oz + z), axes=(ax, az), half=(hw, hd),
+                            margin=seating.PAD_MARGIN_M, plot_ease=seating.PAD_EASE_M, bank=seating.PAD_BANK))
     return out
 
 
