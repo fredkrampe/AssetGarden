@@ -911,8 +911,11 @@ func _take_shots(section: Node3D, dir: String) -> void:
 		glow.light_now()
 	var path: Path3D = section.walk_path()
 	var length := path.curve.get_baked_length()
-	camera.position = section.global_position + Vector3(30, 38, 34)
-	camera.look_at(section.global_position)
+	# from above the middle of the walk, so a section high on a hill is seen from over it, not from inside the hill
+	var middle := section.global_position
+	middle.y = path.to_global(path.curve.sample_baked(length * 0.5)).y
+	camera.position = middle + Vector3(30, 38, 34)
+	camera.look_at(middle)
 	await _frames(120)  # let SDFGI settle
 	await _save(dir, "00_overview")
 	var stops := [0.02, 0.2, 0.35, 0.5, 0.65, 0.8, 0.97]

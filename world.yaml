@@ -212,7 +212,7 @@ terrain:
     - [9, -2, 60, 8]
     - [9, -1, 80, 8]
     - [9, 0, 70, 8]
-    - [10, -1, 120, 10]
+    - [10, -1, 120, 10]  # stag_summit: the mountain's crown, a great stone stag on the top
     - [10, 0, 105, 10]
     - [10, -2, 85, 10]
     - [11, -1, 95, 10]
@@ -496,3 +496,4 @@ sections:
   - { name: hammer_pond, grid: [5, -8], description: "An old hammer pond where the packhorse beck ends behind a stone dam, the ruined forge on its bank, dead trees in the water" }
   - { name: almshouses, grid: [3, -9], description: "A walled court of almshouses east of the church: a row of little cottages round a garden, a pump and benches" }
   - { name: grotto_garden, grid: [4, -9], description: "A little pleasure garden with a rock grotto, a tiered fountain, statues and urns along gravel walks" }
+  - { name: stag_summit, grid: [10, -1], description: "The bare crown of the mountain above the lead mine: a colossal stone stag lies on the summit, ringed by fairy lights, with no path up to it" }

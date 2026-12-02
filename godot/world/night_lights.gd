@@ -6,15 +6,18 @@ extends Node
 ##   time. About a third stay dark all night (nobody in that room), and a few light up again early in the
 ##   morning. A tavern's ground floor is lit all evening, until 01:00.
 ## - Lamps (LAMPS, by asset id): a warm light and a glow where the flame is, lit with daylight.gd "lamps"
-##   (from sunset to sunrise).
+##   (from sunset to sunrise). Lantern motes (the fairy lights round Stag Summit's stag, the will-o'-wisps over
+##   the mires) give a faint, short light of their own, enough to pick out what they hang round.
 ##
 ## When a window is lit is worked out from where it is, so it is the same every evening and in screenshots.
 
 const DAYLIGHT := preload("res://world/daylight.gd")
-const LAMPS := {"lamp_lantern": Vector3(0.32, 1.85, 0.0)}  # asset id -> where the flame is (the prop's frame)
+## asset id -> where the flame is (the prop's frame), the light's energy and range, and the halo's radius
+const LAMPS := {
+	"lamp_lantern": [Vector3(0.32, 1.85, 0.0), 1.6, 9.0, 0.2],
+	"lantern_mote": [Vector3(0.0, 0.2, 0.0), 0.7, 6.0, 0.12],
+}
 const LAMP_COLOR := Color(1.0, 0.70, 0.38)
-const LAMP_ENERGY := 1.6
-const LAMP_RANGE_M := 9.0
 const WINDOW_COLOR := Color(1.0, 0.66, 0.34)
 const WINDOW_ENERGY := 1.6
 const DARK_ROOMS := 0.35  # this share of windows stays dark
@@ -25,7 +28,7 @@ var world: Node3D  # world.gd: its sections and the hour
 
 var _windows := []  # [MeshInstance3D, the glass material, evening on, evening off, early riser, tavern]
 var _lit_mat: StandardMaterial3D
-var _lamps := []  # [OmniLight3D, glow MeshInstance3D]
+var _lamps := []  # [OmniLight3D, glow MeshInstance3D, energy]
 var _glow_mat: StandardMaterial3D
 var _wait := 0.0
 
@@ -79,25 +82,26 @@ func _find_windows(house: Node3D) -> void:
 		_windows.append([pane, pane.material_override, on, off, _hash(at, 4.0) < EARLY_RISERS, pub])
 
 
-func _add_lamp(prop: Node3D, flame: Vector3) -> void:
+func _add_lamp(prop: Node3D, lamp: Array) -> void:
+	var flame: Vector3 = lamp[0]
 	var light := OmniLight3D.new()
 	light.position = flame
 	light.light_color = LAMP_COLOR
-	light.omni_range = LAMP_RANGE_M
+	light.omni_range = lamp[2]
 	light.omni_attenuation = 1.4
 	light.visible = false
 	prop.add_child(light)
 	var glow := MeshInstance3D.new()
 	var ball := SphereMesh.new()
-	ball.radius = 0.2
-	ball.height = 0.4
+	ball.radius = lamp[3]
+	ball.height = lamp[3] * 2.0
 	glow.mesh = ball
 	glow.material_override = _glow_mat
 	glow.position = flame
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glow.visible = false
 	prop.add_child(glow)
-	_lamps.append([light, glow])
+	_lamps.append([light, glow, lamp[1]])
 
 
 func _update() -> void:
@@ -105,7 +109,7 @@ func _update() -> void:
 	var lamps: float = DAYLIGHT.light(h)["lamps"]
 	for lamp in _lamps:
 		lamp[0].visible = lamps > 0.01
-		lamp[0].light_energy = LAMP_ENERGY * lamps
+		lamp[0].light_energy = lamp[2] * lamps
 		lamp[1].visible = lamps > 0.01
 	_glow_mat.albedo_color.a = 0.35 * lamps
 	for w in _windows:
