@@ -4,13 +4,22 @@ The page (assetgarden/editor_static/) loads the section's YAML as JSON, together
 footprints and the neighbouring sections (drawn faintly beyond the tile edge). Saving validates the section,
 writes godot/world/sections/<name>.yaml and rebuilds <name>.tscn. "Walk it" saves and opens the section in
 Godot.
+
+Opened from the game (E in `ag world` or `ag walk`, world/editor_link.gd, with `--from-game`) there is no "Walk
+it": the game reloads the section by itself when it is saved. The page marks where you stood ("you are here",
+`--at`), and the game moves that mark (POST /api/here) when E is pressed again in the same section. The page polls
+GET /api/here, which also tells the server the page is still open. `--url-file` gets the page's address once it is
+served, and `--parent-pid` stops the editor when the game that started it has gone.
 """
 from __future__ import annotations
 
 import json
+import os
 import socket
 import subprocess
+import sys
 import threading
+import time
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -54,11 +63,19 @@ def _wettest(a: float | None, b: float | None) -> float | None:
     """The higher of two water levels, either of which may be None."""
     return b if a is None else a if b is None else max(a, b)
 
+PAGE_OPEN_S = 4.0  # the page polls /api/here every 1.5 s: polled within this long, it is still open
+
+
 class Editor:
-    def __init__(self, name: str, godot_cmd: list[str] | None, known: dict[str, str]):
+    def __init__(self, name: str, godot_cmd: list[str] | None, known: dict[str, str],
+                 here: dict | None = None, from_game: bool = False):
         self.name = name
         self.godot_cmd = godot_cmd
         self.known = known
+        self.here = here  # {x, z, yaw}: where the walker stood (section frame, yaw in degrees), or None
+        self.here_seq = 0  # bumped each time the game moves it
+        self.from_game = from_game
+        self.page_seen = 0.0  # time.monotonic() of the page's last poll
         self.world = worldmap.load_world()
         entry = next((s for s in self.world.sections if s.name == name), None)
         if entry is None:
@@ -107,7 +124,18 @@ class Editor:
     def state(self) -> dict:
         return {"section": section_json(self.load()), "assets": asset_catalogue(self.known),
                 "neighbours": self.neighbours(), "tile": sections.TILE_M, "file": str(self.path.relative_to(ROOT)),
-                "can_walk": self.godot_cmd is not None, "ground": self.ground()}
+                "can_walk": self.godot_cmd is not None and not self.from_game, "from_game": self.from_game,
+                "here": self.here, "here_seq": self.here_seq, "ground": self.ground()}
+
+    def poll_here(self) -> dict:
+        self.page_seen = time.monotonic()
+        return {"here": self.here, "here_seq": self.here_seq}
+
+    def move_here(self, data: dict) -> dict:
+        """The game moved "you are here". Says whether the page is open to show it (if not, the game opens it)."""
+        self.here = {"x": float(data["x"]), "z": float(data["z"]), "yaw": float(data.get("yaw", 0.0))}
+        self.here_seq += 1
+        return {"ok": True, "page_open": time.monotonic() - self.page_seen < PAGE_OPEN_S}
 
     def save(self, data: dict) -> dict:
         sec = sections.Section(**data)
@@ -124,7 +152,8 @@ class Editor:
     def walk(self) -> None:
         worldmap.write_json(self.world)
         worldmap.build_scenes(self.world)
-        proc = subprocess.Popen([*self.godot_cmd, "res://world/world.tscn", "--", f"--section={self.name}"])
+        proc = subprocess.Popen([*self.godot_cmd, "res://world/world.tscn", "--", f"--section={self.name}",
+                                 f"--edit-with={Path(sys.executable).as_posix()}"])
         foreground.bring_to_front_later(proc.pid)  # otherwise it opens behind the browser
 
 
@@ -145,6 +174,8 @@ def make_handler(editor: Editor):
             self._send(status, json.dumps(obj).encode("utf-8"), "application/json")
 
         def do_GET(self):
+            if self.path == "/api/here":
+                return self._json(HTTPStatus.OK, editor.poll_here())
             if self.path == "/api/state":
                 try:
                     return self._json(HTTPStatus.OK, editor.state())
@@ -164,6 +195,8 @@ def make_handler(editor: Editor):
             length = int(self.headers.get("Content-Length") or 0)
             try:
                 data = json.loads(self.rfile.read(length) or b"{}")
+                if self.path == "/api/here":
+                    return self._json(HTTPStatus.OK, editor.move_here(data))
                 if self.path == "/api/save":
                     return self._json(HTTPStatus.OK, editor.save(data))
                 if self.path == "/api/walk":
@@ -204,12 +237,49 @@ def bind(handler, port: int, tries: int = 20) -> ExclusiveServer:
     raise RuntimeError(f"no free port from {port} to {port + tries - 1}")
 
 
-def serve(editor: Editor, port: int = 8765, open_browser: bool = True) -> None:
+def alive(pid: int) -> bool:
+    """Whether process `pid` is still running."""
+    if sys.platform == "win32":
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+        k32.CloseHandle(h)
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def end_with(pid: int, server: ThreadingHTTPServer, every: float = 2.0) -> threading.Thread:
+    """Stop serving once process `pid` (the game that opened the editor) has gone."""
+    def watch():
+        while alive(pid):
+            time.sleep(every)
+        print(f"the game (process {pid}) has closed: stopping the editor", flush=True)
+        server.shutdown()
+    t = threading.Thread(target=watch, daemon=True)
+    t.start()
+    return t
+
+
+def serve(editor: Editor, port: int = 8765, open_browser: bool = True, url_file: Path | None = None,
+          parent_pid: int | None = None) -> None:
     server = bind(make_handler(editor), port)
     if server.server_address[1] != port:
         print(f"port {port} is taken (another `ag edit`?), using {server.server_address[1]}", flush=True)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"editing {editor.name} at {url}  (Ctrl+C to stop)", flush=True)
+    if url_file is not None:
+        url_file.parent.mkdir(parents=True, exist_ok=True)
+        url_file.write_text(url, "utf-8")
+    if parent_pid is not None:
+        end_with(parent_pid, server)
     if open_browser:
         threading.Timer(0.5, webbrowser.open, (url,)).start()
     try:

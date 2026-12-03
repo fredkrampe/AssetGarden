@@ -23,6 +23,8 @@ let undoStack = [], redoStack = [];
 let savedJSON = "";
 let snap = false;
 let mouse = { x: 0, z: 0 };
+let here = null;           // {x, z, yaw}: where the walker stood when E was pressed in the game, or null
+let hereSeq = 0;           // the server bumps it each time the game moves "you are here"
 
 const SURFACE_COLOR = { dirt: "#8b6b45", cobbles: "#8e8b82", grass: "#5f7f3c" };
 // hedges, walls and fences (sections.py BOUNDARY_KINDS): colour and thickness in metres; a gate leaves GATE_M
@@ -640,6 +642,7 @@ function draw() {
     drawArrow(w);
   });
   sec.connectors.forEach((c, i) => drawConnector(c, 1, isSel("connector", i)));
+  drawHere();
 
   // tile edge and compass
   ctx.strokeStyle = "rgba(255,255,255,.7)";
@@ -687,6 +690,56 @@ function draw() {
     p.y = restHeight(p, sec.props.map((_, i) => i));
     drawProp(p, 0.6, true, false);
   }
+}
+
+function drawHere() {
+  // "you are here": where the walker stood in the game, and which way it looked (yaw as a prop's turn: 0 south)
+  if (!here) return;
+  const [sx, sz] = toScreen(here.x, here.z);
+  const r = Math.max(7 * devicePixelRatio, 0.9 * view.k);
+  // a view cone the way it looked (screen angle: x east, z south, so a turn t points at angle 90 - t)
+  const look = rad(90 - here.yaw), half = rad(35), reach = r * 4;
+  ctx.beginPath();
+  ctx.moveTo(sx, sz);
+  ctx.arc(sx, sz, reach, look - half, look + half);
+  ctx.closePath();
+  const fade = ctx.createRadialGradient(sx, sz, r, sx, sz, reach);
+  fade.addColorStop(0, "rgba(255,90,60,.75)");
+  fade.addColorStop(1, "rgba(255,90,60,.1)");
+  ctx.fillStyle = fade;
+  ctx.fill();
+  ctx.lineWidth = 1.5 * devicePixelRatio;
+  ctx.strokeStyle = "rgba(255,255,255,.8)";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(sx, sz, r, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ff5a3c";
+  ctx.fill();
+  ctx.lineWidth = 2.5 * devicePixelRatio;
+  ctx.strokeStyle = "#fff";
+  ctx.stroke();
+  label("you are here", here.x, here.z, "#fff", 13 * devicePixelRatio, -r - 10 * devicePixelRatio);
+}
+
+function centreOnHere(zoom) {
+  if (!here) return;
+  view.cx = here.x; view.cz = here.z;
+  if (zoom) view.k = 2 * Math.min(canvas.width, canvas.height) / (TILE + 10);
+  draw();
+}
+
+async function pollHere() {
+  // also tells the server the page is open, so pressing E again in the game moves the mark instead of a new tab
+  try {
+    const r = await fetch("/api/here");
+    const d = await r.json();
+    if (d.here_seq !== hereSeq) {
+      hereSeq = d.here_seq;
+      here = d.here;
+      centreOnHere(false);
+      status("the game moved “you are here”", "ok");
+    }
+  } catch (err) { /* the editor has stopped (the game closed) */ }
 }
 
 function drawArrow(pts) {
@@ -1263,6 +1316,7 @@ window.addEventListener("keydown", (e) => {
     default:
       if (k === "r") turnSelection(e.shiftKey ? -15 : 15);
       else if (k === "f") frameTile();
+      else if (k === "h" && here) centreOnHere(true);
       else if (k === "b") setBrush(!brushOn);
       else if (k === "v") varySelection();
       else if (k === "g") { snap = !snap; $("snap").checked = snap; }
@@ -1576,11 +1630,18 @@ async function load() {
   $("title").textContent = sec.name;
   $("file").textContent = data.file;
   $("walk").disabled = !data.can_walk;
+  here = data.here; hereSeq = data.here_seq;
+  if (data.from_game) {
+    $("walk").hidden = true;
+    setInterval(pollHere, 1500);
+    pollHere();
+  }
   buildPalette();
   resize();
-  requestAnimationFrame(() => { resize(); frameTile(); });
+  requestAnimationFrame(() => { resize(); here ? centreOnHere(true) : frameTile(); });
   changed();
   showProblems([]);
+  if (data.from_game) status("opened from the game: save, and the game swaps this section in where you are", "ok");
 }
 
 $("save").onclick = save;

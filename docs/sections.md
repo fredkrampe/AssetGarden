@@ -17,6 +17,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/sections/<name>.tscn` | the Godot scene built from the YAML by `ag world` and by every save in the editor. Do not edit; not in git |
 | `assetgarden/sections.py` | the section data model and the scene builder |
 | `assetgarden/editor.py`, `assetgarden/editor_static/` | the top-view editor (`ag edit`) |
+| `godot/world/editor_link.gd` | E while walking: opens `ag edit` on the section you are in, with where you stand marked (see The editor) |
 | `godot/world/section.gd` | the script on every section's root node: collision floor, connectors, checks |
 | `godot/world/world.tscn` / `world.gd` | places the sections, checks their connections, starts the walker, runs the clock |
 | `godot/world/daylight.gd` | the time of day: the sun's path, and the light, sky, haze and wildlife by hour (see Sky and light) |
@@ -127,6 +128,28 @@ It serves on port 8765 (`--port`), or the next free one if another `ag edit` alr
 - **Inspector** (right): exact values for the selection; for a prop, the asset can be swapped (its `_NN`
   variants are listed first). Add buildings, roads, paths and connectors with the buttons at the top.
 - **Save** (Ctrl+S) writes the YAML and rebuilds the scene; **Walk it** saves and opens the section in Godot.
+
+### From the game: E
+
+Walking (`ag world`, `ag walk`, or the editor's Walk it), **E** opens the editor on the section you are standing
+in (`godot/world/editor_link.gd`). The walker stops strolling (P strolls on), full screen drops to a window, and
+the page opens in the browser zoomed in on a red **you are here** mark, with a cone showing which way you were
+looking (H in the editor goes back to it). There is no Walk it button here, because you are already walking it.
+
+- **Save**, and within about two seconds the game swaps the section in where you stand. The walker stays put,
+  lifted onto the ground if it has risen under it. If the walk piece it was on has changed, it takes the nearest
+  new one, and a way being walked to a destination is planned again. Lit windows, wildlife, smoke and sounds are
+  made again with it, which costs a hitch of about 2 s in the whole world.
+- The game watches every section's `.tscn` (`world.gd` `_watch_sections`), not only the one being edited. A
+  section rebuilt any other way while walking (`ag world --check` after editing the YAML by hand, or a generator
+  script) is swapped in the same way.
+- **E again** in the same section moves the mark there instead of starting a second editor. If the page was
+  closed, it opens it again. Each section gets its own editor, on the next free port from 8765.
+- An editor started this way stops by itself when the game closes. Under the hood the game runs
+  `python -m assetgarden edit NAME --at=X,Z,YAW --url-file=... --parent-pid=... --from-game` with the Python that
+  started it (`--edit-with`). A world started straight from Godot, without that, says that E needs `ag world`.
+- Only the section's own scene is rebuilt on save. If a change reshapes ground right at the tile edge, the
+  neighbours catch up at the next `ag world`.
 
 ## Rules every section follows
 

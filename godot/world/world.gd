@@ -20,10 +20,15 @@ extends Node3D
 ##                                     wherever it is
 ##                     --stop          ...and stops at each one it reaches (near the middle of the section; P goes on)
 ##                     --scenic        ...preferring sections it has not been in yet (SCENIC_SEEN)
+##                     --edit-with=PY  the Python that runs `ag edit` when E is pressed (editor_link.gd; `ag world`
+##                                     and `ag walk` pass their own)
 ## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
-## you are, the time, the weather and more).
+## you are, the time, the weather and more), E edits the section you are in (editor_link.gd).
+##
+## Walking, a section whose .tscn changes (saved in `ag edit`, or rebuilt by `ag world --check`) is swapped in
+## where it is, and the walker stays where it stands (_watch_sections, reload_sections).
 ##
 ## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night), and
 ## so does the weather (weather.gd NEXT), unless --weather fixes it; R turns it on to the next all the same.
@@ -48,6 +53,7 @@ const SKY := preload("res://world/sky.gdshader")
 const MIST := preload("res://world/mist.gdshader")
 const WOODS_HAZE := preload("res://world/woods_haze.gdshader")
 const GRADING := preload("res://world/grading.gd")
+const EDITOR_LINK := preload("res://world/editor_link.gd")
 const TILE_M := 48.0
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
 const WINDS := [-1.0, 1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc): -1 is the
@@ -77,6 +83,7 @@ const DRY_H := 2.0  # hours of the day soaked ground takes to dry
 const WIND_EASE := 0.4  # wind_strength changes at most this much a second
 const MIST_WIND := 0.35  # each 1 of wind_strength blows this share of the mist away
 const RELIGHT_H := 0.02  # the light is updated when the time has moved this far (the sky re-renders then)
+const WATCH_EVERY_S := 1.0  # how often the section files are looked at for changes (_watch_sections)
 
 var _env: Environment
 var _walked := {}  # walk piece (Path3D) -> when the walker last set off along it (walked)
@@ -131,6 +138,11 @@ var _sections := {}  # Vector2i grid -> section node
 var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
 var lakes := []  # world.json's lakes (rect, level, name)
 var shots_glow := false  # --glow: screenshots with the walker's glow lit (glow.gd)
+var _far := {}  # world.json's far_terrain (critters.gd wanders out into it)
+var _life := []  # the nodes that read the sections when made (_add_life): made again when one is swapped in
+var _link: Node  # editor_link.gd: E, and notes on the screen
+var _watch := {}  # section name -> [modified time loaded, modified time last seen] (_watch_sections)
+var _watch_wait := WATCH_EVERY_S
 
 
 func _ready() -> void:
@@ -140,6 +152,7 @@ func _ready() -> void:
 	var scene := ""
 	var bench_file := ""
 	var from := ""
+	var edit_with := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--section="):
 			only = arg.substr(10)
@@ -160,6 +173,8 @@ func _ready() -> void:
 			scene = arg.substr(8)
 		elif arg.begins_with("--bench="):
 			bench_file = arg.substr(8)
+		elif arg.begins_with("--edit-with="):
+			edit_with = arg.substr(12)
 		elif arg.begins_with("--hour="):
 			hour = fposmod(arg.substr(7).to_float(), 24.0)
 		elif arg.begins_with("--weather="):
@@ -213,25 +228,8 @@ func _ready() -> void:
 		_build_lakes(world.get("lakes", []))
 	_build_mist(world.get("far_terrain", {}) if scene == "" else {}, world.get("lakes", []) if scene == "" else [])
 	_set_light()
-	var lights := Node.new()  # lit windows and lamps (in screenshots too)
-	lights.set_script(NIGHT_LIGHTS)
-	lights.world = self
-	add_child(lights)
-	var birds := Node3D.new()  # the birds and bats you see (in screenshots too)
-	birds.set_script(BIRDS)
-	birds.world = self
-	birds.lakes = world.get("lakes", []) if scene == "" else []
-	add_child(birds)
-	var critters := Node3D.new()  # small wildlife, critters.gd and beasts.gd (in screenshots too)
-	critters.set_script(CRITTERS)
-	critters.world = self
-	critters.lakes = world.get("lakes", []) if scene == "" else []
-	critters.far = world.get("far_terrain", {}) if scene == "" else {}
-	add_child(critters)
-	var smoke := Node3D.new()  # chimney smoke (in screenshots too)
-	smoke.set_script(SMOKE)
-	smoke.world = self
-	add_child(smoke)
+	_far = world.get("far_terrain", {}) if scene == "" else {}
+	_add_life(false)
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
@@ -248,14 +246,7 @@ func _ready() -> void:
 	walked(walker.path)
 	walker.world = self
 	add_child(walker)
-	var ambience := Node.new()  # birds, wind, brooks (screenshots and benches stay silent)
-	ambience.set_script(AMBIENCE)
-	ambience.world = self
-	add_child(ambience)
-	var local_sounds := Node.new()  # fountains, bees, the smithy, the church bell...
-	local_sounds.set_script(LOCAL_SOUNDS)
-	local_sounds.world = self
-	add_child(local_sounds)
+	_add_life(true, true)
 	var storm := Node3D.new()  # lightning and thunder in heavy rain (never in screenshots: it flashes at random)
 	storm.set_script(STORM)
 	storm.world = self
@@ -269,6 +260,15 @@ func _ready() -> void:
 	picker.set_script(PICKER)
 	picker.world = self
 	add_child(picker)
+	_link = CanvasLayer.new()  # E: edit the section you are in
+	_link.set_script(EDITOR_LINK)
+	_link.world = self
+	_link.walker = walker
+	_link.python = edit_with
+	add_child(_link)
+	for name in _by_name:
+		var t := FileAccess.get_modified_time(_section_file(name))
+		_watch[name] = [t, t]
 	print("world: %d section(s); walking %s" % [_sections.size(), start.section_name]
 		  + (" to %s" % ", ".join([destination] + stops) if destination != "" else ""))
 
@@ -619,6 +619,132 @@ func nearest_path(point: Vector3, fallback: Path3D) -> Path3D:
 				best_d = d
 				best = p
 	return best
+
+
+## Makes the things that read the sections when they are made: lit windows and lamps, birds, critters and
+## smoke (in screenshots too), and with `sounds` the ambience and the local sounds (walking only). With
+## `sounds_only` just those. reload_sections frees them and makes them again.
+func _add_life(sounds: bool, sounds_only := false) -> void:
+	var made := []
+	if not sounds_only:
+		var lights := Node.new()  # lit windows and lamps
+		lights.set_script(NIGHT_LIGHTS)
+		lights.world = self
+		made.append(lights)
+		var birds := Node3D.new()  # the birds and bats you see
+		birds.set_script(BIRDS)
+		birds.world = self
+		birds.lakes = lakes
+		made.append(birds)
+		var critters := Node3D.new()  # small wildlife, critters.gd and beasts.gd
+		critters.set_script(CRITTERS)
+		critters.world = self
+		critters.lakes = lakes
+		critters.far = _far
+		made.append(critters)
+		var smoke := Node3D.new()  # chimney smoke
+		smoke.set_script(SMOKE)
+		smoke.world = self
+		made.append(smoke)
+	if sounds:
+		var ambience := Node.new()  # birds, wind, brooks (screenshots and benches stay silent)
+		ambience.set_script(AMBIENCE)
+		ambience.world = self
+		made.append(ambience)
+		var local_sounds := Node.new()  # fountains, bees, the smithy, the church bell...
+		local_sounds.set_script(LOCAL_SOUNDS)
+		local_sounds.world = self
+		made.append(local_sounds)
+	for n in made:
+		add_child(n)
+	_life.append_array(made)
+
+
+static func _section_file(name: String) -> String:
+	return "res://world/sections/%s.tscn" % name
+
+
+## Walking: every WATCH_EVERY_S, the sections whose .tscn has changed since it was loaded, and has stayed the
+## same since the last look (so it is not still being written), are swapped in, all in one go.
+func _watch_sections(delta: float) -> void:
+	_watch_wait -= delta
+	if _watch_wait > 0.0 or _watch.is_empty():
+		return
+	_watch_wait = WATCH_EVERY_S
+	var changed := []
+	for name in _watch:
+		var t := FileAccess.get_modified_time(_section_file(name))
+		var w: Array = _watch[name]
+		if t != w[0] and t == w[1]:
+			changed.append(name)
+			w[0] = t
+		w[1] = t
+	if not changed.is_empty():
+		reload_sections(changed)
+
+
+## Swaps in the sections named afresh from their .tscn files, in the same places. The walker stays where it
+## stands (lifted onto the ground if that has risen under it); if the walk piece it was on has gone with the old
+## section it takes the nearest new one, and a way being walked to a destination is planned again. The things
+## that read the sections when made (_add_life) are made again.
+func reload_sections(names: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	var gone := {}  # the old sections' walk pieces
+	var swapped := []
+	for name in names:
+		var old: Node3D = _by_name.get(name)
+		if old == null:
+			continue
+		var packed := ResourceLoader.load(_section_file(name), "PackedScene",
+				ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+		var fresh: Node3D = packed.instantiate() as Node3D if packed != null else null
+		if fresh == null:
+			_link.note("Could not load %s: kept as it was" % name)
+			continue
+		for piece in old.walk_pieces():
+			gone[piece] = true
+		var grid: Vector2i = _sections.find_key(old)
+		fresh.position = old.position
+		remove_child(old)
+		old.queue_free()
+		add_child(fresh)
+		_sections[grid] = fresh
+		_by_name[name] = fresh
+		swapped.append(name)
+	if swapped.is_empty():
+		return
+	# the walk-piece caches are worked out again as they are needed
+	_ends.clear()
+	_end_cells.clear()
+	for piece in gone:
+		_walked.erase(piece)
+	var p: Vector3 = _walker.global_position
+	if gone.has(_walker.halt_path):
+		_walker.halt_path = null
+	var rerouted := false
+	for way in _route:
+		rerouted = rerouted or gone.has(way["path"])
+	if gone.has(_walker.path):
+		_walker.path = nearest_path(p, null)
+		_walker._offset = _walker.path.curve.get_closest_offset(_walker.path.to_local(p))
+		rerouted = true
+	if rerouted:
+		_route = []
+		if _walker.auto:
+			resumed()  # the way there from here (or continue_from finds it at the end of the piece)
+	var here := section_at(p.x, p.z)
+	if here != null and swapped.has(String(here.section_name)):
+		var o := here.global_position
+		var ground: float = o.y + here.height_at(p.x - o.x, p.z - o.z)
+		if p.y < ground:
+			_walker.global_position.y = ground + 0.05
+			_walker.velocity = Vector3.ZERO
+	for n in _life:
+		n.queue_free()
+	_life.clear()
+	_add_life(true)
+	_link.note("Updated %s" % ", ".join(swapped.map(func(n): return String(n).capitalize())))
+	print("world: swapped in %s (%d ms)" % [", ".join(swapped), Time.get_ticks_msec() - t0])
 
 
 ## Every connector must meet a matching one (same offset and width, opposite edge) when a neighbour
@@ -1031,6 +1157,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_watch_sections(delta)
 	var was_h := hour
 	var was_hurrying := _hurry_to >= 0.0 or clock_runs
 	if _hurry_to >= 0.0:
