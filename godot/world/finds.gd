@@ -13,7 +13,8 @@ extends CanvasLayer
 ## The story threads (stories.gd) are looked closer at the same way: each a chain of clues across neighbouring
 ## sections, at props already there. Only the next clue of each thread can be found (a clue comes before a find
 ## on the same prop); its card says where to go next. Tab shows the journal: one thread at a time (Left and Right
-## turn to the others), the clues read so far, and where to look next, or where to begin.
+## turn to the others), the clues read so far, and where to look next, or where to begin. After the stories come
+## a page of errands (errands.gd) and a page of happenings (events.gd).
 ##
 ## The small things to do (interactions.gd: benches, signposts, bells, pumps, wells, lanterns, sheep and cows)
 ## share the prompt and Q, after a clue or a find not looked at yet, and before looking at a find again.
@@ -233,7 +234,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
-		var n := STORIES.THREADS.size() + 1  # the stories, then the happenings (events.gd)
+		var n := STORIES.THREADS.size() + 2  # the stories, the errands (errands.gd), then the happenings (events.gd)
 		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
 		_refresh_journal()
 
@@ -645,7 +646,7 @@ func _build() -> void:
 	_j_body.add_theme_constant_override("separation", 8)
 	jb.add_child(_j_body)
 	var jfoot := _label(12, Color(SUBTLE, 0.7))
-	jfoot.text = "Left and Right for the other stories and the happenings  · Tab to hide"
+	jfoot.text = "Left and Right for the other stories, the errands and the happenings  · Tab to hide"
 	jfoot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	jb.add_child(jfoot)
 	_journal.modulate.a = 0.0
@@ -661,7 +662,10 @@ func _refresh_journal() -> void:
 	for c in _j_body.get_children():
 		_j_body.remove_child(c)
 		c.queue_free()
-	if _j_at >= STORIES.THREADS.size():
+	if _j_at == STORIES.THREADS.size():
+		_errands()
+		return
+	if _j_at > STORIES.THREADS.size():
 		_happenings()
 		return
 	var t: Dictionary = STORIES.THREADS[_j_at]
@@ -687,6 +691,22 @@ func _refresh_journal() -> void:
 	else:
 		next.text = "Next: " + t["clues"][read - 1]["next"]
 	_j_body.add_child(next)
+	_journal.reset_size()
+
+
+## The journal's errands page (errands.gd journal): the errand on now, and those done with their gifts.
+func _errands() -> void:
+	var page: Array = _actions.errands.journal()
+	_j_title.text = page[0]
+	for r in page[1]:
+		var head := _label(15, GOLD if r[2] else Color(0.90, 0.90, 0.86))
+		head.text = r[0]
+		_j_body.add_child(head)
+		var text := _label(13, Color(SUBTLE, 0.9))
+		text.text = r[1]
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = WIDTH + 90.0
+		_j_body.add_child(text)
 	_journal.reset_size()
 
 

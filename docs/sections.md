@@ -43,6 +43,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle. Walking, looking towards one under way counts it as seen (a note comes up); the journal's last page (Tab, then Left or Right) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
 | `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, and talk to a villager within 3.2 m (talk.gd says what). `KINDS` maps asset ids to what they do |
 | `godot/world/talk.gd` | what the villagers say when you talk to them (see Talking to villagers) |
+| `godot/world/errands.gd` | favours the villagers ask: deliveries, strays to send home, messages to carry (see Errands) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
@@ -743,6 +744,27 @@ bottom of the view. `godot/world/talk.gd` says what:
 
   A piece of talk told this walk is not told again while others are left. With nothing left at all, they make
   small talk.
+
+Talking to someone stops the auto-walker, as resting on a bench does (walker.gd `stop()`); P strolls on.
+
+### Errands
+
+Every other time you talk to a villager, with no errand on, they ask a favour instead of passing on news
+(`godot/world/errands.gd`, made by interactions.gd). One errand is on at a time; its giver reminds you of it, and
+the journal (Tab) has a page for errands between the stories and the happenings: the one on now, and those done
+with their gifts. Each villager has three (`ERRANDS`), asked in turn, the ones done least first:
+
+- **Deliver**: take something to a place, a prop in another section (the shepherd's hut, the market stall, the
+  post box, the anvil, the mill, the shrine, the inn sign): the nearest section with one 60-260 m off, else the
+  nearest. Look at it there (within 4.5 m, more for big ones from their middle) and Q leaves it.
+- **Stray**: a ewe (`sheep_01`) or a cow (`cow_01`) has wandered off to the nearest section with grazing
+  (sheep, cows, hay bales, field gates or a scarecrow). Once you come within 140 m it stands grazing on open,
+  level floor 3-12 m from the section's walk paths, with nothing solid within 1.6 m; Q sends it home, and it walks
+  off and goes once out of sight.
+- **Message**: tell another villager something; talk to them and they answer, and it is done.
+
+The errand's place or stray comes before anything else to do in reach. Done, you are given a small gift. The
+errand on (with where its stray stands) and those done are kept in `user://errands.json`.
 
 ## Photos
 

@@ -9,6 +9,7 @@ extends Node
 
 const SOUNDS := preload("res://world/sounds.gd")
 const TALK := preload("res://world/talk.gd")
+const ERRANDS := preload("res://world/errands.gd")
 const TALK_M := 3.2  # a villager this near can be talked to
 const REACH_M := 3.5
 const LOOK_DEG := 30.0
@@ -74,12 +75,17 @@ var walker: CharacterBody3D  # walker.gd
 var _props := {}  # section name -> [the section node's instance id, [[kind, prop node]...]]
 var _last_line := {}  # kind -> the line said last, not to say it twice running
 var _talk: RefCounted  # talk.gd
+var errands: Node  # errands.gd (finds.gd's journal reads it)
 
 
 func _ready() -> void:
+	errands = ERRANDS.new()
+	errands.world = world
+	add_child(errands)
 	_talk = TALK.new()
 	_talk.world = world
 	_talk.finds = get_parent()
+	_talk.errands = errands
 
 
 ## What can be done now: ["stand", null] sitting, else [kind, prop] for the thing looked at within reach, or [].
@@ -88,6 +94,9 @@ func nearest(camera: Camera3D) -> Array:
 		return ["stand", null]
 	var eye := camera.global_position
 	var fwd := -camera.global_basis.z
+	var errand: Array = errands.nearest(eye, fwd)
+	if not errand.is_empty():
+		return errand  # the errand's place or stray comes first
 	var best := []
 	var best_dot := cos(deg_to_rad(LOOK_DEG))
 	for sec in _sections_near(eye):
@@ -123,6 +132,8 @@ func prompt(near: Array) -> String:
 			return "Q  Stand up"
 		"villager":
 			return "Q  Talk to %s" % _talk.call_them(near[2])
+		"errand":
+			return errands.prompt()
 		"bench":
 			return "Q  Sit and rest till %s" % _next_part_name()
 		"signpost":
@@ -150,6 +161,8 @@ func act(near: Array) -> Dictionary:
 		"stand":
 			walker.seated = false
 			return {}
+		"errand":
+			return errands.act()
 		"villager":
 			_folk().listen(prop)
 			var was_strolling: bool = walker != null and walker.stop()  # stand still to talk; P strolls on

@@ -11,6 +11,9 @@ extends RefCounted
 ## of talk told this walk is not told again while others are left. With nothing left, they talk about the
 ## weather. The first time you speak to one they say their name, and the prompt uses it after that; who you have
 ## met is kept in user://talk.json.
+##
+## Every other time you talk to someone, with no errand on, they ask a favour instead (errands.gd); one you carry
+## a message to answers it; one whose errand is on reminds you of it.
 
 const STORIES := preload("res://world/stories.gd")
 const SAVE := "user://talk.json"
@@ -124,10 +127,12 @@ const WEATHER := {
 
 var world: Node3D
 var finds: Node  # finds.gd: _found, _have, _story
+var errands: Node  # errands.gd: favours asked, messages carried
 
 var _met := {}  # model id -> the day you met
 var _told := {}  # what has been told this walk -> true
 var _topic := {}  # model id -> the topic to start from next time
+var _talks := {}  # model id -> how many times talked to this walk
 var _rng := RandomNumberGenerator.new()
 
 
@@ -156,11 +161,27 @@ func say(id: String, at: Vector3) -> Dictionary:
 		parts.append(who["meet"])
 	else:
 		parts.append("\"%s %s\"" % [_pick(GREET[_part()]), _pick(WEATHER.get(world.weather, WEATHER["fair"]))])
-	var news := _news(id, at)
-	if news.is_empty():
-		parts.append(_pick(who["small"]))
+	var n: int = _talks.get(id, 0)
+	_talks[id] = n + 1
+	var reply: String = errands.message_for(id) if errands != null else ""
+	var ask: String = ""
+	if reply == "" and errands != null and n % 2 == 1:  # every other talk, with nothing on, a favour
+		ask = errands.offer(id, at)
+	if reply != "":
+		parts.append(reply)  # a message carried to them: their answer
+	elif ask != "":
+		parts.append("\"%s\"" % ask)
+		parts.append(errands.offer_note())
 	else:
-		parts.append("%s %s\"" % [_pick(who["lead"]), news])
+		var reminder: String = errands.reminder(id) if errands != null else ""
+		if reminder != "":
+			parts.append(reminder)
+		var news := _news(id, at)
+		if news.is_empty():
+			if reminder == "":
+				parts.append(_pick(who["small"]))
+		else:
+			parts.append("%s %s\"" % [_pick(who["lead"]), news])
 	print("talk: %s" % who["name"])
 	return {"head": who["head"], "title": who["name"], "text": "\n\n".join(parts), "seconds": SECONDS, "low": true}
 
