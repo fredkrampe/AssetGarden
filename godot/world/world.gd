@@ -49,6 +49,7 @@ const INFO_PANEL := preload("res://world/info_panel.gd")
 const FIELD_GUIDE := preload("res://world/field_guide.gd")
 const MAP := preload("res://world/map.gd")
 const FINDS := preload("res://world/finds.gd")
+const EVENTS := preload("res://world/events.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
@@ -666,6 +667,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		smoke.set_script(SMOKE)
 		smoke.world = self
 		made.append(smoke)
+		var events := Node3D.new()  # timed events: the bonfire, the beacons, the fairy dance...
+		events.set_script(EVENTS)
+		events.world = self
+		made.append(events)
 	if sounds:
 		var ambience := Node.new()  # birds, wind, brooks (screenshots and benches stay silent)
 		ambience.set_script(AMBIENCE)

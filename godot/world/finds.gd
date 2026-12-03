@@ -219,7 +219,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
-		var n := STORIES.THREADS.size()
+		var n := STORIES.THREADS.size() + 1  # the stories, then the happenings (events.gd)
 		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
 		_refresh_journal()
 
@@ -604,7 +604,7 @@ func _build() -> void:
 	_j_body.add_theme_constant_override("separation", 8)
 	jb.add_child(_j_body)
 	var jfoot := _label(12, Color(SUBTLE, 0.7))
-	jfoot.text = "Left and Right for the other stories  · Tab to hide"
+	jfoot.text = "Left and Right for the other stories and the happenings  · Tab to hide"
 	jfoot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	jb.add_child(jfoot)
 	_journal.modulate.a = 0.0
@@ -617,12 +617,15 @@ func _refresh_journal() -> void:
 		if _story[t["id"]] >= t["clues"].size():
 			done += 1
 	_j_count.text = "%d of %d stories complete" % [done, STORIES.THREADS.size()]
-	var t: Dictionary = STORIES.THREADS[_j_at]
-	var read: int = _story[t["id"]]
-	_j_title.text = "%s   %d of %d" % [t["title"], read, t["clues"].size()]
 	for c in _j_body.get_children():
 		_j_body.remove_child(c)
 		c.queue_free()
+	if _j_at >= STORIES.THREADS.size():
+		_happenings()
+		return
+	var t: Dictionary = STORIES.THREADS[_j_at]
+	var read: int = _story[t["id"]]
+	_j_title.text = "%s   %d of %d" % [t["title"], read, t["clues"].size()]
 	for i in read:
 		var clue: Dictionary = t["clues"][i]
 		var head := _label(13, HEAD)
@@ -643,6 +646,26 @@ func _refresh_journal() -> void:
 	else:
 		next.text = "Next: " + t["clues"][read - 1]["next"]
 	_j_body.add_child(next)
+	_journal.reset_size()
+
+
+## The journal's last page: the timed events (events.gd journal_lines), which seen and when to look.
+func _happenings() -> void:
+	var lines := []
+	for n in world._life:
+		if is_instance_valid(n) and n.has_method("journal_lines"):
+			lines = n.journal_lines()
+	var seen := lines.filter(func(l): return l[1]).size()
+	_j_title.text = "Happenings   %d of %d seen" % [seen, lines.size()]
+	for l in lines:
+		var head := _label(15, GOLD if l[1] else DIM)
+		head.text = l[0]
+		_j_body.add_child(head)
+		var text := _label(13, Color(SUBTLE, 0.9))
+		text.text = l[2] + ("  " + l[3] if l[1] else "")
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = WIDTH + 90.0
+		_j_body.add_child(text)
 	_journal.reset_size()
 
 
