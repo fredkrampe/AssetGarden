@@ -1,0 +1,631 @@
+extends CanvasLayer
+## Photo mode and the album (world.gd adds this when walking). C raises the camera: a viewfinder, the mouse wheel
+## zooms (up to ZOOM_MAX times, the look slowing to match), a left click takes the picture, C lowers it again. A
+## photo is saved as a JPEG in user://photos/ (without the viewfinder or any note on the screen), and a little
+## print of it slides in.
+##
+## The album (V) is a list of shots to get (SHOTS): a fox at dusk, sheep in the fog, the beacons lit, the
+## windmill at sunset. A photo gets a shot when what it asks for is in the frame (inside its edges),
+## near enough (the zoom counts: at 3x a thing 60 m off counts as 20 m), not hidden behind anything, at the right
+## hour and in the right weather; some want several in the frame. One photo can get several shots. The album
+## shows each shot got as its photo, with when and where, and a hint for the rest; Left and Right turn its
+## pages, O opens the photos folder.
+##
+## What it can see: the wildlife on show (sightings() of critters.gd, beasts.gd, birds.gd), the villagers and
+## sheep and the timed events (photo_subjects() of folk.gd and events.gd), landmarks placed in the sections
+## (by asset id) and the lakes (world.json). What has been got is kept in user://photos.json.
+
+const SAVE := "user://photos.json"
+const DIR := "user://photos"
+const ZOOM_MAX := 5.0
+const ZOOM_STEP := 1.15
+const BASE_FOV := 75.0
+const EDGE_IN := 0.06  # a subject must be this share of the frame in from its edges
+const CLEAR_M := 0.6  # a ray stopping this near the subject is not blocked (its own perch)
+const CROWN_SHRINK := 0.7  # a tree's leaves block the view inside this share of their bounding box
+const CROWN_CELL_M := 24.0
+const CROWN_FROM := 0.35  # a tree in one piece has its leaves from this share of its height up
+const MIN_SPAN := 0.12  # a landmark must be in the frame from its foot to its top, at least this share of its height
+const MAX_RAYS := 120
+const PRINT_S := 3.5
+const FADE_S := 0.18
+const BG := Color(0.05, 0.07, 0.06, 0.74)
+const EDGE := Color(1.0, 1.0, 1.0, 0.10)
+const TITLE := Color(0.97, 0.94, 0.86)
+const SUBTLE := Color(0.72, 0.74, 0.70)
+const GOT := Color(0.86, 0.74, 0.48)
+const NOT_GOT := Color(0.6, 0.62, 0.58)
+const HEAD := Color(0.55, 0.70, 0.58)
+const THUMB := Vector2(144, 81)
+
+const PAGES := ["Wildlife", "People and flocks", "Happenings", "Places"]
+## id, page, name, what (a sightings kind; "prop:<asset ids>"; "event:<id>"; "lake"), how near (m, after the
+## zoom), how many in the frame, hours (from, to; Vector2.ZERO any), weather ("" any), hint.
+const SHOTS := [
+	["deer_dawn", 0, "Deer at dawn", "deer", 60.0, 1, Vector2(4.8, 8.5), "", "At the edge of the woods as the sun comes up."],
+	["fox_dusk", 0, "A fox at dusk", "fox", 30.0, 1, Vector2(18.5, 23.5), "", "Along the hedges and walls as the light goes."],
+	["owl", 0, "The barn owl", "owl", 25.0, 1, Vector2.ZERO, "", "On a post or a stone at night. Zoom in before it flies."],
+	["ducks", 0, "Ducks on the water", "duck", 40.0, 2, Vector2.ZERO, "", "Two or more in one picture."],
+	["fish", 0, "A fish leaping", "fish", 30.0, 1, Vector2.ZERO, "", "Watch a lake by day and be quick."],
+	["bats", 0, "Bats at dusk", "bat", 40.0, 1, Vector2.ZERO, "", "Over the roofs as night falls."],
+	["butterfly", 0, "A butterfly, close up", "butterfly", 4.0, 1, Vector2.ZERO, "", "Get near the flowers in sunshine, or zoom right in."],
+	["fireflies", 0, "Fireflies over the grass", "firefly", 25.0, 3, Vector2.ZERO, "", "Three or more, after dusk."],
+	["rabbit", 0, "A rabbit before it bolts", "rabbit", 12.0, 1, Vector2.ZERO, "", "Near enough to see its whiskers."],
+	["squirrel", 0, "A squirrel", "squirrel", 15.0, 1, Vector2.ZERO, "", "Round the trees by day."],
+	["wisp", 0, "A will-o'-the-wisp", "wisp", 25.0, 1, Vector2.ZERO, "", "At the mystic places at night."],
+	["dragon", 0, "The dragon", "dragon", 5000.0, 1, Vector2.ZERO, "", "Over the mountain in the east, very rarely. Zoom all the way."],
+	["sheep_fog", 1, "Sheep in the fog", "sheep", 30.0, 1, Vector2.ZERO, "fog", "On a foggy day in the fields."],
+	["flock", 1, "A flock grazing", "sheep", 40.0, 4, Vector2.ZERO, "", "Four or more sheep in one picture."],
+	["talking", 1, "Neighbours talking", "talking", 20.0, 2, Vector2.ZERO, "", "Two villagers who have stopped to talk."],
+	["resting", 1, "A rest on a bench", "sitting", 20.0, 1, Vector2.ZERO, "", "Someone sitting a while on a bench."],
+	["evening_walk", 1, "Walking home at evening", "villager", 30.0, 1, Vector2(18.5, 20.6), "", "Villagers on the paths as the sun sets."],
+	["bonfire", 2, "The bonfire", "event:bonfire", 120.0, 1, Vector2.ZERO, "", "On Bonfire Hill, every third night."],
+	["beacons", 2, "The beacons lit", "event:beacons", 400.0, 1, Vector2.ZERO, "", "On the high places, nine to eleven on dry nights."],
+	["bloomery", 2, "The bloomery at work", "event:bloomery", 50.0, 1, Vector2.ZERO, "", "By day, when it is dry."],
+	["star", 2, "The star wakes", "event:star", 90.0, 1, Vector2.ZERO, "", "Where the star fell, on clear nights round midnight."],
+	["fairy_dance", 2, "The fairy dance", "event:fairy_dance", 40.0, 1, Vector2.ZERO, "", "In the ring of toadstools near midnight."],
+	["procession", 2, "The procession", "event:procession", 45.0, 1, Vector2.ZERO, "", "Past midnight, on the Corpse Road."],
+	["dawn_circle", 2, "Dawn at the Stone Circle", "event:dawn", 60.0, 1, Vector2.ZERO, "", "At sunrise, on a clear morning."],
+	["windmill_sunset", 3, "The windmill at sunset", "prop:windmill,windmill_capped", 120.0, 1, Vector2(19.0, 20.8), "", "As the sun goes down behind it."],
+	["chapel_fog", 3, "The chapel in the fog", "prop:chapel", 60.0, 1, Vector2.ZERO, "fog", "On a foggy day."],
+	["oak_night", 3, "The ancient oak at night", "prop:tree_oak_ancient", 60.0, 1, Vector2(21.0, 4.5), "", "By moonlight."],
+	["watermill", 3, "The watermill", "prop:watermill", 60.0, 1, Vector2.ZERO, "", "Its wheel by the stream."],
+	["rain_lake", 3, "Rain on the water", "lake", 50.0, 1, Vector2.ZERO, "rain", "A lake, in the rain."],
+]
+## How far above a landmark's base to aim at it (m).
+const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5}
+
+var world: Node3D  # world.gd: set before adding to the tree
+var walker: CharacterBody3D  # walker.gd
+
+var raised := false  # the camera is up (others may ask)
+var _zoom := 1.0
+var _got := {}  # shot id -> {"file", "day", "time", "where", "weather"}
+var _taken := 0  # photos taken, all told
+var _props := {}  # asset id -> [[node, aim point, foot]]
+var _crowns := {}  # cells (CROWN_CELL_M) -> [AABB of a tree's leaves, world frame] (leaves have no collision)
+var _frame: Control
+var _print: PanelContainer
+var _print_pic: TextureRect
+var _print_text: Label
+var _print_tween: Tween
+var _album: PanelContainer
+var _album_title: Label
+var _album_count: Label
+var _album_grid: GridContainer
+var _page := 0
+var _shown := false
+var _tween: Tween
+var _click: AudioStreamPlayer
+var _busy := false
+
+
+func _ready() -> void:
+	layer = 12
+	DirAccess.make_dir_recursive_absolute(DIR)
+	_load()
+	_find_props()
+	_frame = Viewfinder.new()
+	_frame.photos = self
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.visible = false
+	add_child(_frame)
+	_build_print()
+	_build_album()
+	_click = AudioStreamPlayer.new()
+	_click.stream = _shutter()
+	_click.volume_db = -6.0
+	add_child(_click)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if world != null and world.get("picking"):
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_C:
+				_raise(not raised)
+			KEY_V:
+				_toggle_album()
+			KEY_O:
+				if _shown:
+					OS.shell_open(ProjectSettings.globalize_path(DIR))
+			KEY_LEFT, KEY_RIGHT:
+				if _shown:
+					_page = posmod(_page + (1 if event.physical_keycode == KEY_RIGHT else -1), PAGES.size())
+					_refresh()
+					get_viewport().set_input_as_handled()
+	elif raised and event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_set_zoom(_zoom * ZOOM_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_set_zoom(_zoom / ZOOM_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			take()
+			get_viewport().set_input_as_handled()
+
+
+func _raise(up: bool) -> void:
+	raised = up
+	_frame.visible = up
+	_set_zoom(1.0 if not up else _zoom)
+	if not up:
+		_zoom = 1.0
+
+
+func _set_zoom(z: float) -> void:
+	_zoom = clampf(z, 1.0, ZOOM_MAX)
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		camera.fov = BASE_FOV / (_zoom if raised else 1.0)
+	if walker != null and "look_scale" in walker:
+		walker.look_scale = 1.0 / (_zoom if raised else 1.0)
+	_frame.queue_redraw()
+
+
+func zoom() -> float:
+	return _zoom
+
+
+## Take a photo of the view now: saved, judged against the shots, a print shown.
+func take() -> void:
+	if _busy:
+		return
+	_busy = true
+	var camera := get_viewport().get_camera_3d()
+	var got := judge(camera) if camera != null else []
+	# hide every overlay for the one frame the picture is taken from
+	var hidden := []
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if n.visible:
+			hidden.append(n)
+			n.visible = false
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	for n in hidden:
+		if is_instance_valid(n):
+			n.visible = true
+	_click.play()
+	_taken += 1
+	var file := "%s/day%d_%s_%d.jpg" % [DIR, world.day, world.clock().replace(":", ""), _taken]
+	img.save_jpg(file, 0.9)
+	var where := _where()
+	var names := []
+	for id in got:
+		if not _got.has(id):
+			_got[id] = {"file": file, "day": world.day, "time": world.clock(), "where": where, "weather": world.weather}
+			names.append(_shot(id)[2])
+	_save()
+	print("photos: %s%s" % [file, (" | " + ", ".join(names)) if not names.is_empty() else ""])
+	_show_print(img, names)
+	if _shown:
+		_refresh()
+	_busy = false
+
+
+## The shots (ids) the view from `camera` gets now, got before or not.
+func judge(camera: Camera3D) -> Array:
+	var subjects := _subjects()
+	var out := []
+	var h: float = world.hour
+	var rays := [0]
+	for s in SHOTS:
+		var hours: Vector2 = s[6]
+		if hours != Vector2.ZERO and not _in_hours(h, hours):
+			continue
+		if s[7] != "" and world.weather != s[7]:
+			continue
+		var n := 0
+		for t in subjects.get(s[3], []):
+			if _in_frame(camera, t[0], t[1], s[4], rays, t[2]):
+				n += 1
+				if n >= s[5]:
+					break
+		if n >= s[5]:
+			out.append(s[0])
+	return out
+
+
+## Everything that can be in a photo now: what -> [[aim point, the node whose own collision does not count]].
+func _subjects() -> Dictionary:
+	var out := {}
+	for node in world._life:
+		if not is_instance_valid(node):
+			continue
+		var list := []
+		if node.has_method("sightings"):
+			list.append_array(node.sightings())
+		if node.has_method("photo_subjects"):
+			list.append_array(node.photo_subjects())
+		for s in list:
+			if not out.has(s[0]):
+				out[s[0]] = []
+			out[s[0]].append([s[1], s[2] if s.size() > 2 else null, null])
+	for s in SHOTS:
+		var what: String = s[3]
+		if what.begins_with("prop:") and not out.has(what):
+			out[what] = []
+			for id in what.substr(5).split(","):
+				for p in _props.get(id, []):
+					out[what].append([p[1], p[0], p[2]])
+	out["lake"] = []
+	for lake in world.lakes:
+		var r: Array = lake["rect"]
+		var y := float(lake["level"]) + 0.1
+		var c := Vector2((r[0] + r[2]) / 2.0, (r[1] + r[3]) / 2.0)
+		for k in [Vector2(0, 0), Vector2(-0.25, 0), Vector2(0.25, 0), Vector2(0, -0.25), Vector2(0, 0.25)]:
+			out["lake"].append([Vector3(c.x + k.x * (r[2] - r[0]), y, c.y + k.y * (r[3] - r[1])), null, null])
+	return out
+
+
+## Is `at` in the picture: in front, inside the frame's edges, near enough after the zoom, nothing in the way
+## (but `own`, the subject itself). With `foot` (a landmark's), that too is in the frame, and the thing stands at
+## least MIN_SPAN of the picture's height from foot to top.
+func _in_frame(camera: Camera3D, at: Vector3, own, near_m: float, rays: Array, foot = null) -> bool:
+	if not _on_screen(camera, at):
+		return false
+	if foot != null:
+		if not _on_screen(camera, foot):
+			return false
+		var view_h := get_viewport().get_visible_rect().size.y
+		if camera.unproject_position(at).distance_to(camera.unproject_position(foot)) < MIN_SPAN * view_h:
+			return false
+	var eye := camera.global_position
+	var d := eye.distance_to(at)
+	if d * camera.fov / BASE_FOV > near_m or d < 0.05:
+		return false
+	if rays[0] >= MAX_RAYS:
+		return false
+	rays[0] += 1
+	var q := PhysicsRayQueryParameters3D.create(eye, at)
+	if walker != null:
+		q.exclude = [walker.get_rid()]
+	if not _clear(camera, eye, at, own):
+		return false
+	return foot == null or _clear(camera, eye, (at + foot) / 2.0, own)
+
+
+## Nothing solid and no tree's leaves between `eye` and `at` (but `own`, the subject itself).
+func _clear(camera: Camera3D, eye: Vector3, at: Vector3, own) -> bool:
+	var d := eye.distance_to(at)
+	var q := PhysicsRayQueryParameters3D.create(eye, at)
+	if walker != null:
+		q.exclude = [walker.get_rid()]
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(q)
+	if not hit.is_empty() and eye.distance_to(hit["position"]) <= d - CLEAR_M:
+		if not (own is Node and is_instance_valid(own) and (hit["collider"] == own or own.is_ancestor_of(hit["collider"]))):
+			return false
+	# the leaves: crowns along the way (not one the eye or the subject is in: a bird in a tree, you under one)
+	var lo := Vector2(minf(eye.x, at.x), minf(eye.z, at.z))
+	var hi := Vector2(maxf(eye.x, at.x), maxf(eye.z, at.z))
+	for cx in range(floori(lo.x / CROWN_CELL_M), floori(hi.x / CROWN_CELL_M) + 1):
+		for cz in range(floori(lo.y / CROWN_CELL_M), floori(hi.y / CROWN_CELL_M) + 1):
+			for box in _crowns.get(Vector2i(cx, cz), []):
+				var b: AABB = box
+				if b.has_point(eye) or b.grow(0.5).has_point(at):
+					continue
+				if b.intersects_segment(eye, at):
+					return false
+	return true
+
+
+func _on_screen(camera: Camera3D, at: Vector3) -> bool:
+	if camera.is_position_behind(at):
+		return false
+	var view := get_viewport().get_visible_rect().size
+	var sp := camera.unproject_position(at)
+	return sp.x >= view.x * EDGE_IN and sp.x <= view.x * (1.0 - EDGE_IN) and sp.y >= view.y * EDGE_IN 			and sp.y <= view.y * (1.0 - EDGE_IN)
+
+
+func _find_props() -> void:
+	for sec in world._sections.values():
+		if not sec.has_node("Props"):
+			continue
+		for prop in sec.get_node("Props").get_children():
+			if prop is Node3D and prop.scene_file_path != "" and prop.scene_file_path.get_file().begins_with("tree_"):
+				for box in _crown_boxes(prop):
+					for cx in range(floori(box.position.x / CROWN_CELL_M), floori(box.end.x / CROWN_CELL_M) + 1):
+						for cz in range(floori(box.position.z / CROWN_CELL_M), floori(box.end.z / CROWN_CELL_M) + 1):
+							var k := Vector2i(cx, cz)
+							if not _crowns.has(k):
+								_crowns[k] = []
+							_crowns[k].append(box)
+	var wanted := {}
+	for s in SHOTS:
+		if String(s[3]).begins_with("prop:"):
+			for id in String(s[3]).substr(5).split(","):
+				wanted[id] = true
+	for sec in world._sections.values():
+		if not sec.has_node("Props"):
+			continue
+		for prop in sec.get_node("Props").get_children():
+			if not prop is Node3D or prop.scene_file_path == "":
+				continue
+			var id: String = prop.scene_file_path.get_file().get_basename()
+			if wanted.has(id):
+				if not _props.has(id):
+					_props[id] = []
+				_props[id].append([prop, prop.global_position + Vector3.UP * AIM_UP.get(id, 2.0) * prop.scale.y,
+						prop.global_position + Vector3.UP * 0.3])
+
+
+## A tree's leaves as boxes (world frame), shrunk to CROWN_SHRINK across: its leaf cards ("*_foliage"), or for a
+## tree made in one piece the top of it, from CROWN_FROM of its height up.
+static func _crown_boxes(tree: Node3D) -> Array:
+	var out := []
+	var meshes := tree.find_children("*", "MeshInstance3D", true, false)
+	var leaves := meshes.filter(func(m): return String(m.name).ends_with("_foliage"))
+	if leaves.is_empty():
+		var whole := AABB()
+		var first := true
+		for m in meshes:
+			if String(m.name).ends_with("_shadow"):
+				continue
+			var b: AABB = m.global_transform * m.get_aabb()
+			whole = b if first else whole.merge(b)
+			first = false
+		if first:
+			return out
+		var cut := whole.size.y * CROWN_FROM
+		leaves = [AABB(whole.position + Vector3(0, cut, 0), whole.size - Vector3(0, cut, 0))]
+	else:
+		leaves = leaves.map(func(m): return m.global_transform * m.get_aabb())
+	for b in leaves:
+		var box: AABB = b
+		var shrink := 0.5 * (1.0 - CROWN_SHRINK)
+		out.append(AABB(box.position + Vector3(box.size.x * shrink, box.size.y * shrink * 0.5, box.size.z * shrink),
+				Vector3(box.size.x * CROWN_SHRINK, box.size.y * (1.0 - shrink), box.size.z * CROWN_SHRINK)))
+	return out
+
+
+static func _in_hours(h: float, from_to: Vector2) -> bool:
+	return fposmod(h - from_to.x, 24.0) < fposmod(from_to.y - from_to.x, 24.0)
+
+
+func _where() -> String:
+	var p := walker.global_position if walker != null else Vector3.ZERO
+	var sec: Node3D = world.section_at(p.x, p.z)
+	return String(sec.section_name).capitalize() if sec != null else "beyond the paths"
+
+
+func _shot(id: String) -> Array:
+	for s in SHOTS:
+		if s[0] == id:
+			return s
+	return []
+
+
+# -- the print and the album ---------------------------------------------------------------------------------
+
+func _build_print() -> void:
+	_print = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.95, 0.93, 0.88)
+	style.set_content_margin_all(8)
+	style.content_margin_bottom = 10
+	style.shadow_color = Color(0, 0, 0, 0.4)
+	style.shadow_size = 10
+	_print.add_theme_stylebox_override("panel", style)
+	_print.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_print)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	_print.add_child(box)
+	_print_pic = TextureRect.new()
+	_print_pic.custom_minimum_size = Vector2(288, 162)
+	_print_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_print_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	box.add_child(_print_pic)
+	_print_text = _label(14, Color(0.2, 0.18, 0.15))
+	_print_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_print_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_print_text.custom_minimum_size.x = 288
+	box.add_child(_print_text)
+	_print.modulate.a = 0.0
+	_print.visible = false
+
+
+func _show_print(img: Image, names: Array) -> void:
+	var small := img.duplicate() as Image
+	small.resize(576, int(576.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	_print_pic.texture = ImageTexture.create_from_image(small)
+	_print_text.text = ("Got: " + ", ".join(names) + "\n%d of %d in the album  · V" % [_got.size(), SHOTS.size()]) \
+			if not names.is_empty() else "Saved  · V for the album"
+	_print.visible = true
+	_print.reset_size()
+	var view := get_viewport().get_visible_rect().size
+	var to := Vector2(view.x - _print.size.x - 30.0, view.y - _print.size.y - 30.0)
+	_print.position = to + Vector2(0, 40)
+	_print.rotation = deg_to_rad(-2.0)
+	if _print_tween != null:
+		_print_tween.kill()
+	_print_tween = create_tween()
+	_print_tween.set_parallel(true)
+	_print_tween.tween_property(_print, "modulate:a", 1.0, 0.25)
+	_print_tween.tween_property(_print, "position", to, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_print_tween.chain().tween_interval(PRINT_S if names.is_empty() else PRINT_S * 1.6)
+	_print_tween.chain().tween_property(_print, "modulate:a", 0.0, 0.6)
+	_print_tween.chain().tween_callback(func() -> void: _print.visible = false)
+
+
+func _build_album() -> void:
+	_album = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = BG
+	style.border_color = EDGE
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(18)
+	style.shadow_color = Color(0, 0, 0, 0.35)
+	style.shadow_size = 8
+	_album.add_theme_stylebox_override("panel", style)
+	_album.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_album)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_album.add_child(box)
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_album_title = _label(24, TITLE)
+	_album_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_album_title)
+	_album_count = _label(14, SUBTLE)
+	_album_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_album_count)
+	_album_grid = GridContainer.new()
+	_album_grid.columns = 2
+	_album_grid.add_theme_constant_override("h_separation", 26)
+	_album_grid.add_theme_constant_override("v_separation", 10)
+	box.add_child(_album_grid)
+	var foot := _label(12, Color(SUBTLE, 0.7))
+	foot.text = "Left and Right to turn the page  · O opens the photos folder  · C raises the camera  · V to hide"
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(foot)
+	_album.modulate.a = 0.0
+	_album.visible = false
+
+
+func _toggle_album() -> void:
+	_shown = not _shown
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	if _shown:
+		_refresh()
+		_album.visible = true
+		_print.visible = false
+		_tween.tween_property(_album, "modulate:a", 1.0, FADE_S)
+	else:
+		_tween.tween_property(_album, "modulate:a", 0.0, FADE_S)
+		_tween.tween_callback(func() -> void: _album.visible = false)
+
+
+func _refresh() -> void:
+	_album_title.text = "Photo album  · %s" % PAGES[_page]
+	_album_count.text = "%d of %d shots  · %d photos taken" % [_got.size(), SHOTS.size(), _taken]
+	for c in _album_grid.get_children():
+		c.queue_free()
+	for s in SHOTS:
+		if s[1] != _page:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.custom_minimum_size.x = 400
+		_album_grid.add_child(row)
+		var pic := TextureRect.new()
+		pic.custom_minimum_size = THUMB
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		row.add_child(pic)
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		var name := _label(16, GOT if _got.has(s[0]) else NOT_GOT)
+		name.text = s[2] if _got.has(s[0]) or s[0] != "dragon" else "?"
+		text.add_child(name)
+		var note := _label(12, Color(SUBTLE, 0.85))
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 240
+		text.add_child(note)
+		if _got.has(s[0]):
+			var g: Dictionary = _got[s[0]]
+			note.text = "Day %d at %s, %s." % [int(g["day"]), g["time"], g["where"]]
+			pic.texture = _thumb(g["file"])
+		else:
+			note.text = s[8]
+			var blank := Image.create(16, 9, false, Image.FORMAT_RGB8)
+			blank.fill(Color(0.16, 0.18, 0.17))
+			pic.texture = ImageTexture.create_from_image(blank)
+	_album.reset_size()
+	var view := get_viewport().get_visible_rect().size
+	_album.position = Vector2((view.x - _album.size.x) / 2.0, maxf(20.0, (view.y - _album.size.y) / 2.0))
+
+
+func _thumb(file: String) -> Texture2D:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(file)) if FileAccess.file_exists(file) else null
+	if img == null:
+		img = Image.create(16, 9, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.3, 0.25, 0.2))
+	else:
+		img.resize(int(THUMB.x * 2), int(THUMB.y * 2), Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(img)
+
+
+func _label(size: int, colour: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## A shutter: two short clicks of filtered noise, made here (no sound file).
+static func _shutter() -> AudioStreamWAV:
+	var rate := 22050
+	var n := int(rate * 0.12)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var last := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var env := exp(-t * 180.0) + 0.6 * exp(-maxf(0.0, t - 0.06) * 220.0) * (1.0 if t >= 0.06 else 0.0)
+		last = last * 0.55 + rng.randf_range(-1.0, 1.0) * 0.45
+		data.encode_s16(i * 2, int(clampf(last * env * 0.9, -1.0, 1.0) * 32767.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = rate
+	s.data = data
+	return s
+
+
+# -- keeping it ----------------------------------------------------------------------------------------------
+
+func _load() -> void:
+	if not FileAccess.file_exists(SAVE):
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if data is Dictionary:
+		if data.get("got") is Dictionary:
+			for id in data["got"]:
+				if not _shot(id).is_empty() and data["got"][id] is Dictionary:
+					_got[id] = data["got"][id]
+		_taken = int(data.get("taken", 0))
+
+
+func _save() -> void:
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"got": _got, "taken": _taken}, "\t"))
+
+
+## The viewfinder: corner marks, a faint rule of thirds, the zoom, and what the keys do.
+class Viewfinder extends Control:
+	var photos: CanvasLayer
+
+	func _draw() -> void:
+		var s := size
+		var m := Vector2(s.x * 0.06, s.y * 0.06)
+		var c := Color(1, 1, 1, 0.85)
+		var l := minf(s.x, s.y) * 0.06
+		for corner in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+			var p := Vector2(lerpf(m.x, s.x - m.x, corner.x), lerpf(m.y, s.y - m.y, corner.y))
+			var dx := l if corner.x == 0 else -l
+			var dy := l if corner.y == 0 else -l
+			draw_line(p, p + Vector2(dx, 0), c, 2.0)
+			draw_line(p, p + Vector2(0, dy), c, 2.0)
+		var faint := Color(1, 1, 1, 0.16)
+		for k in [1.0 / 3.0, 2.0 / 3.0]:
+			draw_line(Vector2(s.x * k, m.y), Vector2(s.x * k, s.y - m.y), faint, 1.0)
+			draw_line(Vector2(m.x, s.y * k), Vector2(s.x - m.x, s.y * k), faint, 1.0)
+		var mid := s / 2.0
+		draw_line(mid - Vector2(10, 0), mid + Vector2(10, 0), c, 1.0)
+		draw_line(mid - Vector2(0, 10), mid + Vector2(0, 10), c, 1.0)
+		var font := get_theme_default_font()
+		draw_string(font, Vector2(m.x, s.y - m.y + 26), "x%.1f" % photos.zoom(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c)
+		draw_string(font, Vector2(s.x - m.x - 420, s.y - m.y + 26),
+				"Click to take  · wheel to zoom  · C to lower", HORIZONTAL_ALIGNMENT_RIGHT, 420, 14, Color(c, 0.7))

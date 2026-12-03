@@ -98,6 +98,25 @@ func _process(delta: float) -> void:
 		_update_beast(b, cam, delta)
 
 
+## What a photo can find here (photos.gd): [what, aim point, the node whose own collision does not count]:
+## "villager" each one out, "talking" and "sitting" those doing so, "sheep" each animal near enough to move.
+func photo_subjects() -> Array:
+	var out := []
+	for p in _people:
+		if not p["out"]:
+			continue
+		var at: Vector3 = p["node"].global_position + Vector3.UP * (0.8 if p["state"] == "sit" else 1.1)
+		out.append(["villager", at, null])
+		if p["state"] == "talk":
+			out.append(["talking", at, null])
+		elif p["state"] == "sit":
+			out.append(["sitting", at, p["bench"][0] if p.get("bench") != null else null])
+	for b in _herd:
+		if b["state"] != "still" and is_instance_valid(b["prop"]):
+			out.append(["sheep", b["prop"].global_position + Vector3.UP * 0.5, b["prop"]])
+	return out
+
+
 func _recount_now() -> void:
 	var w: Dictionary = world.weather_now()
 	var cam := _camera_pos()

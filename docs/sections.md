@@ -36,6 +36,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/destination_picker.gd` | F: every section nearest first by the paths, with how far; type to narrow it, Enter walks there, Ctrl+Enter jumps there |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
 | `godot/world/field_guide.gd` | the field guide, toggled with J: the 19 kinds of wildlife, which you have seen (looked at a moment, near the middle of the view, close enough, nothing in the way), when and where you first saw each and how often, and a hint for those not yet seen; a note comes up at each new one. Kept in `user://field_guide.json` from one walk to the next; each wildlife script's `sightings()` says what is on show (see Small wildlife) |
+| `godot/world/photos.gd` | photo mode, C: a viewfinder, the wheel zooms up to 5x, a click takes a photo (saved to `user://photos/`); V shows the album of 29 shots to get (a fox at dusk, sheep in the fog, the beacons lit, the windmill at sunset...) with each photo got and a hint for the rest. Kept in `user://photos.json` (see Photos) |
 | `godot/world/map.gd` | the map, opened with M: the sections you have explored, drawn from what they hold (ground by theme, lakes, streams, paths, buildings in their roof colour, trees, bushes, rocks, hedges, walls, fences), the unexplored sections next to them as a "?", the rest dark; an arrow where you are and which way you face. Point at a section for its description, click to walk there, Ctrl+click to jump. Explored sections are kept in `user://map.json` |
 | `godot/world/finds.gd` | finds to collect, in eight sets (runestones, wayside shrines, wells, ancient stones, statues, sundials, hoards, garden gnomes), each counting once per section that has any of its props (`SETS`). Within 4.5 m and looked at, Q looks closer: a card with a line about the find (its set's `LINES`, taken in turn so none repeats until a set outgrows them) and it counts as found. K lists the sets, how many found and where, with hints for the rest. Kept in `user://finds.json`; placing one of a set's props in a new section adds a find |
 | `godot/world/stories.gd` | the story threads, looked closer at with Q like the finds (finds.gd): four chains of five clues across neighbouring sections (the lady of the lost house, Black Jack Rudd's gold, the boy who followed the music, the abbey bell), each clue at a prop already in its section. Only a thread's next clue can be found, and each says where the next is. Tab shows the journal: one story at a time (Left and Right for the others), the clues read and where to look next. Progress is kept in `user://finds.json`; a clue's section and prop must stay (moving or removing that prop breaks the chain) |
@@ -718,6 +719,33 @@ life (`ag rig`, docs/rigging.md):
 - Their walking speed is read off each model's own `Walk` (how far a foot moves in the step, over the part of the
   step it is on the ground), so feet do not slide; people face +z, an animal faces from its `hips` bone to its
   `head` bone. Animations blend into each other over 0.3 s.
+
+## Photos
+
+`godot/world/photos.gd` (walking only) is photo mode and the album. C raises the camera: a viewfinder with corner
+marks and a faint rule of thirds, the zoom shown; the mouse wheel zooms from 1x to 5x (the camera's field of view,
+75 degrees narrowed; the look slows to match, walker.gd `look_scale`), a left click takes the picture, C lowers
+it. The picture is the frame without any overlay (every CanvasLayer is hidden for the one frame it is read from),
+saved as a JPEG in `user://photos/` (`day<d>_<hhmm>_<n>.jpg`), with a shutter click (made in the script, no sound
+file) and a little print of it sliding in.
+
+The album (V; Left and Right turn its four pages: Wildlife, People and flocks, Happenings, Places; O opens the
+photos folder) lists `SHOTS`, 29 pictures to get. A photo gets a shot when, at the moment it is taken:
+
+- what it asks for is in the picture: a wildlife kind (`sightings()` of critters.gd, beasts.gd, birds.gd), the
+  villagers (`villager`, `talking`, `sitting`) and grazing sheep (folk.gd `photo_subjects()`), a timed event
+  under way (events.gd `photo_subjects()`, `event:<id>`), a landmark placed in the sections (`prop:<asset ids>`,
+  aimed at `AIM_UP` metres above its base) or a lake (`lake`, five points on its water);
+- inside the frame (6% in from its edges), and near enough: its distance times the zoom's narrowing (75 / field
+  of view) within the shot's metres;
+- not hidden: no collision in the way (but the subject's own), and no tree's leaves, which have no collision
+  (each tree's crown as a box, its leaf cards or the top 65% of a tree in one piece, shrunk to 70% across);
+- a landmark from its foot to its top in the frame, standing at least 12% of the picture's height, and its
+  middle in clear view too;
+- enough of them (some shots want 2, 3 or 4 in the picture), at the shot's hours and in its weather.
+
+One photo can get several shots; the first photo of each is kept, with the day, the time, where you were and the
+weather, and is its thumbnail in the album. A shot not got shows its hint (the dragon's name stays "?").
 
 ## Sound
 

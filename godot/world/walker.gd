@@ -53,6 +53,7 @@ const RESCUE_ON_M := 3.0  # ...this far on along the way it was going, past what
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
+var look_scale := 1.0  # the mouse turns the view this much slower or faster (photos.gd: slower when zoomed in)
 var seated := false  # on a bench (interactions.gd sit): WASD, Space, P, H or Q gets up
 var halt_path: Path3D  # strolling along this piece past halt_at, it stops and stands (world.gd _arrive)
 var halt_at := -1.0
@@ -106,11 +107,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if auto:  # the body follows the path; the mouse turns the head
-			_camera.rotation.y = clampf(_camera.rotation.y - event.relative.x * MOUSE_SENSITIVITY, -2.2, 2.2)
+			_camera.rotation.y = clampf(_camera.rotation.y - event.relative.x * MOUSE_SENSITIVITY * look_scale, -2.2, 2.2)
 			_idle_look = 0.0
 		else:
-			rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
-		_camera.rotation.x = clampf(_camera.rotation.x - event.relative.y * MOUSE_SENSITIVITY, -1.5, 1.5)
+			rotate_y(-event.relative.x * MOUSE_SENSITIVITY * look_scale)
+		_camera.rotation.x = clampf(_camera.rotation.x - event.relative.y * MOUSE_SENSITIVITY * look_scale, -1.5, 1.5)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \

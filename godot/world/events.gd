@@ -180,6 +180,17 @@ func _targets(p: Dictionary) -> Array:
 	return p["sprites"].map(func(s): return s.global_position)
 
 
+## What a photo can find here (photos.gd): ["event:<id>", where to look] for each event well under way.
+func photo_subjects() -> Array:
+	var out := []
+	for b in _built:
+		if b["f"] > 0.5:
+			for p in b["places"]:
+				for target in _targets(p):
+					out.append(["event:" + b["event"]["id"], target])
+	return out
+
+
 ## For the journal (finds.gd): each event's name, whether seen, the hint, and when first seen.
 func journal_lines() -> Array:
 	var out := []

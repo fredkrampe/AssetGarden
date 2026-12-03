@@ -51,6 +51,7 @@ const INFO_PANEL := preload("res://world/info_panel.gd")
 const FIELD_GUIDE := preload("res://world/field_guide.gd")
 const MAP := preload("res://world/map.gd")
 const FINDS := preload("res://world/finds.gd")
+const PHOTOS := preload("res://world/photos.gd")  # C raises the camera, V the photo album
 const EVENTS := preload("res://world/events.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
@@ -279,6 +280,11 @@ func _ready() -> void:
 	finds.world = self
 	finds.walker = walker
 	add_child(finds)
+	var photos := CanvasLayer.new()  # C: photo mode, V: the photo album
+	photos.set_script(PHOTOS)
+	photos.world = self
+	photos.walker = walker
+	add_child(photos)
 	var picker := CanvasLayer.new()  # F: walk or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self
