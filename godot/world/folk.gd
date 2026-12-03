@@ -37,6 +37,8 @@ const GREET_M := 2.6  # one about to walk into you stops this near...
 const GREET_AHEAD_COS := 0.5  # ...when you are ahead of it
 const GREET_GO_M := 4.0  # ...and walks on when you are this far off...
 const GREET_GIVE_UP_S := 10.0  # ...or, if you stay in its way this long, turns round and goes back
+const LISTEN_S := 14.0  # talked to (Q, interactions.gd), one stops and talks to you this long...
+const LISTEN_GO_M := 5.0  # ...or till you walk this far off
 const BENCHES := ["bench_park", "bench_park_ornate"]
 const BENCH_M := 4.5  # passing a free bench this near...
 const SIT_CHANCE := 0.4  # ...one may sit on it
@@ -107,7 +109,7 @@ func photo_subjects() -> Array:
 			continue
 		var at: Vector3 = p["node"].global_position + Vector3.UP * (0.8 if p["state"] == "sit" else 1.1)
 		out.append(["villager", at, null])
-		if p["state"] == "talk":
+		if p["state"] in ["talk", "listen"]:
 			out.append(["talking", at, null])
 		elif p["state"] == "sit":
 			out.append(["sitting", at, p["bench"][0] if p.get("bench") != null else null])
@@ -115,6 +117,33 @@ func photo_subjects() -> Array:
 		if b["state"] != "still" and is_instance_valid(b["prop"]):
 			out.append(["sheep", b["prop"].global_position + Vector3.UP * 0.5, b["prop"]])
 	return out
+
+
+## Who can be talked to (interactions.gd): [[their node, model id]...] for each villager out, but not one on its
+## way to or from a bench.
+func talk_targets() -> Array:
+	var out := []
+	for p in _people:
+		if p["out"] and p["state"] not in ["to_bench", "back"]:
+			out.append([p["node"], p["id"]])
+	return out
+
+
+## Talked to: it stops and turns to you a while (one sitting stays sat); one it was talking with walks on.
+func listen(node: Node3D) -> void:
+	for p in _people:
+		if p["node"] != node or not p["out"]:
+			continue
+		if p["state"] == "sit":
+			p["t"] = maxf(p["t"], LISTEN_S)
+			return
+		if p["state"] == "talk" and p.get("with") != null and p["with"]["state"] == "talk":
+			p["with"]["talk_wait"] = TALK_AGAIN_S
+			_set_walking(p["with"])
+		p["state"] = "listen"
+		p["t"] = LISTEN_S
+		_play(p, "Idle_Talking")
+		return
 
 
 func _recount_now() -> void:
@@ -140,7 +169,7 @@ func _make_person(scene_path: String) -> Dictionary:
 	root.add_child(model)
 	var ap := model.find_children("*", "AnimationPlayer", true, false)
 	var p := {"node": root, "model": model, "ap": ap[0] if not ap.is_empty() else null, "out": false,
-			  "state": "", "anim": ""}
+			  "state": "", "anim": "", "id": scene_path.get_file().get_basename()}
 	p["speed"] = clampf(_walk_speed(scene_path, model, Vector3(0, 0, 1), ["ball_l", "ball_r", "foot_l", "foot_r"], 0.62),
 			PERSON_WALK.x, PERSON_WALK.y)
 	return p
@@ -180,6 +209,11 @@ func _update_person(p: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 				p["dir"] = -p["dir"]
 				_set_walking(p)
 			elif d > GREET_GO_M:
+				_set_walking(p)
+		"listen":
+			_turn_to(p, cam, delta)
+			if p["t"] <= 0.0 or d > LISTEN_GO_M:
+				p["talk_wait"] = TALK_AGAIN_S
 				_set_walking(p)
 		"talk":
 			_turn_to(p, p["with"]["node"].global_position, delta)

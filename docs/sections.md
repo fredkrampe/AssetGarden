@@ -41,7 +41,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/finds.gd` | finds to collect, in eight sets (runestones, wayside shrines, wells, ancient stones, statues, sundials, hoards, garden gnomes), each counting once per section that has any of its props (`SETS`). Within 4.5 m and looked at, Q looks closer: a card with a line about the find (its set's `LINES`, taken in turn so none repeats until a set outgrows them) and it counts as found. K lists the sets, how many found and where, with hints for the rest. Kept in `user://finds.json`; placing one of a set's props in a new section adds a find |
 | `godot/world/stories.gd` | the story threads, looked closer at with Q like the finds (finds.gd): four chains of five clues across neighbouring sections (the lady of the lost house, Black Jack Rudd's gold, the boy who followed the music, the abbey bell), each clue at a prop already in its section. Only a thread's next clue can be found, and each says where the next is. Tab shows the journal: one story at a time (Left and Right for the others), the clues read and where to look next. Progress is kept in `user://finds.json`; a clue's section and prop must stay (moving or removing that prop breaks the chain) |
 | `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle. Walking, looking towards one under way counts it as seen (a note comes up); the journal's last page (Tab, then Left or Right) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
-| `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), and pat the sheep and cows. `KINDS` maps asset ids to what they do |
+| `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, and talk to a villager within 3.2 m (talk.gd says what). `KINDS` maps asset ids to what they do |
+| `godot/world/talk.gd` | what the villagers say when you talk to them (see Talking to villagers) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
@@ -719,6 +720,28 @@ life (`ag rig`, docs/rigging.md):
 - Their walking speed is read off each model's own `Walk` (how far a foot moves in the step, over the part of the
   step it is on the ground), so feet do not slide; people face +z, an animal faces from its `hips` bone to its
   `head` bone. Animations blend into each other over 0.3 s.
+
+### Talking to villagers
+
+Look at a villager within 3.2 m and the prompt says "Q  Talk to the shepherd" (interactions.gd, sharing finds.gd's
+prompt and Q). Talked to, one stops, turns to you and talks (`Idle_Talking`) for 14 s or till you are 5 m off
+(folk.gd `listen()`; one sitting stays sat, and one it was talking with walks on), and a card comes up at the
+bottom of the view. `godot/world/talk.gd` says what:
+
+- **Who.** Each model in `PEOPLE` is someone: Tom Hesketh the shepherd, Martha Pike the farmwife, Will Garrow the
+  farmer and Wren Mallory the traveller, each with their own way of saying who they are, of bringing up news, and
+  their own small talk. The first time, they say their name, and the prompt uses their first name after that (who
+  you have met is kept in `user://talk.json`). Later they greet you for the part of the day and the weather.
+- **News.** Then one piece of local talk that helps, from four topics taken in turn (each villager goes on from
+  where they left off, skipping a topic with nothing left to tell):
+  - a story thread (stories.gd): how to begin one not started (`THREAD_TALK`), or where its next clue is;
+  - a happening not seen yet (events.gd, `EVENT_TALK`), and when: on now, tonight, at first light, in so many
+    nights (the bonfire), or not in this weather;
+  - the nearest section with a find of a set not looked at yet (finds.gd, `FIND_TALK`);
+  - a creature not in the field guide yet (`WILDLIFE_TALK`, else the field guide's own hint).
+
+  A piece of talk told this walk is not told again while others are left. With nothing left at all, they make
+  small talk.
 
 ## Photos
 

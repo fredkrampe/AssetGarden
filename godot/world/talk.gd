@@ -1,0 +1,333 @@
+extends RefCounted
+## What the villagers say (interactions.gd asks it when you talk to one with Q): who each is, a greeting for the
+## hour and the weather, and then one piece of local talk that helps, taken in turn from four topics:
+##
+## - a story thread (stories.gd): where to begin one not started, or where its next clue is;
+## - a happening (events.gd): one not seen yet, where and when, and whether tonight is the night;
+## - a find (finds.gd): the nearest section with a find of a set not looked at yet;
+## - the wildlife (field_guide.gd): a creature not seen yet, and where and when to look.
+##
+## Each villager goes round the topics from where they left off, skipping one with nothing left to tell; a piece
+## of talk told this walk is not told again while others are left. With nothing left, they talk about the
+## weather. The first time you speak to one they say their name, and the prompt uses it after that; who you have
+## met is kept in user://talk.json.
+
+const STORIES := preload("res://world/stories.gd")
+const SAVE := "user://talk.json"
+const SECONDS := 14.0  # how long the card stays up
+const TOPICS := ["story", "event", "find", "wildlife"]
+
+## Model id -> who: name, first name, what the prompt calls them before you have met, the card's head, how they
+## say who they are, how they bring up a piece of talk, and their own small talk.
+const PEOPLE := {
+	"villager_shepherd": {
+		"name": "Tom Hesketh", "first": "Tom", "role": "the shepherd", "head": "THE SHEPHERD",
+		"meet": "\"Tom Hesketh. I've kept sheep on these hills since before you were born, I shouldn't wonder.\"",
+		"lead": ["\"I'll tell you a thing, since you ask.", "\"Here's something for you.",
+			"\"You walk about a fair bit. Listen.", "\"Now then."],
+		"small": ["\"Sheep know the weather before I do. They're all lying down, so we'll see.\"",
+			"\"Forty years on these hills, and I still lose a ewe in the bracken once a week.\"",
+			"\"Nothing to tell today. Grass is growing. That's news enough for a shepherd.\""],
+	},
+	"villager_farmwife": {
+		"name": "Martha Pike", "first": "Martha", "role": "the farmwife", "head": "THE FARMWIFE",
+		"meet": "\"Martha Pike, from the farm down the lane. And you'll be the walker everyone's talking about.\"",
+		"lead": ["\"Now, you didn't hear this from me.", "\"Well, I shouldn't say, but.",
+			"\"Have you heard? Everyone's saying.", "\"Come here, I'll tell you something."],
+		"small": ["\"Bread to bake, hens to feed, and my husband thinks the house cleans itself.\"",
+			"\"I've no news today. Nobody tells me anything any more.\"",
+			"\"Mind the lane by our gate, it's all mud. I tell him every year.\""],
+	},
+	"villager_farmer": {
+		"name": "Will Garrow", "first": "Will", "role": "the farmer", "head": "THE FARMER",
+		"meet": "\"Will Garrow. My father had the farm, and his father. Now I've got it, and the debts with it.\"",
+		"lead": ["\"If it's any use to you.", "\"Here, you might want to know this.",
+			"\"Something you might like to hear.", "\"For what it's worth."],
+		"small": ["\"Another day, another fence to mend. The cows lean on them out of spite, I swear.\"",
+			"\"Can't stop long. That field won't plough itself.\"",
+			"\"Not much doing. Waiting on the weather, same as always.\""],
+	},
+	"villager_traveller": {
+		"name": "Wren Mallory", "first": "Wren", "role": "the traveller", "head": "THE TRAVELLER",
+		"meet": "\"Wren Mallory. I go where the roads go, and I hear what's said along them.\"",
+		"lead": ["\"Something I picked up on the road.", "\"A word from the last inn I stopped at.",
+			"\"You're a walker too, so here's one for you.", "\"I hear all sorts on the road."],
+		"small": ["\"I've walked from the coast this month. My boots have had enough, even if I haven't.\"",
+			"\"No news from the road today. Quiet, for once.\"",
+			"\"Every village thinks its own hill is the finest. They're all right, mostly.\""],
+	},
+}
+
+## How to start a story thread not begun yet (thread id -> the talk). Started ones get the next clue (_story).
+const THREAD_TALK := {
+	"lost_house": "There was a great house once, at the end of the Lost Avenue, and a lady who lived there. They say the statue at the gate still knows her name.",
+	"rudds_gold": "Black Jack Rudd robbed the market road, and they hanged him for it, but his gold was never found. Read the old board at the Toll House, if you're curious.",
+	"followed_music": "A boy went missing once, years back. Followed music into the woods, they said. His mother waited for him on the bench by the Fairy Ring.",
+	"abbey_bell": "The abbey bell was never found after the abbey fell. The old saint in the Abbey Ruins might tell you where it went, if you look closely.",
+}
+
+## A happening not seen yet (event id -> where it is and what it is).
+const EVENT_TALK := {
+	"bonfire": "They light a great fire on Bonfire Hill after dark, every third night, and half the village goes up to watch.",
+	"beacons": "On dry nights they light the beacons on the Watch Tower, Beacon Hill and the Hill Fort, from nine till eleven. You can see them for miles.",
+	"bloomery": "The ironworkers at the Bloomery keep their furnaces roaring all day. Sparks everywhere. Worth a look, but not in the rain.",
+	"star": "The star that fell at Starfall isn't dead. On a clear night, round midnight, it wakes and glows.",
+	"fairy_dance": "Stay out late and go to the Fairy Ring near midnight, when it's dry. You'll see the little lights dancing. Don't join in.",
+	"procession": "Past midnight, on the Corpse Road, the old dead walk the coffin way with their lanterns. I've seen it. Never again.",
+	"dawn": "Be at the Stone Circle at sunrise on a clear morning. The stones catch the first light like they were made for it.",
+}
+
+## A find not looked at yet (set id -> the talk, %s the section).
+const FIND_TALK := {
+	"runestones": "There's a runestone at %s, carved by people long before us. Nobody can read it now.",
+	"shrines": "There's a little wayside shrine at %s. Travellers stop there for luck.",
+	"wells": "There's a well at %s, with the sweetest water for miles around.",
+	"stones": "There's an old stone at %s that nobody will plough near, and nobody will say why.",
+	"statues": "There's a statue at %s. My cousin swears it turned its head once.",
+	"sundials": "There's a sundial at %s, if you ever want to know the hour properly.",
+	"hoards": "Outlaws hid their takings somewhere off the path at %s, they say. Nobody's found it yet.",
+	"gnomes": "Somebody at %s keeps a garden gnome. Silly little thing. You'd walk right past it.",
+}
+
+## A creature not seen yet (field guide id -> the talk). Those not here use the field guide's own hint.
+const WILDLIFE_TALK := {
+	"fox": "There's a fox about. It goes along the hedges and walls after dusk. Watch your hens, I always say.",
+	"deer": "Go to the edge of the woods at dawn or dusk, and keep still. The roe deer come out to graze.",
+	"owl": "There's a barn owl that sits on the fence posts at night. You won't hear it fly.",
+	"bat": "At dusk, look up over the roofs. The bats come out to hunt the moths.",
+	"rabbit": "The rabbits are out on the open grass at dawn and dusk. Mind you, they'll be off the moment they see you.",
+	"squirrel": "There are red squirrels in the woods. Round and round the trunks they go, by day.",
+	"firefly": "After dusk, in the long grass, you might see the fireflies blinking.",
+	"wisp": "Don't follow the little lights in the mystic places at night. Will-o'-the-wisps. They come to you, if you let them.",
+	"fairy": "There are fairies about the glowing places, from dusk till dawn. Small, and very quick.",
+	"fish": "Stand by a lake a while on a sunny day. The fish jump, if you've got the patience.",
+	"duck": "The ducks are out on the lakes by day, if you want company.",
+	"frog": "Walk softly by the water's edge and you'll hear the frogs before they plop in.",
+	"swallow": "In the morning and the evening, the swallows skim low over the lakes.",
+	"butterfly": "On a sunny day, the butterflies are round every flower.",
+	"bee": "The bees are busy round the hives when the sun's out.",
+	"dragon": "My grandfather swore he saw a dragon over the mountain in the east, on a clear day. Nobody believed him. I did.",
+}
+
+const GREET := {
+	"dawn": ["Up early, you are.", "Morning. The day's barely started."],
+	"day": ["Good day to you.", "Hello there.", "Well, hello."],
+	"evening": ["Evening.", "Getting late, isn't it?"],
+	"night": ["You're out late.", "What are you doing out at this hour?"],
+}
+const WEATHER := {
+	"fair": ["Fine weather for walking.", "Clear skies, for once."],
+	"overcast": ["Grey old sky.", "Looks like it might turn."],
+	"rain": ["Wet enough for you?", "This rain's set in, I reckon."],
+	"fog": ["Can't see your hand in front of you in this.", "Thick fog today. Stay on the paths."],
+}
+
+var world: Node3D
+var finds: Node  # finds.gd: _found, _have, _story
+
+var _met := {}  # model id -> the day you met
+var _told := {}  # what has been told this walk -> true
+var _topic := {}  # model id -> the topic to start from next time
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	_rng.randomize()
+	_load()
+
+
+## What the prompt calls them: their first name once met, else what they are.
+func call_them(id: String) -> String:
+	var who: Dictionary = PEOPLE.get(id, {})
+	if who.is_empty():
+		return "the villager"
+	return who["first"] if _met.has(id) else who["role"]
+
+
+## Talking to one: the card to show, {"head", "title", "text", "seconds", "low"} (low: below the one talking).
+func say(id: String, at: Vector3) -> Dictionary:
+	var who: Dictionary = PEOPLE.get(id, {})
+	if who.is_empty():
+		return {"head": "A VILLAGER", "title": "", "text": "\"Hello.\"", "seconds": SECONDS, "low": true}
+	var parts := []
+	if not _met.has(id):
+		_met[id] = world.day
+		_save()
+		parts.append(who["meet"])
+	else:
+		parts.append("\"%s %s\"" % [_pick(GREET[_part()]), _pick(WEATHER.get(world.weather, WEATHER["fair"]))])
+	var news := _news(id, at)
+	if news.is_empty():
+		parts.append(_pick(who["small"]))
+	else:
+		parts.append("%s %s\"" % [_pick(who["lead"]), news])
+	print("talk: %s" % who["name"])
+	return {"head": who["head"], "title": who["name"], "text": "\n\n".join(parts), "seconds": SECONDS, "low": true}
+
+
+## One piece of talk: the next topic round from where this villager left off that has something new to tell.
+func _news(id: String, at: Vector3) -> String:
+	var start: int = _topic.get(id, _rng.randi() % TOPICS.size())
+	for fresh_only in [true, false]:
+		for i in TOPICS.size():
+			var k: int = (start + i) % TOPICS.size()
+			var items := _items(TOPICS[k], at)
+			for item in items:
+				if fresh_only and _told.has(item[0]):
+					continue
+				_told[item[0]] = true
+				_topic[id] = (k + 1) % TOPICS.size()
+				return item[1]
+	return ""
+
+
+## What there is to tell about a topic, best first: [[key, talk]...].
+func _items(topic: String, at: Vector3) -> Array:
+	match topic:
+		"story":
+			return _story_items()
+		"event":
+			return _event_items()
+		"find":
+			return _find_items(at)
+		"wildlife":
+			return _wildlife_items()
+	return []
+
+
+func _story_items() -> Array:
+	var out := []
+	if finds == null:
+		return out
+	for t in STORIES.THREADS:
+		var step: int = finds._story.get(t["id"], 0)
+		if step >= t["clues"].size():
+			continue
+		if step == 0:
+			out.append(["story:%s:0" % t["id"], THREAD_TALK.get(t["id"], t["begin"])])
+		else:
+			var clue: Dictionary = t["clues"][step]
+			out.append(["story:%s:%d" % [t["id"], step], "About %s: folk say there's more to %s at %s than meets the eye. Go and look." % [
+				t["title"], clue["look"], String(clue["section"]).capitalize()]])
+	return out
+
+
+func _event_items() -> Array:
+	var ev := _events()
+	if ev == null:
+		return []
+	var out := []
+	var later := []
+	for e in ev.EVENTS:
+		if ev._seen.has(e["id"]) or not EVENT_TALK.has(e["id"]):
+			continue
+		var when := _when(e)
+		var item := ["event:" + e["id"], EVENT_TALK[e["id"]] + (" " + when[1] if when[1] != "" else "")]
+		(out if when[0] else later).append(item)
+	return out + later  # those on soon first
+
+
+## Is it on soon, and what to say about when: [soon, words].
+func _when(e: Dictionary) -> Array:
+	var h: float = world.hour
+	var hours: Vector2 = e["hours"]
+	var w: String = world.weather
+	if (e["weather"] == "dry" and w == "rain"):
+		return [false, "Not in this rain, mind."]
+	if (e["weather"] == "clear" and w != "fair"):
+		return [false, "Only under a clear sky, mind."]
+	var on := (hours.x <= h and h < hours.y) if hours.x < hours.y else (h >= hours.x or h < hours.y)
+	var day: int = world.day
+	if not on and hours.x <= h:
+		day += 1  # its next start is tomorrow
+	var start := hours.x if not on else h
+	var evening: int = day if start >= 12.0 else day - 1
+	if on:
+		evening = world.day if h >= 12.0 else world.day - 1
+	if e["every"] > 1:
+		var off: int = posmod(evening - 1, e["every"])
+		if off != 0:
+			var wait: int = e["every"] - off
+			return [false, "Not tonight, though. Give it %d more night%s." % [wait, "" if wait == 1 else "s"]]
+	if on:
+		return [true, "It's going on right now, if you hurry."]
+	if hours.x >= 18.0 or hours.x < 3.0:
+		return [true, "Tonight, if the weather holds."]
+	if hours.x < 7.0:
+		return [true, "Tomorrow at first light, if the sky stays clear."]
+	return [true, ("Tomorrow, from %d o'clock." % int(hours.x)) if hours.x <= h else "Later today."]
+
+
+func _find_items(at: Vector3) -> Array:
+	var out := []
+	if finds == null:
+		return out
+	for set_id in finds._have:
+		if not FIND_TALK.has(set_id):
+			continue
+		for name in finds._have[set_id]:
+			if finds._found[set_id].has(name):
+				continue
+			var sec: Node3D = world._by_name.get(name)
+			if sec == null:
+				continue
+			var d := Vector2(sec.position.x - at.x, sec.position.z - at.z).length()
+			out.append([d, "find:%s:%s" % [set_id, name], FIND_TALK[set_id] % String(name).capitalize()])
+	out.sort_custom(func(a, b) -> bool: return a[0] < b[0])
+	return out.map(func(x) -> Array: return [x[1], x[2]])
+
+
+func _wildlife_items() -> Array:
+	var guide := _guide()
+	if guide == null:
+		return []
+	var out := []
+	for id in guide._order:
+		if guide._seen.has(id):
+			continue
+		out.append(["wildlife:" + id, WILDLIFE_TALK.get(id, "%s: %s" % [guide._kinds[id][0], guide._kinds[id][3]])])
+	out.shuffle()
+	return out
+
+
+func _events() -> Node:
+	for n in world._life:
+		if is_instance_valid(n) and n.has_method("journal_lines"):
+			return n
+	return null
+
+
+func _guide() -> Node:
+	for n in world.get_children():
+		if "_kinds" in n and "_order" in n:
+			return n
+	return null
+
+
+func _part() -> String:
+	var h: float = world.hour
+	if h >= 4.5 and h < 8.0:
+		return "dawn"
+	if h >= 8.0 and h < 18.5:
+		return "day"
+	if h >= 18.5 and h < 21.5:
+		return "evening"
+	return "night"
+
+
+func _pick(lines: Array) -> String:
+	return lines[_rng.randi() % lines.size()]
+
+
+func _load() -> void:
+	if not FileAccess.file_exists(SAVE):
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+	if data is Dictionary and data.get("met") is Dictionary:
+		_met = data["met"]
+
+
+func _save() -> void:
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"met": _met}, "\t"))

@@ -1,13 +1,15 @@
 extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, and pat
-## the sheep and cows. Come within reach of one and look at it, and the prompt says what Q does; a clue or a find
+## the sheep and cows, and talk to the villagers (talk.gd says what they say). Come within reach of one and look at it, and the prompt says what Q does; a clue or a find
 ## not looked at yet comes first.
 ##
 ## Sitting lowers the eye and hurries the clock on (as N does); moving (WASD, Space, P, H) or Q gets up again. A
 ## lantern lit or put out by hand stays so till the lamps next change at dusk or dawn (night_lights.gd).
 
 const SOUNDS := preload("res://world/sounds.gd")
+const TALK := preload("res://world/talk.gd")
+const TALK_M := 3.2  # a villager this near can be talked to
 const REACH_M := 3.5
 const LOOK_DEG := 30.0
 const PART_NAMES := ["sunrise", "the morning", "the afternoon", "sunset", "nightfall"]  # world.gd PARTS_H
@@ -71,6 +73,13 @@ var walker: CharacterBody3D  # walker.gd
 
 var _props := {}  # section name -> [the section node's instance id, [[kind, prop node]...]]
 var _last_line := {}  # kind -> the line said last, not to say it twice running
+var _talk: RefCounted  # talk.gd
+
+
+func _ready() -> void:
+	_talk = TALK.new()
+	_talk.world = world
+	_talk.finds = get_parent()
 
 
 ## What can be done now: ["stand", null] sitting, else [kind, prop] for the thing looked at within reach, or [].
@@ -93,6 +102,17 @@ func nearest(camera: Camera3D) -> Array:
 			if dot > best_dot:
 				best_dot = dot
 				best = [p[0], node]
+	var folk := _folk()
+	if folk != null:
+		for t in folk.talk_targets():
+			var node: Node3D = t[0]
+			var base := node.global_position
+			if Vector2(base.x - eye.x, base.z - eye.z).length() > TALK_M:
+				continue
+			var dot := fwd.dot((base + Vector3.UP * 1.0 - eye).normalized())
+			if dot > best_dot:
+				best_dot = dot
+				best = ["villager", node, t[1]]
 	return best
 
 
@@ -101,6 +121,8 @@ func prompt(near: Array) -> String:
 	match near[0]:
 		"stand":
 			return "Q  Stand up"
+		"villager":
+			return "Q  Talk to %s" % _talk.call_them(near[2])
 		"bench":
 			return "Q  Sit and rest till %s" % _next_part_name()
 		"signpost":
@@ -128,6 +150,9 @@ func act(near: Array) -> Dictionary:
 		"stand":
 			walker.seated = false
 			return {}
+		"villager":
+			_folk().listen(prop)
+			return _talk.say(near[2], walker.global_position if walker != null else prop.global_position)
 		"bench":
 			var part := _next_part_name()
 			var front := prop.global_basis.z
@@ -155,6 +180,13 @@ func act(near: Array) -> Dictionary:
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
 	return {}
+
+
+func _folk() -> Node:
+	for n in world._life:
+		if is_instance_valid(n) and n.has_method("talk_targets"):
+			return n
+	return null
 
 
 func _next_part_name() -> String:

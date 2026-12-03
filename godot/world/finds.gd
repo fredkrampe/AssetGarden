@@ -470,7 +470,7 @@ func _do() -> void:
 	_card_text.text = card["text"]
 	_card_next.visible = false
 	_card_for = key
-	_show_card(CARD_S)
+	_show_card(card.get("seconds", CARD_S), card.get("low", false))
 
 
 func _look_closer() -> void:
@@ -503,11 +503,13 @@ func _found_here(set_id: String) -> int:
 
 # -- the card, the prompt and the list ---------------------------------------------------------------------------
 
-func _show_card(seconds: float) -> void:
+## Shows the card for `seconds`; `low` puts it at the bottom of the view (below a villager talking to you).
+func _show_card(seconds: float, low := false) -> void:
 	_card.visible = true
 	_card.reset_size()
 	var view := get_viewport().get_visible_rect().size
-	_card.position = Vector2((view.x - _card.size.x) / 2.0, view.y * 0.6 - 20.0)
+	var y := view.y - _card.size.y - 28.0 if low else view.y * 0.6 - 20.0
+	_card.position = Vector2((view.x - _card.size.x) / 2.0, y)
 	_card_left = seconds
 	if _card_tween != null:
 		_card_tween.kill()
