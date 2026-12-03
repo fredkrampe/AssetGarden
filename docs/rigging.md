@@ -37,13 +37,17 @@ square on four legs, side view.
      path from the root to the head, the hands the outermost other leaves. Which way it faces comes from the toes,
      so left and right are right. Bones take the animation library's names.
    - quadruped: the legs are the four leaf joints on the ground that make the best rectangle; the front is the end
-     that overhangs its legs more (neck and head); the neck runs from the shoulders to the head.
+     that overhangs its legs more (neck and head); the neck runs from the shoulders to the head. It may have no
+     joints (cow_01): the head's joint is then at the neck's base, and the joint behind it carries the front legs,
+     so it is left alone. A graze (`graze_dip`) dips a head held up far enough to point it 45 degrees down from the
+     neck's base, 20 to 55 degrees (cow_01: 55); an animal modelled grazing, head down (sheep_01), lifts its
+     head 20 degrees and lowers it again.
 3. **Blender** (`blender/rig_asset.py`) binds the rig to the textured asset (each vertex takes the weights of the
    nearest rigged vertices, four bones at most; the collision hull stays as it is) and animates it:
    - humanoid: the library animations are retargeted bone by bone in world space, corrected for the difference
      between the two rest poses (the A-pose takes T-pose animation); the hips' movement is scaled by hip height.
    - quadruped: `Walk` (diagonal pairs of legs together, the lower leg folding as it swings forward, the body
-     bobbing) and `Graze` (the head dips along the neck and lifts, the tail flicks).
+     bobbing) and `Graze` (the head dips along the neck by `graze_dip` and lifts, the tail flicks).
    It measures how far mesh edges stretch and squash in each animation, renders a check sheet and exports
    `rig/<id>.glb` with every animation as its own action.
 

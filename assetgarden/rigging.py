@@ -11,7 +11,11 @@ side from -1 to 1, Blender axes: z up). These functions find the parts from the 
   animation library's rig (HUMANOID: Quaternius' Unreal-style names), so its animations can be retargeted.
 - quadruped: the four legs are the leaf joints at the ground that make the best rectangle (front pair and hind
   pair, a left and a right in each); the front is the end with the longer overhang beyond its legs (the neck and
-  head); the neck runs from the front legs to the head.
+  head); the neck runs from the front legs to the head (it may be empty: then the head's joint sits at the neck's
+  base, as cow_01's, and the head and neck dip from there; the joint behind it carries the front legs). A graze
+  (graze_dip, degrees, + down) dips a head held up far enough to point it GRAZE_HEAD_DOWN below level, from the
+  neck's base to the head's end, between GRAZE_DIP_DEG and GRAZE_DIP_MAX (cow_01); an animal modelled grazing,
+  head down already (sheep_01), lifts it GRAZE_DIP_DEG instead and lowers it again.
 
 Each returns the labels and a list of problems; a rig with none is good. Sampling is random, so the rig stage
 asks for a few rigs and keeps the first good one (assetgarden/stages/rig.py).
@@ -24,6 +28,9 @@ import numpy as np
 
 GROUND = 0.15  # a foot or hoof joint this near the lowest point of the mesh (SkinTokens units) is on the ground
 SIDEWAYS = 0.06  # a joint this far off the middle line is on one side
+GRAZE_DIP_DEG = 20.0  # the least a graze dips the head, in all (spread over the neck)
+GRAZE_DIP_MAX = 55.0
+GRAZE_HEAD_DOWN = 45.0  # degrees below level the head points at the bottom of a graze
 
 # Library bone names (Quaternius Universal Animation Library 2, Unreal style) and the same bone in the first
 # library (Rigify style). Retargeting takes whichever the source rig has.
@@ -209,6 +216,7 @@ def label_quadruped(joints, parents, skin, vertices) -> tuple[dict, list[str]]:
     beyond = [j for j in path[:-1] if (joints[j][ax] - shoulder) * f[ax] > 0]
     head = beyond[-1] if beyond else int(parents[tip])
     neck = beyond[:-1] if len(beyond) > 1 else []
+    dip = _graze_dip(joints, neck[0] if neck else head, tip, ax, f)
 
     on_spine = set(path)
     roles_legs, names = [], {}
@@ -238,7 +246,21 @@ def label_quadruped(joints, parents, skin, vertices) -> tuple[dict, list[str]]:
         names[int(tail)] = "tail"
     return {"legs": roles_legs, "neck": [int(j) for j in neck], "head": int(head), "hips": root,
             "tail": None if tail is None else int(tail), "forward": f.tolist(), "left": left.tolist(),
-            "names": names}, problems
+            "graze_dip": dip, "names": names}, problems
+
+
+def _graze_dip(joints, pivot: int, tip: int, ax: int, f) -> float:
+    """Degrees (+ down) to swing the head round `pivot` (the neck's base) at the bottom of a graze: down till the
+    line to `tip` (the head's end) points GRAZE_HEAD_DOWN below level, between GRAZE_DIP_DEG and GRAZE_DIP_MAX; or,
+    for a head already lower than that less GRAZE_DIP_DEG, up GRAZE_DIP_DEG. (The joints sit inside the head, short
+    of the muzzle, so aiming the head beats aiming a joint at the ground.)"""
+    p, t = np.asarray(joints[pivot], float), np.asarray(joints[tip], float)
+    out = (t[ax] - p[ax]) * f[ax]  # how far ahead of the pivot the head's end is
+    now = float(np.degrees(np.arctan2(t[2] - p[2], max(out, 1e-6))))
+    down = now + GRAZE_HEAD_DOWN
+    if down < GRAZE_DIP_DEG:
+        return -GRAZE_DIP_DEG  # modelled grazing: it lifts its head and lowers it again
+    return float(min(down, GRAZE_DIP_MAX))
 
 
 def label(kind: str, rig) -> tuple[dict, list[str]]:

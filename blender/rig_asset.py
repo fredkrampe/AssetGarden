@@ -267,12 +267,13 @@ def quadruped():
     act = bpy.data.actions.new("Graze_Loop")
     arm.animation_data.action = act
     chain = roles["neck"] + [roles["head"]]
+    total = roles.get("graze_dip", -20.0)  # degrees all told, + down (rigging.py); a head modelled down lifts
     for f in range(m + 1):
         t = f / m
         reset_pose()
         dip = 0.5 - 0.5 * math.cos(2 * math.pi * t)
         for j in chain:  # spread over the neck so no one joint bends far
-            bone(j).rotation_quaternion = turn(bone(j), left, (-10 * dip + 1.5 * math.sin(12 * math.pi * t)) / max(1, len(chain)) * 2)
+            bone(j).rotation_quaternion = turn(bone(j), left, (total * dip + 3.0 * math.sin(12 * math.pi * t)) / max(1, len(chain)))
         if roles.get("tail") is not None:
             bone(roles["tail"]).rotation_quaternion = turn(bone(roles["tail"]), Vector((0, 0, 1)), 18 * math.sin(6 * math.pi * t))
         key_all(f)

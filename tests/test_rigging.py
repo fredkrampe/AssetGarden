@@ -141,6 +141,20 @@ class Quadruped(unittest.TestCase):
         self.assertEqual(roles["forward"], [-1.0, 0.0, 0.0])
         self.assertEqual(roles["names"][order.index("leg_fl_upper")], "leg_fl_upper")
 
+    def test_graze_dip(self):
+        # the head held level or up (a cow) dips far; one already low (sheep_01 is modelled grazing) lifts instead
+        rig, order = build(SHEEP)
+        roles, _ = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertAlmostEqual(roles["graze_dip"], 45.0 - 7.125, places=2)  # neck_1 to nose points 7 degrees down
+        low = dict(SHEEP, nose=("head", 1.0, 0, 0.0))
+        rig, _ = build(low)
+        roles, _ = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertEqual(roles["graze_dip"], -rigging.GRAZE_DIP_DEG)
+        high = dict(SHEEP, nose=("head", 1.0, 0, 0.9))
+        rig, _ = build(high)
+        roles, _ = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertEqual(roles["graze_dip"], rigging.GRAZE_DIP_MAX)
+
     def test_three_legs_is_a_problem(self):
         rig, _ = build(SHEEP, drop=("leg_fr_upper", "leg_fr_lower", "hoof_fr"))
         roles, problems = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
