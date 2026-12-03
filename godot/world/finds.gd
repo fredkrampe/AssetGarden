@@ -15,9 +15,13 @@ extends CanvasLayer
 ## on the same prop); its card says where to go next. Tab shows the journal: one thread at a time (Left and Right
 ## turn to the others), the clues read so far, and where to look next, or where to begin.
 ##
+## The small things to do (interactions.gd: benches, signposts, bells, pumps, wells, lanterns, sheep and cows)
+## share the prompt and Q, after a clue or a find not looked at yet, and before looking at a find again.
+##
 ## What has been found and read is kept in user://finds.json, so it carries on from one walk to the next.
 
 const STORIES := preload("res://world/stories.gd")
+const INTERACTIONS := preload("res://world/interactions.gd")
 const SAVE := "user://finds.json"
 const SCAN_S := 0.1
 const REACH_M := 4.5
@@ -162,6 +166,8 @@ var _props := {}  # section name -> [the section node's instance id, [[set id, a
 var _have := {}  # set id -> sorted section names that have it (in the world loaded)
 var _near := []  # the find the prompt is for now: [section name, set id, asset id], or empty
 var _clue := []  # the clue the prompt is for now (before a find): [thread index, clue index], or empty
+var _act := []  # what Q would do (interactions.gd nearest): [kind, prop node], or empty
+var _actions: Node  # interactions.gd
 var _story := {}  # thread id -> how many of its clues have been read
 var _wait := 0.0
 var _prompt: Label
@@ -199,6 +205,10 @@ func _ready() -> void:
 		_story[t["id"]] = 0
 	_load()
 	_build()
+	_actions = INTERACTIONS.new()
+	_actions.world = world
+	_actions.walker = walker
+	add_child(_actions)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -206,6 +216,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode == KEY_Q and not _clue.is_empty():
 		_read_clue()
+	elif event.physical_keycode == KEY_Q and _new_find():
+		_look_closer()
+	elif event.physical_keycode == KEY_Q and not _act.is_empty():
+		_do()
 	elif event.physical_keycode == KEY_Q and not _near.is_empty():
 		_look_closer()
 	elif event.physical_keycode == KEY_K:
@@ -271,12 +285,15 @@ func _process(delta: float) -> void:
 	var off: bool = camera == null or world.picking
 	_clue = [] if off else _nearest_clue(camera)
 	_near = [] if off else _nearest(camera)
+	_act = [] if off or walker == null else _actions.nearest(camera)
 	var key := _key()
 	var showing_it := _card.visible and _card_left > 0.0 and _card_for == key
 	_prompt.visible = key != "" and not showing_it
 	if _prompt.visible:
 		if not _clue.is_empty():
 			_prompt.text = "Q  Look closer at %s" % STORIES.THREADS[_clue[0]]["clues"][_clue[1]]["look"]
+		elif not _new_find() and not _act.is_empty():
+			_prompt.text = _actions.prompt(_act)
 		else:
 			var found: bool = _found[_near[1]].has(_near[0])
 			_prompt.text = ("Q  Look at %s again" if found else "Q  Look closer at %s") % _noun[_near[2]]
@@ -290,10 +307,13 @@ func _process(delta: float) -> void:
 		_card_left = minf(_card_left, 4.0)  # walked away: it goes soon
 
 
-## What the prompt is for now, as a key ("" for nothing): the clue if there is one, else the find.
+## What the prompt is for now, as a key ("" for nothing): the clue if there is one, else a find not looked at
+## yet, else something to do, else a find to look at again.
 func _key() -> String:
 	if not _clue.is_empty():
 		return "clue:%d:%d" % _clue
+	if not _new_find() and not _act.is_empty():
+		return "act:%s:%d" % [_act[0], _act[1].get_instance_id() if _act[1] != null else 0]
 	if not _near.is_empty():
 		return "find:%s:%s" % [_near[0], _near[1]]
 	return ""
@@ -432,6 +452,25 @@ func _line_for(set_id: String, section: String) -> String:
 		names[j] = t
 	var lines: Array = LINES[set_id]
 	return lines[maxi(names.find(section), 0) % lines.size()]
+
+
+## The find in reach has not been looked at yet.
+func _new_find() -> bool:
+	return not _near.is_empty() and not _found[_near[1]].has(_near[0])
+
+
+## Does what the prompt says (interactions.gd), and shows its card if it has one.
+func _do() -> void:
+	var key := _key()
+	var card: Dictionary = _actions.act(_act)
+	if card.is_empty():
+		return
+	_card_head.text = card["head"]
+	_card_title.text = card["title"]
+	_card_text.text = card["text"]
+	_card_next.visible = false
+	_card_for = key
+	_show_card(CARD_S)
 
 
 func _look_closer() -> void:

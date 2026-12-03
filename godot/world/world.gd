@@ -26,8 +26,9 @@ extends Node3D
 ## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
 ## you are, the time, the weather and more), J the field guide (field_guide.gd: the wildlife you have seen), M the
-## map of the sections explored (map.gd), Q looks closer at a find or a clue, K lists the finds
-## and Tab shows the journal of the stories (finds.gd, stories.gd), E edits the section you are in (editor_link.gd).
+## map of the sections explored (map.gd), Q looks closer at a find or a clue, or uses a bench, signpost, bell,
+## pump, lantern or animal (interactions.gd), K lists the finds and Tab shows the journal of the stories (finds.gd,
+## stories.gd), E edits the section you are in (editor_link.gd).
 ##
 ## Walking, a section whose .tscn changes (saved in `ag edit`, or rebuilt by `ag world --check`) is swapped in
 ## where it is, and the walker stays where it stands (_watch_sections, reload_sections).

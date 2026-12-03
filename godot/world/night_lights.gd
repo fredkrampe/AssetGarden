@@ -30,6 +30,8 @@ var _windows := []  # [MeshInstance3D, the glass material, evening on, evening o
 var _lit_mat: StandardMaterial3D
 var _lamps := []  # [OmniLight3D, glow MeshInstance3D, energy]
 var _glow_mat: StandardMaterial3D
+var _glow_on_mat: StandardMaterial3D  # a lantern lit by hand in daylight (interactions.gd)
+var _lamps_lit := false  # the lamps are lit (dusk to dawn); when this turns, lanterns lit or put out by hand go back
 var _wait := 0.0
 
 
@@ -44,6 +46,8 @@ func _ready() -> void:
 	_glow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD  # a halo round the lantern (its glass is solid)
 	_glow_mat.albedo_color = Color(LAMP_COLOR.r, LAMP_COLOR.g, LAMP_COLOR.b, 0.0)
+	_glow_on_mat = _glow_mat.duplicate()
+	_glow_on_mat.albedo_color.a = 0.35
 	for grid in world._sections:
 		var section: Node3D = world._sections[grid]
 		if section.has_node("Buildings"):
@@ -107,16 +111,30 @@ func _add_lamp(prop: Node3D, lamp: Array) -> void:
 func _update() -> void:
 	var h: float = world.hour
 	var lamps: float = DAYLIGHT.light(h)["lamps"]
+	var turned := (lamps > 0.01) != _lamps_lit
+	_lamps_lit = lamps > 0.01
 	for lamp in _lamps:
-		lamp[0].visible = lamps > 0.01
-		lamp[0].light_energy = lamp[2] * lamps
-		lamp[1].visible = lamps > 0.01
+		# a lantern lit or put out by hand (the prop's "lamp" meta, "on" or "off") stays so till dusk or dawn
+		var prop: Node = lamp[0].get_parent()
+		if turned and prop.has_meta("lamp"):
+			prop.remove_meta("lamp")
+		var hand: String = prop.get_meta("lamp", "")
+		var k := 1.0 if hand == "on" else (0.0 if hand == "off" else lamps)
+		lamp[0].visible = k > 0.01
+		lamp[0].light_energy = lamp[2] * k
+		lamp[1].visible = k > 0.01
+		lamp[1].material_override = _glow_on_mat if hand == "on" else _glow_mat
 	_glow_mat.albedo_color.a = 0.35 * lamps
 	for w in _windows:
 		var lit: bool = _within(h, w[2], w[3]) or (w[4] and _within(h, 4.67, 5.83))
 		var mat: Material = _lit_mat if lit else w[1]
 		if w[0].material_override != mat:
 			w[0].material_override = mat
+
+
+## Shows a lantern lit or put out by hand at once (interactions.gd), not at the next check.
+func relight() -> void:
+	_update()
 
 
 ## Whether `h` is between `from` and `to` hours, which may run past midnight (to above 24).

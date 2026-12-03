@@ -32,6 +32,7 @@ const JUMP_SPEED := 4.5
 const GRAVITY := 9.8
 const MOUSE_SENSITIVITY := 0.0025
 const EYE_HEIGHT := 1.7
+const SIT_EYE := 1.1  # the eye on a bench
 const LOOK_AHEAD_M := 3.0     # aim the body at the path this far ahead: smooths the corners
 const TURN_RATE := 2.5        # how fast the body swings to the path direction (1/s)
 const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drifts back ahead
@@ -52,6 +53,7 @@ const RESCUE_ON_M := 3.0  # ...this far on along the way it was going, past what
 var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
+var seated := false  # on a bench (interactions.gd sit): WASD, Space, P, H or Q gets up
 var halt_path: Path3D  # strolling along this piece past halt_at, it stops and stands (world.gd _arrive)
 var halt_at := -1.0
 
@@ -239,6 +241,13 @@ func _stroll(delta: float) -> void:
 
 
 func _manual(delta: float) -> void:
+	if seated:
+		if _wasd_pressed() or _key(KEY_SPACE):
+			seated = false
+		else:
+			velocity = Vector3.ZERO
+			_camera.position.y = lerpf(_camera.position.y, SIT_EYE, 1.0 - exp(-4.0 * delta))
+			return
 	var move := Vector3.ZERO
 	if _key(KEY_W):
 		move.z -= 1.0
@@ -306,6 +315,7 @@ func put_on_path(on: float) -> void:
 	_offset = clampf(path.curve.get_closest_offset(path.to_local(global_position)) + _dir * on, 0.0, length)
 	global_position = _path_point(_offset) + Vector3.UP * 0.2
 	velocity = Vector3.ZERO
+	seated = false
 	rotation.y = _yaw_towards(_path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length)))
 	_camera.rotation = Vector3.ZERO
 	_camera.position.y = EYE_HEIGHT
@@ -326,7 +336,19 @@ func _go_manual() -> void:
 	_camera.rotation.y = 0.0
 
 
+## Sit down at `at` (the feet), facing `yaw` (interactions.gd: a bench). Moving gets up again.
+func sit(at: Vector3, yaw: float) -> void:
+	if auto:
+		_go_manual()
+	global_position = at
+	rotation.y = yaw
+	_camera.rotation = Vector3(-0.06, 0.0, 0.0)
+	velocity = Vector3.ZERO
+	seated = true
+
+
 func _go_auto() -> void:
+	seated = false
 	if world != null:  # you may have walked into another section by hand
 		path = world.nearest_path(global_position, path)
 	var local := path.to_local(global_position)

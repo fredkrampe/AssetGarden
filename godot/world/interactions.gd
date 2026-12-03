@@ -1,0 +1,274 @@
+extends Node
+## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
+## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, and pat
+## the sheep and cows. Come within reach of one and look at it, and the prompt says what Q does; a clue or a find
+## not looked at yet comes first.
+##
+## Sitting lowers the eye and hurries the clock on (as N does); moving (WASD, Space, P, H) or Q gets up again. A
+## lantern lit or put out by hand stays so till the lamps next change at dusk or dawn (night_lights.gd).
+
+const SOUNDS := preload("res://world/sounds.gd")
+const REACH_M := 3.5
+const LOOK_DEG := 30.0
+const PART_NAMES := ["sunrise", "the morning", "the afternoon", "sunset", "nightfall"]  # world.gd PARTS_H
+const BELL_STROKES := 3
+const BELL_GAP_S := 1.7
+
+## Asset id -> what it is.
+const KINDS := {
+	"bench_park": "bench", "bench_park_ornate": "bench",
+	"signpost_crossroads": "signpost",
+	"bell_tower": "bell", "bell_tower_pavilion": "bell",
+	"pump_water": "pump",
+	"well_stone": "well", "well_stone_gabled": "well",
+	"lamp_lantern": "lantern",
+	"sheep_01": "sheep", "sheep_02": "sheep",
+	"cow_01": "cow",
+}
+const REACH := {"bell": 6.0, "well": 4.0}  # bigger things are reached from further off (from their middle)
+
+const LINES := {
+	"bench": [
+		"You sit, stretch your legs out, and let the world go by for a while.",
+		"The bench is worn smooth by everyone who rested here before you.",
+		"You sit and listen. Little by little you hear more: a wren, the grass, something far off.",
+		"Nothing needs doing. You watch the light move slowly over the land.",
+		"A good bench, in a good spot. Someone chose it well.",
+	],
+	"pump": [
+		"A few creaks of the handle, a cough, and then cold water gushes out. It tastes of stone.",
+		"You work the handle and drink from your hands. The water is so cold it makes your teeth ache.",
+		"The pump groans, then gives a generous splash, most of it over your boots.",
+		"Clear water, sweet and cold. You feel ready to walk on.",
+	],
+	"well": [
+		"You wind the bucket up, hand over hand, and drink. The water is cold and tastes of the deep earth.",
+		"The rope creaks, the bucket comes up brimming, and the water is as clear as glass.",
+		"You drink from the tin cup on its chain. Somewhere below, a drop falls back into the dark.",
+		"Cold water, a little mossy, very welcome.",
+	],
+	"bell": [
+		"The bell swings, and its note rolls out over the land and comes back from the hills.",
+		"You pull the rope. The first stroke startles the birds; by the last, they are used to it.",
+		"The bell rings out, deep and slow. Somewhere far off, a dog answers.",
+	],
+	"sheep": [
+		"The sheep lets you scratch behind its ears, then wanders off, chewing.",
+		"Its wool is thick and warm and smells of rain and grass.",
+		"The sheep gives you a long look, decides you have nothing to eat, and goes back to grazing.",
+		"It leans into your hand, quite heavily, and sighs.",
+	],
+	"cow": [
+		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
+		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
+		"The cow considers you with enormous, patient eyes, and lows softly.",
+		"It nudges your hand with its wet nose, in case you have an apple.",
+	],
+}
+
+var world: Node3D  # world.gd: set before adding to the tree
+var walker: CharacterBody3D  # walker.gd
+
+var _props := {}  # section name -> [the section node's instance id, [[kind, prop node]...]]
+var _last_line := {}  # kind -> the line said last, not to say it twice running
+
+
+## What can be done now: ["stand", null] sitting, else [kind, prop] for the thing looked at within reach, or [].
+func nearest(camera: Camera3D) -> Array:
+	if walker != null and walker.seated:
+		return ["stand", null]
+	var eye := camera.global_position
+	var fwd := -camera.global_basis.z
+	var best := []
+	var best_dot := cos(deg_to_rad(LOOK_DEG))
+	for sec in _sections_near(eye):
+		for p in _props_of(sec):
+			var node: Node3D = p[1]
+			if not is_instance_valid(node):
+				continue
+			var base := node.global_position
+			if Vector2(base.x - eye.x, base.z - eye.z).length() > REACH.get(p[0], REACH_M):
+				continue
+			var dot := fwd.dot((base + Vector3.UP * 0.6 * node.global_basis.get_scale().y - eye).normalized())
+			if dot > best_dot:
+				best_dot = dot
+				best = [p[0], node]
+	return best
+
+
+## The prompt for what nearest() found.
+func prompt(near: Array) -> String:
+	match near[0]:
+		"stand":
+			return "Q  Stand up"
+		"bench":
+			return "Q  Sit and rest till %s" % _next_part_name()
+		"signpost":
+			return "Q  Read the signpost"
+		"bell":
+			return "Q  Ring the bell"
+		"pump":
+			return "Q  Drink from the pump"
+		"well":
+			return "Q  Draw a drink from the well"
+		"lantern":
+			return "Q  Put out the lantern" if _lit(near[1]) else "Q  Light the lantern"
+		"sheep":
+			return "Q  Pat the sheep"
+		"cow":
+			return "Q  Pat the cow"
+	return ""
+
+
+## Does it. Returns the card to show, {"head", "title", "text"}, or {} for none.
+func act(near: Array) -> Dictionary:
+	var kind: String = near[0]
+	var prop: Node3D = near[1]
+	match kind:
+		"stand":
+			walker.seated = false
+			return {}
+		"bench":
+			var part := _next_part_name()
+			var front := prop.global_basis.z
+			front.y = 0.0
+			front = front.normalized()
+			walker.sit(prop.global_position + front * 0.35, atan2(front.x, front.z) + PI)
+			world._hurry_to = world._next_part(world._hurry_to if world._hurry_to >= 0.0 else world.hour)
+			print("interactions: resting on a bench till %s" % part)
+			return {"head": "RESTING", "title": "Till %s" % part, "text": _line(kind) + "\nMove to get up."}
+		"signpost":
+			return {"head": "THE SIGNPOST", "title": _section_of(prop).capitalize(), "text": _ways(prop)}
+		"bell":
+			_ring(prop)
+			return {"head": "THE BELL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"pump", "well":
+			_play(prop, "step_splash", 0.0, 1.0, 1.1)
+			return {"head": "A DRINK", "title": "Fresh water", "text": _line(kind)}
+		"lantern":
+			prop.set_meta("lamp", "off" if _lit(prop) else "on")
+			for n in world._life:
+				if is_instance_valid(n) and n.has_method("relight"):
+					n.relight()
+			return {}
+		"sheep", "cow":
+			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
+			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
+	return {}
+
+
+func _next_part_name() -> String:
+	var from: float = world._hurry_to if world._hurry_to >= 0.0 else world.hour
+	return PART_NAMES[world.PARTS_H.find(world._next_part(from))]
+
+
+func _line(kind: String) -> String:
+	var lines: Array = LINES[kind]
+	var pick: String = lines[randi() % lines.size()]
+	if pick == _last_line.get(kind, "") and lines.size() > 1:
+		pick = lines[(lines.find(pick) + 1) % lines.size()]
+	_last_line[kind] = pick
+	return pick
+
+
+## A lantern is lit when night_lights.gd's light on it is showing.
+func _lit(prop: Node3D) -> bool:
+	for c in prop.get_children():
+		if c is OmniLight3D:
+			return c.visible
+	return false
+
+
+## Where the signpost's section leads: for each edge with a way out, the section beyond it.
+func _ways(prop: Node3D) -> String:
+	var sec := _section_node(prop)
+	if sec == null:
+		return "The arms have weathered blank."
+	var grid := Vector2i.ZERO
+	for g in world._sections:
+		if world._sections[g] == sec:
+			grid = g
+	var steps := {"north": Vector2i(0, 1), "east": Vector2i(1, 0), "south": Vector2i(0, -1), "west": Vector2i(-1, 0)}
+	var edges := []
+	for c in sec.connectors():
+		if steps.has(c["edge"]) and not edges.has(c["edge"]):
+			edges.append(c["edge"])
+	var out := []
+	for edge in ["north", "east", "south", "west"]:
+		if not edges.has(edge):
+			continue
+		var beyond: Node3D = world._sections.get(grid + steps[edge])
+		var to := String(beyond.section_name).capitalize() if beyond != null else "an arm worn blank: the way is not walked yet"
+		out.append("%s:  %s" % [edge.capitalize(), to])
+	return "\n".join(out) if not out.is_empty() else "The arms have weathered blank."
+
+
+func _section_node(prop: Node) -> Node3D:
+	var n := prop.get_parent()
+	while n != null and not ("section_name" in n):
+		n = n.get_parent()
+	return n as Node3D
+
+
+func _section_of(prop: Node) -> String:
+	var sec := _section_node(prop)
+	return String(sec.section_name) if sec != null else ""
+
+
+func _ring(prop: Node3D) -> void:
+	for i in BELL_STROKES:
+		_play(prop, "bell", i * BELL_GAP_S, randf_range(0.97, 1.03), 0.0, 6.0)
+
+
+## Plays sound `id` at the prop after `delay` seconds, for `length` seconds (0: all of it).
+func _play(prop: Node3D, id: String, delay: float, pitch: float, length := 0.0, up := 1.0) -> void:
+	var stream := SOUNDS.stream(id)
+	if stream == null:
+		return
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.pitch_scale = pitch
+	player.unit_size = 40.0 if id == "bell" else 6.0
+	player.position = Vector3.UP * up
+	prop.add_child(player)
+	var tree := get_tree()
+	if delay > 0.0:
+		await tree.create_timer(delay).timeout
+	if not is_instance_valid(player):
+		return
+	player.play()
+	if length > 0.0:
+		await tree.create_timer(length).timeout
+	else:
+		await player.finished
+	if is_instance_valid(player):
+		player.queue_free()
+
+
+## The sections round `at` (its own and the eight about it).
+func _sections_near(at: Vector3) -> Array:
+	var out := []
+	var g := Vector2i(roundi(at.x / 48.0), -roundi(at.z / 48.0))
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			var sec: Node3D = world._sections.get(g + Vector2i(dx, dy))
+			if sec != null:
+				out.append(sec)
+	return out
+
+
+## The props of a section that can be used (found again for a section swapped in after an edit).
+func _props_of(sec: Node3D) -> Array:
+	var name: String = sec.section_name
+	if _props.has(name) and _props[name][0] == sec.get_instance_id():
+		return _props[name][1]
+	var list := []
+	var holder: Node = sec.get_node_or_null("Props")
+	if holder != null:
+		for prop in holder.get_children():
+			if prop is Node3D and prop.scene_file_path != "":
+				var id: String = prop.scene_file_path.get_file().get_basename()
+				if KINDS.has(id):
+					list.append([KINDS[id], prop])
+	_props[name] = [sec.get_instance_id(), list]
+	return list
