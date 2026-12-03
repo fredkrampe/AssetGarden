@@ -10,13 +10,21 @@ extends CanvasLayer
 ## than lines); the line read is kept with the find, so it stays the same if the world changes. K shows the list:
 ## each set, how many found, where, and a hint of where to look for the rest.
 ##
-## What has been found is kept in user://finds.json, so it carries on from one walk to the next.
+## The story threads (stories.gd) are looked closer at the same way: each a chain of clues across neighbouring
+## sections, at props already there. Only the next clue of each thread can be found (a clue comes before a find
+## on the same prop); its card says where to go next. Tab shows the journal: one thread at a time (Left and Right
+## turn to the others), the clues read so far, and where to look next, or where to begin.
+##
+## What has been found and read is kept in user://finds.json, so it carries on from one walk to the next.
 
+const STORIES := preload("res://world/stories.gd")
 const SAVE := "user://finds.json"
 const SCAN_S := 0.1
 const REACH_M := 4.5
 const LOOK_DEG := 30.0
 const CARD_S := 9.0
+const CLUE_CARD_S := 18.0  # a clue's card has more to read
+const NEAR_SECTION_M := 60.0  # a clue's section is searched when its middle is this near
 const FADE_S := 0.18
 const WIDTH := 430.0
 const BG := Color(0.05, 0.07, 0.06, 0.80)
@@ -152,7 +160,9 @@ var _sets := {}  # set id -> [name, hint]
 var _found := {}  # set id -> {section name -> {"text", "day", "time"}}
 var _props := {}  # section name -> [the section node's instance id, [[set id, asset id, prop node]...]]
 var _have := {}  # set id -> sorted section names that have it (in the world loaded)
-var _near := []  # what the prompt is for now: [section name, set id, asset id], or empty
+var _near := []  # the find the prompt is for now: [section name, set id, asset id], or empty
+var _clue := []  # the clue the prompt is for now (before a find): [thread index, clue index], or empty
+var _story := {}  # thread id -> how many of its clues have been read
 var _wait := 0.0
 var _prompt: Label
 var _card: PanelContainer
@@ -160,13 +170,21 @@ var _card_head: Label
 var _card_title: Label
 var _card_text: Label
 var _card_tween: Tween
+var _card_next: Label
 var _card_left := 0.0
-var _card_for := []
+var _card_for := ""  # what the card shows (_key)
 var _panel: PanelContainer
 var _count: Label
 var _rows := {}  # set id -> [name Label, count Label, text Label]
 var _shown := false
 var _tween: Tween
+var _journal: PanelContainer
+var _j_title: Label
+var _j_count: Label
+var _j_body: VBoxContainer
+var _j_at := 0  # the thread shown
+var _j_shown := false
+var _j_tween: Tween
 
 
 func _ready() -> void:
@@ -177,6 +195,8 @@ func _ready() -> void:
 		for id in s[2]:
 			_set_of[id] = s[0]
 			_noun[id] = s[2][id]
+	for t in STORIES.THREADS:
+		_story[t["id"]] = 0
 	_load()
 	_build()
 
@@ -184,10 +204,39 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo or world.picking:
 		return
-	if event.physical_keycode == KEY_Q and not _near.is_empty():
+	if event.physical_keycode == KEY_Q and not _clue.is_empty():
+		_read_clue()
+	elif event.physical_keycode == KEY_Q and not _near.is_empty():
 		_look_closer()
 	elif event.physical_keycode == KEY_K:
 		toggle()
+	elif event.physical_keycode == KEY_TAB:
+		toggle_journal()
+
+
+func _input(event: InputEvent) -> void:
+	if not _j_shown or not (event is InputEventKey) or not event.pressed:
+		return
+	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
+		get_viewport().set_input_as_handled()
+		var n := STORIES.THREADS.size()
+		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
+		_refresh_journal()
+
+
+## Show the journal of the story threads, or hide it if it is showing.
+func toggle_journal() -> void:
+	_j_shown = not _j_shown
+	if _j_tween != null:
+		_j_tween.kill()
+	_j_tween = create_tween()
+	if _j_shown:
+		_refresh_journal()
+		_journal.visible = true
+		_j_tween.tween_property(_journal, "modulate:a", 1.0, FADE_S)
+	else:
+		_j_tween.tween_property(_journal, "modulate:a", 0.0, FADE_S)
+		_j_tween.tween_callback(func() -> void: _journal.visible = false)
 
 
 ## Show the list of finds, or hide it if it is showing.
@@ -219,17 +268,88 @@ func _process(delta: float) -> void:
 	_wait = SCAN_S
 	_refresh_props()
 	var camera := get_viewport().get_camera_3d()
-	_near = [] if camera == null or world.picking else _nearest(camera)
-	var showing_it := _card.visible and _card_left > 0.0 and _card_for == _near
-	_prompt.visible = not _near.is_empty() and not showing_it
+	var off: bool = camera == null or world.picking
+	_clue = [] if off else _nearest_clue(camera)
+	_near = [] if off else _nearest(camera)
+	var key := _key()
+	var showing_it := _card.visible and _card_left > 0.0 and _card_for == key
+	_prompt.visible = key != "" and not showing_it
 	if _prompt.visible:
-		var found: bool = _found[_near[1]].has(_near[0])
-		_prompt.text = ("Q  Look at %s again" if found else "Q  Look closer at %s") % _noun[_near[2]]
+		if not _clue.is_empty():
+			_prompt.text = "Q  Look closer at %s" % STORIES.THREADS[_clue[0]]["clues"][_clue[1]]["look"]
+		else:
+			var found: bool = _found[_near[1]].has(_near[0])
+			_prompt.text = ("Q  Look at %s again" if found else "Q  Look closer at %s") % _noun[_near[2]]
 		var view := get_viewport().get_visible_rect().size
 		_prompt.reset_size()
-		_prompt.position = Vector2((view.x - _prompt.size.x) / 2.0, view.y * 0.6)
-	if _card.visible and _card_left > 0.0 and not _card_for.is_empty() and _near != _card_for and _near.is_empty():
-		_card_left = minf(_card_left, 2.5)  # walked away: it goes soon
+		var y := view.y * 0.6
+		if _card.visible:  # something else in reach while a card is up: the prompt goes above it
+			y = _card.position.y - _prompt.size.y - 8.0
+		_prompt.position = Vector2((view.x - _prompt.size.x) / 2.0, y)
+	if _card.visible and _card_left > 0.0 and _card_for != "" and key == "":
+		_card_left = minf(_card_left, 4.0)  # walked away: it goes soon
+
+
+## What the prompt is for now, as a key ("" for nothing): the clue if there is one, else the find.
+func _key() -> String:
+	if not _clue.is_empty():
+		return "clue:%d:%d" % _clue
+	if not _near.is_empty():
+		return "find:%s:%s" % [_near[0], _near[1]]
+	return ""
+
+
+## The next clue of a thread being looked at now: its prop within reach, near the middle of the view.
+func _nearest_clue(camera: Camera3D) -> Array:
+	var eye := camera.global_position
+	var fwd := -camera.global_basis.z
+	var best := []
+	var best_dot := cos(deg_to_rad(LOOK_DEG))
+	for ti in STORIES.THREADS.size():
+		var t: Dictionary = STORIES.THREADS[ti]
+		var step: int = _story[t["id"]]
+		if step >= t["clues"].size():
+			continue
+		var clue: Dictionary = t["clues"][step]
+		var sec: Node3D = world._by_name.get(clue["section"])
+		if sec == null or Vector2(sec.position.x - eye.x, sec.position.z - eye.z).length() > NEAR_SECTION_M:
+			continue
+		var holder: Node = sec.get_node_or_null("Props")
+		if holder == null:
+			continue
+		var reach: float = clue.get("reach", REACH_M)
+		for prop in holder.get_children():
+			if not (prop is Node3D) or prop.scene_file_path.get_file().get_basename() != clue["prop"]:
+				continue
+			var base: Vector3 = prop.global_position
+			if Vector2(base.x - eye.x, base.z - eye.z).length() > reach:
+				continue
+			var dot := fwd.dot((base + Vector3.UP * 0.6 * prop.global_basis.get_scale().y - eye).normalized())
+			if dot > best_dot:
+				best_dot = dot
+				best = [ti, step]
+	return best
+
+
+func _read_clue() -> void:
+	var t: Dictionary = STORIES.THREADS[_clue[0]]
+	var clue: Dictionary = t["clues"][_clue[1]]
+	var key := _key()
+	_story[t["id"]] = _clue[1] + 1
+	_save()
+	print("finds: %s, clue %d of %d" % [t["title"], _clue[1] + 1, t["clues"].size()])
+	var last: bool = _clue[1] + 1 >= t["clues"].size()
+	_card_head.text = ("%s  · %d of %d" % [t["title"], _clue[1] + 1, t["clues"].size()]).to_upper()
+	_card_title.text = clue["title"]
+	_card_text.text = clue["text"]
+	_card_next.text = "The story is complete." if last else clue["next"]
+	_card_next.visible = true
+	_card_for = key
+	_show_card(CLUE_CARD_S)
+	_j_at = _clue[0]
+	_clue = []
+	if _j_shown:
+		_refresh_journal()
 
 
 ## The find looked at now: within REACH_M, nearest the middle of the view within LOOK_DEG.
@@ -326,8 +446,9 @@ func _look_closer() -> void:
 			"  · new" if first else ""]).to_upper()
 	_card_title.text = section.capitalize()
 	_card_text.text = _found[set_id][section]["text"]
-	_card_for = _near.duplicate()
-	_show_card()
+	_card_next.visible = false
+	_card_for = _key()
+	_show_card(CARD_S)
 	if _shown:
 		_refresh()
 
@@ -343,12 +464,12 @@ func _found_here(set_id: String) -> int:
 
 # -- the card, the prompt and the list ---------------------------------------------------------------------------
 
-func _show_card() -> void:
+func _show_card(seconds: float) -> void:
 	_card.visible = true
 	_card.reset_size()
 	var view := get_viewport().get_visible_rect().size
 	_card.position = Vector2((view.x - _card.size.x) / 2.0, view.y * 0.6 - 20.0)
-	_card_left = CARD_S
+	_card_left = seconds
 	if _card_tween != null:
 		_card_tween.kill()
 	_card_tween = create_tween()
@@ -361,7 +482,7 @@ func _hide_card() -> void:
 	_card_tween = create_tween()
 	_card_tween.tween_property(_card, "modulate:a", 0.0, 0.6)
 	_card_tween.tween_callback(func() -> void: _card.visible = false)
-	_card_for = []
+	_card_for = ""
 
 
 func _refresh() -> void:
@@ -413,6 +534,10 @@ func _build() -> void:
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_text.custom_minimum_size.x = WIDTH
 	cb.add_child(_card_text)
+	_card_next = _label(13, GOLD)
+	_card_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_card_next.custom_minimum_size.x = WIDTH
+	cb.add_child(_card_next)
 	_card.modulate.a = 0.0
 	_card.visible = false
 
@@ -456,6 +581,70 @@ func _build() -> void:
 	_panel.modulate.a = 0.0
 	_panel.visible = false
 
+	_journal = PanelContainer.new()
+	_journal.add_theme_stylebox_override("panel", _style())
+	_journal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_journal.position = Vector2(20, 20)
+	add_child(_journal)
+	var jb := VBoxContainer.new()
+	jb.add_theme_constant_override("separation", 6)
+	_journal.add_child(jb)
+	var jtop := HBoxContainer.new()
+	jb.add_child(jtop)
+	var jt := _label(24, TITLE)
+	jt.text = "Journal"
+	jt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	jtop.add_child(jt)
+	_j_count = _label(14, SUBTLE)
+	_j_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	jtop.add_child(_j_count)
+	_j_title = _label(18, GOLD)
+	jb.add_child(_j_title)
+	_j_body = VBoxContainer.new()
+	_j_body.add_theme_constant_override("separation", 8)
+	jb.add_child(_j_body)
+	var jfoot := _label(12, Color(SUBTLE, 0.7))
+	jfoot.text = "Left and Right for the other stories  · Tab to hide"
+	jfoot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	jb.add_child(jfoot)
+	_journal.modulate.a = 0.0
+	_journal.visible = false
+
+
+func _refresh_journal() -> void:
+	var done := 0
+	for t in STORIES.THREADS:
+		if _story[t["id"]] >= t["clues"].size():
+			done += 1
+	_j_count.text = "%d of %d stories complete" % [done, STORIES.THREADS.size()]
+	var t: Dictionary = STORIES.THREADS[_j_at]
+	var read: int = _story[t["id"]]
+	_j_title.text = "%s   %d of %d" % [t["title"], read, t["clues"].size()]
+	for c in _j_body.get_children():
+		_j_body.remove_child(c)
+		c.queue_free()
+	for i in read:
+		var clue: Dictionary = t["clues"][i]
+		var head := _label(13, HEAD)
+		head.text = "%d. %s, %s" % [i + 1, clue["title"], String(clue["section"]).capitalize()]
+		_j_body.add_child(head)
+		var text := _label(14, Color(0.90, 0.90, 0.86))
+		text.text = clue["text"]
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = WIDTH + 90.0
+		_j_body.add_child(text)
+	var next := _label(14, GOLD)
+	next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	next.custom_minimum_size.x = WIDTH + 90.0
+	if read == 0:
+		next.text = "To begin: " + t["begin"]
+	elif read >= t["clues"].size():
+		next.text = "The story is complete."
+	else:
+		next.text = "Next: " + t["clues"][read - 1]["next"]
+	_j_body.add_child(next)
+	_journal.reset_size()
+
 
 func _style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -496,9 +685,13 @@ func _load() -> void:
 			for name in data["found"][s]:
 				if data["found"][s][name] is Dictionary:
 					_found[s][name] = data["found"][s][name]
+	if data.get("story") is Dictionary:
+		for id in data["story"]:
+			if _story.has(id):
+				_story[id] = int(data["story"][id])
 
 
 func _save() -> void:
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"found": _found}, "\t"))
+		f.store_string(JSON.stringify({"found": _found, "story": _story}, "\t"))
