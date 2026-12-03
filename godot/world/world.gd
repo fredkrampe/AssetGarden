@@ -25,8 +25,8 @@ extends Node3D
 ## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
-## you are, the time, the weather and more), J the field guide (field_guide.gd: the wildlife you have seen), E edits
-## the section you are in (editor_link.gd).
+## you are, the time, the weather and more), J the field guide (field_guide.gd: the wildlife you have seen), M the
+## map of the sections explored (map.gd), E edits the section you are in (editor_link.gd).
 ##
 ## Walking, a section whose .tscn changes (saved in `ag edit`, or rebuilt by `ag world --check`) is swapped in
 ## where it is, and the walker stays where it stands (_watch_sections, reload_sections).
@@ -46,6 +46,7 @@ const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
 const INFO_PANEL := preload("res://world/info_panel.gd")
 const FIELD_GUIDE := preload("res://world/field_guide.gd")
+const MAP := preload("res://world/map.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
 const PATCH := preload("res://world/surface_patch.gd")
@@ -263,6 +264,11 @@ func _ready() -> void:
 	guide.world = self
 	guide.walker = walker
 	add_child(guide)
+	var map := CanvasLayer.new()  # M: the sections you have explored
+	map.set_script(MAP)
+	map.world = self
+	map.walker = walker
+	add_child(map)
 	var picker := CanvasLayer.new()  # F: walk or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self
