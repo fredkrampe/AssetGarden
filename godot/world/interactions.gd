@@ -84,7 +84,7 @@ func nearest(camera: Camera3D) -> Array:
 	for sec in _sections_near(eye):
 		for p in _props_of(sec):
 			var node: Node3D = p[1]
-			if not is_instance_valid(node):
+			if not is_instance_valid(node) or node.has_meta("folk_seated"):  # a villager sits there (folk.gd)
 				continue
 			var base := node.global_position
 			if Vector2(base.x - eye.x, base.z - eye.z).length() > REACH.get(p[0], REACH_M):

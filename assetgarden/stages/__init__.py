@@ -1,1 +1,1 @@
-from . import clean, concept, godot_import, mesh, qa  # noqa: F401
+from . import clean, concept, godot_import, mesh, qa, rig  # noqa: F401

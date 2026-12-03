@@ -13,6 +13,7 @@ Each `*.yaml` file in this folder is one **group** of assets, named after the fi
 | `landmarks`   | big set pieces: towers, windmills, bridges, arches, the ancient tree |
 | `woods`       | forest and wild land: trees, bushes, ferns, boulders, fallen logs   |
 | `waterside`   | lakes and ponds: reeds, water lilies (ground cover), a jetty        |
+| `people`      | villagers and travellers, built in an A-pose to be rigged and animated |
 
 - **Moving an asset to another group** means moving its entry (with any comment lines above it) to the other
   file. Nothing gets rebuilt: the group feeds no hash, and the files in the Godot project keep their names.
@@ -54,5 +55,7 @@ entry's first line (`ag review`, `ag rename` and the reject reset edit that line
   landmarks.yaml and docs/split-and-recompose.md.
 - `decal: { text, color, font, sides, scale, offset }` paints lettering on the largest flat vertical face
   (prompt for a blank board; image models cannot spell).
-- Editing prompt, category, size_m, emissive or decal on a built asset marks it stale in `ag status`;
+- `rig: { kind: humanoid | quadruped, animations, samples }` auto-rigs and animates the asset after clean
+  (people walk, idle, sit, talk...; animals walk and graze); see docs/rigging.md. Prompt people in an A-pose.
+- Editing prompt, category, size_m, emissive, decal or rig on a built asset marks it stale in `ag status`;
   the next `ag run` rebuilds only the affected stages.

@@ -5,7 +5,7 @@ import json
 import time
 from pathlib import Path
 
-STAGES = ["concept", "mesh", "clean", "qa", "godot_import"]  # names match assetgarden/stages modules
+STAGES = ["concept", "mesh", "clean", "rig", "qa", "godot_import"]  # names match assetgarden/stages modules
 
 
 class State:

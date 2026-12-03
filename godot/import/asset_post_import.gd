@@ -52,6 +52,11 @@ func _post_import(scene: Node) -> Object:
 			break
 	for node in meshes:
 		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.skin != null:
+			# Rigged and animated (ag rig): it moves, so it lights dynamically and casts its own shadow (a
+			# stand-in made from the rest pose would not follow the animation).
+			mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			continue
 		# Static props contribute to and receive global illumination (SDFGI).
 		mesh_instance.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		var rock_id := source.get_file().get_basename()

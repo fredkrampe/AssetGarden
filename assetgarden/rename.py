@@ -23,7 +23,7 @@ from .manifest import ROOT, Project, load_project, yaml_file_for
 from .stages.godot_import import GODOT_PROJECT
 
 ID_RE = re.compile(r"^[a-z0-9_]+$")
-BUILT_STAGES = ("clean", "qa", "godot_import")  # state keys dropped; mesh/concept are kept
+BUILT_STAGES = ("clean", "rig", "qa", "godot_import")  # state keys dropped; mesh/concept are kept
 CODE_DIRS = (ROOT / "assetgarden", GODOT_PROJECT / "world", GODOT_PROJECT / "tools")  # searched for quoted ids
 
 

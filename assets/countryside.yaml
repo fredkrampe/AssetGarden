@@ -89,7 +89,7 @@ assets:
       prompt: "straight section of rustic wooden post and rail fence, two thick square posts with three split wooden rails between them, weathered grey timber, seen from the front" }
   - { id: gate_field_01, category: prop_medium, size_m: 3.0,
       prompt: "closed wooden five-bar farm gate hung between two square wooden gateposts, weathered timber with a diagonal brace, seen from the front" }
-  - { id: sheep_01, category: prop_medium, size_m: 1.3, status: pending, prompt: "white woolly sheep standing on four legs grazing with its head down, side view, plain background" }
+  - { id: sheep_01, category: prop_medium, size_m: 1.3, status: pending, rig: { kind: quadruped, samples: 6 }, prompt: "white woolly sheep standing on four legs grazing with its head down, side view, plain background" }
   - { id: sheep_02, category: prop_medium, size_m: 1.2, status: pending, prompt: "white woolly sheep lying down resting on the grass with its legs tucked under, head up, side view, plain background" }
   - { id: rabbit_01, category: prop_small, size_m: 0.38, status: approved, prompt: "wild brown rabbit crouching alert on all fours, long upright ears, fluffy white tail, side view, plain background" }
   - { id: fox_01, category: prop_medium, size_m: 0.95, status: approved, prompt: "red fox trotting on all fours, long bushy tail with a white tip held out behind, black legs, side view, plain background" }

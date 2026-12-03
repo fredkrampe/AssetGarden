@@ -42,8 +42,24 @@ class MeshLimits(BaseModel):
     timeout_min: float = 20    # kill the worker if one asset takes longer than this
 
 
+HUMANOID_ANIMATIONS = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Idle_Talking_Loop", "Sitting_Idle_Loop",
+                       "Interact", "Farm_Harvest", "Walk_Carry_Loop"]
+
+
+class RigCfg(BaseModel):
+    """The rig stage (assetgarden/stages/rig.py): where SkinTokens lives, and the animation library."""
+    python: str  # the skintokens venv's python (scripts/setup_skintokens_env.sh)
+    repo: str  # the SkinTokens clone
+    # Humanoid animation GLBs (Quaternius Universal Animation Library, CC0): retargeted onto humanoid assets.
+    library: list[str] = []
+    animations: list[str] = HUMANOID_ANIMATIONS  # a humanoid's animations, unless its `rig` lists its own
+    memory_gb: float = 40
+    timeout_min: float = 30
+
+
 class Config(BaseModel):
     mesh_limits: MeshLimits = MeshLimits()
+    rig: RigCfg | None = None
     data_root: Path
     hf_home: Path
     blender: str | None = None
@@ -189,6 +205,16 @@ class Part(BaseModel):
         return self
 
 
+class RigSpec(BaseModel):
+    """Rig and animate the asset (the rig stage, after clean): SkinTokens predicts a skeleton and skin weights.
+    humanoid: the library's animations are retargeted onto it (build it standing in an A-pose).
+    quadruped: it gets a walk and a graze made in code (Walk_Loop, Graze_Loop)."""
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["humanoid", "quadruped"]
+    animations: list[str] | None = None  # humanoid: library animation names; default config.yaml rig.animations
+    samples: int = Field(default=4, ge=1, le=12, description="Rigs to sample; the first good one is kept")
+
+
 class Asset(BaseModel):
     id: str = Field(pattern=NAME_RE)
     category: str
@@ -208,6 +234,7 @@ class Asset(BaseModel):
     parts: list[Part] | None = None
     tri_budget: int | None = Field(default=None, gt=0, description="Overrides the category budget (set on part assets)")
     mesh_resolution: Literal["512"] | None = None   # set on part assets from Part.mesh_resolution
+    rig: RigSpec | None = None
 
     @field_validator("tags")
     @classmethod

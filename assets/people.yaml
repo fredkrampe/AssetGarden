@@ -1,0 +1,7 @@
+# Group: people. Villagers and travellers, built in an A-pose to be auto-rigged (SkinTokens) and animated.
+# Field reference and how groups work: assets/README.md.
+assets:
+  - { id: villager_shepherd, category: prop_medium, size_m: 1.75, rig: { kind: humanoid }, prompt: "full body old shepherd standing in an A-pose, arms held straight down and slightly away from the body, legs a little apart, front view, wool tunic, leather belt, simple trousers and boots, short grey beard, plain background" }
+  - { id: villager_farmwife, category: prop_medium, size_m: 1.65, rig: { kind: humanoid }, prompt: "full body middle-aged farm woman standing in an A-pose, arms held straight down and slightly away from the body, legs a little apart, front view, linen blouse, short apron, brown skirt to the knee, wool stockings and boots, headscarf, plain background" }
+  - { id: villager_farmer, category: prop_medium, size_m: 1.8, rig: { kind: humanoid }, prompt: "full body young farmer standing in an A-pose, arms held straight down and slightly away from the body, legs a little apart, front view, linen shirt with rolled sleeves, leather waistcoat, brown trousers, boots, straw hat, plain background" }
+  - { id: villager_traveller, category: prop_medium, size_m: 1.7, rig: { kind: humanoid }, prompt: "full body woman traveller standing in an A-pose, arms held straight down and slightly away from the body, legs a little apart, front view, short green wool jacket, fitted trousers, tall leather boots, a satchel on a strap, braided hair, plain background" }

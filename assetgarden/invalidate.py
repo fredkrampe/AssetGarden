@@ -4,6 +4,7 @@ Each asset's build inputs are hashed per tier and stored in state.json under "in
   concept -> the composed concept prompt   (change => regenerate everything)
   mesh    -> category                      (change => redo mesh onward; texture size differs)
   clean   -> size_m + emissive rules + decal       (change => redo clean onward)
+  rig     -> the `rig` spec, only for assets that have one (change => redo rig onward)
 The first time an asset is seen its current values are adopted as the baseline, so assets built
 before this existed are not reported stale.
 """
@@ -17,7 +18,7 @@ import shutil
 from .manifest import Asset, Project, concept_prompt, yaml_file_for
 from .state import State
 
-TIERS = ("concept", "mesh", "clean")  # earliest stage each tier invalidates
+TIERS = ("concept", "mesh", "clean", "rig")  # earliest stage each tier invalidates
 
 
 def _h(obj) -> str:
@@ -42,6 +43,13 @@ def _parts(a: Asset, kind: str, fields: tuple[str, ...]) -> list:
 
 
 def input_hashes(project: Project, a: Asset) -> dict[str, str]:
+    out = _base_hashes(project, a)
+    if a.rig is not None:  # only rigged assets have a rig hash, so every other asset's hashes stay as they were
+        out["rig"] = _h(a.rig.model_dump())
+    return out
+
+
+def _base_hashes(project: Project, a: Asset) -> dict[str, str]:
     # Part specs are appended only when present, so assets without parts keep their old hashes.
     return {
         "concept": _h([concept_prompt(project.style, a)] + [[p.name, p.prompt] for p in a.parts or []]
@@ -83,13 +91,13 @@ def _stored(state: State, a: Asset, project: Project) -> dict[str, str]:
 
 def stale_tiers(project: Project, state: State, a: Asset) -> list[str]:
     stored, now = _stored(state, a, project), input_hashes(project, a)
-    return [t for t in TIERS if stored.get(t) != now[t]]
+    return [t for t in TIERS if stored.get(t) != now.get(t)]
 
 
 def _wipe(state: State, a: Asset, from_tier: str) -> None:
     # A multi-part asset's parts are separate internal assets with their own folders and state.
     # Part cleans depend only on the part's own inputs, so a `clean`-tier change just reassembles.
-    for w in ([a, *a.part_assets()] if from_tier != "clean" else [a]):
+    for w in ([a, *a.part_assets()] if from_tier not in ("clean", "rig") else [a]):
         d = state.asset_dir(w.id)
         if from_tier == "concept":
             shutil.rmtree(d / "concept", ignore_errors=True)
@@ -98,7 +106,7 @@ def _wipe(state: State, a: Asset, from_tier: str) -> None:
             state.write(w.id, data)
         if from_tier in ("concept", "mesh"):
             (d / "mesh" / "raw.glb").unlink(missing_ok=True)
-        state.reset(w.id, {"concept": "concept", "mesh": "mesh", "clean": "clean"}[from_tier])
+        state.reset(w.id, {"concept": "concept", "mesh": "mesh", "clean": "clean", "rig": "rig"}[from_tier])
 
 
 def _set_yaml_status(asset_id: str, old: str, new: str) -> bool:

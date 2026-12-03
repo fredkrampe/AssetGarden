@@ -43,6 +43,7 @@ const WEATHER := preload("res://world/weather.gd")
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const BIRDS := preload("res://world/birds.gd")
 const CRITTERS := preload("res://world/beasts.gd")  # critters.gd and the second lot of wildlife on top
+const FOLK := preload("res://world/folk.gd")  # villagers on the paths and the livestock grazing
 const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
@@ -664,6 +665,11 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		critters.lakes = lakes
 		critters.far = _far
 		made.append(critters)
+		var folk := Node3D.new()  # villagers walking the paths, sheep grazing
+		folk.set_script(FOLK)
+		folk.world = self
+		folk.lakes = lakes
+		made.append(folk)
 		var smoke := Node3D.new()  # chimney smoke
 		smoke.set_script(SMOKE)
 		smoke.world = self

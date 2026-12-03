@@ -26,6 +26,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/night_lights.gd` | windows that light up in the evening, lit street lamps and lantern motes (see Sky and light) |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
 | `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
+| `godot/world/folk.gd` | people and livestock: villagers walking the paths by day, stopping to talk, sitting on benches; the placed sheep grazing and wandering (see People and livestock) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
@@ -690,6 +691,33 @@ a note at the foot of the screen; looking again after `AGAIN_S` (two minutes) ad
 yet seen show a hint of where and when to look (the dragon's name too stays a "?"). What has been seen is kept
 in `user://field_guide.json`; delete it to start again. A new kind needs a `sightings()` entry and a row in
 `GROUPS`.
+
+## People and livestock
+
+`godot/world/folk.gd` (`world.gd` makes one after the critters, in screenshots too) brings the rigged assets to
+life (`ag rig`, docs/rigging.md):
+
+- **Livestock.** Every placed prop whose model has a `Graze` animation (`sheep_01`, and any other asset rigged as
+  a quadruped) comes alive within `HERD_M` (70 m) of you: it grazes 5-16 s, then turns and walks 0.8-2.5 m to
+  another spot within `WANDER_M` (3.5 m) of where the section placed it, and grazes again. A spot must be open
+  floor (not steep, not under a lake) no more than 0.6 m up or down, and the way there clear of anything solid
+  at 0.45 m (a fence, a wall, a trough) a little beyond it. It keeps its height above the ground from where it was
+  placed (the seating). Beyond `HERD_M` animals stand still where they last stopped. Patting one
+  (interactions.gd) finds it wherever it has wandered.
+- **Villagers.** Up to `VILLAGERS` (5) people, one of each model in `PEOPLE` that is built (the rigged humanoids in
+  `assets/people.yaml`; two alike walking together look wrong), are out from `PEOPLE_H` (6:30 till 20:30), fewer in
+  fog and overcast, none in rain or at night. Each comes into being on a walk piece 30-60 m from you, out of sight
+  (screenshots: anywhere), and walks on along the walk pieces, 0.45 m right of the middle, choosing its way at
+  random where pieces meet (`world._ways_from`, as the walker) and turning round at a dead end. Every 25-80 s it
+  stands a few seconds; two coming towards each other within 2.4 m stop, face each other and talk (`Idle_Talking`)
+  6-14 s; passing within 4.5 m of a free bench one may (2 in 5) walk to it and sit (`Sitting_Idle`) 15-45 s, then
+  walk back to the path (that bench is not offered to you meanwhile: the `folk_seated` meta, which interactions.gd
+  skips; nor does one sit on a bench within 3 m of you); about to walk into you, it stops and turns to you till you
+  are 4 m off (after 10 s it turns round instead). Out of sight beyond 80 m it goes, and a new one comes. They have
+  no collision.
+- Their walking speed is read off each model's own `Walk` (how far a foot moves in the step, over the part of the
+  step it is on the ground), so feet do not slide; people face +z, an animal faces from its `hips` bone to its
+  `head` bone. Animations blend into each other over 0.3 s.
 
 ## Sound
 

@@ -89,8 +89,9 @@ def run(project, state, assets) -> None:
     cfg = project.config
     dest = GODOT_PROJECT / "assets"
     dest.mkdir(parents=True, exist_ok=True)
+    from .rig import rigged_glb
     for a in assets:
-        src = state.asset_dir(a.id) / "clean" / f"{a.id}.glb"
+        src = rigged_glb(state, a.id) or state.asset_dir(a.id) / "clean" / f"{a.id}.glb"  # animated, if rigged
         if not src.exists():
             raise FileNotFoundError(f"{a.id}: run `ag clean` first ({src} missing)")
         shutil.copy2(src, dest / f"{a.id}.glb")

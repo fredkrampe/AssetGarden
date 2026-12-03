@@ -105,6 +105,12 @@ def clean(only: Only = None, force: Force = False, group: Group = None, tag: Tag
 
 
 @app.command()
+def rig(only: Only = None, force: Force = False, group: Group = None, tag: Tag = None):
+    """Stage 3b: rig and animate the assets that have `rig:` (SkinTokens, then Blender); docs/rigging.md."""
+    _run_stage("rig", only, force, group, tag)
+
+
+@app.command()
 def qa(only: Only = None, force: Force = False, group: Group = None, tag: Tag = None):
     """Stage 4: turntable renders, metrics, contact sheet."""
     _run_stage("qa", only, force, group, tag)
@@ -126,7 +132,7 @@ def run(only: Only = None, force: Force = False, group: Group = None, tag: Tag =
     if group or tag:
         only = [a.id for a in selected]  # the stages below then work on exactly this selection
     invalidate.apply(project, state, selected, log=console.print)
-    for fn in (concept, mesh, clean, qa, import_):
+    for fn in (concept, mesh, clean, rig, qa, import_):
         fn(only=only, force=force)
 
 
