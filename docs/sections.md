@@ -40,10 +40,12 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/map.gd` | the map, opened with M: the sections you have explored, drawn from what they hold (ground by theme, lakes, streams, paths, buildings in their roof colour, trees, bushes, rocks, hedges, walls, fences), the unexplored sections next to them as a "?", the rest dark; an arrow where you are and which way you face. Point at a section for its description, click to walk there, Ctrl+click to jump. Explored sections are kept in `user://map.json` |
 | `godot/world/finds.gd` | finds to collect, in eight sets (runestones, wayside shrines, wells, ancient stones, statues, sundials, hoards, garden gnomes), each counting once per section that has any of its props (`SETS`). Within 4.5 m and looked at, Q looks closer: a card with a line about the find (its set's `LINES`, taken in turn so none repeats until a set outgrows them) and it counts as found. K lists the sets, how many found and where, with hints for the rest. Kept in `user://finds.json`; placing one of a set's props in a new section adds a find |
 | `godot/world/stories.gd` | the story threads, looked closer at with Q like the finds (finds.gd): four chains of five clues across neighbouring sections (the lady of the lost house, Black Jack Rudd's gold, the boy who followed the music, the abbey bell), each clue at a prop already in its section. Only a thread's next clue can be found, and each says where the next is. Tab shows the journal: one story at a time (Left and Right for the others), the clues read and where to look next. Progress is kept in `user://finds.json`; a clue's section and prop must stay (moving or removing that prop breaks the chain) |
-| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle. Walking, looking towards one under way counts it as seen (a note comes up); the journal's last page (Tab, then Left or Right) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
+| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle. Walking, looking towards one under way counts it as seen (a note comes up); the journal's happenings page (Tab, then Left twice) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
 | `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, and talk to a villager within 3.2 m (talk.gd says what). `KINDS` maps asset ids to what they do |
 | `godot/world/talk.gd` | what the villagers say when you talk to them (see Talking to villagers) |
 | `godot/world/errands.gd` | favours the villagers ask: deliveries, strays to send home, messages to carry (see Errands) |
+| `godot/world/progress.gd` | how far you have got, and titles earned at milestones: the journal's last page (see Progress and the ending) |
+| `godot/world/gathering.gd` | the ending: the villagers round the fire on Fair Green of an evening once all four stories are told, and the epilogue (see Progress and the ending) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
@@ -765,6 +767,28 @@ with their gifts. Each villager has three (`ERRANDS`), asked in turn, the ones d
 
 The errand's place or stray comes before anything else to do in reach. Done, you are given a small gift. The
 errand on (with where its stray stands) and those done are kept in `user://errands.json`.
+
+## Progress and the ending
+
+The journal's last page (Tab, then Left from the first story) shows how far you have got
+(`godot/world/progress.gd`, made by world.gd): the stories (and clues read), the field guide, the finds, the
+happenings, the photos on the list, the errands (done, and how many of the twelve different ones) and the villagers
+met. Nothing is counted twice: each number is read from the node that keeps it, once a second.
+
+Below them are the titles (`MILESTONES`, fourteen, from Watcher, five kinds of wildlife, to Chronicler, every photo
+on the list), earned and not, each with what earns it; your title is the grandest earned (the last in the list).
+A title earned shows a note at the top of the view; those already earned from the saves when a walk starts are
+granted quietly. A milestone's test is a short expression on the counts (`kinds * 2 >= kinds_total`), so adding
+one is a line. Earned titles are kept in `user://progress.json`.
+
+With all four stories complete, the villagers gather every evening from 19:00 to 23:30 round the roasting hearth
+on Fair Green (`godot/world/gathering.gd`, made by progress.gd): a fire is lit in it (events.gd `campfire()`) and
+the four stand round it, clear of the hay bales and stalls (`SPOTS`), and they are not out on the paths meanwhile
+(folk.gd asks `present()`). Until you have joined them, villagers asked for story news invite you. Come within
+7.5 m and look at the fire: "Q  Join them by the fire" plays the epilogue, a card for each of them on what one
+story meant to them, then the end with your title. Q turns to the next card (each also turns on by itself), and
+the one speaking turns to you. Afterwards "Q  Sit by the fire a while" gives a line of fireside talk. The day you
+joined is kept in `user://progress.json` too.
 
 ## Photos
 

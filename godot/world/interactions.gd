@@ -1,8 +1,9 @@
 extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
-## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, and pat
-## the sheep and cows, and talk to the villagers (talk.gd says what they say). Come within reach of one and look at it, and the prompt says what Q does; a clue or a find
-## not looked at yet comes first.
+## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
+## the sheep and cows, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
+## says what Q does; a clue or a find not looked at yet comes first.
 ##
 ## Sitting lowers the eye and hurries the clock on (as N does); moving (WASD, Space, P, H) or Q gets up again. A
 ## lantern lit or put out by hand stays so till the lamps next change at dusk or dawn (night_lights.gd).
@@ -76,6 +77,7 @@ var _props := {}  # section name -> [the section node's instance id, [[kind, pro
 var _last_line := {}  # kind -> the line said last, not to say it twice running
 var _talk: RefCounted  # talk.gd
 var errands: Node  # errands.gd (finds.gd's journal reads it)
+var _fire: Node  # gathering.gd (progress.gd makes it)
 
 
 func _ready() -> void:
@@ -94,6 +96,11 @@ func nearest(camera: Camera3D) -> Array:
 		return ["stand", null]
 	var eye := camera.global_position
 	var fwd := -camera.global_basis.z
+	var fire := _gathering()
+	if fire != null:
+		var join: Array = fire.nearest(eye, fwd)
+		if not join.is_empty():
+			return join  # the gathering round the fire on Fair Green (gathering.gd)
 	var errand: Array = errands.nearest(eye, fwd)
 	if not errand.is_empty():
 		return errand  # the errand's place or stray comes first
@@ -134,6 +141,8 @@ func prompt(near: Array) -> String:
 			return "Q  Talk to %s" % _talk.call_them(near[2])
 		"errand":
 			return errands.prompt()
+		"gathering":
+			return _gathering().prompt()
 		"bench":
 			return "Q  Sit and rest till %s" % _next_part_name()
 		"signpost":
@@ -163,6 +172,8 @@ func act(near: Array) -> Dictionary:
 			return {}
 		"errand":
 			return errands.act()
+		"gathering":
+			return _gathering().join()
 		"villager":
 			_folk().listen(prop)
 			var was_strolling: bool = walker != null and walker.stop()  # stand still to talk; P strolls on
@@ -199,6 +210,15 @@ P walks on."
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
 	return {}
+
+
+func _gathering() -> Node:
+	if _fire == null or not is_instance_valid(_fire):
+		_fire = null
+		for n in world.get_children():
+			if n.has_method("join"):
+				_fire = n
+	return _fire
 
 
 func _folk() -> Node:

@@ -14,7 +14,8 @@ extends CanvasLayer
 ## sections, at props already there. Only the next clue of each thread can be found (a clue comes before a find
 ## on the same prop); its card says where to go next. Tab shows the journal: one thread at a time (Left and Right
 ## turn to the others), the clues read so far, and where to look next, or where to begin. After the stories come
-## a page of errands (errands.gd) and a page of happenings (events.gd).
+## a page of errands (errands.gd), a page of happenings (events.gd) and, last, your progress and titles
+## (progress.gd; Left from the first page).
 ##
 ## The small things to do (interactions.gd: benches, signposts, bells, pumps, wells, lanterns, sheep and cows)
 ## share the prompt and Q, after a clue or a find not looked at yet, and before looking at a find again.
@@ -169,6 +170,7 @@ var _near := []  # the find the prompt is for now: [section name, set id, asset 
 var _clue := []  # the clue the prompt is for now (before a find): [thread index, clue index], or empty
 var _act := []  # what Q would do (interactions.gd nearest): [kind, prop node], or empty
 var _actions: Node  # interactions.gd
+var _prog: Node  # progress.gd (world.gd adds it)
 var _story := {}  # thread id -> how many of its clues have been read
 var _wait := 0.0
 var _prompt: Label
@@ -234,7 +236,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
-		var n := STORIES.THREADS.size() + 2  # the stories, the errands (errands.gd), then the happenings (events.gd)
+		var n := STORIES.THREADS.size() + 3  # the stories, the errands (errands.gd), the happenings (events.gd), progress
 		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
 		_refresh_journal()
 
@@ -283,7 +285,7 @@ func _process(delta: float) -> void:
 	_wait = SCAN_S
 	_refresh_props()
 	var camera := get_viewport().get_camera_3d()
-	var off: bool = camera == null or world.picking
+	var off: bool = camera == null or world.picking or _epilogue()
 	_clue = [] if off else _nearest_clue(camera)
 	_near = [] if off else _nearest(camera)
 	_act = [] if off or walker == null else _actions.nearest(camera)
@@ -646,7 +648,7 @@ func _build() -> void:
 	_j_body.add_theme_constant_override("separation", 8)
 	jb.add_child(_j_body)
 	var jfoot := _label(12, Color(SUBTLE, 0.7))
-	jfoot.text = "Left and Right for the other stories, the errands and the happenings  · Tab to hide"
+	jfoot.text = "Left and Right for the other stories, the errands, the happenings and your progress  · Tab to hide"
 	jfoot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	jb.add_child(jfoot)
 	_journal.modulate.a = 0.0
@@ -665,8 +667,11 @@ func _refresh_journal() -> void:
 	if _j_at == STORIES.THREADS.size():
 		_errands()
 		return
-	if _j_at > STORIES.THREADS.size():
+	if _j_at == STORIES.THREADS.size() + 1:
 		_happenings()
+		return
+	if _j_at > STORIES.THREADS.size() + 1:
+		_progress_page()
 		return
 	var t: Dictionary = STORIES.THREADS[_j_at]
 	var read: int = _story[t["id"]]
@@ -728,6 +733,62 @@ func _happenings() -> void:
 		text.custom_minimum_size.x = WIDTH + 90.0
 		_j_body.add_child(text)
 	_journal.reset_size()
+
+
+## The journal's progress page (progress.gd journal): the counts, then the titles, earned and not.
+func _progress_page() -> void:
+	var prog := _progress()
+	if prog == null:
+		_j_title.text = "Progress"
+		_journal.reset_size()
+		return
+	var page: Array = prog.journal()
+	_j_title.text = page[0]
+	for r in page[1]:
+		var line := HBoxContainer.new()
+		var name := _label(15, GOLD if r[2] else Color(0.90, 0.90, 0.86))
+		name.text = r[0]
+		name.custom_minimum_size.x = 130.0
+		line.add_child(name)
+		var text := _label(13, Color(SUBTLE, 0.9))
+		text.text = r[1]
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.custom_minimum_size.x = WIDTH - 40.0
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(text)
+		_j_body.add_child(line)
+	var got: int = page[2].filter(func(t): return t[2]).size()
+	var head := _label(13, HEAD)
+	head.text = "TITLES   %d of %d" % [got, page[2].size()]
+	_j_body.add_child(_gap(2))
+	_j_body.add_child(head)
+	for t in page[2]:
+		var line := HBoxContainer.new()
+		var name := _label(14, GOLD if t[2] else DIM)
+		name.text = t[0]
+		name.custom_minimum_size.x = 170.0
+		line.add_child(name)
+		var text := _label(12, Color(SUBTLE, 0.9 if t[2] else 0.65))
+		text.text = t[1] + ("  " + t[3] if t[3] != "" else "")
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(text)
+		_j_body.add_child(line)
+	_journal.reset_size()
+
+
+func _progress() -> Node:
+	if _prog == null or not is_instance_valid(_prog):
+		_prog = null
+		for n in world.get_children():
+			if "earned" in n and n.has_method("journal"):
+				_prog = n
+	return _prog
+
+
+## The epilogue is showing (gathering.gd): no prompts meanwhile.
+func _epilogue() -> bool:
+	var prog := _progress()
+	return prog != null and prog.gathering != null and prog.gathering.playing
 
 
 func _style() -> StyleBoxFlat:

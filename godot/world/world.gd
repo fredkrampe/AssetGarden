@@ -52,6 +52,7 @@ const FIELD_GUIDE := preload("res://world/field_guide.gd")
 const MAP := preload("res://world/map.gd")
 const FINDS := preload("res://world/finds.gd")
 const PHOTOS := preload("res://world/photos.gd")  # C raises the camera, V the photo album
+const PROGRESS := preload("res://world/progress.gd")  # titles, and the gathering once the stories are told
 const EVENTS := preload("res://world/events.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
@@ -285,6 +286,11 @@ func _ready() -> void:
 	photos.world = self
 	photos.walker = walker
 	add_child(photos)
+	var progress := CanvasLayer.new()  # the journal's last page; the gathering on Fair Green (gathering.gd)
+	progress.set_script(PROGRESS)
+	progress.world = self
+	progress.walker = walker
+	add_child(progress)
 	var picker := CanvasLayer.new()  # F: walk or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self

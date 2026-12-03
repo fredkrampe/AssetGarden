@@ -191,6 +191,17 @@ func photo_subjects() -> Array:
 	return out
 
 
+## A fire burning steadily at `at` (in parent's frame), as the bonfires': for the gathering (gathering.gd). Returns
+## its light, lit; the caller flickers it.
+func campfire(parent: Node3D, at: Vector3, s: float) -> OmniLight3D:
+	_flames(parent, at + Vector3.UP * 0.2, s)
+	_sparks(parent, at + Vector3.UP * 0.4 * s, s, FIRE)
+	_smoke(parent, at + Vector3.UP * (1.2 * s + 0.6), s)
+	var l := _light(parent, at + Vector3.UP * (0.8 * s + 0.4), FIRE, 8.0 * s + 4.0)
+	l.light_energy = 1.6 + s
+	return l
+
+
 ## For the journal (finds.gd): each event's name, whether seen, the hint, and when first seen.
 func journal_lines() -> Array:
 	var out := []

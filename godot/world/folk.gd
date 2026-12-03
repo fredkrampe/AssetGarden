@@ -11,6 +11,7 @@ extends Node3D
 ##   (world.gd _ways_from) and turning round where a path ends. Now and then one stops and stands a moment; two who
 ##   meet stop and talk; passing a free bench one may sit a while; and one about to walk into you stops, turns to you
 ##   and waits till you have moved on. Out of sight beyond LOST_M they go.
+##   Those at the gathering on Fair Green of an evening (gathering.gd present()) are not out on the paths.
 ##
 ## How fast a model walks is read off its own walk (how far a foot travels in a step), so feet do not slide.
 ## Which way a model faces: people face +z (as every asset); an animal faces from its hips to its head bone.
@@ -64,6 +65,7 @@ var _rng := RandomNumberGenerator.new()
 var _recount := 0.0
 var _people_n := 0
 var _people := []  # one dictionary per villager (_make_person)
+var _away := {}  # model id -> true: at the gathering (gathering.gd), so not out on the paths
 var _pieces: Array[Path3D] = []  # every walk piece
 var _near: Array[Path3D] = []  # the pieces with somewhere COME_M from you (_recount_now)
 var _benches := []  # [prop, seat point, facing yaw, taken by]
@@ -97,7 +99,7 @@ func _process(delta: float) -> void:
 		_recount_now()
 	var cam := _camera_pos()
 	for i in _people.size():
-		_update_person(_people[i], i < _people_n, cam, delta)
+		_update_person(_people[i], i < _people_n and not _away.has(_people[i]["id"]), cam, delta)
 	for b in _herd:
 		_update_beast(b, cam, delta)
 
@@ -157,6 +159,11 @@ func _recount_now() -> void:
 		if _flat(e[0], cam) < COME_M.y + e[2] or _flat(e[1], cam) < COME_M.y + e[2]:
 			_near.append(piece)
 	_people_n = roundi(_people.size() * _window(world.hour, PEOPLE_H) * clampf(float(w["birds"]) * 1.4, 0.0, 1.0))
+	_away.clear()
+	for n in world.get_children():
+		if n.has_method("present"):  # gathering.gd: those round the fire on Fair Green
+			for id in n.present():
+				_away[id] = true
 
 
 # -- villagers ----------------------------------------------------------------------------------------------

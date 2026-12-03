@@ -230,6 +230,10 @@ func _story_items() -> Array:
 			var clue: Dictionary = t["clues"][step]
 			out.append(["story:%s:%d" % [t["id"], step], "About %s: folk say there's more to %s at %s than meets the eye. Go and look." % [
 				t["title"], clue["look"], String(clue["section"]).capitalize()]])
+	if out.is_empty():  # every story told: the gathering (gathering.gd), till you have joined it
+		for n in world.get_children():
+			if "gathered" in n and n.gathered == 0:
+				out.append(["story:gathering", "We've a fire going on Fair Green of an evening now, all of us. Come and join us after dusk. Everyone wants to hear how you did it."])
 	return out
 
 
