@@ -24,7 +24,7 @@ const SKIRT_M := 3.0
 	set(v):
 		kind = v
 		_rebuild()
-@export var layer := 1:  ## stacking order: each layer lifts the patch 5 mm
+@export var layer := 1:  ## stacking order: each layer lifts the patch 1 cm
 	set(v):
 		layer = v
 		_rebuild()

@@ -16,7 +16,7 @@ extends CharacterBody3D
 ## mode; pressed again within 10 s, RESCUE_ON_M further on). Strolling, it does the same by itself when it has made no headway for RESCUE_AFTER_S (wedged, or
 ## turning round and round on the same spot), a little further along the way it was going, and prints where.
 ## Halting: strolling along `halt_path` past `halt_at` (world.gd sets them: `ag walk --stop` arriving), it stops
-## there and stands, as if you had taken over; P strolls on. While the world's destination picker is open (F,
+## there and stands, as if you had taken over; P strolls on. Talking to a villager (Q) stops it the same way. While the world's destination picker is open (F,
 ## world.gd `picking`) its keys are typed into that, not walked with.
 ## Glow: L lights or puts out a warm, magical glow carried with you (glow.gd), to see the way ahead and to the
 ## sides at night.
@@ -335,6 +335,16 @@ func _go_manual() -> void:
 	auto = false
 	rotation.y += _camera.rotation.y  # keep looking where the head was looking
 	_camera.rotation.y = 0.0
+
+
+## Stop strolling and stand, as if you had taken over (interactions.gd: talking to a villager); P strolls on.
+## True if it was strolling.
+func stop() -> bool:
+	var was := auto
+	if auto:
+		_go_manual()
+	velocity = Vector3.ZERO
+	return was
 
 
 ## Sit down at `at` (the feet), facing `yaw` (interactions.gd: a bench). Moving gets up again.

@@ -16,6 +16,7 @@ extends Node3D
 ## Which way a model faces: people face +z (as every asset); an animal faces from its hips to its head bone.
 ## With the clock stopped (screenshots, benches) they are seeded.
 
+const SURFACE_PATCH := preload("res://world/surface_patch.gd")
 const PEOPLE := ["villager_shepherd", "villager_farmwife", "villager_farmer", "villager_traveller"]
 const VILLAGERS := 5
 const PEOPLE_H := Vector2(6.5, 20.5)  # out from early morning till dusk
@@ -68,6 +69,7 @@ var _near: Array[Path3D] = []  # the pieces with somewhere COME_M from you (_rec
 var _benches := []  # [prop, seat point, facing yaw, taken by]
 var _herd := []  # one dictionary per animal (_find_herd)
 var _speeds := {}  # scene path -> walk speed read off it (m/s at scale 1)
+var _patches := {}  # section instance id -> [[global inverse transform, half size, lift]...] (_surface_lift)
 
 
 func _ready() -> void:
@@ -228,7 +230,7 @@ func _update_person(p: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 				node.rotation.y = b[2]
 				var y := _floor_y(b[1])  # on the ground in front of the bench, not up on its seat
 				if y != INF:
-					node.global_position.y = y
+					node.global_position.y = y + _surface_lift(b[1])
 				_play(p, "Sitting_Idle")
 		"sit":
 			if p["t"] <= 0.0:
@@ -595,9 +597,32 @@ func _on_ground(p: Vector3, from_y: float) -> Vector3:
 	var ray := PhysicsRayQueryParameters3D.create(Vector3(p.x, from_y + STEP_UP_M, p.z), Vector3(p.x, from_y - 3.0, p.z))
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	if not hit.is_empty() and hit["normal"].y > 0.6:
-		return Vector3(p.x, hit["position"].y, p.z)
+		var on_floor: bool = hit["collider"].name == "Floor"
+		return Vector3(p.x, hit["position"].y + (_surface_lift(p) if on_floor else 0.0), p.z)
 	var y := _floor_y(p)
-	return Vector3(p.x, y if y != INF else p.y, p.z)
+	return Vector3(p.x, y + _surface_lift(p) if y != INF else p.y, p.z)
+
+
+## How far the ground drawn at `p` stands above the floor collider: a path or road surface (surface_patch.gd)
+## is drawn a few centimetres above the ground it lies on, so feet put on the collider would sink into it.
+func _surface_lift(p: Vector3) -> float:
+	var sec: Node3D = world.section_at(p.x, p.z)
+	if sec == null:
+		return 0.0
+	var key := sec.get_instance_id()
+	if not _patches.has(key):
+		var list := []
+		for n in sec.find_children("*", "Node3D", true, false):
+			if n.get_script() == SURFACE_PATCH and n.layer > 0:
+				list.append([n.global_transform.affine_inverse(), n.size / 2.0,
+						SURFACE_PATCH.DRAPE_LIFT_M + 0.01 * n.layer])  # as surface_patch.gd _draped()
+		_patches[key] = list
+	var lift := 0.0
+	for patch in _patches[key]:
+		var local: Vector3 = patch[0] * p
+		if absf(local.x) <= patch[1].x and absf(local.z) <= patch[1].y:
+			lift = maxf(lift, patch[2])
+	return lift
 
 
 func _floor_y(p: Vector3) -> float:

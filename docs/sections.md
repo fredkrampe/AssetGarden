@@ -716,7 +716,8 @@ life (`ag rig`, docs/rigging.md):
   walk back to the path (that bench is not offered to you meanwhile: the `folk_seated` meta, which interactions.gd
   skips; nor does one sit on a bench within 3 m of you); about to walk into you, it stops and turns to you till you
   are 4 m off (after 10 s it turns round instead). Out of sight beyond 80 m it goes, and a new one comes. They have
-  no collision.
+  no collision. On a path or road their feet go on the surface as drawn, which stands 5-11 cm above the floor
+  collider (surface_patch.gd lifts each layer 1 cm more), not on the collider under it.
 - Their walking speed is read off each model's own `Walk` (how far a foot moves in the step, over the part of the
   step it is on the ground), so feet do not slide; people face +z, an animal faces from its `hips` bone to its
   `head` bone. Animations blend into each other over 0.3 s.

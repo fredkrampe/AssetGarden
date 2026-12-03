@@ -152,7 +152,13 @@ func act(near: Array) -> Dictionary:
 			return {}
 		"villager":
 			_folk().listen(prop)
-			return _talk.say(near[2], walker.global_position if walker != null else prop.global_position)
+			var was_strolling: bool = walker != null and walker.stop()  # stand still to talk; P strolls on
+			var card: Dictionary = _talk.say(near[2], walker.global_position if walker != null else prop.global_position)
+			if was_strolling:
+				card["text"] += "
+
+P walks on."
+			return card
 		"bench":
 			var part := _next_part_name()
 			var front := prop.global_basis.z
