@@ -1,0 +1,118 @@
+# Section belfry_green: edit with `ag edit belfry_green` (or by hand). `ag world` builds belfry_green.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: belfry_green
+theme: countryside
+
+surfaces:
+- name: green_lane
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-24, 4], [-12, 4], [0, 2], [12, 1], [24, 0]]
+- name: south_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[0, 24], [0, 12], [0, 2]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [bell_tower, -6, -8, 10]
+- [bench_park, -6.4, -3.2, 190]
+- [lamp_lantern, -2.6, -5.2, 0]
+- [bell_tower_pavilion, 10, -9, -15]
+- [bench_park, 6.4, -6.2, 150]
+- [bench_park, 13.8, -5.8, -150]
+- [clock_street, 2.6, -1, 0]
+- [well_stone, -8, 11, 20]
+- [trough_water, -5.2, 13.2, 80, 0.9]
+- [lamp_street, 3.2, 5.2, 0]
+- [planter_flower, -2.6, 6.6, 0]
+- [planter_flower, 2.6, 8.6, 0]
+- [mailbox, 14.6, 3.4, 180]
+- [gnome, -9.6, 9.6, 140]
+- [tree_birch_01, 21.3, -11.32, 111.5, 0.97]
+- [tree_oak_02, -0.75, -17.04, -3.3, 1.05]
+- [tree_oak_01, 17.16, -16.92, -146.5, 0.98]
+- [tree_oak_02, -18.79, -14.96, -20.8, 1.21]
+- [tree_birch_01, 2.53, 22.77, 159.2, 1.06]
+- [tree_birch_01, 15.47, 21.31, 163.3, 1.22]
+- [tree_birch_01, 23.2, 1.69, -28.4, 1.02]
+- [tree_birch_01, 7.91, 17.46, -129.9, 1.18]
+- [tree_birch_01, -21.89, -7.21, 76, 1.13]
+- [tree_birch_01, 19.28, -22.92, -146, 1.26]
+- [tree_oak_02, -20.31, 11.06, 130.9, 1.06]
+- [tree_oak_02, -23.38, 0.73, -71.2, 1.02]
+- [tree_oak_01, 7.92, -21.92, 10.6, 1.06]
+- [tree_birch_01, 18.42, -1.1, 123.2, 1.09]
+- [tree_oak_01, -9.68, 19.54, 109.6, 1.22]
+- [tree_birch_01, 20.58, 19.19, -131, 1.28]
+- [bush_01, 1.68, 16.08, -97.7, 0.72]
+- [bush_02, 5.58, -20.98, -3.9, 0.73]
+- [bush_01, -7.87, 17.12, 41.8, 0.88]
+- [bush_02, -16, -16.83, 92.4, 0.83]
+- [bush_02, 0.14, -21.6, 139.7, 0.9]
+- [bush_01, -21.87, 22.47, 4.3, 0.98]
+- [bush_02, -19.03, -7.06, -34.7, 0.76]
+- [bush_02, 16.87, -19.7, 43.7, 0.74]
+- [bush_02, -17.74, 8.81, 119.7, 0.88]
+- [bush_02, -18.93, -2, 3, 0.72]
+- [bush_02, -15.27, -19.82, 119.6, 0.86]
+- [bush_01, 13.06, 19.12, -78.9, 0.83]
+- [bush_01, 18.3, -5.94, -111.2, 0.85]
+- [bush_02, 2.07, -18.35, -70.3, 0.71]
+- [flowers_clover_01, -14.74, 8.35, -108.4, 0.72]
+- [flowers_meadow_01, 19.32, 16.38, -7.3, 0.63]
+- [flowers_daisy_01, 10.61, -15.72, 19.1, 0.62]
+- [flowers_daisy_01, -16.6, 11.66, -4.9, 0.5]
+- [flowers_clover_01, 2.85, 19.2, -30.2, 0.74]
+- [flowers_clover_01, 15.84, -16.76, -11, 0.72]
+- [flowers_meadow_01, -2.17, -18.63, 105.3, 0.76]
+- [flowers_clover_01, 14.18, -2.31, 17.6, 0.61]
+- [flowers_daisy_01, 9.55, -17.19, 46.3, 0.58]
+- [flowers_meadow_01, -18.28, -19.41, -151.3, 0.79]
+- [flowers_meadow_01, -13.81, -3.92, 33.3, 0.8]
+- [flowers_meadow_01, 21.28, 10.09, -155, 0.63]
+- [flowers_meadow_01, 12.33, 23.34, 178.1, 0.73]
+- [flowers_meadow_01, -2.03, 4.72, -148.7, 0.62]
+- [flowers_clover_01, -20.29, 1.88, 9.8, 0.77]
+- [flowers_meadow_01, 3.82, -16.75, 96.1, 0.55]
+- [flowers_meadow_01, -22.31, 19.47, 2, 0.68]
+- [flowers_daisy_01, 0.22, -18.38, 62.5, 0.61]
+- [flowers_clover_01, -10.88, 21.28, -20.6, 0.8]
+- [flowers_meadow_01, -12.42, 13.01, -139.9, 0.68]
+- [flowers_meadow_01, -2.51, 21.92, 53.4, 0.74]
+- [flowers_daisy_01, 9.82, -2.79, 111.6, 0.78]
+- [flowers_daisy_01, -9.63, -9.74, 48.5, 0.54]
+- [flowers_daisy_01, -6.17, 10.43, 175.7, 0.68]
+- [flowers_daisy_01, -20.21, 20.12, 40.6, 0.68]
+- [flowers_clover_01, 19.71, -2.39, 49.1, 0.65]
+- [grass_tuft_01, -14.37, 19.62, 76.7, 0.78]
+- [grass_tuft_01, 20.79, 18, -160.9, 0.55]
+- [grass_tuft_01, -22.41, 12.83, -99.1, 0.65]
+- [grass_tuft_01, 19.66, 4.65, 123.5, 0.85]
+- [grass_tuft_02, -17.65, 17.64, 119.6, 0.81]
+- [grass_tuft_02, 18.96, -17.35, 38.5, 0.8]
+- [grass_tuft_02, -21.06, -12.95, -60.1, 0.63]
+- [grass_tuft_01, -19.7, -16.22, 10, 0.64]
+- [grass_tuft_02, -14.51, 17.96, -126, 0.85]
+- [grass_tuft_02, -6.48, 15.13, 108.3, 0.65]
+- [grass_tuft_01, 14.12, -19.71, -39, 0.56]
+- [grass_tuft_02, 10.34, -18.77, 9.2, 0.55]
+- [grass_tuft_01, -17.38, 15.93, 56.6, 0.53]
+- [grass_tuft_01, -6.16, 21.01, -52.5, 0.69]
+- [grass_tuft_01, -9.8, -20.11, 92.2, 0.54]
+- [grass_tuft_02, -17.06, 0.74, -22.1, 0.71]
+- [grass_tuft_02, 21.2, -8.47, 142.7, 0.53]
+- [grass_tuft_02, 20, 17.17, 103.8, 0.55]
+
+connectors:
+- {name: West, at: [-24, 4], width: 2, kind: path}
+- {name: East, at: [24, 0], width: 2, kind: path}
+- {name: South, at: [0, 24], width: 2, kind: path}
+
+walk: [[-24, 4], [-12, 4], [0, 2], [12, 1], [24, 0]]
+walks:
+- [[0, 24], [0, 12], [0, 2]]

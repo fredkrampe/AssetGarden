@@ -38,7 +38,7 @@ buildings:
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
 - [cart_hand, -11.6, -10.6, 80]
-- [cart_hand, -4, -9, 260]
+- [cart_hand, -4, -9, -100]
 - [crate_01, -11.2, -13.4, 15]
 - [crate_01, -11.2, -13.4, 40, 1, 0.34]
 - [barrel_01, -4.6, -13.6, 0]
@@ -145,6 +145,7 @@ props:
 - [grass_tuft_01, -20.52, -13.07, 66.5, 0.83]
 - [grass_tuft_01, -14.85, 16.55, -133.4]
 - [grass_tuft_01, -11.92, -7.98, -3.3, 0.94]
+- [bench_park, -2.9, -1.2, -54.9]
 
 connectors:
 - {name: West, at: [-24, -6], width: 2, kind: path}

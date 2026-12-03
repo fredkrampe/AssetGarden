@@ -31,6 +31,7 @@ terrain:
     - { name: broad_water, at: [-4, -7], level: -1.2 }
     - { name: bittern_mere, at: [1, -10], level: -1.8 }
     - { name: hammer_pond, at: [5, -8], level: -1.6 }
+    - { name: stew_ponds, at: [7, -9], level: -2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -296,10 +297,19 @@ terrain:
     - [5, -8, -2.5, 0.3] # hammer_pond: the hollow behind the old dam
     - [3, -9, 2.5, 0.6] # almshouses: level ground east of the church
     - [4, -9, 2, 0.6]   # grotto_garden: a little park south-west of the pond
-    - [5, -9, 3, 1]     # south rim of hammer_pond: the dam (empty)
-    - [6, -8, 3, 1]     # east rim of hammer_pond (empty)
-    - [6, -9, 3, 1]     # south-east rim of hammer_pond (empty)
-    - [6, -7, 2.5, 1]   # north-east rim of hammer_pond (empty)
+    - [5, -9, 3, 0.8]   # belfry_green: the dam's south rim
+    - [6, -8, 3, 1]     # bloomery: the east rim of hammer_pond
+    - [6, -9, 3, 1]     # lost_village: the south-east rim of hammer_pond
+    - [6, -7, 4, 1.2]   # hunting_lodge: the wooded north-east rim of hammer_pond
+    # south-east of the hammer pond, below the pumpkin field and the villa: hunting_lodge, gallows_hill, bloomery, drove_stance, star_knoll, belfry_green, lost_village, stew_ponds
+    - [7, -7, 7, 1]     # gallows_hill: a bare shoulder below the pumpkin field
+    - [7, -8, 3, 0.8]   # drove_stance: a broad level stance east of the pond
+    - [8, -8, 6, 1]     # star_knoll: a round knoll
+    - [7, -9, -3, 0.3]  # stew_ponds: a hollow below the stance
+    - [8, -9, 2, 1]     # south of star_knoll: rim of the stew ponds (empty)
+    - [7, -10, 2, 1]    # south rim of the stew ponds (empty)
+    - [6, -10, 2, 1]    # south of lost_village (empty)
+    - [8, -10, 1.5, 1]  # south-east of the stew ponds (empty)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -497,3 +507,11 @@ sections:
   - { name: almshouses, grid: [3, -9], description: "A walled court of almshouses east of the church: a row of little cottages round a garden, a pump and benches" }
   - { name: grotto_garden, grid: [4, -9], description: "A little pleasure garden with a rock grotto, a tiered fountain, statues and urns along gravel walks" }
   - { name: stag_summit, grid: [10, -1], description: "The bare crown of the mountain above the lead mine: a colossal stone stag lies on the summit, ringed by fairy lights, with no path up to it" }
+  - { name: hunting_lodge, grid: [6, -7], description: "An old hunting lodge in a wood of tall oaks on the rim above the hammer pond: the stone lodge, a stag on a plinth, antlered deer among the trees and a kennel yard" }
+  - { name: gallows_hill, grid: [7, -7], description: "A bare shoulder of hill where four ways meet: a dead oak that served as the gallows, a weathered cross, crows' bones of stones, and wind in the grass" }
+  - { name: bloomery, grid: [6, -8], description: "An iron bloomery on the east shore of the hammer pond: clay furnaces and an anvil, ore heaps and charcoal stacks, slag strewn down the bank" }
+  - { name: drove_stance, grid: [7, -8], description: "A drovers' stance: a broad level green where the herds rest overnight, rail pens, cattle and sheep, a fire and the drovers' carts" }
+  - { name: star_knoll, grid: [8, -8], description: "The stargazers' knoll: a round hill with a sundial and an obelisk on top, stones set to the rising stars, and glowing flowers at night" }
+  - { name: belfry_green, grid: [5, -9], description: "A little green below the dam with a lone wooden belfry, a pavilion and benches, a well and a clock post" }
+  - { name: lost_village, grid: [6, -9], description: "A deserted village: the old chapel still standing among the grassy humps of lost cottages, broken walls, an old well and gone-wild trees" }
+  - { name: stew_ponds, grid: [7, -9], description: "The monks' old stew pond in a hollow, kept for fish: a jetty and a punt, reeds and lilies, herons and a keeper's bench" }
