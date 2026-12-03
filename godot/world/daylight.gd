@@ -6,6 +6,10 @@ extends RefCounted
 ## The sun rises in the north-east at SUNRISE_H, is SUN_HIGH_DEG up in the south at midday and sets in the
 ## north-west at SUNSET_H. From dusk to first light a faint, cool light comes from MOON (at twilight it stands
 ## for the glow of the sky, so the land is not left black under a bright sky), and at night stars come out.
+##
+## The moon waxes and wanes over MOON_DAYS days (moon_age: full on the first night of a walk). Its phase changes
+## the night (NEW_MOON, FULL_MOON, as the night keys hold it): under a full moon the land is pale and you can find
+## your way; under a new moon it is near black but for lamps, windows and the stars, which shine brighter.
 
 const SUNRISE_H := 5.0
 const SUNSET_H := 20.0
@@ -13,6 +17,13 @@ const SUN_HIGH_DEG := 42.0
 const SUN_SWING_DEG := 16.0  # the sun's bearing moves this far per hour
 const MOON := Vector2(160.0, 40.0)  # bearing from north (degrees, clockwise) and height of the moonlight
 const MOON_COLOR := Color(0.62, 0.70, 0.95)
+const MOON_DAYS := 8.0
+## How the night keys are changed at a new moon and at a full one (multipliers; in between they blend by how
+## much of the moon is lit). Half a moon leaves them about as they are.
+const NEW_MOON := {"moon": 0.0, "ambient": 0.4, "fog_energy": 0.35, "sky": 0.7, "stars": 1.35}
+const FULL_MOON := {"moon": 2.4, "ambient": 1.6, "fog_energy": 2.0, "sky": 1.6, "stars": 0.55}
+const PHASES := ["new moon", "waxing crescent", "first quarter", "waxing gibbous", "full moon", "waning gibbous",
+		"last quarter", "waning crescent"]
 
 # Light keyframes. sun / moon: their lights' energy (they overlap at dawn and dusk); sky: the sky's brightness; ambient: the shade's; fog_energy: how lit the haze is; haze: its
 # density; mist: how much thicker it lies in the hollows; stars: 0-1; lamps: how lit the street lamps are
@@ -75,15 +86,40 @@ const SOUND_KEYS := [
 		[24.0, {"birds": 0.0, "chorus": 0.0, "crickets": 1.0, "owls": 1.0}]]
 
 
-## The light at `hour` (0-24): every LIGHT_KEYS value blended, the sun's "sun" energy made 0 below the
-## horizon, plus "sun_dir" and "moon_dir" (unit vectors towards them).
-static func light(hour: float) -> Dictionary:
+## The light at `hour` (0-24) under a moon of `age` (moon_age; full by default): every LIGHT_KEYS value blended,
+## the sun's "sun" energy made 0 below the horizon, the night changed by the moon's phase, plus "sun_dir" and
+## "moon_dir" (unit vectors towards them), "moon_lit" (how much of the moon is lit, 0-1) and "moon_disc" (how
+## bright its disc is drawn: as a full moon's, whatever the phase).
+static func light(hour: float, age := 0.5) -> Dictionary:
 	var out := _blend(LIGHT_KEYS, hour)
 	var elev := sun_elevation(hour)
 	out["sun"] *= smoothstep(-1.0, 3.0, elev)  # gone as it sinks below the hills
 	out["sun_dir"] = _towards(sun_bearing(hour), maxf(elev, 0.5))
 	out["moon_dir"] = _towards(MOON.x, MOON.y)
+	var lit := moon_lit(age)
+	out["moon_disc"] = out["moon"]  # the disc is drawn in its phase's shape (sky.gdshader), not dimmed
+	var night: float = out["stars"]  # 1 at night, a little at twilight, 0 by day
+	for k in NEW_MOON:
+		var times: float = lerpf(NEW_MOON[k], FULL_MOON[k], lit)
+		out[k] = float(out[k]) * lerpf(1.0, times, night)
+	out["moon_lit"] = lit
 	return out
+
+
+## How far through its month the moon is at `hour` of `day`: 0 new, 0.25 first quarter, 0.5 full, 0.75 last
+## quarter. Full on the first night of a walk; it changes smoothly, so a night does not jump at midnight.
+static func moon_age(day: int, hour: float) -> float:
+	return fposmod((float(day - 1) + (hour - 22.0) / 24.0) / MOON_DAYS + 0.5, 1.0)
+
+
+## How much of the moon is lit at `age` (moon_age), 0 new .. 1 full.
+static func moon_lit(age: float) -> float:
+	return (1.0 - cos(TAU * age)) / 2.0
+
+
+## The phase's name ("waxing crescent").
+static func moon_phase(age: float) -> String:
+	return PHASES[int(round(age * 8.0)) % 8]
 
 
 ## How loud each kind of wildlife is at `hour`: {birds, chorus, crickets, owls}, each 0-1.

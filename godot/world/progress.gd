@@ -11,12 +11,17 @@ extends CanvasLayer
 ## With all four stories complete, folk gather round the fire on Fair Green every evening (gathering.gd), and the
 ## first time you join them the epilogue plays.
 ##
+## The note at the top of the view also gives one hint a walk: on the first dark night (little moon, or cloud)
+## with your glow out, that L lights it.
+##
 ## The titles earned, and the day you joined the gathering, are kept in user://progress.json.
 
 const STORIES := preload("res://world/stories.gd")
 const GATHERING := preload("res://world/gathering.gd")
 const SAVE := "user://progress.json"
+const DAYLIGHT := preload("res://world/daylight.gd")
 const CHECK_S := 1.0
+const DARK_AMBIENT := 0.5  # a night this dark (the environment's ambient light) is worth a hint about the glow
 const NOTE_S := 6.0
 const BG := Color(0.05, 0.07, 0.06, 0.80)
 const EDGE := Color(1.0, 1.0, 1.0, 0.10)
@@ -51,6 +56,7 @@ var earned := {}  # milestone id -> {"day", "time"}
 var gathered := 0  # the day you first joined the gathering (0: not yet)
 var _tests := {}  # milestone id -> Expression
 var _first := true  # the first check grants quietly
+var _hinted := false  # the dark night's hint has been given this walk
 var _wait := 0.5
 var _note: PanelContainer
 var _note_head: Label
@@ -82,6 +88,21 @@ func _process(delta: float) -> void:
 		return
 	_wait = CHECK_S
 	check()
+	_dark_hint()
+
+
+## On the first dark night of a walk with the glow out: L lights it.
+func _dark_hint() -> void:
+	if _hinted or not world.clock_runs or walker == null or world._env == null:
+		return
+	if world._env.ambient_light_energy >= DARK_AMBIENT or DAYLIGHT.sun_elevation(world.hour) > -6.0:
+		return
+	_hinted = true
+	if walker._glow.lit:
+		return
+	var phase := DAYLIGHT.moon_phase(DAYLIGHT.moon_age(world.day, world.hour))
+	var why := "Cloud hides the moon" if world.weather_now()["cover"] > 0.8 else "Hardly any moon tonight"
+	_show_note("A DARK NIGHT", phase.capitalize(), "%s. L lights your glow, to see the way." % why)
 
 
 ## Grants any title newly earned (a note for each, unless this is the first check of the walk).

@@ -1307,7 +1307,8 @@ func _set_light() -> void:
 	_lit_h = hour
 	_wx_lit = _wx_t
 	var w := weather_now()
-	var l := WEATHER.apply(DAYLIGHT.light(hour), w)
+	var age := DAYLIGHT.moon_age(day, hour)
+	var l := WEATHER.apply(DAYLIGHT.light(hour, age), w)
 	var sun_dir: Vector3 = l["sun_dir"]
 	var moon_dir: Vector3 = l["moon_dir"]
 	_sun.basis = Basis.looking_at(-sun_dir, Vector3.UP)  # a directional light shines along its -z
@@ -1324,6 +1325,10 @@ func _set_light() -> void:
 	_sky_mat.set_shader_parameter("moon_dir", moon_dir)
 	_sky_mat.set_shader_parameter("moon_light", Vector3(DAYLIGHT.MOON_COLOR.r, DAYLIGHT.MOON_COLOR.g,
 			DAYLIGHT.MOON_COLOR.b) * l["moon"])
+	# the disc as bright as a full moon's would be, lit in its phase's shape (dark at a new moon)
+	_sky_mat.set_shader_parameter("moon_disc_light", Vector3(DAYLIGHT.MOON_COLOR.r, DAYLIGHT.MOON_COLOR.g,
+			DAYLIGHT.MOON_COLOR.b) * float(l["moon_disc"]) * float(w["moon"]) * 1.4)
+	_sky_mat.set_shader_parameter("moon_age", age)
 	_env.background_energy_multiplier = l["sky"]
 	_env.ambient_light_energy = l["ambient"]
 	_env.fog_light_color = l["fog"]

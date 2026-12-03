@@ -176,7 +176,10 @@ func _refresh() -> void:
 		var bearing := DAYLIGHT.sun_bearing(hour)
 		_show_row("Sun", "%d° up in the %s" % [roundi(elev), _compass(bearing)])
 	else:
-		var moon := "moon hidden by cloud" if w["cover"] > 0.9 else "moon in the %s" % _compass(DAYLIGHT.MOON.x)
+		var phase := DAYLIGHT.moon_phase(DAYLIGHT.moon_age(world.day, hour))
+		var moon := "%s hidden by cloud" % phase if w["cover"] > 0.9 else "%s in the %s" % [phase, _compass(DAYLIGHT.MOON.x)]
+		if phase == "new moon":
+			moon = "new moon: no moonlight"
 		_show_row("Sun", "set, %d° below  · %s" % [roundi(-elev), moon])
 
 	var turned: float = world.weather_turned()

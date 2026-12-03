@@ -422,6 +422,15 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **The moon**: a second, faint, cool light from the south-south-east, 40 degrees up, from dusk to first
   light. At twilight it stands for the glow of the sky, so the land is not left black under a bright sky.
   The two lights overlap at dawn and dusk; a light that is out is hidden, so its shadows cost nothing.
+- **Moon phases** (`daylight.gd` `moon_age`): the moon waxes and wanes over eight days (`MOON_DAYS`), full on
+  the first night of a walk, then waning, new on the fifth night and waxing again; it changes smoothly, not at
+  midnight. Its phase changes the night (`NEW_MOON`, `FULL_MOON` multiply the night keys' moonlight, shade, haze
+  light, sky and stars, blended by how much of the moon is lit; half a moon leaves them as they were). Under a
+  full moon the land is pale blue and can be walked without a light; under a new moon it is near black but for
+  lamps, windows and fires, and the stars are brighter. The disc in the sky (`sky.gdshader`) is drawn in its
+  phase's shape, lit from the right while waxing and the left while waning, the dark part faint, with no stars
+  through it. Clouds dim the sun's and moon's discs without cutting their shape. The info panel (I) names the
+  phase. On the first dark night of a walk with the glow out, a note says L lights it (progress.gd).
 - **Lit windows** (`night_lights.gd`): the placeholder houses' windows light up warm in the evening, each
   from its own time between 19:36 and 21:12 until its own time between 21:48 and 00:30. About a third stay dark
   all night, and a fifth light up again from 04:40 to 05:50. A tavern's ground floor (a building with
@@ -432,6 +441,9 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
   1.85 m up; another lamp asset needs its flame's place added to `LAMPS`, with its light's energy, reach and halo
   size. Lantern motes (`lantern_mote`) are in it too, with a faint light (6 m reach) and a small halo, so the
   fairy lights round Stag Summit's stag and the will-o'-wisps over the mires light what they hang round.
+- **Moths** (`night_lights.gd` `MOTHS`): a dozen pale specks flutter round each lit street lamp (`lamp_lantern`)
+  within 40 m of you, on a turbulent drift pulled back towards the flame. They are made for a lamp the first time
+  you come near it lit, and stop when it goes out or you move off.
 - **Overview shots** (`--shots`) look down from 38 m above the middle of the walk, so a section on a mountain is
   seen from over its top.
 - **Low mist** (`mist.gdshader`, `world.gd` `_build_mist`): a volumetric fog that lies low over the ground. It

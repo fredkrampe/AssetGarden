@@ -18,6 +18,8 @@ uniform vec3 cloud_shade : source_color = vec3(0.58, 0.63, 0.72);
 uniform float stars = 0.0;  // 0 none .. 1 a clear night's
 uniform vec3 moon_dir = vec3(0.0, 0.64, 0.77);
 uniform vec3 moon_light = vec3(0.0);  // its colour times its energy
+uniform vec3 moon_disc_light = vec3(0.0);  // the disc's lit part
+uniform float moon_age = 0.5;  // daylight.gd moon_age: 0 new, 0.5 full; the lit part waxes from the right
 uniform float sky_energy = 1.0;  // the environment's background_energy_multiplier: the sun or moon and the stars
                                  // stay bright when it dims the sky
 uniform float flash = 0.0;  // lightning (storm.gd): how bright the clouds light up, 0 none
@@ -81,6 +83,8 @@ void sky() {
 	col += sun_col * (pow(s, 12.0) * 0.18 + pow(s, 200.0) * 0.5);  // haze glow round the sun
 	float m = max(dot(d, moon_dir), 0.0);
 	col += moon_light * pow(m, 60.0) * 0.6;  // and round the moon
+	float s_disc = s;  // the discs keep their round shape: clouds in front dim them (clear), they do not cut them
+	float m_disc = m;
 
 	float clear = 1.0;  // how much of the sky behind shows through the clouds
 	if (h > 0.0) {
@@ -98,19 +102,32 @@ void sky() {
 		m *= 1.0 - c;  // and the moon
 		clear = 1.0 - c;
 	}
-	float disc = smoothstep(cos(radians(sun_size_deg)), cos(radians(sun_size_deg * 0.7)), s);
+	float disc = smoothstep(cos(radians(sun_size_deg)), cos(radians(sun_size_deg * 0.7)), s_disc) * clear;
 	if (!AT_CUBEMAP_PASS) {
 		float lift = 1.0 / max(sky_energy, 0.02);
 		col += sun_col * disc * 30.0 * lift;  // the disc itself only in the view, not in the ambient light
-		float moon_disc = smoothstep(cos(radians(0.9)), cos(radians(0.75)), m);
-		col += moon_light * moon_disc * 12.0 * lift;
+		float moon_disc = smoothstep(cos(radians(0.9)), cos(radians(0.75)), m_disc) * clear;
+		float behind_moon = 1.0 - smoothstep(cos(radians(1.0)), cos(radians(0.9)), m_disc);  // no stars through it
+		if (moon_disc > 0.0) {
+			// where on the disc: x across (right +), y up, 1 at its rim; the lit part ends at the terminator, an
+			// ellipse that sweeps across from the right edge (new) to the left (full) and on (waning)
+			vec3 right = normalize(cross(moon_dir, vec3(0.0, 1.0, 0.0)));
+			vec3 up = cross(right, moon_dir);
+			vec2 p = vec2(dot(d, right), dot(d, up)) / sin(radians(0.85));
+			float half_w = sqrt(max(1.0 - p.y * p.y, 0.0));
+			float waxing = moon_age < 0.5 ? 1.0 : -1.0;
+			float across = waxing * p.x / max(half_w, 0.001);
+			float term = cos(6.2831853 * moon_age);  // 1 new .. -1 full
+			float lit = smoothstep(term - 0.12, term + 0.12, across);
+			col += moon_disc_light * moon_disc * (0.012 + 0.988 * lit) * 12.0 * lift;  // the dark part faintly (earthshine)
+		}
 		if (flash > 0.0) {  // the view only: storm.gd lights the ground itself, without waiting on the ambient
 			float toward = pow(max(dot(d, flash_dir), 0.0), 3.0);
 			float thick = h > 0.0 ? 1.0 - clear * 0.6 : 0.3;  // the cloud glows, clear sky barely
 			col += vec3(0.82, 0.86, 1.0) * flash * (0.25 + 0.75 * toward) * thick * lift;
 		}
 		if (stars > 0.0 && h > 0.0) {
-			col += vec3(0.9, 0.93, 1.0) * starfield(d) * stars * clear * smoothstep(0.0, 0.25, h) * 2.0 * lift;
+			col += vec3(0.9, 0.93, 1.0) * starfield(d) * stars * clear * behind_moon * smoothstep(0.0, 0.25, h) * 2.0 * lift;
 		}
 	}
 	COLOR = col;
