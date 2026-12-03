@@ -32,6 +32,7 @@ terrain:
     - { name: bittern_mere, at: [1, -10], level: -1.8 }
     - { name: hammer_pond, at: [5, -8], level: -1.6 }
     - { name: stew_ponds, at: [7, -9], level: -2 }
+    - { name: dew_pond, at: [9, -9], level: -0.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -152,7 +153,7 @@ terrain:
     - [10, -3, 40, 6]   # the mountainside east of the mine (no sections yet)
     - [10, -4, 26, 4]
     - [10, -5, 16, 3]
-    - [10, -6, 12, 2]
+    - [10, -6, 12, 2]   # bandits_hold: a rocky shoulder below the mountainside, east of the rookery
     - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
     - [-3, 3, 10, 2]    # rising ground west of the vines
     - [-2, 4, 2, 1.0]   # moonwell_dell: a wooded dell opening north to the mill
@@ -315,6 +316,15 @@ terrain:
     - [9, -7, 6, 0.8]   # wheelwrights: a shelf below the rookery
     - [9, -8, 5, 1]     # juniper_down: open down east of the knoll
     - [5, -10, 2, 0.4]  # allotments: level ground south of the belfry green
+    # east and south of the down: bandits_hold, tan_yard, starfall, dew_pond, sunken_garden, harvest_field, cow_common, owl_barn
+    - [10, -7, 8, 1]    # tan_yard: the slope falling south from the shoulder
+    - [10, -8, 6, 0.6]  # starfall: a broad level field east of the down
+    - [10, -9, 3, 0.8]  # the dew pond's east rim (no section yet)
+    - [9, -9, -0.6, 0.3] # dew_pond: a hollow between the down and the avenue
+    - [9, -10, 2.5, 0.3] # sunken_garden: level ground east of the lost avenue
+    - [8, -11, 3, 0.6]  # harvest_field: gentle ground south of the avenue
+    - [7, -11, 2, 0.5]  # cow_common: a level common below the bonfire hill
+    - [6, -11, 3, 1.2]  # owl_barn: wooded slope south of the birches
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -528,3 +538,11 @@ sections:
   - { name: bonfire_hill, grid: [7, -10], description: "A low hill above the stew ponds where the villages build their bonfire: the great stack of wood, a ring of benches and lanterns" }
   - { name: silver_birches, grid: [6, -10], description: "A bright wood of silver birches south of the lost village, white trunks and dappled light, ferns and foxgloves" }
   - { name: allotments, grid: [5, -10], description: "Allotments below the belfry green: rows of vegetable beds and pumpkins, sheds, water butts, a scarecrow and barrows" }
+  - { name: bandits_hold, grid: [10, -6], description: "An outlaws' hideout among the crags below the mountainside: a hidden camp round a fire, a lookout on the rocks, stolen chests and barrels" }
+  - { name: tan_yard, grid: [10, -7], description: "A tannery on the slope below the crags, set well away from the villages: the tan pits, stacks of oak bark, hides drying, the tanner's shed" }
+  - { name: starfall, grid: [10, -8], description: "Where a star fell on the open field east of the down: a ring of scorched rocks round a crater of glowing crystals" }
+  - { name: dew_pond, grid: [9, -9], description: "A round dew pond in a dip of the down, where the sheep come to drink: reeds, a stone trough and a shepherd's seat" }
+  - { name: sunken_garden, grid: [9, -10], description: "The walled sunken garden of the lost mansion east of its avenue: broken walls round a dry fountain, statues, a sundial and roses run wild" }
+  - { name: harvest_field, grid: [8, -11], description: "A cornfield at harvest south of the avenue: stooks of sheaves in rows, a wagon half loaded, the reapers' lunch under an oak, a scarecrow" }
+  - { name: cow_common, grid: [7, -11], description: "A grazing common below the bonfire hill: cattle in the grass, rail fences and field gates, a water trough and a lone oak" }
+  - { name: owl_barn, grid: [6, -11], description: "A ruined stone barn in the wood south of the birches, roofless and ivied, where barn owls roost; nettles, elder and fallen stones" }
