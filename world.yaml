@@ -306,10 +306,15 @@ terrain:
     - [7, -8, 3, 0.8]   # drove_stance: a broad level stance east of the pond
     - [8, -8, 6, 1]     # star_knoll: a round knoll
     - [7, -9, -3, 0.3]  # stew_ponds: a hollow below the stance
-    - [8, -9, 2, 1]     # south of star_knoll: rim of the stew ponds (empty)
-    - [7, -10, 2, 1]    # south rim of the stew ponds (empty)
-    - [6, -10, 2, 1]    # south of lost_village (empty)
-    - [8, -10, 1.5, 1]  # south-east of the stew ponds (empty)
+    - [8, -9, 2.5, 0.8] # thatchers_yard: south of star_knoll, the stew ponds' east rim
+    - [7, -10, 4, 1]    # bonfire_hill: a low hill, the stew ponds' south rim
+    - [6, -10, 2.5, 1]  # silver_birches: south of lost_village
+    - [8, -10, 2, 0.5]  # lost_avenue: level ground south of the stew ponds
+    # south and east of the stargazers' knoll: holy_thorn, wheelwrights, juniper_down, thatchers_yard, lost_avenue, bonfire_hill, silver_birches, allotments
+    - [8, -7, 5, 1]     # holy_thorn: a saddle between the villa, the gallows and the knoll
+    - [9, -7, 6, 0.8]   # wheelwrights: a shelf below the rookery
+    - [9, -8, 5, 1]     # juniper_down: open down east of the knoll
+    - [5, -10, 2, 0.4]  # allotments: level ground south of the belfry green
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -515,3 +520,11 @@ sections:
   - { name: belfry_green, grid: [5, -9], description: "A little green below the dam with a lone wooden belfry, a pavilion and benches, a well and a clock post" }
   - { name: lost_village, grid: [6, -9], description: "A deserted village: the old chapel still standing among the grassy humps of lost cottages, broken walls, an old well and gone-wild trees" }
   - { name: stew_ponds, grid: [7, -9], description: "The monks' old stew pond in a hollow, kept for fish: a jetty and a punt, reeds and lilies, herons and a keeper's bench" }
+  - { name: holy_thorn, grid: [8, -7], description: "A saddle of open ground where an ancient thorn grows alone, hung with lights at night: a little shrine and a pilgrims' bench beneath it" }
+  - { name: wheelwrights, grid: [9, -7], description: "The wheelwright's yard below the rookery: the workshop, carts waiting to be mended, stacks of timber and spokes, a fire for the tyres" }
+  - { name: juniper_down, grid: [9, -8], description: "Open chalk down east of the knoll, dotted with dark junipers, sheep grazing the short turf, and a lone shepherd's hut" }
+  - { name: thatchers_yard, grid: [8, -9], description: "A thatcher's yard below the knoll: a cottage half re-thatched with ladders against it, bundles of reed and straw, a cart" }
+  - { name: lost_avenue, grid: [8, -10], description: "An avenue of great old trees that leads to nothing: the stone gate piers and broken railings of a mansion long gone, urns in the grass" }
+  - { name: bonfire_hill, grid: [7, -10], description: "A low hill above the stew ponds where the villages build their bonfire: the great stack of wood, a ring of benches and lanterns" }
+  - { name: silver_birches, grid: [6, -10], description: "A bright wood of silver birches south of the lost village, white trunks and dappled light, ferns and foxgloves" }
+  - { name: allotments, grid: [5, -10], description: "Allotments below the belfry green: rows of vegetable beds and pumpkins, sheds, water butts, a scarecrow and barrows" }
