@@ -200,6 +200,38 @@ func _process(delta: float) -> void:
 	_update_fish(cam, delta)
 
 
+## What is out to be seen now, for the field guide (field_guide.gd): [kind, where] for each creature on show.
+## beasts.gd adds its own.
+func sightings() -> Array:
+	var out := []
+	for r in _rabbits:
+		_node_sighting(out, "rabbit", r)
+	for s in _squirrels:
+		_node_sighting(out, "squirrel", s)
+	if _fish.visible:
+		out.append(["fish", _fish.global_position])
+	_mm_sightings(out, "butterfly", _bf)
+	_mm_sightings(out, "firefly", _ff)
+	_mm_sightings(out, "wisp", _wisp_mm)
+	_mm_sightings(out, "fairy", _fairy_mm)
+	return out
+
+
+static func _node_sighting(out: Array, kind: String, c: Dictionary) -> void:
+	var node: Node3D = c["node"]
+	if c["out"] and node.visible:
+		out.append([kind, node.global_position + Vector3.UP * 0.15])
+
+
+## The shown instances of a MultiMesh (those hidden are scaled to (almost) nothing or put far below), in world
+## space (the MultiMeshInstance3D sits at the origin of this node, which sits at the world origin).
+static func _mm_sightings(out: Array, kind: String, mm: MultiMesh) -> void:
+	for i in mm.visible_instance_count:
+		var t := mm.get_instance_transform(i)
+		if t.basis.x.length_squared() > 1e-4 and t.origin.y > -500.0:
+			out.append([kind, t.origin])
+
+
 func _recount_now() -> void:
 	var w: Dictionary = world.weather_now()
 	var h: float = world.hour

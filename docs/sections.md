@@ -34,6 +34,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO...` sends it to sections, F picks one) |
 | `godot/world/destination_picker.gd` | F: every section nearest first by the paths, with how far; type to narrow it, Enter walks there, Ctrl+Enter jumps there |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
+| `godot/world/field_guide.gd` | the field guide, toggled with J: the 19 kinds of wildlife, which you have seen (looked at a moment, near the middle of the view, close enough, nothing in the way), when and where you first saw each and how often, and a hint for those not yet seen; a note comes up at each new one. Kept in `user://field_guide.json` from one walk to the next; each wildlife script's `sightings()` says what is on show (see Small wildlife) |
 | `godot/world/surface_patch.gd`, `ground.gdshader` | placeholder ground: grass, cobbles, dirt road, woods floor |
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
@@ -668,6 +669,22 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   and `owl_01` assets. `FACING` in `beasts.gd` turns those whose nose isn't on +z (the frog and the deer face
   +x, the owl -x), `SIZE` shrinks the deer (built 1.6 m to its antler tips) to a roe deer's 1.15 m, and any glow
   the build gave a model is turned off (the duck's green head came out glowing).
+
+### The field guide
+
+`godot/world/field_guide.gd` (walking only; J shows it) lists the wildlife in five groups: rabbit, squirrel,
+roe deer and fox on the ground; rook, small bird, pigeon, bat and barn owl in the air; duck, frog, jumping fish
+and swallow by the water; butterfly, bee and firefly; will-o'-the-wisp, fairy and the dragon. Every 0.1 s it asks
+each node `world._life` holds for `sightings()` (critters.gd, beasts.gd and birds.gd each have one: `[kind,
+where]` for every creature on show, from the model nodes and the MultiMesh instances that aren't scaled away).
+A kind counts as seen once it has been looked at for `LOOK_S` (0.8 s; a jumping fish 0.25 s, the dragon 2 s):
+within `LOOK_DEG` (20 degrees) of the middle of the view, within its own range in `GROUPS` (8 m for a bee, 120 m
+for a rook), and with no collider between the eye and it (a ray, which may stop within `CLEAR_M` of the creature,
+such as on the wall an owl sits on). The first sighting notes the day, time, section and weather and brings up
+a note at the foot of the screen; looking again after `AGAIN_S` (two minutes) adds one to its count. Kinds not
+yet seen show a hint of where and when to look (the dragon's name too stays a "?"). What has been seen is kept
+in `user://field_guide.json`; delete it to start again. A new kind needs a `sightings()` entry and a row in
+`GROUPS`.
 
 ## Sound
 

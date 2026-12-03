@@ -338,7 +338,7 @@ def world(
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
-    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Esc release mouse, F11 window/full screen, F10 next monitor, E edit this section.")
+    console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, J field guide, Esc release mouse, F11 window/full screen, F10 next monitor, E edit this section.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args,
                     _edit_with()])
 
@@ -411,7 +411,7 @@ def walk(
     args = [f"--from={start}", f"--to={','.join(to)}", *(["--stop"] if stop else []), *(["--scenic"] if scenic else []),
             *_time_args(hour, weather)]
     console.print(f"Walking from {start} to {' then '.join(to)}: Shift hurry, WASD take over, P or H hand back"
-                  f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else, F11 window/full screen, F10 next monitor, E edit this section.")
+                  f"{' (and walk on after a stop)' if stop else ''}, I shows how far is left, F somewhere else, J field guide, F11 window/full screen, F10 next monitor, E edit this section.")
     subprocess.run([godot_exe(project.config), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args,
                     _edit_with()])
 

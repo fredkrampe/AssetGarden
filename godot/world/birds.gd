@@ -187,6 +187,18 @@ func _recount_now() -> void:
 		_ground.visible_instance_count = n * GROUND_BIRDS
 
 
+## What is out to be seen now, for the field guide (field_guide.gd): [kind, where] for each bird on show.
+func sightings() -> Array:
+	var out := []
+	for pair in [["rook", _rooks], ["swallow", _swallows], ["bat", _bats], ["songbird", _small], ["pigeon", _ground]]:
+		var mm: MultiMesh = pair[1]
+		for i in mm.visible_instance_count:
+			var t := mm.get_instance_transform(i)  # hidden ones are scaled to (almost) nothing
+			if t.basis.x.length_squared() > 1e-4 and t.origin.y > -500.0:
+				out.append([pair[0], t.origin])
+	return out
+
+
 ## 0 outside the hours `from_to` (which may run past midnight), 1 well inside, ramping over RAMP_H.
 static func _window(h: float, from_to: Vector2) -> float:
 	var since := fposmod(h - from_to.x, 24.0)

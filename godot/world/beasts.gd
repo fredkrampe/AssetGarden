@@ -173,6 +173,22 @@ func _process(delta: float) -> void:
 	_update_dragon(delta)
 
 
+func sightings() -> Array:
+	var out := super()
+	for d in _ducks:
+		_node_sighting(out, "duck", d)
+	for f in _frogs:
+		_node_sighting(out, "frog", f)
+	for r in _deer:
+		_node_sighting(out, "deer", r)
+	_node_sighting(out, "fox", _fox)
+	_node_sighting(out, "owl", _owl)
+	_mm_sightings(out, "owl", _owl_glide)
+	_mm_sightings(out, "bee", _bee)
+	_mm_sightings(out, "dragon", _dragon)
+	return out
+
+
 func _recount_now() -> void:
 	super()
 	var w: Dictionary = world.weather_now()
