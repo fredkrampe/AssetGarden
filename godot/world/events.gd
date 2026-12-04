@@ -11,6 +11,17 @@ extends Node3D
 ## - The procession on the Corpse Road past midnight: pale lanterns moving slowly along the coffin way.
 ## - The dawn at the Stone Circle on a clear morning: the ring lit gold, motes of light rising from it.
 ##
+## Some come only at their time of year (an event's "season": the year's positions it runs between, seasons.gd):
+## - Lambing at the sheepfold in spring, by day: new lambs skipping about the round fold.
+## - Haymaking in the hay meadows in high summer, on dry days: the hay piled in cocks, chaff drifting.
+## - The harvest supper before the tithe barn at summer's end, of an evening: a long table, lanterns and a fire.
+## - Bonfire night on Bonfire Hill one week in autumn: the great bonfire (the every-third-night one gives way to
+##   it then) and rockets bursting over the hill.
+## - Carol singers round the lamp on the green at Clock Cross on winter evenings: cloaked figures with
+##   lanterns, singing (sounds/carols, once you supply it).
+## - The frost fair on the mill pond, by day, when it has frozen hard ("need": "ice", seasons.gd ice): braziers
+##   and booths out on the ice, and skaters going round.
+##
 ## Each fades in and out over RAMP_H at the ends of its hours. Walking (a walker to look), an event counts as
 ## seen once it is under way and you look towards it (within LOOK_DEG of the middle of the view, within its
 ## `see` metres) for SEE_S: a note comes up, and the journal (finds.gd, Tab) lists the events, which you have
@@ -23,13 +34,15 @@ const LOOK_DEG := 30.0
 const SEE_S := 1.5
 const NOTE_S := 5.0
 
-## id, name, the places (section, x, z in its frame), its hours, the weather it needs ("" any, "dry" no rain,
-## "clear" fair only), every how many nights (1 every night), what it looks like, how far off it can be seen,
-## and the journal's hint.
+## id, name, the places (section, x, z in its frame; "lake:NAME" for the middle of that lake's ice), its hours,
+## the weather it needs ("" any, "dry" no rain, "clear" fair only), every how many nights (1 every night), what
+## it looks like, how far off it can be seen, and the journal's hint. Optional: "season" (the year's positions,
+## seasons.gd, it runs between; it may wrap round past 4), "not_season" (when it does not), "need" ("ice": only
+## while still water is frozen hard).
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
 		"hours": Vector2(20.8, 1.5), "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
-		"hint": "Lit after dusk, every third night, if it is dry."},
+		"not_season": Vector2(2.3, 2.6), "hint": "Lit after dusk, every third night, if it is dry."},
 	{"id": "beacons", "name": "The beacons lit", "at": [["watch_tower", 12.5, -11.0], ["beacon_hill", -3.0, 3.0],
 			["hill_fort", 3.5, -5.0]],
 		"hours": Vector2(21.0, 23.0), "weather": "dry", "every": 1, "kind": "fire", "size": 1.4, "see": 400.0,
@@ -50,7 +63,32 @@ const EVENTS := [
 	{"id": "dawn", "name": "Dawn at the Stone Circle", "at": [["stone_circle", -12.5, -6.0]],
 		"hours": Vector2(5.0, 6.5), "weather": "clear", "every": 1, "kind": "dawn", "size": 6.5, "see": 60.0,
 		"hint": "At sunrise, on a clear morning."},
+	{"id": "lambing", "name": "Lambing at the sheepfold", "at": [["sheepfold", 13.7, 7.5]],
+		"hours": Vector2(7.0, 18.0), "weather": "", "every": 1, "kind": "lambs", "size": 3.6, "see": 45.0,
+		"season": Vector2(0.15, 0.85), "hint": "In spring, by day: new lambs at the round fold on the upland pasture."},
+	{"id": "haymaking", "name": "Haymaking", "at": [["hay_meadow", 0.0, -9.0]],
+		"hours": Vector2(9.0, 18.5), "weather": "dry", "every": 1, "kind": "hay", "size": 11.0, "see": 70.0,
+		"season": Vector2(1.2, 1.9), "hint": "In high summer, on dry days: the hay cut and piled up in the hay meadows."},
+	{"id": "harvest_supper", "name": "The harvest supper", "at": [["tithe_barn", 4.5, -3.0]],
+		"hours": Vector2(18.5, 22.5), "weather": "dry", "every": 1, "kind": "supper", "size": 7.0, "see": 60.0,
+		"season": Vector2(1.85, 2.3), "hint": "At summer's end, of an evening: tables set out before the tithe barn."},
+	{"id": "bonfire_night", "name": "Bonfire night", "at": [["bonfire_hill", -2.0, -5.0]],
+		"hours": Vector2(18.5, 23.5), "weather": "dry", "every": 1, "kind": "fireworks", "size": 2.8, "see": 500.0,
+		"season": Vector2(2.3, 2.6), "hint": "One week in autumn, after dark: the great bonfire and rockets over Bonfire Hill."},
+	{"id": "carols", "name": "The carol singers", "at": [["clock_cross", 6.5, 3.8]],
+		"hours": Vector2(16.5, 20.5), "weather": "", "every": 1, "kind": "carols", "size": 1.3, "see": 40.0,
+		"season": Vector2(3.1, 3.95), "hint": "On winter evenings, round the lamp on the green at Clock Cross."},
+	{"id": "frost_fair", "name": "The frost fair", "at": [["lake:mill_pond", 0.0, 0.0]],
+		"hours": Vector2(10.0, 16.0), "weather": "", "every": 1, "kind": "fair", "size": 9.0, "see": 120.0,
+		"season": Vector2(3.1, 3.95), "need": "ice",
+		"hint": "In deep winter, when the mill pond freezes hard, by day: braziers, booths and skaters on the ice."},
 ]
+const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
+const SHEEP_SCENE := "res://assets/sheep_01.glb"
+const SOUNDS := preload("res://world/sounds.gd")
+const SEASONS := preload("res://world/seasons.gd")
+const SKY_COLOURS := [Color(1.0, 0.35, 0.3), Color(0.4, 0.75, 1.0), Color(1.0, 0.85, 0.4), Color(0.6, 1.0, 0.55),
+		Color(1.0, 0.55, 0.9), Color(1.0, 1.0, 1.0)]
 
 const FIRE := Color(1.0, 0.55, 0.2)
 const STAR := Color(0.55, 0.85, 1.0)
@@ -79,6 +117,13 @@ func _ready() -> void:
 	for e in EVENTS:
 		var b := {"event": e, "places": [], "f": 0.0}
 		for at in e["at"]:
+			if String(at[0]).begins_with("lake:"):  # on a lake's ice
+				var lake := _lake(String(at[0]).substr(5))
+				if not lake.is_empty():
+					var r: Array = lake["rect"]
+					var mid := Vector3((r[0] + r[2]) / 2.0 + at[1], float(lake["level"]) + 0.02, (r[1] + r[3]) / 2.0 + at[2])
+					b["places"].append(_build(e, null, Vector2.ZERO, mid))
+				continue
 			var sec: Node3D = world._by_name.get(at[0])
 			if sec == null:
 				continue
@@ -118,17 +163,21 @@ func _update() -> void:
 		b["f"] = f
 		for p in b["places"]:
 			p["node"].visible = f > 0.0
+			if f > 0.0 and b["event"]["kind"] == "hay" and not p.has("hay_laid"):
+				_build_hay(p, b["event"]["size"])
 			for part in p["parts"]:
 				part.amount_ratio = f
 				part.emitting = f > 0.02
 			for l in p["lights"]:
 				l[0].visible = f > 0.0
+			if p.has("song") and f <= 0.0:
+				p["song"].stop()
 
 
 func _strength(e: Dictionary) -> float:
 	var h: float = world.hour
 	var f := _window(h, e["hours"])
-	if f <= 0.0:
+	if f <= 0.0 or not in_season(e):
 		return 0.0
 	var w: String = world.weather
 	if (e["weather"] == "dry" and w == "rain") or (e["weather"] == "clear" and w != "fair"):
@@ -137,6 +186,41 @@ func _strength(e: Dictionary) -> float:
 	if e["every"] > 1 and posmod(evening - 1, e["every"]) != 0:
 		return 0.0
 	return f
+
+
+## Whether `e` can happen at this time of year: within its "season", outside its "not_season", and with the
+## water frozen hard if it needs the ice.
+func in_season(e: Dictionary) -> bool:
+	var p: float = world.season_now.get("p", SEASONS.MIDSUMMER)
+	if e.has("season") and not _between(p, e["season"]):
+		return false
+	if e.has("not_season") and _between(p, e["not_season"]):
+		return false
+	if e.get("need", "") == "ice" and float(world.season_now.get("ice", 0.0)) < ICE_HARD:
+		return false
+	return true
+
+
+## How many days until `e`'s season next begins (0 while in it).
+func days_to_season(e: Dictionary) -> float:
+	if not e.has("season"):
+		return 0.0
+	var p: float = world.season_now.get("p", SEASONS.MIDSUMMER)
+	var range_p: Vector2 = e["season"]
+	if _between(p, range_p):
+		return 0.0
+	return fposmod(range_p.x - p, 4.0) * SEASONS.SEASON_DAYS
+
+
+static func _between(p: float, range_p: Vector2) -> bool:
+	return fposmod(p - range_p.x, 4.0) < fposmod(range_p.y - range_p.x, 4.0)
+
+
+func _lake(name: String) -> Dictionary:
+	for lake in world.lakes:
+		if lake["name"] == name:
+			return lake
+	return {}
 
 
 static func _window(h: float, from_to: Vector2) -> float:
@@ -214,11 +298,12 @@ func journal_lines() -> Array:
 
 # -- building them -------------------------------------------------------------------------------------------
 
-func _build(e: Dictionary, sec: Node3D, local: Vector2) -> Dictionary:
+func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -> Dictionary:
 	var node := Node3D.new()
 	add_child(node)
-	var at: Vector3 = sec.to_global(Vector3(local.x, sec.height_at(local.x, local.y), local.y))
-	var p := {"node": node, "at": at, "lights": [], "parts": [], "sprites": [], "path": PackedVector3Array(), "length": 0.0}
+	var at: Vector3 = on_ice if sec == null else sec.to_global(Vector3(local.x, sec.height_at(local.x, local.y), local.y))
+	var p := {"node": node, "at": at, "lights": [], "parts": [], "sprites": [], "path": PackedVector3Array(), "length": 0.0,
+			"sec": sec, "local": local, "things": []}
 	var s: float = e["size"]
 	match e["kind"]:
 		"fire", "forge":
@@ -247,7 +332,246 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2) -> Dictionary:
 		"dawn":
 			p["lights"].append([_light(node, at + Vector3.UP * 2.5, GOLD, 22.0), 3.0])
 			p["parts"].append(_motes(node, at + Vector3.UP * 0.3, s, GOLD, 130, 0.9))
+		"lambs":
+			_build_lambs(p, s)
+		"hay":  # the cocks are laid when it first gets under way (_update), once rays can find the ground
+			p["parts"].append(_motes(node, at + Vector3.UP * 1.0, s * 0.8, Color(1.0, 0.85, 0.45), 90, 0.5))
+		"supper":
+			_build_supper(p, s)
+		"fireworks":
+			p["parts"].append(_flames(node, at + Vector3.UP * 0.2, s))
+			p["parts"].append(_sparks(node, at + Vector3.UP * 0.4 * s, s, FIRE))
+			p["parts"].append(_smoke(node, at + Vector3.UP * (1.2 * s + 0.6), s))
+			p["lights"].append([_light(node, at + Vector3.UP * (0.8 * s + 0.4), FIRE, 8.0 * s + 4.0), 1.6 + s])
+			_build_rockets(p)
+		"carols":
+			_build_carols(p, s)
+		"fair":
+			_build_fair(p, s)
 	return p
+
+
+## The ground at (dx, dz) metres off a place's middle (on the ice, the ice).
+func _ground_off(p: Dictionary, dx: float, dz: float) -> Vector3:
+	var sec: Node3D = p["sec"]
+	if sec == null:
+		return p["at"] + Vector3(dx, 0.0, dz)
+	var l: Vector2 = p["local"] + Vector2(dx, dz)
+	return sec.to_global(Vector3(l.x, sec.height_at(l.x, l.y), l.y))
+
+
+static func _material(colour: Color, rough := 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colour
+	m.roughness = rough
+	return m
+
+
+func _mesh(parent: Node3D, mesh: Mesh, mat: Material, at: Vector3, rot_y := 0.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.position = at
+	m.rotation.y = rot_y
+	parent.add_child(m)
+	return m
+
+
+## A cloaked figure (a villager seen at a distance, or after dark): a dark body and a head. Its feet at `at`.
+func _figure(parent: Node3D, at: Vector3, colour: Color) -> Node3D:
+	var root := Node3D.new()
+	root.position = at
+	parent.add_child(root)
+	var body := CapsuleMesh.new()
+	body.radius = 0.24
+	body.height = 1.45
+	_mesh(root, body, _material(colour), Vector3(0, 0.72, 0))
+	var head := SphereMesh.new()
+	head.radius = 0.12
+	head.height = 0.24
+	_mesh(root, head, _material(Color(0.72, 0.56, 0.45)), Vector3(0, 1.55, 0))
+	return root
+
+
+## Spring lambs: small ones skipping and running about the fold (sheep_01 at half size, or a woolly stand-in).
+func _build_lambs(p: Dictionary, r: float) -> void:
+	for i in 6:
+		var lamb := Node3D.new()
+		p["node"].add_child(lamb)
+		if ResourceLoader.exists(SHEEP_SCENE):
+			var model := (load(SHEEP_SCENE) as PackedScene).instantiate() as Node3D
+			for c in model.find_children("*", "CollisionObject3D", true, false):
+				c.queue_free()
+			model.scale = Vector3.ONE * 0.5
+			lamb.add_child(model)
+		else:
+			var wool := SphereMesh.new()
+			wool.radius = 0.22
+			wool.height = 0.36
+			_mesh(lamb, wool, _material(Color(0.93, 0.92, 0.88)), Vector3(0, 0.32, 0))
+		p["things"].append({"node": lamb, "phase": i * 1.7, "r": r * (0.35 + 0.1 * i), "speed": 0.5 + 0.13 * i})
+
+
+## Haymaking: the hay raked up in rounded cocks across the meadow (off the paths, clear of hedges and props),
+## chaff drifting gold in the sun.
+func _build_hay(p: Dictionary, r: float) -> void:
+	var straw := _material(Color(0.68, 0.58, 0.34), 1.0)
+	var cock := SphereMesh.new()  # a dome: the lower half is under the ground
+	cock.radius = 0.95
+	cock.height = 2.3
+	cock.radial_segments = 12
+	cock.rings = 8
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var placed := 0
+	for i in 40:
+		if placed >= 10:
+			break
+		var a := rng.randf() * TAU
+		var d := r * sqrt(rng.randf())
+		var g := _ground_off(p, cos(a) * d, sin(a) * d * 0.7)
+		if not _open_ground(p, g):
+			continue
+		var m := _mesh(p["node"], cock, straw, g - p["node"].global_position + Vector3.UP * 0.1, rng.randf() * TAU)
+		m.scale = Vector3(1.0, rng.randf_range(0.8, 1.05), 1.0) * rng.randf_range(0.85, 1.1)
+		placed += 1
+	p["hay_tries"] = int(p.get("hay_tries", 0)) + 1
+	if placed > 0 or p["hay_tries"] >= 8:  # (none found: the physics may not be up yet, so it tries again)
+		p["hay_laid"] = true
+
+
+## Room for something to stand at `g`: the bare floor of the section (no prop, hedge or wall within a metre or
+## so) and well off its walk path.
+func _open_ground(p: Dictionary, g: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	for off in [Vector3.ZERO, Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2)]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + off + Vector3.UP * 6.0, g + off - Vector3.UP * 2.0))
+		if hit.is_empty() or hit["collider"].name != "Floor":
+			return false
+	var sec: Node3D = p["sec"]
+	if sec != null and sec.has_method("walk_path"):
+		var path: Path3D = sec.walk_path()
+		if path != null:
+			var local := path.to_local(g)
+			if path.curve.get_closest_point(local).distance_to(local) < 3.5:
+				return false
+	return true
+
+
+## The harvest supper: a long table with benches either side, lanterns along it, a fire to one end, and the
+## villagers at it.
+func _build_supper(p: Dictionary, length: float) -> void:
+	var node: Node3D = p["node"]
+	var at: Vector3 = p["at"]
+	var wood := _material(Color(0.36, 0.25, 0.15))
+	var cloth := _material(Color(0.88, 0.85, 0.76))
+	var top := BoxMesh.new()
+	top.size = Vector3(length, 0.06, 1.0)
+	_mesh(node, top, cloth, at + Vector3(0, 0.76, 0))
+	var leg := BoxMesh.new()
+	leg.size = Vector3(0.08, 0.74, 0.08)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_mesh(node, leg, wood, at + Vector3(sx * (length / 2.0 - 0.2), 0.37, sz * 0.4))
+	var bench := BoxMesh.new()
+	bench.size = Vector3(length - 0.4, 0.45, 0.3)
+	for sz in [-1.0, 1.0]:
+		_mesh(node, bench, wood, at + Vector3(0, 0.22, sz * 0.85))
+	var coats := [Color(0.3, 0.22, 0.16), Color(0.42, 0.18, 0.14), Color(0.22, 0.28, 0.2), Color(0.32, 0.3, 0.38),
+			Color(0.5, 0.38, 0.22), Color(0.25, 0.2, 0.25)]
+	for i in 6:  # sat at the table (low: only the top half shows above the bench)
+		var x := (float(i % 3) - 1.0) * length * 0.3 + (0.4 if i >= 3 else -0.4)
+		var f := _figure(node, at + Vector3(x, 0.0, 0.85 if i >= 3 else -0.85), coats[i])
+		f.scale = Vector3(1.0, 0.72, 1.0)
+		p["things"].append({"node": f, "phase": i * 1.3})
+	for i in 4:
+		var x := (float(i) - 1.5) * length / 4.0
+		var lantern := _sprite(node, GOLD, 0.45)
+		lantern.position = at + Vector3(x, 1.05, 0.0)
+		p["lights"].append([_light(node, at + Vector3(x, 1.4, 0.0), GOLD, 7.0), 0.9])
+	var fire := at + Vector3(length / 2.0 + 2.5, 0.0, 0.0)
+	p["parts"].append(_flames(node, fire + Vector3.UP * 0.2, 0.9))
+	p["parts"].append(_sparks(node, fire + Vector3.UP * 0.4, 0.9, FIRE))
+	p["lights"].append([_light(node, fire + Vector3.UP * 1.1, FIRE, 11.0), 2.2])
+
+
+## Rockets for bonfire night: a few emitters that each burst high over the hill in turn, with a flash.
+func _build_rockets(p: Dictionary) -> void:
+	for k in 3:
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
+		pm.direction = Vector3.UP
+		pm.spread = 180.0
+		pm.initial_velocity_min = 7.0
+		pm.initial_velocity_max = 10.0
+		pm.gravity = Vector3(0, -3.0, 0)
+		pm.damping_min = 2.0
+		pm.damping_max = 3.0
+		pm.color_ramp = _ramp([0.0, 0.6, 1.0], [Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.0)])
+		var mat := _glow_material(Color.WHITE, BaseMaterial3D.BILLBOARD_PARTICLES)
+		var burst := _particles(p["node"], p["at"] + Vector3.UP * 30.0, 90, 2.2, pm, _quad(0.5, mat))
+		burst.one_shot = true
+		burst.explosiveness = 0.95
+		burst.preprocess = 0.0
+		burst.emitting = false
+		burst.visibility_aabb = AABB(Vector3(-30, -30, -30), Vector3(60, 60, 60))
+		var flash := _light(p["node"], p["at"] + Vector3.UP * 30.0, Color.WHITE, 60.0)
+		p["things"].append({"burst": burst, "mat": mat, "flash": flash, "wait": 0.6 + k * 1.1, "t": 9.0})
+
+
+## Carol singers: cloaked figures in a half ring by the lamp, each with a lantern on a pole, swaying as they
+## sing; their song plays among them (sounds/carols) if you have supplied it.
+func _build_carols(p: Dictionary, r: float) -> void:
+	var node: Node3D = p["node"]
+	var cloaks := [Color(0.25, 0.12, 0.1), Color(0.14, 0.16, 0.24), Color(0.18, 0.2, 0.14), Color(0.3, 0.26, 0.2),
+			Color(0.16, 0.13, 0.12)]
+	for i in 5:
+		var a := PI * (0.15 + 0.7 * i / 4.0)
+		var f := _figure(node, _ground_off(p, cos(a) * r, sin(a) * r) - node.global_position, cloaks[i])
+		f.rotation.y = atan2(cos(a), sin(a))  # facing the middle
+		var lantern := _sprite(f, GOLD, 0.35)
+		lantern.position = Vector3(0.28, 1.75, -0.1)
+		var l := _light(f, Vector3(0.28, 1.75, -0.1), GOLD, 5.0)
+		p["lights"].append([l, 0.7])
+		p["things"].append({"node": f, "phase": i * 0.9})
+	var song := SOUNDS.stream("carols")
+	if song != null and world.clock_runs:
+		var player := AudioStreamPlayer3D.new()
+		player.stream = song
+		player.unit_size = 6.0
+		player.max_distance = 60.0
+		player.volume_db = -4.0
+		node.add_child(player)
+		player.global_position = p["at"] + Vector3.UP * 1.5
+		p["song"] = player
+
+
+## The frost fair: braziers in a ring out on the ice, striped booths between them, and skaters circling.
+func _build_fair(p: Dictionary, r: float) -> void:
+	var node: Node3D = p["node"]
+	var at: Vector3 = p["at"]
+	var stripes := [Color(0.7, 0.16, 0.12), Color(0.15, 0.3, 0.55), Color(0.8, 0.65, 0.25)]
+	for i in 6:
+		var a := TAU * i / 6.0
+		var b := at + Vector3(cos(a) * r, 0.0, sin(a) * r)
+		var pan := CylinderMesh.new()
+		pan.top_radius = 0.35
+		pan.bottom_radius = 0.2
+		pan.height = 0.5
+		_mesh(node, pan, _material(Color(0.12, 0.1, 0.09)), b + Vector3.UP * 0.6)
+		p["parts"].append(_flames(node, b + Vector3.UP * 0.85, 0.35))
+		p["lights"].append([_light(node, b + Vector3.UP * 1.4, FIRE, 6.0), 1.0])
+		var tent := CylinderMesh.new()  # a booth: a cone of striped canvas
+		tent.top_radius = 0.02
+		tent.bottom_radius = 1.4
+		tent.height = 2.4
+		tent.radial_segments = 8
+		var t_at := at + Vector3(cos(a + PI / 6.0) * (r + 2.5), 1.2, sin(a + PI / 6.0) * (r + 2.5))
+		_mesh(node, tent, _material(stripes[i % 3]), t_at)
+	var coats := [Color(0.4, 0.15, 0.12), Color(0.2, 0.24, 0.35), Color(0.3, 0.3, 0.2), Color(0.45, 0.35, 0.25)]
+	for i in 4:
+		var f := _figure(node, at - node.global_position, coats[i])
+		p["things"].append({"node": f, "phase": i * TAU / 4.0, "r": r * (0.45 + 0.12 * i), "speed": 0.35 + 0.05 * i})
 
 
 ## Each frame, while under way: flickering fires, the pulsing star, the dancers and the procession moving.
@@ -287,6 +611,52 @@ func _animate(b: Dictionary, _delta: float) -> void:
 					l[0].light_energy = l[1] * f * (0.85 + 0.15 * sin(_t * 4.0 + l[0].get_instance_id() % 7))
 			"dawn":
 				p["lights"][0][0].light_energy = p["lights"][0][1] * f
+			"lambs":
+				for th in p["things"]:  # running round in loops, skipping up now and then
+					var a: float = _t * th["speed"] + th["phase"]
+					var r: float = th["r"] * (0.8 + 0.2 * sin(_t * 0.7 + th["phase"]))
+					var g := _ground_off(p, cos(a) * r, sin(a) * r)
+					var skip := maxf(0.0, sin(_t * 7.0 + th["phase"] * 3.0)) * 0.25 * float(sin(_t * 0.9 + th["phase"]) > 0.3)
+					th["node"].global_position = g + Vector3.UP * skip
+					th["node"].rotation.y = -a  # the model faces +z: along the loop
+			"hay":
+				pass
+			"supper", "carols":
+				for th in p["things"]:  # leaning in to talk, swaying as they sing
+					th["node"].rotation.z = 0.05 * sin(_t * 1.3 + th["phase"])
+				for l in p["lights"]:
+					l[0].light_energy = l[1] * f * (0.88 + 0.12 * sin(_t * 9.0 + l[0].get_instance_id() % 11))
+				if p.has("song"):
+					var song: AudioStreamPlayer3D = p["song"]
+					if not song.playing and f > 0.5:
+						song.play()
+			"fireworks":
+				var l: Array = p["lights"][0]
+				l[0].light_energy = l[1] * f * (0.8 + 0.2 * sin(_t * 13.0 + p["at"].x) + 0.12 * sin(_t * 23.7))
+				for th in p["things"]:
+					th["wait"] -= _delta
+					th["t"] += _delta
+					var flash: OmniLight3D = th["flash"]
+					flash.light_energy = 4.0 * f * maxf(0.0, 1.0 - th["t"] * 2.5)
+					if th["wait"] <= 0.0 and f > 0.5:
+						th["wait"] = randf_range(1.6, 4.0)
+						th["t"] = 0.0
+						var c: Color = SKY_COLOURS[randi() % SKY_COLOURS.size()]
+						th["mat"].albedo_color = c
+						flash.light_color = c
+						var at: Vector3 = p["at"] + Vector3(randf_range(-12.0, 12.0), randf_range(24.0, 36.0), randf_range(-12.0, 12.0))
+						var burst: GPUParticles3D = th["burst"]
+						burst.global_position = at
+						flash.global_position = at
+						burst.restart()
+			"fair":
+				for th in p["things"]:  # skating round, leaning into the turn
+					var a: float = _t * th["speed"] + th["phase"]
+					var r: float = th["r"]
+					th["node"].global_position = p["at"] + Vector3(cos(a) * r, 0.0, sin(a) * r)
+					th["node"].rotation = Vector3(0.0, -a, -0.12)
+				for l in p["lights"]:
+					l[0].light_energy = l[1] * f * (0.8 + 0.2 * sin(_t * 11.0 + l[0].get_instance_id() % 9))
 
 
 static func _along(path: PackedVector3Array, d: float) -> Vector3:

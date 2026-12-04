@@ -18,6 +18,10 @@ extends "res://world/critters.gd"
 ## - Very rarely, by day, a dragon circling over the highest of the far hills (the mountain in the east), a
 ##   long dark silhouette that spirals in from far off, circles a minute or two and goes (DRAGON_EVERY_S).
 ##
+## Frogs sleep in the mud through the winter and bees stay in their hives (seasons.gd life); the hours (DUCK_H...)
+## are a midsummer's day's, laid over today's sunrise and sunset (daylight.gd solar, in critters.gd's recount).
+## While snow lies the deer and the fox leave their prints (tracks.gd).
+##
 ## Ducks, frogs, deer, the fox and the owl are models (duck_01, frog_01, deer_01, fox_01, owl_01 in assets/);
 ## until one is built a rough stand-in takes its place.
 
@@ -192,13 +196,14 @@ func sightings() -> Array:
 func _recount_now() -> void:
 	super()
 	var w: Dictionary = world.weather_now()
-	var h: float = world.hour
+	var h := DAYLIGHT.solar(world.hour)
+	var life: Dictionary = world.season_now.get("life", {})
 	var day: float = w["birds"]
 	var night: float = w["crickets"]
 	var sun := 1.0 if world.weather == "fair" else (0.25 if world.weather == "overcast" else 0.0)
 	_duck_n = roundi(DUCKS * _window(h, DUCK_H) * maxf(day, 0.6)) if not lakes.is_empty() else 0  # rain or not
-	_frog_n = roundi(FROGS * _window(h, FROG_H)) if not lakes.is_empty() else 0
-	_bee_n = roundi(BEES * _window(h, BEE_H) * day * sun) if not (_hives.is_empty() and _flowers.is_empty()) else 0
+	_frog_n = roundi(FROGS * _window(h, FROG_H) * life.get("frog", 1.0)) if not lakes.is_empty() else 0
+	_bee_n = roundi(BEES * _window(h, BEE_H) * day * sun * life.get("bee", 1.0)) if not (_hives.is_empty() and _flowers.is_empty()) else 0
 	var df := maxf(maxf(_window(h, DEER_H[0]), _window(h, DEER_H[1])),
 			DEER_MIDDAY * _window(h, Vector2(DEER_H[0].x, DEER_H[1].y)))
 	_deer_n = roundi(DEER * df * maxf(day, 0.5))
@@ -665,6 +670,7 @@ func _update_deer(r: Dictionary, wanted: bool, cam: Vector3, delta: float) -> vo
 			pitch = 0.06
 	node.global_position = p
 	node.rotation = Vector3(pitch, r["yaw"], 0.0)
+	_track(r, "deer", r["at"], r["yaw"])
 
 
 func _deer_flee(r: Dictionary, cam: Vector3) -> void:
@@ -775,6 +781,7 @@ func _update_fox(cam: Vector3, delta: float) -> void:
 	var fast: bool = f["state"] == "run"
 	node.global_position = f["at"] + Vector3.UP * (absf(sin(f["bob"])) * (0.06 if fast else 0.025) if moving else 0.0)
 	node.rotation = Vector3(0.08 * sin(f["bob"] * 2.0) if fast else 0.0, f["yaw"], 0.0)
+	_track(f, "fox", f["at"], f["yaw"])
 
 
 ## Moves the fox on the way it is heading at `speed`, turning towards `dir`; turns aside where it is blocked.

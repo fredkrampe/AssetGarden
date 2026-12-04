@@ -48,6 +48,7 @@ const DAYLIGHT := preload("res://world/daylight.gd")
 const WEATHER := preload("res://world/weather.gd")
 const SEASONS := preload("res://world/seasons.gd")
 const SEASON_LIFE := preload("res://world/season_life.gd")  # snow on the props, the leaf litter map, your breath
+const TRACKS := preload("res://world/tracks.gd")  # prints in the snow
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const BIRDS := preload("res://world/birds.gd")
 const CRITTERS := preload("res://world/beasts.gd")  # critters.gd and the second lot of wildlife on top
@@ -61,6 +62,7 @@ const MAP := preload("res://world/map.gd")
 const FINDS := preload("res://world/finds.gd")
 const PHOTOS := preload("res://world/photos.gd")  # C raises the camera, V the photo album
 const PROGRESS := preload("res://world/progress.gd")  # titles, and the gathering once the stories are told
+const YEAR := preload("res://world/year.gd")  # the journal's Year page: what each season brought
 const EVENTS := preload("res://world/events.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
@@ -169,6 +171,7 @@ var lakes := []  # world.json's lakes (rect, level, name)
 var shots_glow := false  # --glow: screenshots with the walker's glow lit (glow.gd)
 var _far := {}  # world.json's far_terrain (critters.gd wanders out into it)
 var _life := []  # the nodes that read the sections when made (_add_life): made again when one is swapped in
+var tracks: Node3D  # tracks.gd: prints in the snow (the wildlife and your footsteps lay them)
 var _link: Node  # editor_link.gd: E, and notes on the screen
 var _watch := {}  # section name -> [modified time loaded, modified time last seen] (_watch_sections)
 var _watch_wait := WATCH_EVERY_S
@@ -323,6 +326,10 @@ func _ready() -> void:
 	progress.world = self
 	progress.walker = walker
 	add_child(progress)
+	var year := Node.new()  # the journal's Year page: what each season brought and what you saw in it
+	year.set_script(YEAR)
+	year.world = self
+	add_child(year)
 	var picker := CanvasLayer.new()  # F: walk or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self
@@ -718,6 +725,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		smoke.set_script(SMOKE)
 		smoke.world = self
 		made.append(smoke)
+		tracks = Node3D.new()  # prints in the snow (made before the wildlife, which lays them)
+		tracks.set_script(TRACKS)
+		tracks.world = self
+		made.push_front(tracks)
 		var season_life := Node3D.new()  # the seasons in the sections: snow on props, leaf litter, breath
 		season_life.set_script(SEASON_LIFE)
 		season_life.world = self
@@ -1338,6 +1349,7 @@ func _set_season(w: Dictionary) -> void:
 	var p := season()
 	season_now = SEASONS.at(p)
 	season_now["p"] = p
+	season_now["life"] = SEASONS.life(p)  # who is about (the wildlife and the birdsong read it)
 	DAYLIGHT.set_season(p)
 	var high := DAYLIGHT.sun_elevation(hour) / maxf(DAYLIGHT.high_deg, 1.0)
 	var thaw := FROST_THAW * smoothstep(0.0, 0.8, high) * (1.0 - 0.6 * float(season_now["cold"]))

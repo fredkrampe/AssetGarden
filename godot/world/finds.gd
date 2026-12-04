@@ -14,8 +14,9 @@ extends CanvasLayer
 ## sections, at props already there. Only the next clue of each thread can be found (a clue comes before a find
 ## on the same prop); its card says where to go next. Tab shows the journal: one thread at a time (Left and Right
 ## turn to the others), the clues read so far, and where to look next, or where to begin. After the stories come
-## a page of errands (errands.gd), a page of happenings (events.gd) and, last, your progress and titles
-## (progress.gd; Left from the first page).
+## a page of errands (errands.gd), a page of happenings (events.gd), the year (year.gd: where it is now, what
+## each season brought and what you saw in it) and, last, your progress and titles (progress.gd; Left from the
+## first page).
 ##
 ## The small things to do (interactions.gd: benches, signposts, bells, pumps, wells, lanterns, sheep and cows)
 ## share the prompt and Q, after a clue or a find not looked at yet, and before looking at a find again.
@@ -236,7 +237,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
-		var n := STORIES.THREADS.size() + 3  # the stories, the errands (errands.gd), the happenings (events.gd), progress
+		var n := STORIES.THREADS.size() + 4  # the stories, the errands, the happenings, the year (year.gd), progress
 		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
 		_refresh_journal()
 
@@ -670,7 +671,10 @@ func _refresh_journal() -> void:
 	if _j_at == STORIES.THREADS.size() + 1:
 		_happenings()
 		return
-	if _j_at > STORIES.THREADS.size() + 1:
+	if _j_at == STORIES.THREADS.size() + 2:
+		_year_page()
+		return
+	if _j_at > STORIES.THREADS.size() + 2:
 		_progress_page()
 		return
 	var t: Dictionary = STORIES.THREADS[_j_at]
@@ -732,6 +736,43 @@ func _happenings() -> void:
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size.x = WIDTH + 90.0
 		_j_body.add_child(text)
+	_journal.reset_size()
+
+
+## The journal's year page (year.gd journal): where the year is, then each season, what it brings and what you
+## saw in it.
+func _year_page() -> void:
+	var year: Node = null
+	for n in world.get_children():
+		if n.has_method("journal") and "_seasons" in n:
+			year = n
+	if year == null:
+		_j_title.text = "The year"
+		_journal.reset_size()
+		return
+	var page: Array = year.journal()
+	_j_title.text = page[0]
+	var now := _label(14, GOLD)
+	now.text = page[1]
+	now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	now.custom_minimum_size.x = WIDTH + 90.0
+	_j_body.add_child(now)
+	for r in page[2]:
+		_j_body.add_child(_gap(4.0))
+		var head := _label(15, GOLD if r[1] else Color(0.90, 0.90, 0.86))
+		head.text = r[2]
+		_j_body.add_child(head)
+		var brings := _label(13, Color(SUBTLE, 0.9))
+		brings.text = r[3]
+		brings.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		brings.custom_minimum_size.x = WIDTH + 90.0
+		_j_body.add_child(brings)
+		if r[4] != "":
+			var saw := _label(13, Color(0.86, 0.84, 0.78))
+			saw.text = r[4]
+			saw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			saw.custom_minimum_size.x = WIDTH + 90.0
+			_j_body.add_child(saw)
 	_journal.reset_size()
 
 

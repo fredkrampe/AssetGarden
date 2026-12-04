@@ -24,8 +24,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, lit street lamps and lantern motes (see Sky and light) |
-| `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you, pigeons feeding in the streets, swallows over the lake, bats at dusk (see Birds and bats) |
-| `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
+| `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you (robins among them in winter), pigeons feeding in the streets, swallows over the lake in summer, bats at dusk, skeins of geese over in autumn and flocks of redwings in winter (see Birds and bats) |
+| `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, hedgehogs, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
 | `godot/world/folk.gd` | people and livestock: villagers walking the paths by day, stopping to talk, sitting on benches; the placed sheep grazing and wandering (see People and livestock) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
@@ -34,15 +34,17 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
 | `godot/world/seasons.gd` / `season.gdshaderinc` | the time of year: leaves, grass, ground, snow and the day's length through the seasons |
 | `godot/world/season_life.gd` / `snow_pass.gdshader` | snow on props and buildings, the leaf-litter map, your breath in the cold |
+| `godot/world/tracks.gd` / `tracks.gdshader` | tracks in the snow: the animals' prints, your boots, and old trails across the snow round you (see Seasons) |
+| `godot/world/year.gd` | the year as you have lived it: the journal's Year page (where the year is, days till the next season, what each season brought and what you saw in it). Kept in `user://year.json` (see Seasons) |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO...` sends it to sections, F picks one) |
 | `godot/world/destination_picker.gd` | F: every section nearest first by the paths, with how far; type to narrow it, Enter walks there, Ctrl+Enter jumps there |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
-| `godot/world/field_guide.gd` | the field guide, toggled with J: the 19 kinds of wildlife, which you have seen (looked at a moment, near the middle of the view, close enough, nothing in the way), when and where you first saw each and how often, and a hint for those not yet seen; a note comes up at each new one. Kept in `user://field_guide.json` from one walk to the next; each wildlife script's `sightings()` says what is on show (see Small wildlife) |
-| `godot/world/photos.gd` | photo mode, C: a viewfinder, the wheel zooms up to 5x, a click takes a photo (saved to `user://photos/`); V shows the album of 29 shots to get (a fox at dusk, sheep in the fog, the beacons lit, the windmill at sunset...) with each photo got and a hint for the rest. Kept in `user://photos.json` (see Photos) |
+| `godot/world/field_guide.gd` | the field guide, toggled with J: the 23 kinds of wildlife, which you have seen (looked at a moment, near the middle of the view, close enough, nothing in the way), when and where you first saw each and how often, and a hint for those not yet seen; a note comes up at each new one. Kept in `user://field_guide.json` from one walk to the next; each wildlife script's `sightings()` says what is on show (see Small wildlife) |
+| `godot/world/photos.gd` | photo mode, C: a viewfinder, the wheel zooms up to 5x, a click takes a photo (saved to `user://photos/`); V shows the album of 43 shots to get (a fox at dusk, sheep in the fog, the beacons lit, the windmill at sunset, an oak in autumn colour, a fox on snow, the frost fair...) with each photo got and a hint for the rest. Kept in `user://photos.json` (see Photos) |
 | `godot/world/map.gd` | the map, opened with M: the sections you have explored, drawn from what they hold (ground by theme, lakes, streams, paths, buildings in their roof colour, trees, bushes, rocks, hedges, walls, fences), the unexplored sections next to them as a "?", the rest dark; an arrow where you are and which way you face. Point at a section for its description, click to walk there, Ctrl+click to jump. Explored sections are kept in `user://map.json` |
 | `godot/world/finds.gd` | finds to collect, in eight sets (runestones, wayside shrines, wells, ancient stones, statues, sundials, hoards, garden gnomes), each counting once per section that has any of its props (`SETS`). Within 4.5 m and looked at, Q looks closer: a card with a line about the find (its set's `LINES`, taken in turn so none repeats until a set outgrows them) and it counts as found. K lists the sets, how many found and where, with hints for the rest. Kept in `user://finds.json`; placing one of a set's props in a new section adds a find |
 | `godot/world/stories.gd` | the story threads, looked closer at with Q like the finds (finds.gd): four chains of five clues across neighbouring sections (the lady of the lost house, Black Jack Rudd's gold, the boy who followed the music, the abbey bell), each clue at a prop already in its section. Only a thread's next clue can be found, and each says where the next is. Tab shows the journal: one story at a time (Left and Right for the others), the clues read and where to look next. Progress is kept in `user://finds.json`; a clue's section and prop must stay (moving or removing that prop breaks the chain) |
-| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle. Walking, looking towards one under way counts it as seen (a note comes up); the journal's happenings page (Tab, then Left twice) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
+| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle; and in their season lambing at the sheepfold, haymaking, the harvest supper, bonfire night's fireworks, carol singers at the Clock Cross and a frost fair on the frozen mill pond (see Seasons). Walking, looking towards one under way counts it as seen (a note comes up); the journal's happenings page (Tab, then Left three times) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
 | `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, and talk to a villager within 3.2 m (talk.gd says what). `KINDS` maps asset ids to what they do |
 | `godot/world/talk.gd` | what the villagers say when you talk to them (see Talking to villagers) |
 | `godot/world/errands.gd` | favours the villagers ask: deliveries, strays to send home, messages to carry (see Errands) |
@@ -594,6 +596,43 @@ and the day's sunrise and sunset.
   bare, leaves come down round you, gold, orange, red and brown, drifting downwind and fluttering; more of them in
   a wind (up to 260 at once within 14 m), and only near broadleaves: none in open fields, all of them in a wood
   (the litter map within 12 m of you).
+- **Who is about** (`seasons.gd` `LIFE_KEYS`, `life(p)`, kept as `world.season_now["life"]`): how much of each
+  kind of wildlife is out at each time of year, 0-1, blended between keys like the land's. The birdsong and
+  the dawn chorus are fullest in spring (1.3 times summer's), fall away through autumn and are a quarter in
+  winter (ambience.gd). Swallows are here from mid-spring to early autumn; geese go over in autumn, a few in
+  winter and early spring; redwings come in late autumn and stay the winter; more of the small birds are
+  robins as the year goes on, most of them in winter. Butterflies and bees are out from spring to early
+  autumn, fireflies in high summer; frogs from early spring till the first cold; bats and hedgehogs sleep
+  through the winter. Each script multiplies its counts by its kind's figure (birds.gd, critters.gd, beasts.gd);
+  kinds not listed are about all year. All the wildlife's hours are midsummer hours laid over today's day
+  (`daylight.gd` `solar`), so the dawn rabbits and the dusk bats keep to the shorter days.
+- **Tracks in the snow** (`tracks.gd`, `tracks.gdshader`): while snow lies (at least `SNOW_MIN`), the animals
+  leave prints as they go: a rabbit's four (two long hind feet ahead of the small fore feet), a squirrel's
+  smaller four, a fox's single line, a deer's cloven slots, a bird's three-toed arrows (`KINDS`; critters.gd and
+  beasts.gd call `walk()` as each moves). Your boots leave a print each step (footsteps.gd calls `boot()`). Old
+  trails (`TRAILS`, up to seven, more in deeper snow) cross open ground 15 to 45 m from you, mostly ahead, laid
+  out of sight and a little faded, as if made before you came. Prints lie only on a section's `Floor`, level
+  enough, not on a lake. Each is one instance of a MultiMesh (`CAP`, 1800, the oldest reused): a soft
+  blue-grey dent of its shape, drawn half again as big as life so it can be seen. A print fades over
+  `FADE_S` (15 minutes), six times as fast while snow falls, and they all go as the snow melts.
+- **Seasonal happenings** (`events.gd`, each with a `season`: the span of the year's position it comes in;
+  `in_season`, `days_to_season`): lambing at the sheepfold in spring (7:00 to 18:00, lambs
+  skipping and running about the fold); haymaking in the hay meadow in summer (9:00 to 18:30, dry weather:
+  rounded haycocks on open grass clear of the path and hedges, chaff drifting gold); the harvest supper at the tithe barn at the turn
+  of summer and autumn (18:30 to 22:30, dry: a long table with benches and lanterns, a fire at one end, the villagers at it); bonfire night on
+  Bonfire Hill in mid-autumn (18:30 to 23:30, dry: the bonfire lit and rockets bursting over it, seen from
+  500 m; the every-third-night bonfire stands down then, `not_season`); carol singers round the lamp at the
+  Clock Cross in winter (16:30 to 20:30, figures with lanterns, and the `carols` sound if a recording is
+  supplied); and a frost fair on the mill pond in winter while the ice holds (`need: "ice"`, `ICE_HARD` 0.8,
+  10:00 to 16:00: braziers, booths and skaters out on the ice). Out of season they do not happen, and
+  villagers say so.
+- **The journal's Year page** (`year.gd`; Tab, then Left twice): where the year is now ("early winter, the
+  year's day 52"), how many days till the next season, and today's sunrise and sunset; then each season, what
+  it brings (`BRINGS`), how many days of it you have walked, and what you saw in it: the wildlife first seen
+  then (field guide), the happenings witnessed and the photos got. Every two seconds it looks at what the field
+  guide, the events and the album hold and puts anything new down to the season it is now (what they held
+  before the first time it ran is put down to none). Kept in `user://year.json`. Which year of walking it is
+  (the year turns each spring) heads the page.
 
 ## Wind
 
@@ -676,6 +715,17 @@ out to glide (`birds.gdshader`), moved every frame round the camera; none has a 
   them looping over the water and swooping from just above it to about 2.5 m, beating their wings in bursts.
 - **Bats** flutter in erratic loops over the roofs (6 to 11 m up), 7 to 18 m off, at dusk (20:18 to 23:30)
   and before first light (03:30 to 04:54). They follow you slowly, so they stay round about.
+- **Geese** go over in autumn (`SKEINS`): a skein of 7 to 15 in a V, 35 to 60 m up, at 13 to 16 m/s, every 45
+  to 120 s, honking as they pass (`geese`, a 3D sound that follows the skein). A few in winter and early
+  spring.
+- **Redwings** in winter: flocks of 8 to 18, low (4 to 11 m) and fast over the fields every 14 to 36 s, with a
+  thin "tseep" (`redwing`).
+- **Robins**: through autumn and winter more of the small birds are robins (`life.robin`: about one in seven in summer,
+  four in five in midwinter), drawn brown with an orange breast (the instance colour's alpha marks them in
+  `birds.gdshader`).
+- **The year** (`seasons.gd` `LIFE_KEYS`): swallows only from mid-spring to early autumn, geese in autumn,
+  redwings in late autumn and winter, bats asleep in winter. The hours above are a midsummer day's, laid over
+  today's (`daylight.gd` `solar`).
 - Each comes and goes over 0.4 h at the ends of its hours. How many are out follows the weather's `birds`
   (`crickets` for the bats): none in rain bar a stray swallow or flock, half in fog, three quarters under a
   grey sky. With the clock stopped (screenshots, benches) they are seeded the same each time, and a flock is
@@ -715,6 +765,13 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   red-brown and blue: wing cards beating in `critter_wings.gdshader`.
 - **Fireflies** (48): after dusk (`FIREFLY_H`, 20:24 to 23:48), drifting 0.3 to 1.5 m over the ground within
   28 m of you, each blinking yellow-green for a moment every 2.5 to 5.5 s (`critter_glow.gdshader`).
+- **Hedgehogs** (two, `hedgehog_01`, a stand-in of spheres until the model is built) from dusk until before
+  dawn (`HEDGEHOG_H`, 20:12 to 04:48), appearing 12 to 28 m off by cover (the rabbits' bushes, hedges and logs),
+  snuffling about and shuffling a little way at 0.22 m/s. Come within `HH_CURL_M` (3 m) and one curls into a
+  ball until you are 6 m off. Asleep through the winter.
+- **The year** (`seasons.gd` `LIFE_KEYS`): butterflies and bees from spring to early autumn, fireflies in high
+  summer, frogs from early spring till the first cold, hedgehogs asleep in winter. Rabbits, squirrels, deer and
+  the fox leave tracks in the snow as they go (see Seasons).
 - **Will-o'-wisps** (five) at night (20:36 to 05:12) round mystic props within 40 m: pale blue orbs drifting
   and bobbing 1 to 1.5 m up. Walk within `WISP_DRAW_M` (10 m) of one and it comes and circles you at arm's
   length and a bit for 8 to 16 s, then floats off ahead and fades. The nearest casts a little blue light
@@ -764,7 +821,7 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
 ### The field guide
 
 `godot/world/field_guide.gd` (walking only; J shows it) lists the wildlife in five groups: rabbit, squirrel,
-roe deer and fox on the ground; rook, small bird, pigeon, bat and barn owl in the air; duck, frog, jumping fish
+roe deer, fox and hedgehog on the ground; rook, small bird, robin, redwing, goose, pigeon, bat and barn owl in the air; duck, frog, jumping fish
 and swallow by the water; butterfly, bee and firefly; will-o'-the-wisp, fairy and the dragon. Every 0.1 s it asks
 each node `world._life` holds for `sightings()` (critters.gd, beasts.gd and birds.gd each have one: `[kind,
 where]` for every creature on show, from the model nodes and the MultiMesh instances that aren't scaled away).
@@ -822,7 +879,12 @@ bottom of the view. `godot/world/talk.gd` says what:
   - a happening not seen yet (events.gd, `EVENT_TALK`), and when: on now, tonight, at first light, in so many
     nights (the bonfire), or not in this weather;
   - the nearest section with a find of a set not looked at yet (finds.gd, `FIND_TALK`);
-  - a creature not in the field guide yet (`WILDLIFE_TALK`, else the field guide's own hint).
+  - a creature not in the field guide yet (`WILDLIFE_TALK`, else the field guide's own hint);
+  - the season (`_season_items`): a seasonal happening coming within ten days (`COMING_TALK`: "any day now",
+    "in a few days", "in a week or so"), or a line about the season itself (`SEASON_TALK`).
+
+  Asked about a happening out of its season, they say when it comes ("That's in the autumn, though"); about
+  the frost fair before the ice is hard, that the pond's not frozen enough yet.
 
   A piece of talk told this walk is not told again while others are left. With nothing left at all, they make
   small talk.
@@ -833,7 +895,8 @@ Talking to someone stops the auto-walker, as resting on a bench does (walker.gd 
 
 Every other time you talk to a villager, with no errand on, they ask a favour instead of passing on news
 (`godot/world/errands.gd`, made by interactions.gd). One errand is on at a time; its giver reminds you of it, and
-the journal (Tab) has a page for errands between the stories and the happenings: the one on now, and those done
+the journal (Tab) has a page for errands between the stories and the happenings (then the Year page and
+progress): the one on now, and those done
 with their gifts. Each villager has three (`ERRANDS`), asked in turn, the ones done least first:
 
 - **Deliver**: take something to a place, a prop in another section (the shepherd's hut, the market stall, the
@@ -879,8 +942,8 @@ it. The picture is the frame without any overlay (every CanvasLayer is hidden fo
 saved as a JPEG in `user://photos/` (`day<d>_<hhmm>_<n>.jpg`), with a shutter click (made in the script, no sound
 file) and a little print of it sliding in.
 
-The album (V; Left and Right turn its four pages: Wildlife, People and flocks, Happenings, Places; O opens the
-photos folder) lists `SHOTS`, 29 pictures to get. A photo gets a shot when, at the moment it is taken:
+The album (V; Left and Right turn its six pages: Wildlife, People and flocks, Happenings, Places, Seasons, Feasts
+and fairs; O opens the photos folder) lists `SHOTS`, 43 pictures to get. A photo gets a shot when, at the moment it is taken:
 
 - what it asks for is in the picture: a wildlife kind (`sightings()` of critters.gd, beasts.gd, birds.gd), the
   villagers (`villager`, `talking`, `sitting`) and grazing sheep (folk.gd `photo_subjects()`), a timed event
@@ -892,7 +955,12 @@ photos folder) lists `SHOTS`, 29 pictures to get. A photo gets a shot when, at t
   (each tree's crown as a box, its leaf cards or the top 65% of a tree in one piece, shrunk to 70% across);
 - a landmark from its foot to its top in the frame, standing at least 12% of the picture's height, and its
   middle in clear view too;
-- enough of them (some shots want 2, 3 or 4 in the picture), at the shot's hours and in its weather.
+- enough of them (some shots want 2, 3 or 4 in the picture), at the shot's hours and in its weather;
+- in its season, for the Seasons page's shots (a SHOTS entry's tenth element, checked against
+  `world.season_now`): an oak in full autumn colour (not yet bare), the first spring leaves, a snowy village
+  (three houses in the frame, snow lying), a fox on snow, a frozen lake, geese, a robin and a hedgehog. The
+  Feasts and fairs page has the seasonal happenings: lambing, haymaking, the harvest supper, fireworks, the
+  carol singers and the frost fair.
 
 One photo can get several shots; the first photo of each is kept, with the day, the time, where you were and the
 weather, and is its thumbnail in the album. A shot not got shows its hint (the dragon's name stays "?").
@@ -920,6 +988,10 @@ what the world already has.
   the far roll `FAR_DB` quieter again).
 - **Owls** (`owl`, a tawny owl's "hoo... hu-hu-hoooo"): at night, now and then (every 20 to 60 s), one calls
   from up in a tree 18 to 45 m away, when you are in or near the woods.
+- **The year** quietens the birds: the birdsong and dawn chorus follow `life.song` and `life.chorus`
+  (`seasons.gd`), fullest in spring and a quarter in winter. Geese honk from their skeins (`geese`, a few
+  calls together) and redwings call as their flocks pass (`redwing`), each from the flock (birds.gd). Carol
+  singers sing `carols` if a recording is supplied (it is not synthesized: silent without one).
 - **Wind** is as loud as the wind blows (`world.gd` `wind_now`): silent when still, -6 dB for a breeze, full
   when blustery. Under the trees it is held to 45%.
 - **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
@@ -966,7 +1038,8 @@ what the world already has.
   from a fixed seed. The brook is many small rising bubbles over a quiet rush. The wind is gusting bands of
   noise with leaves rustling in the gusts. The birds are whistled, trilled and warbled phrases with a
   touch of reverb; the dawn chorus is a dozen of them with little rest and more echo. The owl is a soft,
-  low hoot and then a quavering one (one call, not a loop). The crickets are steady chirps. The bell is
+  low hoot and then a quavering one (one call, not a loop). The geese are nasal honks, several birds overlapping;
+  the redwing a thin, high "tseep" or two. The crickets are steady chirps. The bell is
   a church bell's inharmonic partials (hum, prime, tierce, quint, nominal and above), each a pair of slightly
   detuned tones that warble as they die away. The fountain is a dense patter of tiny drops over a hiss of
   spray. The bees are a dozen buzzing tones wandering in pitch. The anvil is heavy blows (a thud and a short

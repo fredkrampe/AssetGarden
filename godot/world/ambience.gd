@@ -6,7 +6,9 @@ extends Node
 ## - The dawn chorus, from before sunrise, wherever there is birdsong (fuller in the woods).
 ## - Crickets at night, quieter in the woods.
 ## - Owls call now and then at night from the woods round about, up in the trees.
-## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound).
+## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound),
+## and the birds and the chorus the time of year too (seasons.gd life "song", "chorus"): fullest in spring,
+## thinning through the autumn, a few robins in winter.
 ## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife. Snow
 ##   (world.gd snowing) falls silently, and the cold of winter stills the crickets.
 ## - Wind: as hard as it blows (world.gd wind_now: the weather's, or G's setting), sheltered in the woods.
@@ -144,8 +146,9 @@ func _process(delta: float) -> void:
 		crickets = maxf(crickets, w * (0.5 if is_woods else 1.0))
 	var now: Dictionary = DAYLIGHT.sound(world.hour)
 	var wx: Dictionary = world.weather_now()  # rain quietens the birds and stills the crickets and owls
-	now["birds"] *= wx["birds"]
-	now["chorus"] *= wx["birds"]
+	var life: Dictionary = world.season_now.get("life", {})
+	now["birds"] *= wx["birds"] * float(life.get("song", 1.0))
+	now["chorus"] *= wx["birds"] * float(life.get("chorus", 1.0))
 	var snow: float = world.snowing()
 	now["crickets"] *= wx["crickets"] * (1.0 - snow)
 	now["owls"] *= wx["crickets"] if snow < 0.5 else 1.0  # owls call on a still winter's night

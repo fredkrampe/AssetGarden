@@ -19,6 +19,8 @@ so two market stalls don't murmur in step. Footsteps put every take's steps toge
 | `crickets` | crickets at night | everywhere from dusk to dawn, quieter in the woods |
 | `rain` | steady rain | everywhere when it rains (R, or `ag world --weather rain`) |
 | `owl` | one tawny owl call | now and then at night, from the trees, in or near the woods |
+| `geese` | a skein of geese honking as it passes over | with each skein of wild geese, in autumn (and a few in winter and early spring) |
+| `redwing` | redwings' thin "tseep" calls | with each flock of redwings flying over, late autumn and winter |
 | `thunder_near` | thunder close by: a crack and a heavy roll | after a lightning strike within 1.5 km, in a thunderstorm |
 | `thunder_far` | thunder far off: a low roll | after a lightning strike farther off, in a thunderstorm |
 | `fountain` | a fountain splashing into its basin | at a fountain, always |
@@ -29,6 +31,7 @@ so two market stalls don't murmur in step. Footsteps put every take's steps toge
 | `tavern` | voices and laughter inside a tavern | at a tavern's door, 18:00 to 00:30; silent until you supply it |
 | `dog` | a dog barking a few times | now and then at a farmhouse, 07:00 to 22:00; silent until you supply it |
 | `rooster` | a rooster crowing | now and then at a farmhouse at dawn; silent until you supply it |
+| `carols` | carol singers | round the lamp on the green at Clock Cross on winter evenings; silent until you supply it |
 | `sheep` | one sheep's bleat | now and then from each sheep; silent until you supply it |
 | `cow` | one cow's moo | now and then from each cow; silent until you supply it |
 
@@ -49,6 +52,6 @@ A footstep file holds several steps, one every 0.6 s, each starting at the begin
 one is picked at random for each step. Supply footsteps as 16-bit WAV to get them cut up like that: any
 other file is played whole as a single step.
 
-All but `sheep`, `cow`, `owl`, `anvil`, `bell`, `dog`, `rooster`, `thunder_near`, `thunder_far` and the footsteps loop, so their files must loop seamlessly (the end runs straight
+All but `sheep`, `cow`, `owl`, `geese`, `redwing`, `anvil`, `bell`, `dog`, `rooster`, `thunder_near`, `thunder_far` and the footsteps loop, so their files must loop seamlessly (the end runs straight
 into the start).
 Mono is best for everything placed in the world (all but `wind`, `rain`, the birds, `dawn_chorus` and `crickets`). Godot plays Ogg Vorbis and WAV.

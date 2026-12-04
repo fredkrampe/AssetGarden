@@ -364,6 +364,40 @@ def owl(seed: int = 71) -> np.ndarray:
     return one_shot(rng, lowpass(np.concatenate([call, np.zeros(SR)]), 3000), 1.4, 0.35)
 
 
+def geese(seed: int = 73) -> np.ndarray:
+    """A skein of geese going over, high up (one call, not a loop): many nasal honks, each a short, reedy
+    "ahng" falling a little in pitch, overlapping irregularly as the birds call to one another, swelling
+    and dying away over a few seconds."""
+    rng = np.random.default_rng(seed)
+    secs = 6.0
+    out = np.zeros(int(secs * SR))
+    harm = ((1, 0.5), (2, 1.0), (3, 0.8), (4, 0.55), (5, 0.35), (6, 0.2), (7, 0.1))  # reedy: strong overtones
+    for _ in range(26):
+        at = rng.beta(2.2, 2.4) * (secs - 0.6)  # most in the middle, as the skein passes over
+        f0 = rng.uniform(300.0, 420.0)
+        honk_s = rng.uniform(0.12, 0.24)
+        x = tone(glide(f0 * 1.04, f0 * 0.9, honk_s, 22, 0.01, 0.5), harmonics=harm, attack_s=0.015, release_s=0.05)
+        if rng.random() < 0.35:  # a double honk, "ah-ahng"
+            x = sequence([(x * 0.7, 0.06), (x, 0.0)])
+        swell = np.sin(np.pi * at / secs) ** 1.5
+        place(out, x * swell * rng.uniform(0.4, 1.0), int(at * SR))
+    return one_shot(rng, lowpass(out, 3800), 1.2, 0.3)
+
+
+def redwing(seed: int = 75) -> np.ndarray:
+    """Redwings calling as a flock passes (one call, not a loop): thin, high "tseeep"s, each a faint downward
+    whistle, a few at a time."""
+    rng = np.random.default_rng(seed)
+    secs = 3.0
+    out = np.zeros(int(secs * SR))
+    for _ in range(9):
+        at = rng.uniform(0.0, secs - 0.5)
+        f0 = rng.uniform(6200.0, 7400.0)
+        x = tone(glide(f0, f0 * rng.uniform(0.8, 0.88), rng.uniform(0.18, 0.32)), attack_s=0.03, release_s=0.08)
+        place(out, x * rng.uniform(0.35, 1.0), int(at * SR))
+    return one_shot(rng, out, 0.8, 0.25)
+
+
 def one_shot(rng, x: np.ndarray, decay_s: float, mix: float) -> np.ndarray:
     """A sound played once (not looped), with reverb: padded with silence first, so its echo dies away
     before the circular reverb could wrap it round onto the start, and faded in and out at the very ends."""
@@ -661,7 +695,7 @@ def step_wet(seed: int = 68, secs: float | None = None) -> np.ndarray:
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade,
                "step_wet": step_wet}
-CALLS = {"owl": owl, "bell": bell, "anvil": anvil, "thunder_near": thunder_near, "thunder_far": thunder_far}  # synthesized one-shots, played now and then (the rest loop)
+CALLS = {"owl": owl, "geese": geese, "redwing": redwing, "bell": bell, "anvil": anvil, "thunder_near": thunder_near, "thunder_far": thunder_far}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
          "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "fountain": fountain, "bees": bees,
          **CALLS, **STEP_SOUNDS}
@@ -670,7 +704,8 @@ FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "market": "a market's murmur of voices and clatter, looping (by day, at market stalls)",
              "tavern": "voices and laughter inside a tavern, looping (in the evening, at a tavern)",
              "dog": "a dog barking a few times (now and then, at a farmhouse)",
-             "rooster": "a rooster crowing (at dawn, at a farmhouse)"}
+             "rooster": "a rooster crowing (at dawn, at a farmhouse)",
+             "carols": "carol singers, looping (winter evenings, round the lamp at Clock Cross)"}
 
 
 # -- writing -------------------------------------------------------------------------------------------------

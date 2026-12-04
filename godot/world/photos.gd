@@ -7,13 +7,15 @@ extends CanvasLayer
 ## The album (V) is a list of shots to get (SHOTS): a fox at dusk, sheep in the fog, the beacons lit, the
 ## windmill at sunset. A photo gets a shot when what it asks for is in the frame (inside its edges),
 ## near enough (the zoom counts: at 3x a thing 60 m off counts as 20 m), not hidden behind anything, at the right
-## hour and in the right weather; some want several in the frame. One photo can get several shots. The album
+## hour and in the right weather (and for some, at the right time of year: an oak in full autumn colour, the
+## village under snow, a fox on snow); some want several in the frame. One photo can get several shots. The album
 ## shows each shot got as its photo, with when and where, and a hint for the rest; Left and Right turn its
 ## pages, O opens the photos folder.
 ##
 ## What it can see: the wildlife on show (sightings() of critters.gd, beasts.gd, birds.gd), the villagers and
 ## sheep and the timed events (photo_subjects() of folk.gd and events.gd), landmarks placed in the sections
-## (by asset id) and the lakes (world.json). What has been got is kept in user://photos.json.
+## (by asset id), the houses (the sections' Buildings) and the lakes (world.json). What has been got is kept in
+## user://photos.json.
 
 const SAVE := "user://photos.json"
 const DIR := "user://photos"
@@ -38,9 +40,12 @@ const NOT_GOT := Color(0.6, 0.62, 0.58)
 const HEAD := Color(0.55, 0.70, 0.58)
 const THUMB := Vector2(144, 81)
 
-const PAGES := ["Wildlife", "People and flocks", "Happenings", "Places"]
-## id, page, name, what (a sightings kind; "prop:<asset ids>"; "event:<id>"; "lake"), how near (m, after the
-## zoom), how many in the frame, hours (from, to; Vector2.ZERO any), weather ("" any), hint.
+const SEASONS := preload("res://world/seasons.gd")
+const PAGES := ["Wildlife", "People and flocks", "Happenings", "Places", "Seasons", "Feasts and fairs"]
+## id, page, name, what (a sightings kind; "prop:<asset ids>"; "event:<id>"; "lake"; "village": the houses), how
+## near (m, after the zoom), how many in the frame, hours (from, to; Vector2.ZERO any), weather ("" any), hint;
+## and optionally the time of year it wants (_season_ok): {"season": name, a seasons.gd at() key (with world.gd's
+## "snow_now"): at least this much, "-" and a key: at most this much}.
 const SHOTS := [
 	["deer_dawn", 0, "Deer at dawn", "deer", 60.0, 1, Vector2(4.8, 8.5), "", "At the edge of the woods as the sun comes up."],
 	["fox_dusk", 0, "A fox at dusk", "fox", 30.0, 1, Vector2(18.5, 23.5), "", "Along the hedges and walls as the light goes."],
@@ -71,9 +76,30 @@ const SHOTS := [
 	["oak_night", 3, "The ancient oak at night", "prop:tree_oak_ancient", 60.0, 1, Vector2(21.0, 4.5), "", "By moonlight."],
 	["watermill", 3, "The watermill", "prop:watermill", 60.0, 1, Vector2.ZERO, "", "Its wheel by the stream."],
 	["rain_lake", 3, "Rain on the water", "lake", 50.0, 1, Vector2.ZERO, "rain", "A lake, in the rain."],
+	["oak_autumn", 4, "An oak in autumn colour", "prop:tree_oak_01,tree_oak_02,tree_oak_ancient", 50.0, 1, Vector2.ZERO, "",
+		"In autumn, when an oak has turned russet and gold, before its leaves fall.", {"autumn": 0.85, "-bare": 0.4}],
+	["spring_leaves", 4, "The first spring leaves", "prop:tree_birch_01,tree_birch_02,tree_oak_01,tree_oak_02", 25.0, 1,
+		Vector2.ZERO, "", "In spring, near a birch or an oak coming into fresh green leaf.", {"spring": 0.7}],
+	["snowy_village", 4, "The village under snow", "village", 80.0, 3, Vector2.ZERO, "",
+		"Three or more houses in one picture, with snow lying on the roofs.", {"snow_now": 0.5}],
+	["fox_snow", 4, "A fox on snow", "fox", 30.0, 1, Vector2.ZERO, "", "When snow lies, along the hedges from dusk.",
+		{"snow_now": 0.4}],
+	["frozen_lake", 4, "The frozen lake", "lake", 50.0, 1, Vector2.ZERO, "", "In deep winter, when the water has frozen over.",
+		{"ice": 0.8}],
+	["geese", 4, "Geese going over", "goose", 220.0, 3, Vector2.ZERO, "", "Three or more of a skein, in autumn. Zoom in."],
+	["robin", 4, "A robin, close up", "robin", 6.0, 1, Vector2.ZERO, "", "In winter, on a hedge or a fence post."],
+	["hedgehog", 4, "A hedgehog", "hedgehog", 6.0, 1, Vector2.ZERO, "", "Along the hedges at night, spring to autumn."],
+	["lambing", 5, "Lambing time", "event:lambing", 45.0, 1, Vector2.ZERO, "", "At the sheepfold, in spring."],
+	["haymaking", 5, "Haymaking", "event:haymaking", 70.0, 1, Vector2.ZERO, "", "In the hay meadows, in high summer."],
+	["harvest_supper", 5, "The harvest supper", "event:harvest_supper", 40.0, 1, Vector2.ZERO, "", "Before the tithe barn, at summer's end."],
+	["fireworks", 5, "Bonfire night", "event:bonfire_night", 200.0, 1, Vector2.ZERO, "", "On Bonfire Hill, one week in autumn."],
+	["carols", 5, "The carol singers", "event:carols", 25.0, 1, Vector2.ZERO, "", "At Clock Cross, on winter evenings."],
+	["frost_fair", 5, "The frost fair", "event:frost_fair", 80.0, 1, Vector2.ZERO, "", "On the mill pond, when it freezes hard."],
 ]
 ## How far above a landmark's base to aim at it (m).
-const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5}
+const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
+		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5}
+const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree
 var walker: CharacterBody3D  # walker.gd
@@ -218,6 +244,8 @@ func judge(camera: Camera3D) -> Array:
 			continue
 		if s[7] != "" and world.weather != s[7]:
 			continue
+		if s.size() > 9 and not _season_ok(s[9]):
+			continue
 		var n := 0
 		for t in subjects.get(s[3], []):
 			if _in_frame(camera, t[0], t[1], s[4], rays, t[2]):
@@ -251,6 +279,12 @@ func _subjects() -> Dictionary:
 			for id in what.substr(5).split(","):
 				for p in _props.get(id, []):
 					out[what].append([p[1], p[0], p[2]])
+	out["village"] = []
+	for sec in world._sections.values():
+		if sec.has_node("Buildings"):
+			for house in sec.get_node("Buildings").get_children():
+				if house is Node3D:
+					out["village"].append([house.global_position + Vector3.UP * HOUSE_UP, house, null])
 	out["lake"] = []
 	for lake in world.lakes:
 		var r: Array = lake["rect"]
@@ -379,6 +413,21 @@ static func _crown_boxes(tree: Node3D) -> Array:
 		out.append(AABB(box.position + Vector3(box.size.x * shrink, box.size.y * shrink * 0.5, box.size.z * shrink),
 				Vector3(box.size.x * CROWN_SHRINK, box.size.y * (1.0 - shrink), box.size.z * CROWN_SHRINK)))
 	return out
+
+
+## Whether now is the time of year `cond` wants (see SHOTS).
+func _season_ok(cond: Dictionary) -> bool:
+	var now: Dictionary = world.season_now
+	for k: String in cond:
+		if k == "season":
+			if SEASONS.season(now.get("p", SEASONS.MIDSUMMER)) != cond[k]:
+				return false
+		elif k.begins_with("-"):
+			if float(now.get(k.substr(1), 0.0)) > float(cond[k]):
+				return false
+		elif float(now.get(k, 0.0)) < float(cond[k]):
+			return false
+	return true
 
 
 static func _in_hours(h: float, from_to: Vector2) -> bool:

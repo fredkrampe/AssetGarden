@@ -16,10 +16,11 @@ extends RefCounted
 ## a message to answers it; one whose errand is on reminds you of it.
 
 const STORIES := preload("res://world/stories.gd")
+const SEASONS := preload("res://world/seasons.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
 const SAVE := "user://talk.json"
 const SECONDS := 14.0  # how long the card stays up
-const TOPICS := ["story", "event", "find", "wildlife"]
+const TOPICS := ["story", "event", "find", "wildlife", "season"]
 
 ## Model id -> who: name, first name, what the prompt calls them before you have met, the card's head, how they
 ## say who they are, how they bring up a piece of talk, and their own small talk.
@@ -79,6 +80,38 @@ const EVENT_TALK := {
 	"fairy_dance": "Stay out late and go to the Fairy Ring near midnight, when it's dry. You'll see the little lights dancing. Don't join in.",
 	"procession": "Past midnight, on the Corpse Road, the old dead walk the coffin way with their lanterns. I've seen it. Never again.",
 	"dawn": "Be at the Stone Circle at sunrise on a clear morning. The stones catch the first light like they were made for it.",
+	"lambing": "Lambing time up at the sheepfold. Tom's hardly slept, but the lambs are a sight, skipping about the fold.",
+	"haymaking": "They're getting the hay in over at the hay meadows, while the weather holds. Hot work.",
+	"harvest_supper": "Harvest's in, near enough, and there's a supper laid out before the tithe barn of an evening. Everyone's welcome.",
+	"bonfire_night": "It's bonfire night up on Bonfire Hill this week. The great fire, and rockets after dark. You'll see it for miles.",
+	"carols": "The carol singers go round the lamp on the green at Clock Cross of a winter's evening. Takes me back, every year.",
+	"frost_fair": "When the mill pond freezes hard they hold a frost fair out on the ice. Braziers, booths, skating. Not every winter, mind.",
+}
+
+## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
+const SEASON_TALK := {
+	"spring": ["Hear the birds this morning? Every hedge is singing. Spring's here, no mistake.",
+		"Swallows'll be back any day now. They always come back to the same barn, you know.",
+		"Daffodils out in the meadows, and bluebells in the woods soon. Best time of year, this."],
+	"summer": ["Long days, these. It's light till near nine.",
+		"Swallows over the pond every evening. They'll be gone before you know it.",
+		"Butterflies everywhere this year. It's the warm, I reckon."],
+	"autumn": ["Leaves turning. Geese'll be going over any day, you'll hear them before you see them.",
+		"Nights drawing in. The swallows have gone already, every last one.",
+		"Hedgehogs are fattening up for the winter. Mind where you step after dark."],
+	"winter": ["Dark by five. I don't mind the cold, it's the dark I can't abide.",
+		"Robin on my fence every morning, singing away. The only one that does, this time of year.",
+		"The redwings are in, come for the berries. Hedges full of them."],
+}
+
+## A seasonal event drawing near (event id -> the talk; %s: how many days off).
+const COMING_TALK := {
+	"lambing": "Lambing'll start up at the sheepfold %s. Tom's been getting the fold ready.",
+	"haymaking": "If the weather's kind we'll be haymaking %s.",
+	"harvest_supper": "There'll be a harvest supper at the tithe barn %s, once the corn's in.",
+	"bonfire_night": "Bonfire night's %s. They've been stacking wood on the hill for weeks.",
+	"carols": "The carol singers will be out at Clock Cross %s. I'll be there.",
+	"frost_fair": "If this cold keeps up, the mill pond might freeze hard enough for a frost fair %s.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
@@ -111,6 +144,10 @@ const WILDLIFE_TALK := {
 	"butterfly": "On a sunny day, the butterflies are round every flower.",
 	"bee": "The bees are busy round the hives when the sun's out.",
 	"dragon": "My grandfather swore he saw a dragon over the mountain in the east, on a clear day. Nobody believed him. I did.",
+	"hedgehog": "There's a hedgehog comes snuffling along our hedge of a night, spring through autumn. Get too close and it rolls itself up.",
+	"robin": "Robins sing all winter, when everything else has gone quiet. Look for the red breast on the fence posts.",
+	"redwing": "The redwings come in from the north for the winter. Flocks of them, low over the fields, calling thin as a whistle.",
+	"goose": "Listen in autumn, you'll hear the geese before you see them. High up, in a great V, honking all the way.",
 }
 
 const GREET := {
@@ -215,7 +252,34 @@ func _items(topic: String, at: Vector3) -> Array:
 			return _find_items(at)
 		"wildlife":
 			return _wildlife_items()
+		"season":
+			return _season_items()
 	return []
+
+
+## The time of year: what it is like (SEASON_TALK), and what seasonal happening is coming up (COMING_TALK).
+func _season_items() -> Array:
+	var out := []
+	var ev := _events()
+	if ev != null:
+		var soonest := ""
+		var soonest_d := INF
+		for e in ev.EVENTS:
+			if not COMING_TALK.has(e["id"]):
+				continue
+			var d: float = ev.days_to_season(e)
+			if d > 0.0 and d < soonest_d:
+				soonest_d = d
+				soonest = e["id"]
+		if soonest != "" and soonest_d <= 10.0:
+			var when := "any day now" if soonest_d < 1.5 else ("in a few days" if soonest_d < 4.5 else "in a week or so")
+			out.append(["season:coming:%s" % soonest, COMING_TALK[soonest] % when])
+	var season := SEASONS.season(world.season_now.get("p", SEASONS.MIDSUMMER))
+	var lines: Array = SEASON_TALK.get(season, [])
+	if not lines.is_empty():
+		var i := _rng.randi() % lines.size()
+		out.append(["season:%s:%d" % [season, i], lines[i]])
+	return out
 
 
 func _story_items() -> Array:
@@ -259,6 +323,15 @@ func _when(e: Dictionary) -> Array:
 	var h: float = world.hour
 	var hours: Vector2 = e["hours"]
 	var w: String = world.weather
+	var ev := _events()
+	if ev != null and e.has("season") and not ev.in_season(e):
+		var days: float = ev.days_to_season(e)
+		if days <= 0.0:  # in its season but waiting on the ice
+			return [false, "The pond's not frozen hard enough yet, though."]
+		var name := SEASONS.season(e["season"].x + 0.01)
+		return [false, "That's %s, though: %s off yet." % [
+			{"spring": "in the spring", "summer": "in the summer", "autumn": "in the autumn", "winter": "in the winter"}[name],
+			"a few days" if days < 4.5 else ("a week or so" if days < 10.0 else "a good while")]]
 	if (e["weather"] == "dry" and w == "rain"):
 		return [false, "Not in this %s, mind." % world.weather_name()]
 	if (e["weather"] == "clear" and w != "fair"):

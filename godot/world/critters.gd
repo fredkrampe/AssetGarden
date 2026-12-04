@@ -17,9 +17,17 @@ extends Node3D
 ##   while, then float off ahead. Fairies flit and hover among the glowing things, now and then darting up to
 ##   look at you. The nearest wisp casts a little light.
 ## - Fish jumping in the lakes now and then (FISH_EVERY_S), with a ring of ripples where they go in.
+## - Hedgehogs from dusk until before dawn (HEDGEHOG_H), snuffling along the edges of hedges, bushes and logs
+##   (the rabbits' cover), shuffling a little way and nosing about; come within HH_CURL_M and one curls up
+##   into a ball, and stays so until you have gone a little way off.
+##
+## The time of year (seasons.gd life) has its say: butterflies from spring to early autumn, fireflies only in
+## high summer, hedgehogs asleep through the winter. The hours (RABBIT_H...) are a midsummer's day's, laid over
+## today's sunrise and sunset (daylight.gd solar). While snow lies the rabbits and squirrels leave their prints
+## (tracks.gd, world.tracks).
 ##
 ## Rabbits and squirrels are models (rabbit_01, squirrel_01 in assets/); until they are built a rough stand-in
-## made of spheres takes their place. Butterflies are wing cards (critter_wings.gdshader), the lights are
+## made of spheres takes their place (the hedgehog, hedgehog_01, has only its stand-in so far). Butterflies are wing cards (critter_wings.gdshader), the lights are
 ## glow quads (critter_glow.gdshader). How many are out follows the hour and the weather (weather.gd "birds" by
 ## day, "crickets" by night): none in rain. With the clock stopped (screenshots, benches) they are seeded.
 
@@ -28,6 +36,8 @@ const GLOW := preload("res://world/critter_glow.gdshader")
 const RIPPLE := preload("res://world/critter_ripple.gdshader")
 const RABBIT_SCENE := "res://assets/rabbit_01.glb"
 const SQUIRREL_SCENE := "res://assets/squirrel_01.glb"
+const HEDGEHOG_SCENE := "res://assets/hedgehog_01.glb"
+const DAYLIGHT := preload("res://world/daylight.gd")
 const MODEL_TURN := PI  # the models face +z (gen.py face()); the critters here go towards -z
 const MODEL_FACING := {"rabbit": PI / 2}  # how far a model's nose is turned off +z (rabbit_01 faces +x)
 const RAMP_H := 0.4
@@ -86,6 +96,14 @@ const WISP_DRAW_M := 10.0  # walk this close to a wisp and it comes to you
 const WISP_COLOUR := Color(0.6, 0.85, 1.0)
 const FAIRY_COLOURS := [Color(1.0, 0.6, 0.85), Color(1.0, 0.85, 0.45), Color(0.7, 1.0, 0.8), Color(0.75, 0.7, 1.0)]
 
+const HEDGEHOGS := 2
+const HEDGEHOG_H := Vector2(20.2, 4.8)
+const HH_COME_M := Vector2(12.0, 28.0)  # they appear this far from you, by cover
+const HH_LOST_M := 40.0
+const HH_CURL_M := 3.0  # come this close and it curls up...
+const HH_UNCURL_M := 6.0  # ...until you are this far off
+const HH_WALK := 0.22  # m/s
+
 const FISH_EVERY_S := Vector2(5.0, 16.0)
 const FISH_H := Vector2(5.0, 21.5)
 const FISH_NEAR_M := Vector2(7.0, 38.0)
@@ -107,6 +125,8 @@ var _rabbits := []
 var _squirrels := []
 var _rabbit_n := 0  # how many may be out now
 var _squirrel_n := 0
+var _hedgehogs := []
+var _hedgehog_n := 0
 var _bf: MultiMesh
 var _bfs := []
 var _bf_n := 0
@@ -142,6 +162,8 @@ func _ready() -> void:
 		_rabbits.append({"node": _creature(RABBIT_SCENE, "rabbit"), "out": false, "wait": _rng.randf_range(0.0, 2.0)})
 	for i in SQUIRRELS:
 		_squirrels.append({"node": _creature(SQUIRREL_SCENE, "squirrel"), "out": false, "wait": _rng.randf_range(0.0, 3.0)})
+	for i in HEDGEHOGS:
+		_hedgehogs.append({"node": _creature(HEDGEHOG_SCENE, "hedgehog"), "out": false, "wait": _rng.randf_range(0.0, 4.0)})
 	_bf = _multimesh(_wing_mesh(0.11, 0.065), BUTTERFLIES, 0.0)
 	for i in BUTTERFLIES:
 		_bf.set_instance_color(i, BF_COLOURS[_rng.randi() % BF_COLOURS.size()])
@@ -193,6 +215,8 @@ func _process(delta: float) -> void:
 		_update_rabbit(_rabbits[i], i < _rabbit_n, cam, delta)
 	for i in SQUIRRELS:
 		_update_squirrel(_squirrels[i], i < _squirrel_n, cam, delta)
+	for i in HEDGEHOGS:
+		_update_hedgehog(_hedgehogs[i], i < _hedgehog_n, cam, delta)
 	_update_butterflies(cam, delta)
 	_update_fireflies(cam, delta)
 	_update_wisps(cam, delta)
@@ -208,6 +232,8 @@ func sightings() -> Array:
 		_node_sighting(out, "rabbit", r)
 	for s in _squirrels:
 		_node_sighting(out, "squirrel", s)
+	for g in _hedgehogs:
+		_node_sighting(out, "hedgehog", g)
 	if _fish.visible:
 		out.append(["fish", _fish.global_position])
 	_mm_sightings(out, "butterfly", _bf)
@@ -234,7 +260,8 @@ static func _mm_sightings(out: Array, kind: String, mm: MultiMesh) -> void:
 
 func _recount_now() -> void:
 	var w: Dictionary = world.weather_now()
-	var h: float = world.hour
+	var h := DAYLIGHT.solar(world.hour)  # the hour of a midsummer's day that looks like now
+	var life: Dictionary = world.season_now.get("life", {})
 	var day: float = w["birds"]
 	var night: float = w["crickets"]
 	var rf := maxf(maxf(_window(h, RABBIT_H[0]), _window(h, RABBIT_H[1])),
@@ -242,8 +269,11 @@ func _recount_now() -> void:
 	_rabbit_n = roundi(RABBITS * rf * day)
 	_squirrel_n = roundi(SQUIRRELS * _window(h, SQUIRREL_H) * day)
 	var sun := 1.0 if world.weather == "fair" else (0.25 if world.weather == "overcast" else 0.0)
-	_bf_n = roundi(BUTTERFLIES * _window(h, BUTTERFLY_H) * day * sun) if not _flowers.is_empty() else 0
-	_ff_n = roundi(FIREFLIES * _window(h, FIREFLY_H) * night)
+	_bf_n = roundi(BUTTERFLIES * _window(h, BUTTERFLY_H) * day * sun * life.get("butterfly", 1.0)) \
+			if not _flowers.is_empty() else 0
+	_ff_n = roundi(FIREFLIES * _window(h, FIREFLY_H) * night * life.get("firefly", 1.0))
+	_hedgehog_n = roundi(HEDGEHOGS * _window(h, HEDGEHOG_H) * maxf(night, 0.4) * life.get("hedgehog", 1.0)) \
+			if not _cover.is_empty() else 0
 	_wisp_n = roundi(WISPS * _window(h, GLOW_H) * maxf(night, 0.5 * day)) if not _mystic.is_empty() else 0
 	_fairy_n = roundi(FAIRIES * _window(h, FAIRY_H) * maxf(night, 0.5 * day)) if not _mystic.is_empty() else 0
 	_fish_f = _window(h, FISH_H) * maxf(day, 0.3) if not lakes.is_empty() else 0.0
@@ -689,6 +719,7 @@ func _pose_rabbit(r: Dictionary) -> void:
 	node.global_position = p
 	node.rotation = Vector3(pitch, r["yaw"], 0.0)
 	node.scale = Vector3(1.0 / sqrt(squash), squash, 1.0 / sqrt(squash))
+	_track(r, "rabbit", r["at"], r["yaw"])
 
 
 # -- squirrels ----------------------------------------------------------------------------------------------
@@ -818,6 +849,88 @@ func _pose_squirrel(s: Dictionary, delta: float) -> void:
 	node.global_position = p
 	node.rotation = Vector3(-0.2 if not moving else 0.0, s["yaw"], 0.0)  # sat up a little while it pauses
 	node.scale = Vector3.ONE
+	_track(s, "squirrel", s["at"], s["yaw"])
+
+
+## `c` (a creature's dictionary) of `kind` at `at` on the ground, facing `yaw`: its prints in the snow, if any
+## (tracks.gd walk).
+func _track(c: Dictionary, kind: String, at: Vector3, yaw: float) -> void:
+	var t: Node3D = world.tracks
+	if t != null and is_instance_valid(t):
+		t.walk(c, kind, at, yaw)
+
+
+# -- hedgehogs ----------------------------------------------------------------------------------------------
+
+func _update_hedgehog(g: Dictionary, wanted: bool, cam: Vector3, delta: float) -> void:
+	var node: Node3D = g["node"]
+	if not g["out"]:
+		node.visible = false
+		g["wait"] -= delta
+		if wanted and g["wait"] <= 0.0:
+			g["wait"] = 2.0
+			_spawn_hedgehog(g, cam)
+		return
+	var d := _flat(cam, g["at"])
+	if d > HH_LOST_M or (not wanted and d > 20.0):
+		g["out"] = false
+		g["wait"] = _rng.randf_range(5.0, 20.0)
+		return
+	if g["state"] != "curl" and d < HH_CURL_M:
+		g["state"] = "curl"
+	match g["state"]:
+		"snuffle":  # nosing about where it is
+			g["wait"] -= delta
+			g["bob"] += delta * 6.0
+			if g["wait"] <= 0.0:
+				var at: Vector3 = g["at"]
+				var a: float = g["yaw"] + _rng.randf_range(-1.4, 1.4)
+				var step := _rng.randf_range(0.8, 3.0)
+				var goal := _floor_at(at.x - sin(a) * step, at.z - cos(a) * step, at.y)
+				g["wait"] = 1.0
+				if goal != Vector3.INF and absf(goal.y - at.y) < 0.3:
+					g["goal"] = goal
+					g["state"] = "walk"
+		"walk":
+			if _run_to(g, g["goal"], HH_WALK, delta):
+				g["state"] = "snuffle"
+				g["wait"] = _rng.randf_range(2.0, 7.0)
+		"curl":
+			if d < HH_UNCURL_M:
+				g["curl"] = minf(float(g["curl"]) + delta * 3.0, 1.0)
+			else:  # you have gone: it slowly uncurls
+				g["curl"] = maxf(float(g["curl"]) - delta * 0.8, 0.0)
+				if g["curl"] <= 0.0:
+					g["state"] = "snuffle"
+					g["wait"] = _rng.randf_range(1.0, 3.0)
+	if g["state"] != "curl":
+		g["curl"] = maxf(float(g["curl"]) - delta * 1.5, 0.0)
+	var c: float = g["curl"]
+	var p: Vector3 = g["at"]
+	var pitch := 0.0
+	if g["state"] == "snuffle":
+		pitch = 0.12 * maxf(0.0, sin(g["bob"]))  # nose down to the ground and up
+	elif g["state"] == "walk":
+		p += Vector3.UP * absf(sin(g["bob"] * 2.0)) * 0.006
+	node.global_position = p
+	node.rotation = Vector3(pitch * (1.0 - c), g["yaw"], 0.0)
+	node.scale = Vector3(1.0 + 0.1 * c, 1.0 + 0.15 * c, 1.0 - 0.3 * c)  # a ball
+
+
+func _spawn_hedgehog(g: Dictionary, cam: Vector3) -> void:
+	var picks := _near(_cover, cam, HH_COME_M.y).filter(func(c):
+		var d := _flat(cam, c)
+		return d > HH_COME_M.x and d < HH_COME_M.y)
+	for k in mini(8, picks.size()):
+		var c: Vector3 = picks[_rng.randi() % picks.size()]
+		var a := _rng.randf() * TAU
+		var p := _floor_at(c.x + cos(a) * _rng.randf_range(0.8, 2.0), c.z + sin(a) * _rng.randf_range(0.8, 2.0), cam.y)
+		if p == Vector3.INF:
+			continue
+		g.merge({"out": true, "at": p, "goal": p, "state": "snuffle", "wait": _rng.randf_range(1.0, 4.0),
+				"yaw": _rng.randf() * TAU, "bob": 0.0, "curl": 0.0}, true)
+		g["node"].visible = true
+		return
 
 
 # -- butterflies --------------------------------------------------------------------------------------------
@@ -1076,7 +1189,7 @@ func _creature(scene_path: String, kind: String) -> Node3D:
 		_no_shadows(model)
 		return root
 	var fur := StandardMaterial3D.new()
-	fur.albedo_color = Color(0.48, 0.38, 0.28) if kind == "rabbit" else Color(0.62, 0.3, 0.14)
+	fur.albedo_color = {"rabbit": Color(0.48, 0.38, 0.28), "hedgehog": Color(0.3, 0.24, 0.18)}.get(kind, Color(0.62, 0.3, 0.14))
 	fur.roughness = 1.0
 	var pale := StandardMaterial3D.new()
 	pale.albedo_color = Color(0.92, 0.9, 0.86)
@@ -1086,6 +1199,23 @@ func _creature(scene_path: String, kind: String) -> Node3D:
 		for s in [-1.0, 1.0]:
 			_blob(root, fur, Vector3(s * 0.025, 0.31, -0.09), Vector3(0.025, 0.09, 0.015))
 		_blob(root, pale, Vector3(0, 0.13, 0.14), Vector3(0.045, 0.045, 0.045))
+	elif kind == "hedgehog":  # a mound of spines, a pale pointed face in front
+		_blob(root, fur, Vector3(0, 0.06, 0.02), Vector3(0.09, 0.07, 0.12))
+		var tip := StandardMaterial3D.new()
+		tip.albedo_color = Color(0.6, 0.55, 0.45)
+		tip.roughness = 1.0
+		for k in 14:  # spines standing out of the mound, pale at the tips
+			var a := k * 2.39996
+			var r := 0.3 + 0.7 * sqrt(float(k) / 14.0)
+			var at := Vector3(cos(a) * r * 0.08, 0.1 + 0.03 * (1.0 - r), 0.03 + sin(a) * r * 0.1)
+			_blob(root, tip, at, Vector3(0.012, 0.025, 0.012))
+		var face := StandardMaterial3D.new()
+		face.albedo_color = Color(0.62, 0.5, 0.38)
+		face.roughness = 1.0
+		_blob(root, face, Vector3(0, 0.045, -0.1), Vector3(0.045, 0.04, 0.055))
+		var nose := StandardMaterial3D.new()
+		nose.albedo_color = Color(0.05, 0.04, 0.04)
+		_blob(root, nose, Vector3(0, 0.04, -0.155), Vector3(0.012, 0.012, 0.012))
 	else:
 		_blob(root, fur, Vector3(0, 0.08, 0.0), Vector3(0.07, 0.07, 0.12))
 		_blob(root, fur, Vector3(0, 0.12, -0.09), Vector3(0.05, 0.05, 0.06))

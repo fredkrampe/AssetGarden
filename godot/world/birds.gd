@@ -17,10 +17,22 @@ extends Node3D
 ## - Bats at dusk and before first light (BAT_H), fluttering in erratic loops a little way off, over the
 ##   roofs.
 ##
+## - Skeins of geese going over high up in autumn (and a few in winter and early spring: seasons.gd life
+##   "geese"), in a ragged V, wings beating steadily, honking (sounds/geese) as they pass.
+## - Flocks of redwings from late autumn through the winter (life "redwing"): a loose, fast flock of small
+##   thrushes flying low over the fields and hedges, calling thinly (sounds/redwing).
+## - In winter, when most small birds have gone quiet, many of those perching round you are robins (life
+##   "robin"), with an orange breast.
+##
 ## How many are out follows the weather (weather.gd "birds", and "crickets" for the bats): none in rain, fewer
-## in fog or under a grey sky. With the clock stopped (screenshots, benches) they are seeded, so the same.
+## in fog or under a grey sky; and the time of year (seasons.gd life): swallows from mid-spring to early autumn,
+## bats asleep through the winter. The hours (FLOCK_H, SMALL_H...) are a midsummer's day's, laid over today's
+## sunrise and sunset (daylight.gd solar). With the clock stopped (screenshots, benches) they are seeded, so
+## the same.
 
 const SHADER := preload("res://world/birds.gdshader")
+const DAYLIGHT := preload("res://world/daylight.gd")
+const SOUNDS := preload("res://world/sounds.gd")
 const FLOCK_H := Vector2(5.5, 20.5)  # by day, between these hours
 const FLOCK_EVERY_S := Vector2(10.0, 28.0)  # a flock comes after this long (in fair weather)
 const FLOCK_CAP := 16  # birds in the sky at once
@@ -60,6 +72,15 @@ const SURFACE_FROM := 0.35  # a perch is at least this share of the way up its p
 const SIT_M := 0.01  # how far above what it sits on a small bird's middle is (its belly just touching)
 const GROUND_SIT_M := 0.022  # the same for a pigeon
 const PERCHES_PER_PROP := {"tree": 4, "top": 2, "post": 1, "roof": 3}
+## Geese and redwings fly over as the rooks do, each kind with its own: how often one comes (s, if the season
+## has them all), how many in it, how high over the camera (m), how fast (m/s), how far apart (m), how many
+## of them may be in the sky at once, and its call's level (dB).
+const SKEINS := {
+	"geese": {"every": Vector2(45.0, 120.0), "count": Vector2i(7, 15), "up": Vector2(35.0, 60.0),
+			"speed": Vector2(13.0, 16.0), "gap": 2.6, "cap": 24, "db": -2.0},
+	"redwing": {"every": Vector2(14.0, 36.0), "count": Vector2i(8, 18), "up": Vector2(4.0, 11.0),
+			"speed": Vector2(9.0, 12.0), "gap": 3.0, "cap": 30, "db": -10.0}}
+const ROBIN := Color(1.0, 1.0, 1.0, 0.0)  # a small bird's instance colour: alpha 0 draws a robin (birds.gdshader)
 const SWALLOW_H := [Vector2(6.5, 9.5), Vector2(16.5, 20.9)]
 const SWALLOWS := 7
 const BAT_H := [Vector2(20.3, 23.5), Vector2(3.5, 4.9)]
@@ -72,6 +93,11 @@ var lakes := []  # world.json "lakes"
 
 var _rng := RandomNumberGenerator.new()
 var _rooks: MultiMesh
+var _skein_mm := {}  # "geese", "redwing" -> MultiMesh
+var _skeins := []  # {kind, pos, vel, birds: [{off, phase}], left, call: AudioStreamPlayer3D}
+var _skein_wait := {}  # kind -> seconds till the next may come
+var _skein_f := {}  # kind -> how many are about now (0-1)
+var _robin_n := 0  # the first this many small birds are robins
 var _swallows: MultiMesh
 var _bats: MultiMesh
 var _small: MultiMesh
@@ -107,7 +133,16 @@ func _ready() -> void:
 	_rooks = _multimesh(_bird_mesh(0.95, 0.24, 0.05, 0.42, 0.16, 0.0), FLOCK_CAP, Color(0.05, 0.05, 0.06), 3.2, 0.9)
 	_swallows = _multimesh(_bird_mesh(0.33, 0.07, 0.07, 0.16, 0.09, 0.05), SWALLOWS, Color(0.05, 0.06, 0.11), 7.0, 1.1)
 	_bats = _multimesh(_bird_mesh(0.32, 0.12, -0.01, 0.09, 0.0, 0.0), BATS, Color(0.08, 0.06, 0.05), 9.0, 1.3)
-	_small = _multimesh(_bird_mesh(0.24, 0.07, 0.03, 0.13, 0.06, 0.0), SMALL, Color(0.2, 0.14, 0.09), 13.0, 1.2)
+	_small = _multimesh(_bird_mesh(0.24, 0.07, 0.03, 0.13, 0.06, 0.0), SMALL, Color(0.2, 0.14, 0.09), 13.0, 1.2, true)
+	for i in SMALL:
+		_small.set_instance_color(i, Color.WHITE)
+	_skein_mm["geese"] = _multimesh(_bird_mesh(1.6, 0.34, 0.12, 0.85, 0.2, 0.0), SKEINS["geese"]["cap"],
+			Color(0.13, 0.12, 0.11), 2.6, 0.55)
+	_skein_mm["redwing"] = _multimesh(_bird_mesh(0.34, 0.09, 0.04, 0.2, 0.08, 0.0), SKEINS["redwing"]["cap"],
+			Color(0.22, 0.17, 0.12), 11.0, 1.1)
+	for kind in SKEINS:
+		_skein_wait[kind] = _rng.randf_range(5.0, SKEINS[kind]["every"].x)
+		_skein_f[kind] = 0.0
 	_ground = _multimesh(_bird_mesh(0.55, 0.13, 0.06, 0.28, 0.1, 0.0), GROUND_FLOCKS * GROUND_BIRDS,
 			Color(0.27, 0.28, 0.32), 7.0, 1.0)
 	_find_spots()
@@ -140,6 +175,9 @@ func _ready() -> void:
 	_recount_now()
 	if not world.clock_runs and _flock_f > 0.0:  # a screenshot shows one already on its way over
 		_spawn_flock(_camera_pos(), 0.4)
+	for kind in SKEINS:
+		if not world.clock_runs and _skein_f[kind] > 0.5:
+			_spawn_skein(kind, _camera_pos(), 0.45)
 
 
 func _process(delta: float) -> void:
@@ -150,6 +188,7 @@ func _process(delta: float) -> void:
 		_recount_now()
 	var cam := _camera_pos()
 	_update_flocks(cam, delta)
+	_update_skeins(cam, delta)
 	_update_swallows(cam)
 	_update_bats(cam, delta)
 	_update_small(cam, delta)
@@ -171,14 +210,22 @@ func _camera_fwd() -> Vector3:
 
 func _recount_now() -> void:
 	var w: Dictionary = world.weather_now()
-	var h: float = world.hour
+	var h := DAYLIGHT.solar(world.hour)  # the hour of a midsummer's day that looks like now
+	var life: Dictionary = world.season_now.get("life", {})
 	_flock_f = _window(h, FLOCK_H) * w["birds"]
-	_swallow_f = maxf(_window(h, SWALLOW_H[0]), _window(h, SWALLOW_H[1])) * w["birds"]
-	_bat_f = maxf(_window(h, BAT_H[0]), _window(h, BAT_H[1])) * w["crickets"]
+	_swallow_f = maxf(_window(h, SWALLOW_H[0]), _window(h, SWALLOW_H[1])) * w["birds"] * life.get("swallow", 1.0)
+	_bat_f = maxf(_window(h, BAT_H[0]), _window(h, BAT_H[1])) * w["crickets"] * life.get("bat", 1.0)
+	for kind in SKEINS:
+		_skein_f[kind] = _window(h, FLOCK_H) * w["birds"] * life.get(kind, 0.0)
 	_swallows.visible_instance_count = roundi(SWALLOWS * _swallow_f) if not _lakes.is_empty() else 0
 	_bats.visible_instance_count = roundi(BATS * _bat_f)
 	_small_f = _window(h, SMALL_H) * w["birds"]
 	_small.visible_instance_count = roundi(SMALL * _small_f) if not _perches.is_empty() else 0
+	var robins := roundi(_small.visible_instance_count * float(life.get("robin", 0.0)))
+	if robins != _robin_n:
+		_robin_n = robins
+		for i in SMALL:
+			_small.set_instance_color(i, ROBIN if i < robins else Color.WHITE)
 	var n := roundi(GROUND_FLOCKS * _small_f) if not _spots.is_empty() else 0
 	if n != _ground_n:
 		for f in range(_ground_n, n):  # newly out: feeding somewhere ahead
@@ -190,12 +237,13 @@ func _recount_now() -> void:
 ## What is out to be seen now, for the field guide (field_guide.gd): [kind, where] for each bird on show.
 func sightings() -> Array:
 	var out := []
-	for pair in [["rook", _rooks], ["swallow", _swallows], ["bat", _bats], ["songbird", _small], ["pigeon", _ground]]:
+	for pair in [["rook", _rooks], ["swallow", _swallows], ["bat", _bats], ["songbird", _small], ["pigeon", _ground],
+			["goose", _skein_mm["geese"]], ["redwing", _skein_mm["redwing"]]]:
 		var mm: MultiMesh = pair[1]
 		for i in mm.visible_instance_count:
 			var t := mm.get_instance_transform(i)  # hidden ones are scaled to (almost) nothing
 			if t.basis.x.length_squared() > 1e-4 and t.origin.y > -500.0:
-				out.append([pair[0], t.origin])
+				out.append(["robin" if mm == _small and i < _robin_n else pair[0], t.origin])
 	return out
 
 
@@ -265,6 +313,111 @@ func _update_flocks(cam: Vector3, delta: float) -> void:
 			n += 1
 	_flocks = going
 	_rooks.visible_instance_count = n
+
+
+# -- geese and redwings -------------------------------------------------------------------------------------
+
+## A skein of `kind` (SKEINS) on its way over: across the view ahead most often, as the rooks; geese in a
+## ragged V behind the leader, redwings loosely together. `along`: how far on its way it already is (0-1).
+func _spawn_skein(kind: String, cam: Vector3, along := 0.0) -> void:
+	var k: Dictionary = SKEINS[kind]
+	var used := 0
+	for f in _skeins:
+		if f["kind"] == kind:
+			used += f["birds"].size()
+	var count := mini(_rng.randi_range(k["count"].x, k["count"].y), int(k["cap"]) - used)
+	if count < 2:
+		return
+	var dir: Vector3
+	var cross: Vector3
+	if _rng.randf() < AHEAD:
+		var fwd := _camera_fwd()
+		dir = Vector3(-fwd.z, 0.0, fwd.x).rotated(Vector3.UP, deg_to_rad(_rng.randf_range(-40.0, 40.0)))
+		dir *= 1.0 if _rng.randf() < 0.5 else -1.0
+		cross = cam + fwd * _rng.randf_range(AHEAD_M.x, AHEAD_M.y) * (2.0 if kind == "geese" else 1.0)
+	else:
+		var a := _rng.randf() * TAU
+		dir = Vector3(cos(a), 0.0, sin(a))
+		cross = cam + Vector3(-dir.z, 0.0, dir.x) * _rng.randf_range(-60.0, 60.0)
+	var from_m := FLOCK_FROM_M * (1.6 if kind == "geese" else 1.0)
+	var pos := cross - dir * from_m * (1.0 - 2.0 * along)
+	pos.y = cam.y + _rng.randf_range(k["up"].x, k["up"].y)
+	var gap: float = k["gap"]
+	var birds := []
+	var long_arm := _rng.randf_range(0.5, 0.8)  # the V's arms are seldom even
+	for i in count:
+		var off := Vector3.ZERO
+		if kind == "geese" and i > 0:
+			var arm := 1.0 if i % 2 == 1 else -1.0
+			var place := ceili(i / 2.0) * (1.0 if arm > 0.0 else long_arm * 1.4)
+			off = Vector3(arm * place * gap * 0.75, _rng.randf_range(-0.4, 0.4), place * gap) \
+					+ Vector3(_rng.randf_range(-0.5, 0.5), 0.0, _rng.randf_range(-0.6, 0.6))
+		elif i > 0:
+			off = Vector3(_rng.randf_range(-1.0, 1.0) * gap * 2.0, _rng.randf_range(-1.5, 1.5), _rng.randf_range(0.0, gap * 4.0))
+		birds.append({"off": off, "phase": _rng.randf()})
+	var call: AudioStreamPlayer3D = null
+	var stream := SOUNDS.variants(kind)
+	if stream != null and world.clock_runs:
+		call = AudioStreamPlayer3D.new()
+		call.stream = stream
+		call.volume_db = k["db"]
+		call.unit_size = 30.0 if kind == "geese" else 12.0
+		call.max_distance = 400.0 if kind == "geese" else 120.0
+		add_child(call)
+		call.global_position = pos
+	var speed := _rng.randf_range(k["speed"].x, k["speed"].y)
+	_skeins.append({"kind": kind, "pos": pos, "vel": dir * speed, "birds": birds, "left": from_m * 2.0 * (1.0 - along),
+			"call": call, "call_wait": _rng.randf_range(0.5, 3.0) if along == 0.0 else 0.0})
+
+
+func _update_skeins(cam: Vector3, delta: float) -> void:
+	for kind in SKEINS:
+		_skein_wait[kind] -= delta
+		if _skein_wait[kind] <= 0.0:
+			var every: Vector2 = SKEINS[kind]["every"]
+			_skein_wait[kind] = _rng.randf_range(every.x, every.y)
+			if _rng.randf() < _skein_f[kind]:
+				_spawn_skein(kind, cam)
+	var n := {}
+	for kind in SKEINS:
+		n[kind] = 0
+	var going := []
+	for f in _skeins:
+		f["pos"] += f["vel"] * delta
+		f["left"] -= f["vel"].length() * delta
+		var call: AudioStreamPlayer3D = f["call"]
+		if f["left"] <= 0.0:
+			if call != null:
+				call.queue_free()
+			continue
+		going.append(f)
+		if call != null:
+			call.global_position = f["pos"]
+			f["call_wait"] -= delta
+			if f["call_wait"] <= 0.0 and not call.playing:
+				call.pitch_scale = _rng.randf_range(0.94, 1.06)
+				call.play()
+				f["call_wait"] = _rng.randf_range(3.0, 9.0)
+		var kind: String = f["kind"]
+		var mm: MultiMesh = _skein_mm[kind]
+		var fwd: Vector3 = f["vel"].normalized()
+		var basis := Basis.looking_at(fwd, Vector3.UP)
+		for b in f["birds"]:
+			var ph: float = b["phase"]
+			var at: Vector3
+			var flapping := 1.0
+			if kind == "geese":  # steady, holding the V, rising and falling a little
+				at = f["pos"] + basis * (b["off"] + Vector3(sin(_t * 0.4 + ph * 9.0) * 0.3, sin(_t * 0.6 + ph * 5.0) * 0.4, 0.0))
+			else:  # redwings: bounding, a few beats and a dip with the wings shut
+				var bound := sin(_t * 1.6 + ph * 13.0)
+				flapping = smoothstep(-0.2, 0.2, bound)
+				at = f["pos"] + basis * (b["off"] + Vector3(sin(_t * 0.9 + ph * 7.0) * 1.2, bound * 0.4, 0.0))
+			mm.set_instance_transform(n[kind], Transform3D(basis.rotated(fwd, sin(_t * 0.5 + ph * 7.0) * 0.06), at))
+			mm.set_instance_custom_data(n[kind], Color(ph, flapping, 0.08 * (1.0 - flapping), 0.0))
+			n[kind] += 1
+	_skeins = going
+	for kind in SKEINS:
+		_skein_mm[kind].visible_instance_count = n[kind]
 
 
 # -- small birds ---------------------------------------------------------------------------------------------
@@ -742,7 +895,7 @@ func _update_bats(cam: Vector3, delta: float) -> void:
 
 # -- shapes --------------------------------------------------------------------------------------------------
 
-func _multimesh(mesh: ArrayMesh, cap: int, colour: Color, flap_hz: float, flap: float) -> MultiMesh:
+func _multimesh(mesh: ArrayMesh, cap: int, colour: Color, flap_hz: float, flap: float, colours := false) -> MultiMesh:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("colour", colour)
@@ -752,6 +905,7 @@ func _multimesh(mesh: ArrayMesh, cap: int, colour: Color, flap_hz: float, flap: 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
+	mm.use_colors = colours
 	mm.mesh = mesh
 	mm.instance_count = cap
 	mm.visible_instance_count = 0

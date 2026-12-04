@@ -4,7 +4,7 @@ extends RefCounted
 ## folder has a .gdignore): loading them at run time means a new or replaced sound needs no editor import.
 
 const DIR := "res://sounds/"
-const ONE_SHOTS := ["sheep", "cow", "owl", "bell", "anvil", "dog", "rooster", "thunder_near", "thunder_far"]  # played now and then; every other sound loops, but footsteps (step_*)
+const ONE_SHOTS := ["sheep", "cow", "owl", "geese", "redwing", "bell", "anvil", "dog", "rooster", "thunder_near", "thunder_far"]  # played now and then; every other sound loops, but footsteps (step_*)
 const STEP_SLOT_S := 0.6  # a footstep file holds one step every this many seconds (sounds.py STEP_SLOT_S)
 
 static var _cache := {}

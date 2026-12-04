@@ -12,6 +12,7 @@ extends Node
 ## under each step on land, louder the wetter; water already sounds of itself.
 ##
 ## The sounds: sounds.gd variants() of step_<surface>; footsteps are heard as your own, not placed in 3D.
+## In snow each step also leaves a boot print (tracks.gd boot).
 
 const SOUNDS := preload("res://world/sounds.gd")
 const SURFACES := ["grass", "dirt", "stone", "leaves", "wood", "splash", "wade"]
@@ -61,6 +62,11 @@ func _ready() -> void:
 ## A footfall; `speed` (m/s) makes it louder when hurrying.
 func step(speed: float) -> void:
 	_play(surface(walker.global_position), clampf(remap(speed, 1.0, 7.0, -3.0, 3.0), -4.0, 3.0))
+	var tracks: Node3D = world.tracks  # a boot print in the snow (tracks.gd)
+	if tracks != null and is_instance_valid(tracks):
+		var v := walker.velocity
+		var yaw := atan2(-v.x, -v.z) if Vector2(v.x, v.z).length() > 0.2 else walker.global_rotation.y
+		tracks.boot(walker.global_position, yaw)
 
 
 ## Coming down after a jump or a fall: a heavier step.
