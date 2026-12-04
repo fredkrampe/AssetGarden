@@ -86,6 +86,9 @@ const EVENT_TALK := {
 	"bonfire_night": "It's bonfire night up on Bonfire Hill this week. The great fire, and rockets after dark. You'll see it for miles.",
 	"carols": "The carol singers go round the lamp on the green at Clock Cross of a winter's evening. Takes me back, every year.",
 	"frost_fair": "When the mill pond freezes hard they hold a frost fair out on the ice. Braziers, booths, skating. Not every winter, mind.",
+	"lantern_men": "Don't go out on Lantern Moss after dark. The lantern men walk there, little lights over the bog, and they'll lead you in if you follow.",
+	"green_lanterns": "Once a week of a summer evening the bowling club sits out on the green with lanterns and a fire. They don't mind folk watching.",
+	"all_souls": "It's All Souls. They light candles on the graves in the lych yard below the church of an evening. It's a lovely sight, and a sad one.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -112,6 +115,8 @@ const COMING_TALK := {
 	"bonfire_night": "Bonfire night's %s. They've been stacking wood on the hill for weeks.",
 	"carols": "The carol singers will be out at Clock Cross %s. I'll be there.",
 	"frost_fair": "If this cold keeps up, the mill pond might freeze hard enough for a frost fair %s.",
+	"green_lanterns": "The bowling club'll be sitting out on the green of an evening %s, once summer comes in.",
+	"all_souls": "All Souls is %s. I'll take a candle down to the lych yard for my mother.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

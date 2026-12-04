@@ -33,6 +33,8 @@ terrain:
     - { name: hammer_pond, at: [5, -8], level: -1.6 }
     - { name: stew_ponds, at: [7, -9], level: -2 }
     - { name: dew_pond, at: [9, -9], level: -0.2 }
+    - { name: hatch_pond, at: [3, -10], level: -1.0 }
+    - { name: lantern_moss, at: [2, -11], level: 0.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -287,8 +289,8 @@ terrain:
     - [2, -8, 6, 1.5]   # hare_down: open down above the valley
     - [2, -9, 2.5, 0.8] # parish_church: the churchyard on the valley side
     - [2, -7, 8, 2]     # ice_house: a beech hanger under the high hill
-    - [2, -10, 2, 1]    # south-east rim of bittern_mere (empty)
-    - [1, -11, 2, 1]    # south rim of bittern_mere (empty)
+    - [2, -10, 2, 0.5]  # lych_yard: the burial ground below the church, still a rim of bittern_mere
+    - [1, -11, 4.0, 0.8] # cuckoo_pen: a round knoll, still a rim of bittern_mere
     # under the high hill east of the Lyde, where the packhorse beck runs on south: chalk_pit, beech_ring, fulling_mill, timber_yard, dovecote_farm, hammer_pond, almshouses, grotto_garden
     - [3, -7, 10, 2]    # chalk_pit: a pit cut into the foot of the high hill
     - [4, -7, 10, 1.5]  # beech_ring: an earthwork on the hill's shoulder
@@ -325,6 +327,16 @@ terrain:
     - [8, -11, 3, 0.6]  # harvest_field: gentle ground south of the avenue
     - [7, -11, 2, 0.5]  # cow_common: a level common below the bonfire hill
     - [6, -11, 3, 1.2]  # owl_barn: wooded slope south of the birches
+    # south of the church and the mere: beggars_bush, cuckoo_pen, lych_yard, hatch_pond, bowling_green, lantern_moss, giants_chair, rectory_glebe
+    - [0, -11, 1.0, 0.8] # beggars_bush: a heathy crossroads
+    - [3, -10, -1.5, 0.3] # hatch_pond: a hollow
+    - [4, -10, 2.5, 0.3] # bowling_green: a level green
+    - [2, -11, 0.3, 0.3] # lantern_moss: a shallow bog
+    - [3, -11, 7, 1.2]  # giants_chair: a knap
+    - [4, -11, 3.5, 0.6] # rectory_glebe: the parson's house and glebe
+    - [1, -12, 2.5, 1.0] # rim south of the moss and the knoll
+    - [2, -12, 3, 1.0]  # rim south of the moss
+    - [3, -12, 4, 1.0]  # rim south of the knap
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -546,3 +558,11 @@ sections:
   - { name: harvest_field, grid: [8, -11], description: "A cornfield at harvest south of the avenue: stooks of sheaves in rows, a wagon half loaded, the reapers' lunch under an oak, a scarecrow" }
   - { name: cow_common, grid: [7, -11], description: "A grazing common below the bonfire hill: cattle in the grass, rail fences and field gates, a water trough and a lone oak" }
   - { name: owl_barn, grid: [6, -11], description: "A ruined stone barn in the wood south of the birches, roofless and ivied, where barn owls roost; nettles, elder and fallen stones" }
+  - { name: beggars_bush, grid: [0, -11], description: "A heathy crossroads south of the butts: one great old thorn-oak where the ways meet, a wayside shrine, a signpost and gorse all round" }
+  - { name: cuckoo_pen, grid: [1, -11], description: "A round knoll with a ring of hedge about its crown, planted (they say) to keep the cuckoo in and the spring with it, and a clump of beeches inside" }
+  - { name: lych_yard, grid: [2, -10], description: "The burial ground below the church: a mortuary chapel, dark yews, old headstones and angels, an iron-railed tomb, and candles on the graves at All Souls" }
+  - { name: hatch_pond, grid: [3, -10], description: "A still pond below the almshouses where the eel-catcher keeps his hut and traps, a jetty and a punt, ducks among the reeds" }
+  - { name: bowling_green, grid: [4, -10], description: "A level bowling green behind a clipped hedge, the club's pavilion, benches and a clock post, tea tables under the trees and lanterns on summer evenings" }
+  - { name: lantern_moss, grid: [2, -11], description: "A quaking bog in the hollow between the knolls, crossed on a plank walk among dead birches; at night the lantern men go wandering over the moss" }
+  - { name: giants_chair, grid: [3, -11], description: "A high knap crowned with a great seat of boulders, the Giant's Chair, looking out over the pond and the church; sheep, gorse and a wind-bent thorn" }
+  - { name: rectory_glebe, grid: [4, -11], description: "The old rectory in its glebe: the parson's house and garden, a sundial and beehives, a well, hay in the glebe field and the rector's cows" }

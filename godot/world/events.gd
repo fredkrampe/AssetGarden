@@ -10,6 +10,8 @@ extends Node3D
 ## - The fairy dance at the Fairy Ring near midnight, when it is dry: lights circling the ring of toadstools.
 ## - The procession on the Corpse Road past midnight: pale lanterns moving slowly along the coffin way.
 ## - The dawn at the Stone Circle on a clear morning: the ring lit gold, motes of light rising from it.
+## - The lantern men on Lantern Moss at night: pale lights wandering low over the bog, going out and coming back.
+## - Lanterns on the bowling green on summer evenings, once a week when it is dry: a long table, lanterns and a fire.
 ##
 ## Some come only at their time of year (an event's "season": the year's positions it runs between, seasons.gd):
 ## - Lambing at the sheepfold in spring, by day: new lambs skipping about the round fold.
@@ -21,6 +23,7 @@ extends Node3D
 ##   lanterns, singing (sounds/carols, once you supply it).
 ## - The frost fair on the mill pond, by day, when it has frozen hard ("need": "ice", seasons.gd ice): braziers
 ##   and booths out on the ice, and skaters going round.
+## - All Souls in the lych yard, of an evening for a few days in late autumn: candles lit on the graves.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -85,6 +88,15 @@ const EVENTS := [
 		"hours": ["rise+1.75", "set-0.75"], "weather": "", "every": 1, "kind": "fair", "size": 9.0, "see": 120.0,
 		"season": Vector2(3.1, 3.95), "need": "ice",
 		"hint": "In deep winter, when the mill pond freezes hard, by day: braziers, booths and skaters on the ice."},
+	{"id": "lantern_men", "name": "The lantern men on the moss", "at": [["lantern_moss", -3.0, 1.0]],
+		"hours": ["set+1.2", 3.0], "weather": "", "every": 1, "kind": "wisps", "size": 9.0, "see": 70.0,
+		"hint": "At night, out over the bog between the knolls south of the church."},
+	{"id": "green_lanterns", "name": "Lanterns on the bowling green", "at": [["bowling_green", 2.0, -2.5]],
+		"hours": ["set-1", "set+2"], "weather": "dry", "every": 7, "kind": "supper", "size": 6.0, "see": 60.0,
+		"season": Vector2(0.9, 1.8), "hint": "On a summer evening, once a week, when it is dry: the club sits out on the green."},
+	{"id": "all_souls", "name": "All Souls in the lych yard", "at": [["lych_yard", -7.0, -3.0]],
+		"hours": ["set-0.3", "set+4"], "weather": "", "every": 1, "kind": "candles", "size": 8.0, "see": 50.0,
+		"season": Vector2(2.2, 2.45), "hint": "For a few evenings in late autumn: candles on the graves below the church."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
@@ -97,6 +109,8 @@ const SKY_COLOURS := [Color(1.0, 0.35, 0.3), Color(0.4, 0.75, 1.0), Color(1.0, 0
 const FIRE := Color(1.0, 0.55, 0.2)
 const STAR := Color(0.55, 0.85, 1.0)
 const GHOST := Color(0.75, 0.88, 1.0)
+const WISP := Color(0.62, 1.0, 0.78)
+const CANDLE := Color(1.0, 0.72, 0.36)
 const GOLD := Color(1.0, 0.78, 0.42)
 const FAIRY := [Color(1.0, 0.6, 0.85), Color(1.0, 0.85, 0.45), Color(0.7, 1.0, 0.8), Color(0.75, 0.7, 1.0)]
 
@@ -366,6 +380,13 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 			_build_carols(p, s)
 		"fair":
 			_build_fair(p, s)
+		"wisps":
+			for i in 6:  # each a pale light that wanders over the bog, lighting the reeds under it a little
+				var w := _sprite(node, WISP, 0.5)
+				p["sprites"].append(w)
+				p["lights"].append([_light(w, Vector3.ZERO, WISP, 4.5), 0.6])
+		"candles":
+			_build_candles(p, s)
 	return p
 
 
@@ -564,6 +585,23 @@ func _build_carols(p: Dictionary, r: float) -> void:
 		p["song"] = player
 
 
+## All Souls: little candles on the graves round the place, and a soft light over each knot of them.
+func _build_candles(p: Dictionary, r: float) -> void:
+	var node: Node3D = p["node"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1102  # the same graves every year
+	for i in 34:
+		var a := rng.randf() * TAU
+		var d := sqrt(rng.randf()) * r
+		var c := _sprite(node, CANDLE, rng.randf_range(0.3, 0.42))
+		c.position = _ground_off(p, cos(a) * d, sin(a) * d) - node.global_position + Vector3.UP * 0.35
+		p["things"].append({"node": c, "phase": rng.randf() * TAU})
+	for i in 3:
+		var a := TAU * i / 3.0
+		p["lights"].append([_light(node, _ground_off(p, cos(a) * r * 0.5, sin(a) * r * 0.5) - node.global_position
+				+ Vector3.UP * 0.8, CANDLE, r * 0.9), 1.4])
+
+
 ## The frost fair: braziers in a ring out on the ice, striped booths between them, and skaters circling.
 func _build_fair(p: Dictionary, r: float) -> void:
 	var node: Node3D = p["node"]
@@ -667,6 +705,24 @@ func _animate(b: Dictionary, _delta: float) -> void:
 						burst.global_position = at
 						flash.global_position = at
 						burst.restart()
+			"wisps":
+				var r: float = e["size"]
+				var n: int = p["sprites"].size()
+				for i in n:  # drifting slowly on looping courses, dipping, each going out now and then
+					var k := float(i)
+					var dx := r * 0.8 * sin(_t * (0.07 + 0.013 * k) + k * 1.9)
+					var dz := r * 0.8 * sin(_t * (0.05 + 0.011 * k) + k * 3.7 + 1.0)
+					var g := _ground_off(p, dx, dz)
+					var s: MeshInstance3D = p["sprites"][i]
+					s.global_position = Vector3(g.x, maxf(g.y, p["at"].y + 0.5) + 0.7 + 0.25 * sin(_t * 0.6 + k), g.z)
+					var on := clampf(0.5 + 1.5 * sin(_t * (0.11 + 0.02 * k) + k * 2.3), 0.0, 1.0)
+					s.transparency = 1.0 - f * on * (0.75 + 0.2 * sin(_t * 3.3 + k))
+					p["lights"][i][0].light_energy = p["lights"][i][1] * f * on
+			"candles":
+				for th in p["things"]:  # each flame flickering on its own
+					th["node"].transparency = 1.0 - f * (0.7 + 0.25 * sin(_t * 7.0 + th["phase"]) + 0.05 * sin(_t * 17.0))
+				for l in p["lights"]:
+					l[0].light_energy = l[1] * f * (0.85 + 0.15 * sin(_t * 8.0 + l[0].get_instance_id() % 13))
 			"fair":
 				for th in p["things"]:  # skating round, leaning into the turn
 					var a: float = _t * th["speed"] + th["phase"]

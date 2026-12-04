@@ -73,6 +73,7 @@ const SHOTS := [
 	["fairy_dance", 2, "The fairy dance", "event:fairy_dance", 40.0, 1, Vector2.ZERO, "", "In the ring of toadstools near midnight."],
 	["procession", 2, "The procession", "event:procession", 45.0, 1, Vector2.ZERO, "", "Past midnight, on the Corpse Road."],
 	["dawn_circle", 2, "Dawn at the Stone Circle", "event:dawn", 60.0, 1, Vector2.ZERO, "", "At sunrise, on a clear morning."],
+	["lantern_men", 2, "The lantern men", "event:lantern_men", 50.0, 1, Vector2.ZERO, "", "Over Lantern Moss, at night."],
 	["windmill_sunset", 3, "The windmill at sunset", "prop:windmill,windmill_capped", 120.0, 1, Vector2(19.0, 20.8), "", "As the sun goes down behind it."],
 	["chapel_fog", 3, "The chapel in the fog", "prop:chapel", 60.0, 1, Vector2.ZERO, "fog", "On a foggy day."],
 	["oak_night", 3, "The ancient oak at night", "prop:tree_oak_ancient", 60.0, 1, Vector2(21.0, 4.5), "", "By moonlight."],
@@ -97,6 +98,8 @@ const SHOTS := [
 	["fireworks", 5, "Bonfire night", "event:bonfire_night", 200.0, 1, Vector2.ZERO, "", "On Bonfire Hill, one week in autumn."],
 	["carols", 5, "The carol singers", "event:carols", 25.0, 1, Vector2.ZERO, "", "At Clock Cross, on winter evenings."],
 	["frost_fair", 5, "The frost fair", "event:frost_fair", 80.0, 1, Vector2.ZERO, "", "On the mill pond, when it freezes hard."],
+	["green_lanterns", 5, "Lanterns on the green", "event:green_lanterns", 50.0, 1, Vector2.ZERO, "", "At the bowling green, one summer evening a week."],
+	["all_souls", 5, "Candles at All Souls", "event:all_souls", 35.0, 1, Vector2.ZERO, "", "In the lych yard, late in autumn."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
