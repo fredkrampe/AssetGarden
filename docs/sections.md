@@ -26,7 +26,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/night_lights.gd` | windows that light up in the evening, lit street lamps and lantern motes (see Sky and light) |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you (robins among them in winter), pigeons feeding in the streets, swallows over the lake in summer, bats at dusk, skeins of geese over in autumn and flocks of redwings in winter (see Birds and bats) |
 | `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, hedgehogs, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
-| `godot/world/folk.gd` | people and livestock: villagers walking the paths by day, stopping to talk, sitting on benches; the placed sheep grazing and wandering (see People and livestock) |
+| `godot/world/folk.gd` | people and livestock: villagers walking the paths by day, stopping to talk, sitting on benches, working at the props of their trade, going home in the evening; the placed sheep grazing and wandering (see People and livestock) |
 | `godot/world/smoke.gd` | smoke from the chimneys, by the hour and the weather, leaning with the wind (see Wind) |
 | `godot/world/storm.gd` | thunderstorms in heavy rain: lightning flashes and the thunder after them (see Sky and light) |
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
@@ -44,8 +44,10 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/map.gd` | the map, opened with M: the sections you have explored, drawn from what they hold (ground by theme, lakes, streams, paths, buildings in their roof colour, trees, bushes, rocks, hedges, walls, fences), the unexplored sections next to them as a "?", the rest dark; an arrow where you are and which way you face. Point at a section for its description, click to walk there, Ctrl+click to jump. Explored sections are kept in `user://map.json` |
 | `godot/world/finds.gd` | finds to collect, in eight sets (runestones, wayside shrines, wells, ancient stones, statues, sundials, hoards, garden gnomes), each counting once per section that has any of its props (`SETS`). Within 4.5 m and looked at, Q looks closer: a card with a line about the find (its set's `LINES`, taken in turn so none repeats until a set outgrows them) and it counts as found. K lists the sets, how many found and where, with hints for the rest. Kept in `user://finds.json`; placing one of a set's props in a new section adds a find |
 | `godot/world/stories.gd` | the story threads, looked closer at with Q like the finds (finds.gd): four chains of five clues across neighbouring sections (the lady of the lost house, Black Jack Rudd's gold, the boy who followed the music, the abbey bell), each clue at a prop already in its section. Only a thread's next clue can be found, and each says where the next is. Tab shows the journal: one story at a time (Left and Right for the others), the clues read and where to look next. Progress is kept in `user://finds.json`; a clue's section and prop must stay (moving or removing that prop breaks the chain) |
-| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort from nine to eleven, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle; and in their season lambing at the sheepfold, haymaking, the harvest supper, bonfire night's fireworks, carol singers at the Clock Cross and a frost fair on the frozen mill pond (see Seasons). Walking, looking towards one under way counts it as seen (a note comes up); the journal's happenings page (Tab, then Left three times) lists them with when to look. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
-| `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, and talk to a villager within 3.2 m (talk.gd says what). `KINDS` maps asset ids to what they do |
+| `godot/world/events.gd` | timed events, built from fire, smoke, glowing motes and lights at places and hours in `EVENTS` (in screenshots too): the bonfire on Bonfire Hill every third night, the beacons on the Watch Tower, Beacon Hill and the Hill Fort for two hours from three quarters of an hour after sunset, the bloomery's furnaces by day, the fallen star waking on clear nights, the fairy dance near midnight, the lantern procession on the Corpse Road past midnight, and dawn at the Stone Circle; and in their season lambing at the sheepfold, haymaking, the harvest supper, bonfire night's fireworks, carol singers at the Clock Cross and a frost fair on the frozen mill pond (see Seasons). Walking, looking towards one under way counts it as seen (a note comes up); the journal's happenings page (Tab, then Left three times) lists them with when to look. Hours are clock hours or `rise±h` / `set±h` (`today_hours`), so the night and dawn happenings follow the season's sunrise and sunset. Kept in `user://events.json`. An event's place is a section and a point in its frame, so a moved prop does not move it |
+| `godot/world/interactions.gd` | small things to do, sharing finds.gd's prompt and Q (after a clue or a find not looked at yet): sit on a bench (`bench_park`, `bench_park_ornate`) and rest till the next part of the day (the eye drops, the clock hurries on as with N; moving or Q gets up), read a signpost (`signpost_crossroads`: the sections beyond each edge of its section with a way out), ring a bell (`bell_tower`, `bell_tower_pavilion`), drink from a pump or a well, light or put out a lantern (`lamp_lantern`: night_lights.gd keeps it so till the lamps next change at dusk or dawn), pat the sheep and cows, talk to a villager within 3.2 m (talk.gd says what), fish where open water is ahead (fishing.gd) and, in rain, sit out of it under a tree or a house's eaves (shelter.gd). `KINDS` maps asset ids to what they do |
+| `godot/world/fishing.gd` | fishing: Q casts where a lake or stream lies ahead, a bite comes, Q strikes; 13 fish, a rare old pike and now and then junk, weighed in lb and oz; the journal's fishing page. Kept in `user://fishing.json` (see Fishing) |
+| `godot/world/shelter.gd` | what is over you in rain: a roof, a house's eaves or a tree's crown (by season), how open the ground is to the wind, and the wind's gusts; stops the rain under cover and sets the rain's sounds (see Shelter) |
 | `godot/world/talk.gd` | what the villagers say when you talk to them (see Talking to villagers) |
 | `godot/world/errands.gd` | favours the villagers ask: deliveries, strays to send home, messages to carry (see Errands) |
 | `godot/world/progress.gd` | how far you have got, and titles earned at milestones: the journal's last page (see Progress and the ending) |
@@ -574,7 +576,11 @@ and the day's sunrise and sunset.
   the shorter days: in midwinter it is dark soon after 17:00. N stops at the same parts of today's day
   (`clock_hour`). The villagers keep the day too: they are out from a little after sunrise till a little after
   sunset (folk.gd `PEOPLE_H`, midsummer hours laid over today's), about 9:05 to 17:35 at midwinter, and greet you
-  by today's dawn, day and dusk (talk.gd `_part`). Errands, happenings and the gathering keep their clock hours.
+  by today's dawn, day and dusk (talk.gd `_part`). Their errands come with them. The night and dawn happenings
+  are set by sunset and sunrise (events.gd `rise±h` / `set±h`: the beacons light 45 minutes after sunset), the
+  gathering starts an hour before sunset (19:00 at midsummer, gathering.gd), and the sounds of places
+  and photo hours go by the midsummer hour laid over today's (`DAYLIGHT.solar`). The seasonal fairs by day keep
+  their clock hours.
 - **Leaves** (`season.gdshaderinc`, in `foliage.gdshader`): each plant's leaf cards have a kind, set on import
   (`asset_post_import.gd` `LEAF_KINDS`): broadleaf (oaks, birches, bushes, shrubs, ferns), evergreen (firs,
   the hedges), grass and reeds, or flowers. Broadleaves turn in autumn, clump by clump (about 30 cm each), to
@@ -876,6 +882,15 @@ life (`ag rig`, docs/rigging.md):
   are 4 m off (after 10 s it turns round instead). Out of sight beyond 80 m it goes, and a new one comes. They have
   no collision. On a path or road their feet go on the surface as drawn, which stands 5-11 cm above the floor
   collider (surface_patch.gd lifts each layer 1 cm more), not on the collider under it.
+- **Their day** (`TRADES`): each villager has a trade and works at its props by day (`WORK_H`, 8:00 to 18:00
+  at midsummer, laid over today's): the shepherd with the sheep, at the shepherd's hut and the troughs; the
+  farmwife behind a market stall (calling her wares), at the pump, the wells and the churn; the farmer at hay
+  bales, scarecrows, pumpkins, wheelbarrows, log piles, field gates and troughs; the traveller at the inn sign,
+  signposts and the stalls. Passing within `WORK_M` (10 m) of one, they often (`WORK_CHANCE`) walk off the path
+  and work at it (`Interact`, `Farm_Harvest`, `Idle_Talking`) for `WORK_S` (40-120 s), on open floor by it; some
+  come into being already at work (`AT_WORK_CHANCE`). Talked to, they say what they were doing (talk.gd
+  `DOING_TALK`). In the last hours before they go in (`HOME_BEFORE_H`) one near a house walks to its door and
+  goes in (hurrying, `Jog_Fwd`, in the rain); in the morning some come out of a door (`OUT_DOOR_H`).
 - Their walking speed is read off each model's own `Walk` (how far a foot moves in the step, over the part of the
   step it is on the ground), so feet do not slide; people face +z, an animal faces from its `hips` bone to its
   `head` bone. Animations blend into each other over 0.3 s.
@@ -929,6 +944,29 @@ with their gifts. Each villager has three (`ERRANDS`), asked in turn, the ones d
 The errand's place or stray comes before anything else to do in reach. Done, you are given a small gift. The
 errand on (with where its stray stands) and those done are kept in `user://errands.json`.
 
+### Fishing
+
+`godot/world/fishing.gd` (made by interactions.gd). Facing open water within a few metres (a lake's floor at
+least `DEEP_M` under its level, or a stream within its half width), "Q  Fish" casts: a rod is raised, the float
+lands and sits; a bite comes after a while (sooner at dawn and dusk and in overcast, `_activity`), the float bobs
+with a plop, and Q strikes in time to land it with the reel's whirr, else it gets away. Q again, or walking off,
+puts the rod away. A lake half frozen or more says the ice is too thick. There are 13 fish (`FISH`: roach, perch,
+pike, trout in the streams...), each with its waters, season and weights, a rare old pike (4% of pike), and junk
+now and then (`JUNK_CHANCE`). The catch shows on a card in lb and oz; the journal's fishing page (Tab, then Left
+four times) lists each kind caught, how many and the heaviest. Villagers' talk tells of fish not caught yet. Kept
+in `user://fishing.json`.
+
+### Shelter
+
+`godot/world/shelter.gd` (made by world.gd with the sounds) works out what is over you: a roof (rays up, tree
+hulls ignored), a house's eaves (within `EAVES_M` of its walls) or a tree's crown (`TREES`: how wide and low,
+thinned by the season's bare boughs unless evergreen). The rain stops under it (a particle collision box under the
+roof, eaves or crown), and the rain sounds change (see Sound). In rain, standing under cover, "Q  Shelter here"
+sits you down with a line about it and hurries the clock (world.gd `wait_out_rain`) till the rain stops, up to
+`WAIT_MAX_H`; moving or Q gets up. Pavilions and market awnings are solid to the walker, so their roofs do not
+shelter. It also sets how open the ground is (lower in hollows and woods, higher on tops) and the wind's gusts
+(`world.wind_gust`), which sway the plants and lift the wind's sound.
+
 ## Progress and the ending
 
 The journal's last page (Tab, then Left from the first story) shows how far you have got
@@ -942,7 +980,7 @@ A title earned shows a note at the top of the view; those already earned from th
 granted quietly. A milestone's test is a short expression on the counts (`kinds * 2 >= kinds_total`), so adding
 one is a line. Earned titles are kept in `user://progress.json`.
 
-With all four stories complete, the villagers gather every evening from 19:00 to 23:30 round the roasting hearth
+With all four stories complete, the villagers gather every evening from an hour before sunset (19:00 at the latest) to 23:30 round the roasting hearth
 on Fair Green (`godot/world/gathering.gd`, made by progress.gd): a fire is lit in it (events.gd `campfire()`) and
 the four stand round it, clear of the hay bales and stalls (`SPOTS`), and they are not out on the paths meanwhile
 (folk.gd asks `present()`). Until you have joined them, villagers asked for story news invite you. Come within
@@ -999,7 +1037,9 @@ what the world already has.
   each section's own birdsong. It is fullest in the woods (60% in the open).
 - **Crickets** play from dusk to dawn, at half level in the woods.
 - **Rain** (`rain`: a hiss of far drops, near drops ticking on leaves and ground, now and then a heavier
-  drip) plays everywhere as hard as it rains. The weather also quietens the wildlife: birds to an eighth in
+  drip) plays everywhere as hard as it rains. Under cover (shelter.gd `rain_mix`) it is muffled (the "Weather"
+  bus's low-pass) and the cover's own sound comes in: drumming on a roof or eaves (`rain_roof`), patter on the
+  leaves overhead (`rain_leaves`), and drips that go on a while after the rain (`drips`). The weather also quietens the wildlife: birds to an eighth in
   rain, crickets and owls silent (`weather.gd` `birds`, `crickets`).
 - **Thunder** (`thunder_near`, `thunder_far`) follows lightning in a storm (`storm.gd`, see Sky and light):
   from the strike's side, as late and as loud as it is far (`THUNDER_DB` at 1.5 km, up to 0 dB close by;
@@ -1011,7 +1051,8 @@ what the world already has.
   calls together) and redwings call as their flocks pass (`redwing`), each from the flock (birds.gd). Carol
   singers sing `carols` if a recording is supplied (it is not synthesized: silent without one).
 - **Wind** is as loud as the wind blows (`world.gd` `wind_now`): silent when still, -6 dB for a breeze, full
-  when blustery. Under the trees it is held to 45%.
+  when blustery. Under the trees it is held to 45%; it follows how open the ground is and rises and falls with
+  the gusts (shelter.gd `wind_factor`).
 - **Brooks**: each stream has one sound, kept at the point on the stream nearest the listener. You hear it
   from the water, louder as you come closer, and gone beyond about 45 m. A stream that crosses several
   sections still plays once.

@@ -10,8 +10,11 @@ extends Node
 ## and the birds and the chorus the time of year too (seasons.gd life "song", "chorus"): fullest in spring,
 ## thinning through the autumn, a few robins in winter.
 ## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife. Snow
-##   (world.gd snowing) falls silently, and the cold of winter stills the crickets.
-## - Wind: as hard as it blows (world.gd wind_now: the weather's, or G's setting), sheltered in the woods.
+##   (world.gd snowing) falls silently, and the cold of winter stills the crickets. Under a roof or a tree
+##   (shelter.gd rain_mix) the rain beyond is dulled (a low-pass on the "Weather" bus) and you hear it drumming on
+##   the roof (rain_roof) or pattering on the leaves (rain_leaves); after rain, drops fall from the trees (drips).
+## - Wind: as hard as it blows (world.gd wind_now: the weather's, or G's setting), sheltered in the woods, gusting
+##   and stronger on high ground, quieter under a roof (shelter.gd wind_factor); higher in pitch as it gusts.
 ## - Brooks: one sound per stream, kept at the point on the stream nearest the listener, so it is heard from
 ##   the water and grows louder as you near it. A stream crossing several sections is one stream (its parts
 ##   share a node name), so it plays once.
@@ -26,7 +29,9 @@ const THEME_BIRDS := {"woods": "birds_woods", "countryside": "birds_fields", "st
 const FADE_M := 16.0  # a section's birds fade out over this far beyond its edge
 const TILE_M := 48.0
 const LEVEL_DB := {"birds_woods": -9.0, "birds_fields": -11.0, "dawn_chorus": -8.0, "crickets": -15.0,
-		"wind": -15.0, "rain": -9.0}
+		"wind": -15.0, "rain": -9.0, "rain_roof": -7.0, "rain_leaves": -9.0, "drips": -12.0}
+const WEATHER_BEDS := ["rain", "wind", "rain_roof", "rain_leaves", "drips"]  # on the "Weather" bus
+const MUFFLE_HZ := Vector2(20000.0, 1400.0)  # the Weather bus's low-pass: open, and under a roof
 const FIELDS_CHORUS := 0.6  # the dawn chorus out in the open, against in the woods
 const WIND_GAIN := 0.5  # times wind_strength (world.gd wind_now): still silent, a breeze -6 dB, blustery full
 const WOODS_WIND := 0.45  # how much of the wind gets in under the trees
@@ -51,9 +56,12 @@ var _brooks := {}  # stream name -> {"player": AudioStreamPlayer3D, "nodes": [st
 var _calls := []  # [AudioStreamPlayer3D, seconds until its next call, kind (CALLS)]
 var _owl: AudioStreamPlayer3D
 var _owl_in := 0.0  # seconds until an owl may call
+var _lowpass: AudioEffectLowPassFilter
+var _shelter: Node  # shelter.gd
 
 
 func _ready() -> void:
+	_weather_bus()
 	for id in LEVEL_DB:
 		var s := SOUNDS.stream(id)
 		if s == null:
@@ -61,6 +69,8 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.stream = s
 		p.volume_db = -80.0
+		if id in WEATHER_BEDS and _lowpass != null:
+			p.bus = "Weather"
 		add_child(p)
 		p.play(randf() * s.get_length())  # the loops start at different points
 		_beds[id] = p
@@ -76,6 +86,20 @@ func _ready() -> void:
 		_owl.max_distance = 120.0
 		add_child(_owl)
 		_owl_in = randf_range(3.0, OWL_EVERY_S.x)
+
+
+## A bus for the weather's sounds, with a low-pass that dulls them under a roof.
+func _weather_bus() -> void:
+	var i := AudioServer.get_bus_index("Weather")
+	if i < 0:
+		i = AudioServer.bus_count
+		AudioServer.add_bus(i)
+		AudioServer.set_bus_name(i, "Weather")
+		AudioServer.set_bus_send(i, "Master")
+		var f := AudioEffectLowPassFilter.new()
+		f.cutoff_hz = MUFFLE_HZ.x
+		AudioServer.add_bus_effect(i, f)
+	_lowpass = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
 
 
 func _find_brooks() -> void:
@@ -152,9 +176,18 @@ func _process(delta: float) -> void:
 	var snow: float = world.snowing()
 	now["crickets"] *= wx["crickets"] * (1.0 - snow)
 	now["owls"] *= wx["crickets"] if snow < 0.5 else 1.0  # owls call on a still winter's night
+	if _shelter == null or not is_instance_valid(_shelter):  # world._life is filled once all are made
+		_shelter = null
+		for n in world._life:
+			if is_instance_valid(n) and n.has_method("rain_mix"):
+				_shelter = n
+	var mix: Dictionary = _shelter.rain_mix() if _shelter != null else {"rain": 1.0, "roof": 0.0, "leaves": 0.0,
+			"drips": 0.0, "muffle": 0.0}
+	var wind_k: float = _shelter.wind_factor() if _shelter != null else 1.0
 	var target := {"crickets": crickets * now["crickets"],
-			"wind": clampf(world.wind_now() * WIND_GAIN, 0.0, 1.0) * lerpf(1.0, WOODS_WIND, woods),
-			"rain": wx["rain"] * (1.0 - snow),
+			"wind": clampf(world.wind_now() * WIND_GAIN * wind_k, 0.0, 1.0) * lerpf(1.0, WOODS_WIND, woods),
+			"rain": wx["rain"] * (1.0 - snow) * float(mix["rain"]),
+			"rain_roof": mix["roof"], "rain_leaves": mix["leaves"], "drips": mix["drips"],
 			"dawn_chorus": now["chorus"] * maxf(birds.get("birds_woods", 0.0),
 					birds.get("birds_fields", 0.0) * FIELDS_CHORUS)}
 	for id in ["birds_woods", "birds_fields"]:
@@ -163,6 +196,10 @@ func _process(delta: float) -> void:
 	for id in _beds:
 		_gain[id] = lerpf(_gain[id], target.get(id, 0.0), k)
 		_beds[id].volume_db = LEVEL_DB[id] + linear_to_db(maxf(_gain[id], 0.0001))
+	if _beds.has("wind") and _shelter != null:
+		_beds["wind"].pitch_scale = clampf(0.92 + 0.2 * (_shelter.gust - 1.0) + 0.04 * world.wind_now(), 0.85, 1.15)
+	if _lowpass != null:
+		_lowpass.cutoff_hz = lerpf(MUFFLE_HZ.x, MUFFLE_HZ.y, clampf(float(mix["muffle"]), 0.0, 1.0))
 
 	for name in _brooks:
 		var b: Dictionary = _brooks[name]

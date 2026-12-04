@@ -13,6 +13,15 @@ extends Node3D
 ##   meet stop and talk; passing a free bench one may sit a while; and one about to walk into you stops, turns to you
 ##   and waits till you have moved on. Out of sight beyond LOST_M they go.
 ##   Those at the gathering on Fair Green of an evening (gathering.gd present()) are not out on the paths.
+## - The villagers' own day (TRADES, by day: WORK_H, a midsummer's hours laid over today's as above): passing near
+##   the things of their trade, each may leave the path and work there a while (WORK_S) before walking on. The
+##   farmwife minds a market stall from behind its counter (calling her wares when you come near), and draws
+##   water at the pumps and wells; the farmer works by the hay, the scarecrows, the field gates and the log
+##   piles; the shepherd stands watching the flock; the traveller lingers at the inn and the signposts, and
+##   looks over the market stalls. Some are already at work when they come into being. Of an evening, and in
+##   rain (fewer wanted out), one near a house walks to its door and goes in (jogging in the rain), and stays in
+##   till morning; in the first hours of the day some come out of a door and make for the path. talk.gd hears
+##   what one is doing (doing()).
 ##
 ## How fast a model walks is read off its own walk (how far a foot travels in a step), so feet do not slide.
 ## Which way a model faces: people face +z (as every asset); an animal faces from its hips to its head bone.
@@ -51,6 +60,35 @@ const SEAT_FRONT_M := 0.12  # where a sitter's feet are: this far in front of th
 const PERSON_WALK := Vector2(0.8, 1.6)  # m/s: the walk read off a model is kept within this
 const STEP_UP_M := 0.6  # they walk up onto things this high (a bridge's end, a stepping stone)
 
+## Villager -> the things of their trade: asset id -> [where they stand (front, behind its counter, or beside an
+## animal), what they do there (an animation)].
+const TRADES := {
+	"villager_farmwife": {"stall_market": ["behind", "Idle"], "stall_market_awning": ["behind", "Idle"],
+		"pump_water": ["front", "Interact"], "well_stone": ["front", "Interact"], "well_stone_gabled": ["front", "Interact"],
+		"churn_milk": ["front", "Interact"]},
+	"villager_farmer": {"hay_bale_01": ["front", "Farm_Harvest"], "scarecrow": ["front", "Farm_Harvest"],
+		"pumpkin_pile_01": ["front", "Farm_Harvest"], "wheelbarrow": ["front", "Farm_Harvest"],
+		"log_pile_01": ["front", "Interact"], "gate_field_01": ["front", "Interact"], "trough_water": ["front", "Interact"]},
+	"villager_shepherd": {"sheep_01": ["beside", "Idle"], "sheep_02": ["beside", "Idle"], "shepherds_hut": ["front", "Idle"],
+		"trough_water": ["front", "Interact"]},
+	"villager_traveller": {"sign_tavern": ["front", "Idle_Talking"], "signpost_crossroads": ["front", "Idle"],
+		"stall_market": ["front", "Interact"], "stall_market_awning": ["front", "Interact"]},
+}
+const WORK_H := Vector2(8.0, 18.0)  # work by day, on a midsummer's day (shorter days: solar)
+const WORK_M := 10.0  # passing this near a thing of their trade...
+const WORK_CHANCE := 0.65  # ...they may go and work at it
+const WORK_S := Vector2(40.0, 120.0)
+const WORK_AGAIN_S := 70.0  # after working, they walk at least this long before the next
+const AT_WORK_CHANCE := 0.5  # coming into being in work hours, this share are already at work (if a place is near)
+const CALL_M := 7.0  # a stallholder calls her wares when you are this near
+const BESIDE_M := 2.6  # the shepherd stands this far from the sheep she watches
+const HOME_BEFORE_H := 1.5  # of an evening (this long before PEOPLE_H ends, a midsummer's hours) they go home...
+const HOME_M := 25.0  # ...to a house door this near, if the way there is clear
+const OUT_DOOR_H := 1.5  # the first hours of their day: some come out of a door...
+const OUT_DOOR_CHANCE := 0.6
+const DOOR_M := 0.8  # where they stand at a door: this far out from the wall
+const JOG := 1.9  # in the rain they hurry home this much faster
+
 const HERD_M := 70.0
 const WANDER_M := 3.5
 const GRAZE_S := Vector2(5.0, 16.0)
@@ -74,6 +112,9 @@ var _benches := []  # [prop, seat point, facing yaw, taken by]
 var _herd := []  # one dictionary per animal (_find_herd)
 var _speeds := {}  # scene path -> walk speed read off it (m/s at scale 1)
 var _patches := {}  # section instance id -> [[global inverse transform, half size, lift]...] (_surface_lift)
+var _work := []  # the things to work at: {"prop", "id", "taken": {villager id -> true}}
+var _doors := []  # house doors: [where to stand, facing the door (yaw)]
+var _sizes := {}  # scene path -> the prop's AABB in its own frame (_footprint)
 
 
 func _ready() -> void:
@@ -101,7 +142,8 @@ func _process(delta: float) -> void:
 		_recount_now()
 	var cam := _camera_pos()
 	for i in _people.size():
-		_update_person(_people[i], i < _people_n and not _away.has(_people[i]["id"]), cam, delta)
+		var p: Dictionary = _people[i]
+		_update_person(p, i < _people_n and not _away.has(p["id"]) and not p.get("indoors", false), cam, delta)
 	for b in _herd:
 		_update_beast(b, cam, delta)
 
@@ -130,9 +172,20 @@ func photo_subjects() -> Array:
 func talk_targets() -> Array:
 	var out := []
 	for p in _people:
-		if p["out"] and p["state"] not in ["to_bench", "back"]:
+		if p["out"] and p["state"] not in ["to_bench", "back", "to_work", "at_door", "from_door"]:
 			out.append([p["node"], p["id"]])
 	return out
+
+
+## What the villager `node` is doing, for talk.gd: "work:<asset id>" at work, "home" on the way in, else "".
+func doing(node: Node3D) -> String:
+	for p in _people:
+		if p["node"] == node and p["out"]:
+			if p["state"] == "work" and p.get("work") != null:
+				return "work:" + String(p["work"]["id"])
+			if p["state"] == "home":
+				return "home"
+	return ""
 
 
 ## Talked to: it stops and turns to you a while (one sitting stays sat); one it was talking with walks on.
@@ -142,6 +195,11 @@ func listen(node: Node3D) -> void:
 			continue
 		if p["state"] == "sit":
 			p["t"] = maxf(p["t"], LISTEN_S)
+			return
+		if p["state"] == "work":  # stops work a moment and turns to you, then goes back to it
+			p["t"] = maxf(p["t"], LISTEN_S + 5.0)
+			p["listen"] = LISTEN_S
+			_play(p, "Idle_Talking")
 			return
 		if p["state"] == "talk" and p.get("with") != null and p["with"]["state"] == "talk":
 			p["with"]["talk_wait"] = TALK_AGAIN_S
@@ -160,8 +218,12 @@ func _recount_now() -> void:
 		var e: Array = world._piece_ends(piece)
 		if _flat(e[0], cam) < COME_M.y + e[2] or _flat(e[1], cam) < COME_M.y + e[2]:
 			_near.append(piece)
-	var out := _window(DAYLIGHT.solar(world.hour), PEOPLE_H)
+	var h := DAYLIGHT.solar(world.hour)
+	var out := _window(h, PEOPLE_H)
 	_people_n = roundi(_people.size() * out * clampf(float(w["birds"]) * 1.4, 0.0, 1.0))
+	if h > PEOPLE_H.x - 2.0 and h < 12.0:  # a new day: those who went in last night come out again
+		for p in _people:
+			p["indoors"] = false
 	_away.clear()
 	for n in world.get_children():
 		if n.has_method("present"):  # gathering.gd: those round the fire on Fair Green
@@ -194,15 +256,23 @@ func _update_person(p: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 			_spawn_person(p, cam)
 		return
 	var d := _flat(node.global_position, cam)
+	var going_home: bool = p["state"] in ["home", "at_door"]
 	if d > LOST_M + 25.0 or (d > LOST_M and not _in_view(node.global_position, cam)) \
-			or (not wanted and d > COME_M.x and not _in_view(node.global_position, cam)):
+			or (not wanted and not going_home and d > COME_M.x and not _in_view(node.global_position, cam)):
 		_put_away(p)
 		return
 	p["t"] -= delta
 	p["talk_wait"] -= delta
+	p["work_wait"] = p.get("work_wait", 0.0) - delta
+	if not wanted and p["state"] in ["walk", "pause", "work"] and not p.get("tried_home", false):
+		p["tried_home"] = true  # fewer wanted out (the evening, the rain): one near a house goes in
+		_try_home(p, HOME_M * 1.4)
 	match p["state"]:
 		"walk":
-			if d < GREET_M and _ahead_of(p, cam):
+			p["home_check"] = p.get("home_check", 0.0) - delta
+			if _evening() and p["home_check"] <= 0.0 and _try_home(p, HOME_M):
+				pass
+			elif d < GREET_M and _ahead_of(p, cam):
 				p["state"] = "greet"
 				p["t"] = GREET_GIVE_UP_S
 				_play(p, "Idle")
@@ -210,7 +280,7 @@ func _update_person(p: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 				p["state"] = "pause"
 				p["t"] = _rng.randf_range(PAUSE_S.x, PAUSE_S.y)
 				_play(p, "Idle")
-			elif not _try_talk(p) and not _try_bench(p):
+			elif not _try_talk(p) and not _try_work(p) and not _try_bench(p):
 				_walk_on(p, delta)
 		"pause":
 			if p["t"] <= 0.0:
@@ -249,10 +319,39 @@ func _update_person(p: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 		"back":
 			if _go_straight(p, p["left_at"], delta):
 				_set_walking(p)
+		"to_work":
+			var w: Dictionary = p["work"]
+			if _go_straight(p, w["spot"], delta):
+				p["state"] = "work"
+				p["t"] = _rng.randf_range(WORK_S.x, WORK_S.y)
+				node.rotation.y = w["yaw"]
+				_play_work(p)
+		"work":
+			_working(p, cam, d, delta)
+		"home":
+			var door: Array = p["door"]
+			if _go_straight(p, door[0], delta, JOG if _raining() else 1.0):
+				p["state"] = "at_door"  # opens the door...
+				p["t"] = 1.1
+				node.rotation.y = door[1]
+				_play(p, "Interact")
+		"at_door":
+			if p["t"] <= 0.0:  # ...and goes in, till the morning
+				p["indoors"] = true
+				print("folk: %s goes indoors" % p["id"])
+				_put_away(p)
+		"from_door":
+			if _go_straight(p, p["left_at"], delta):
+				_set_walking(p)
 
 
 func _spawn_person(p: Dictionary, cam: Vector3) -> void:
 	if _near.is_empty():
+		return
+	var h := DAYLIGHT.solar(world.hour)
+	if _window(h, WORK_H) > 0.5 and _rng.randf() < AT_WORK_CHANCE and _spawn_at_work(p, cam):
+		return
+	if fposmod(h - PEOPLE_H.x, 24.0) < OUT_DOOR_H and _rng.randf() < OUT_DOOR_CHANCE and _spawn_at_door(p, cam):
 		return
 	for attempt in 8:
 		var piece: Path3D = _near[_rng.randi() % _near.size()]
@@ -265,7 +364,7 @@ func _spawn_person(p: Dictionary, cam: Vector3) -> void:
 		if _taken_near(at, p):
 			continue
 		p.merge({"out": true, "path": piece, "offset": off, "dir": 1.0 if _rng.randf() < 0.5 else -1.0,
-				 "talk_wait": _rng.randf_range(0.0, 20.0), "passed": {}}, true)
+				 "talk_wait": _rng.randf_range(0.0, 20.0), "passed": {}, "tried_home": false, "work_wait": 0.0}, true)
 		var node: Node3D = p["node"]
 		var spot := _path_spot(p, 0.0)
 		var y := _floor_y(spot)
@@ -282,6 +381,7 @@ func _put_away(p: Dictionary) -> void:
 	p["out"] = false
 	p["node"].visible = false
 	_free_bench(p)
+	_free_work(p)
 	if p["ap"] != null:
 		p["ap"].stop()
 	p["anim"] = ""
@@ -387,15 +487,15 @@ func _free_bench(p: Dictionary) -> void:
 	p["bench"] = null
 
 
-## Walks straight towards `goal`; true once there.
-func _go_straight(p: Dictionary, goal: Vector3, delta: float) -> bool:
+## Walks straight towards `goal` (jogging at `pace` above 1); true once there.
+func _go_straight(p: Dictionary, goal: Vector3, delta: float, pace := 1.0) -> bool:
 	var node: Node3D = p["node"]
 	var to := Vector3(goal.x - node.global_position.x, 0.0, goal.z - node.global_position.z)
 	if to.length() < 0.08:
 		return true
-	_play(p, "Walk")
+	_play(p, "Jog_Fwd" if pace > 1.0 else "Walk")
 	node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), minf(1.0, TURN_RATE * delta))
-	var step := minf(to.length(), p["speed"] * delta)
+	var step := minf(to.length(), p["speed"] * pace * delta)
 	node.global_position = _on_ground(node.global_position + to.normalized() * step, node.global_position.y)
 	return false
 
@@ -432,11 +532,275 @@ func _play(p: Dictionary, anim: String) -> void:
 	ap.play(anim, BLEND_S)
 
 
+# -- their day ----------------------------------------------------------------------------------------------
+
+func _evening() -> bool:
+	var h := DAYLIGHT.solar(world.hour)
+	return fposmod(h - (PEOPLE_H.y - HOME_BEFORE_H), 24.0) < HOME_BEFORE_H + RAMP_H
+
+
+func _raining() -> bool:
+	return float(world.weather_now()["rain"]) > 0.3
+
+
+## Passing near a free thing of their trade in work hours: perhaps go and work at it.
+func _try_work(p: Dictionary) -> bool:
+	if p["work_wait"] > 0.0 or _window(DAYLIGHT.solar(world.hour), WORK_H) < 0.5:
+		return false
+	var trade: Dictionary = TRADES.get(p["id"], {})
+	var here: Vector3 = p["node"].global_position
+	for w in _work:
+		if not trade.has(w["id"]) or w["taken"].has(p["id"]) or p["passed"].has(w["prop"]):
+			continue
+		var prop: Node3D = w["prop"]
+		if not is_instance_valid(prop) or _flat(here, prop.global_position) > WORK_M:
+			continue
+		p["passed"][w["prop"]] = true
+		if _rng.randf() > WORK_CHANCE or _taken_side(w, trade[w["id"]][0]):
+			continue
+		var spot := _work_spot(w, trade[w["id"]][0], here)
+		if spot.is_empty() or not _clear_way(here, spot["at"]):
+			continue
+		_take_work(p, w, spot)
+		p["left_at"] = here
+		p["state"] = "to_work"
+		return true
+	return false
+
+
+## Already at work when it comes into being: at a free thing of its trade COME_M off, out of sight.
+func _spawn_at_work(p: Dictionary, cam: Vector3) -> bool:
+	var trade: Dictionary = TRADES.get(p["id"], {})
+	var options := []
+	for w in _work:
+		if trade.has(w["id"]) and is_instance_valid(w["prop"]) and not _taken_side(w, trade[w["id"]][0]):
+			var d := _flat(w["prop"].global_position, cam)
+			if d >= COME_M.x and d <= COME_M.y and not (world.clock_runs and _in_view(w["prop"].global_position, cam)):
+				options.append(w)
+	options.shuffle()
+	for w in options:
+		var path := _nearest_near_piece(w["prop"].global_position)
+		if path == null:
+			continue
+		var off := path.curve.get_closest_offset(path.to_local(w["prop"].global_position))
+		var on_path := path.to_global(path.curve.sample_baked(off))
+		var spot := _work_spot(w, trade[w["id"]][0], on_path)
+		if spot.is_empty() or _taken_near(spot["at"], p):
+			continue
+		_place_out(p, path, off, spot["at"])
+		_take_work(p, w, spot)
+		p["left_at"] = on_path
+		p["state"] = "work"
+		p["t"] = _rng.randf_range(WORK_S.x, WORK_S.y) * _rng.randf_range(0.3, 1.0)
+		p["node"].rotation.y = spot["yaw"]
+		_play_work(p)
+		if p["ap"] != null:
+			p["ap"].seek(_rng.randf() * p["ap"].current_animation_length, true)
+		return true
+	return false
+
+
+## In the first hours of the day: out of a house door COME_M off (it may be in view: they step out), and on to
+## the nearest path.
+func _spawn_at_door(p: Dictionary, cam: Vector3) -> bool:
+	var options := _doors.filter(func(dr) -> bool:
+		var d := _flat(dr[0], cam)
+		return d >= COME_M.x * 0.5 and d <= COME_M.y)
+	options.shuffle()
+	for dr in options:
+		var path := _nearest_near_piece(dr[0])
+		if path == null:
+			continue
+		var off := path.curve.get_closest_offset(path.to_local(dr[0]))
+		var on_path := path.to_global(path.curve.sample_baked(off))
+		if _flat(on_path, dr[0]) > HOME_M or not _clear_way(dr[0], on_path) or _taken_near(dr[0], p):
+			continue
+		_place_out(p, path, off, dr[0])
+		p["node"].rotation.y = dr[1] + PI
+		p["left_at"] = on_path
+		p["state"] = "from_door"
+		print("folk: %s comes out of a door" % p["id"])
+		return true
+	return false
+
+
+## Out in the world at `at` (not walking yet), on `path` at `offset` for when it walks on.
+func _place_out(p: Dictionary, path: Path3D, offset: float, at: Vector3) -> void:
+	p.merge({"out": true, "path": path, "offset": offset, "dir": 1.0 if _rng.randf() < 0.5 else -1.0,
+			 "talk_wait": _rng.randf_range(0.0, 20.0), "passed": {}, "tried_home": false, "work_wait": 0.0}, true)
+	var node: Node3D = p["node"]
+	var y := _floor_y(at)
+	node.global_position = _on_ground(at, y if y != INF else at.y)
+	node.visible = true
+
+
+## Going home: the nearest house door within `reach`, the way to it clear. True if it set off (looked for at most
+## once a second).
+func _try_home(p: Dictionary, reach: float) -> bool:
+	p["home_check"] = 1.0
+	var here: Vector3 = p["node"].global_position
+	var best := []
+	var best_d := reach
+	for dr in _doors:
+		var d := _flat(here, dr[0])
+		if d < best_d and _clear_way(here, dr[0]):
+			best_d = d
+			best = dr
+	if best.is_empty():
+		return false
+	_free_bench(p)
+	_free_work(p)
+	p["door"] = best
+	p["state"] = "home"
+	p["tried_home"] = true
+	return true
+
+
+func _working(p: Dictionary, cam: Vector3, d: float, delta: float) -> void:
+	var w: Dictionary = p["work"]
+	if p.get("listen", 0.0) > 0.0:
+		p["listen"] -= delta
+		_turn_to(p, cam, delta)
+		if p["listen"] <= 0.0 or d > LISTEN_GO_M:
+			p["listen"] = 0.0
+			_play_work(p)
+		return
+	p["node"].rotation.y = lerp_angle(p["node"].rotation.y, w["yaw"], minf(1.0, TURN_RATE * 0.5 * delta))
+	if w["side"] == "behind":  # a stallholder calls her wares to you
+		_play(p, "Idle_Talking" if d < CALL_M else "Idle")
+	if p["t"] <= 0.0 or _window(DAYLIGHT.solar(world.hour), WORK_H) < 0.5:
+		_free_work(p)
+		p["work_wait"] = WORK_AGAIN_S
+		p["state"] = "back"
+
+
+func _play_work(p: Dictionary) -> void:
+	var anim: String = p["work"]["anim"]
+	var ap: AnimationPlayer = p.get("ap")
+	if ap != null and ap.has_animation(anim):
+		ap.get_animation(anim).loop_mode = Animation.LOOP_LINEAR  # Interact and Farm_Harvest import as one-offs
+	p["anim"] = ""
+	_play(p, anim)
+
+
+func _take_work(p: Dictionary, w: Dictionary, spot: Dictionary) -> void:
+	w["taken"][p["id"]] = spot["side"]
+	p["work"] = {"thing": w, "id": w["id"], "spot": spot["at"], "yaw": spot["yaw"], "side": spot["side"],
+		"anim": TRADES[p["id"]][w["id"]][1]}
+
+
+func _free_work(p: Dictionary) -> void:
+	var job = p.get("work")
+	if job != null:
+		job["thing"]["taken"].erase(p["id"])
+	p["work"] = null
+	p["listen"] = 0.0
+
+
+## Is that side of the thing taken (behind a stall by one, in front by another: both may be there)?
+static func _taken_side(w: Dictionary, side: String) -> bool:
+	return w["taken"].values().has(side)
+
+
+## Where to stand to work at `w` (`side`: front, behind or beside), and which way to face: {"at", "yaw", "side"},
+## or {} if it is not open ground there. `from`: where they come from (beside an animal: on that side of it).
+func _work_spot(w: Dictionary, side: String, from: Vector3) -> Dictionary:
+	var prop: Node3D = w["prop"]
+	var at: Vector3
+	var yaw: float
+	if side == "beside":
+		var away := Vector3(from.x - prop.global_position.x, 0.0, from.z - prop.global_position.z)
+		away = away.normalized() if away.length() > 0.1 else Vector3.BACK
+		at = prop.global_position + away * BESIDE_M
+		yaw = atan2(-away.x, -away.z)
+	else:
+		var box := _footprint(prop)
+		var s: Vector3 = prop.global_basis.get_scale()
+		var front := side == "front"
+		var z := (box.end.z + 0.55 / s.z) if front else (box.position.z - 0.45 / s.z)
+		at = prop.to_global(Vector3(box.get_center().x, 0.0, z))
+		var fwd := prop.global_basis.z
+		yaw = atan2(-fwd.x, -fwd.z) if front else atan2(fwd.x, fwd.z)
+	var floor := _floor_at(at.x, at.z, prop.global_position.y)
+	if floor == Vector3.INF or absf(floor.y - prop.global_position.y) > 1.0:
+		return {}
+	if not _room_at(floor, prop):
+		return {}
+	return {"at": floor, "yaw": yaw, "side": side}
+
+
+## The AABB of a prop's meshes in its own frame (its shadow stand-ins left out), read once per scene.
+func _footprint(prop: Node3D) -> AABB:
+	var key: String = prop.scene_file_path
+	if _sizes.has(key):
+		return _sizes[key]
+	var box := AABB()
+	var first := true
+	var inv := prop.global_transform.affine_inverse()
+	for m in prop.find_children("*", "MeshInstance3D", true, false):
+		if String(m.name).ends_with("_shadow") or m.mesh == null:
+			continue
+		var b: AABB = (inv * m.global_transform) * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		box = AABB(Vector3(-0.5, 0.0, -0.5), Vector3(1.0, 1.0, 1.0))
+	_sizes[key] = box
+	return box
+
+
+## Nothing solid but the floor (and the thing worked at) where one stands at `at`.
+func _room_at(at: Vector3, prop: Node3D) -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.22
+	shape.height = 1.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis(), at + Vector3.UP * 1.0)
+	for hit in get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var c: Node = hit["collider"]
+		if c.name != "Floor" and not prop.is_ancestor_of(c):
+			return false
+	return true
+
+
+## Nothing solid in the way from `a` to `b`, at knee height (the last half metre not looked at: the thing or the
+## door there).
+func _clear_way(a: Vector3, b: Vector3) -> bool:
+	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	if flat.length() < 0.6:
+		return true
+	var end := b - flat.normalized() * 0.5
+	var ray := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 0.5, Vector3(end.x, b.y + 0.5, end.z))
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or hit["collider"].name == "Floor"
+
+
+## The walk piece among those near you (_near) closest to `at`, or null.
+func _nearest_near_piece(at: Vector3) -> Path3D:
+	var best: Path3D = null
+	var best_d := INF
+	for piece in _near:
+		var d := piece.to_global(piece.curve.get_closest_point(piece.to_local(at))).distance_to(at)
+		if d < best_d:
+			best_d = d
+			best = piece
+	return best if best_d < 30.0 else null
+
+
 # -- livestock ----------------------------------------------------------------------------------------------
 
 func _find_props() -> void:
 	var grazes := {}  # scene path -> it can graze
 	for sec in world._sections.values():
+		var houses: Node = sec.get_node_or_null("Buildings")
+		if houses != null:
+			for h in houses.get_children():
+				if h is Node3D and "door_offset" in h and "size" in h:
+					var size: Vector3 = h.size
+					var spot: Vector3 = h.to_global(Vector3(h.door_offset * (size.x - 2.0), 0.0, size.z / 2.0 + DOOR_M))
+					var fwd: Vector3 = h.global_basis.z
+					_doors.append([spot, atan2(-fwd.x, -fwd.z)])
 		if not sec.has_node("Props"):
 			continue
 		for prop in sec.get_node("Props").get_children():
@@ -444,6 +808,10 @@ func _find_props() -> void:
 				continue
 			var path: String = prop.scene_file_path
 			var id := path.get_file().get_basename()
+			for trade in TRADES.values():
+				if trade.has(id):
+					_work.append({"prop": prop, "id": id, "taken": {}})
+					break
 			if id in BENCHES:
 				var front: Vector3 = prop.global_basis.z
 				front.y = 0.0

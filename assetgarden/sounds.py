@@ -299,6 +299,65 @@ def rain(seed: int = 101, secs: float = 24.0) -> np.ndarray:
     return reverb(rng, unit(hiss) + 0.7 * unit(ticks) + 0.25 * unit(drips), 0.4, 0.2)
 
 
+def _knocks(rng, n: int, per_s: float, lo: float, hi: float, decay: tuple, loud: tuple) -> np.ndarray:
+    """Many short knocks (a drop striking something), each a decaying tone at a random pitch in lo..hi Hz
+    with a little noise in its attack; `decay` and `loud` are (lowest, highest)."""
+    out = np.zeros(n)
+    for at in rng.integers(0, n, int(n / SR * per_s)):
+        d = rng.uniform(*decay)
+        m = int(d * 5 * SR)
+        t = np.arange(m) / SR
+        f0 = np.exp(rng.uniform(np.log(lo), np.log(hi)))
+        hit = (np.sin(2 * np.pi * f0 * t) + 0.5 * rng.standard_normal(m) * np.exp(-t / 0.002)) * np.exp(-t / d)
+        place(out, hit * np.exp(rng.uniform(np.log(loud[0]), np.log(loud[1]))), int(at))
+    return out
+
+
+def rain_roof(seed: int = 103, secs: float = 20.0) -> np.ndarray:
+    """Rain heard from under a roof (shelter.gd): a close, dull drumming of drops on tiles and boards, swelling
+    and easing, a low roar of the downpour all round, and water running off the eaves in a trickle."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    swell = envelope(rng, n, 7, 1.2, 0.6, 1.0)
+    drum = _knocks(rng, n, 1400, 180, 900, (0.004, 0.012), (0.05, 0.5))
+    drum = np.fft.irfft(np.fft.rfft(drum) * band(150, 2200, 1.4)(_freqs(n)), n) * swell
+    roar = shaped_noise(rng, n, band(120, 1500, 1.5)) * swell
+    run = shaped_noise(rng, n, band(600, 3000, 2.0)) * envelope(rng, n, 2.0, 0.15, 0.3, 1.0)
+    unit = lambda x: x / np.sqrt((x ** 2).mean())
+    return reverb(rng, unit(drum) + 0.55 * unit(roar) + 0.25 * unit(run), 0.25, 0.25)
+
+
+def rain_leaves(seed: int = 107, secs: float = 20.0) -> np.ndarray:
+    """Rain heard from under a tree (shelter.gd): a soft, high pattering on the leaves overhead, the hiss of
+    the rain beyond, and big drops gathering and falling from the branches round you."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    patter = _knocks(rng, n, 2200, 1500, 5000, (0.001, 0.003), (0.03, 0.3))
+    patter = np.fft.irfft(np.fft.rfft(patter) * band(1200, 8000, 1.2)(_freqs(n)), n) * envelope(rng, n, 5, 0.6, 0.6, 1.0)
+    hiss = shaped_noise(rng, n, band(400, 4000, 1.3))
+    big = _knocks(rng, n, 6, 500, 1400, (0.01, 0.03), (0.3, 1.0))
+    unit = lambda x: x / np.sqrt((x ** 2).mean())
+    return reverb(rng, unit(patter) + 0.5 * unit(hiss) + 0.45 * unit(big), 0.45, 0.25)
+
+
+def drips(seed: int = 109, secs: float = 24.0) -> np.ndarray:
+    """After the rain, under the trees (shelter.gd): drops falling now and then from the leaves, some onto
+    leaves below with a tick, some into puddles with a small plink."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    out = np.zeros(n)
+    for at in rng.integers(0, n, int(secs * 9)):
+        if rng.random() < 0.5:
+            m = int(0.1 * SR)
+            t = np.arange(m) / SR
+            f0 = rng.uniform(1000, 2600)
+            x = np.sin(2 * np.pi * f0 * (1 + 0.7 * t / 0.1) * t) * np.exp(-t / 0.018) * np.minimum(1, t / 0.001)
+        else:
+            x = burst(rng, 0.03, 2000, 7000, 0.004)
+        place(out, x * rng.uniform(0.15, 1.0), int(at))
+    return reverb(rng, out + 0.03 * shaped_noise(rng, n, band(300, 2000, 1.5)), 0.5, 0.3)
+
+
 def birds_woods(seed: int = 31, secs: float = 60.0) -> np.ndarray:
     """Woodland birds in spring: blackbirds and a robin, a wren, a great tit, a wood pigeon further off."""
     return chorus(seed, secs, [(whistler, 0.9, (4, 10)), (whistler, 0.5, (5, 12)), (trill, 0.6, (6, 14)),
@@ -692,12 +751,35 @@ def step_wet(seed: int = 68, secs: float | None = None) -> np.ndarray:
     return footsteps(contact, seed)
 
 
+def plop(seed: int = 111) -> np.ndarray:
+    """A float landing on still water (fishing.gd; one-shot): a small, round, rising plop and a splash."""
+    rng = np.random.default_rng(seed)
+    m = int(0.12 * SR)
+    t = np.arange(m) / SR
+    bubble = np.sin(2 * np.pi * np.cumsum(420 * (1 + 2.2 * t / 0.12)) / SR) * np.exp(-t / 0.03) * np.minimum(1, t / 0.002)
+    return one_shot(rng, _mix((bubble, 0.8), (burst(rng, 0.15, 900, 6000, 0.03), 0.35)), 0.3, 0.15)
+
+
+def reel(seed: int = 113) -> np.ndarray:
+    """A fishing reel wound in (fishing.gd; one-shot): the ratchet's quick ticking, slowing as it stops."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(1.3 * SR))
+    at = 0.0
+    while at < 1.15:
+        click = burst(rng, 0.008, 2500, 9000, 0.0015) + 0.4 * burst(rng, 0.008, 600, 1500, 0.002)
+        place(out, click * rng.uniform(0.6, 1.0), int(at * SR))
+        at += 0.028 + 0.05 * (at / 1.15) ** 3  # winding steadily, then easing off
+    return one_shot(rng, out, 0.15, 0.1)
+
+
 STEP_SOUNDS = {"step_grass": step_grass, "step_dirt": step_dirt, "step_stone": step_stone,
                "step_leaves": step_leaves, "step_wood": step_wood, "step_splash": step_splash, "step_wade": step_wade,
                "step_wet": step_wet}
-CALLS = {"owl": owl, "geese": geese, "redwing": redwing, "bell": bell, "anvil": anvil, "thunder_near": thunder_near, "thunder_far": thunder_far}  # synthesized one-shots, played now and then (the rest loop)
+CALLS = {"owl": owl, "geese": geese, "redwing": redwing, "bell": bell, "anvil": anvil, "thunder_near": thunder_near, "thunder_far": thunder_far,
+         "plop": plop, "reel": reel}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
-         "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "fountain": fountain, "bees": bees,
+         "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "rain_roof": rain_roof,
+         "rain_leaves": rain_leaves, "drips": drips, "fountain": fountain, "bees": bees,
          **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)",

@@ -11,6 +11,7 @@ extends Node
 const SOUNDS := preload("res://world/sounds.gd")
 const TALK := preload("res://world/talk.gd")
 const ERRANDS := preload("res://world/errands.gd")
+const FISHING := preload("res://world/fishing.gd")
 const TALK_M := 3.2  # a villager this near can be talked to
 const REACH_M := 3.5
 const LOOK_DEG := 30.0
@@ -29,7 +30,18 @@ const KINDS := {
 	"sheep_01": "sheep", "sheep_02": "sheep",
 	"cow_01": "cow",
 }
-const REACH := {"bell": 6.0, "well": 4.0}  # bigger things are reached from further off (from their middle)
+const REACH := {"bell": 6.0, "well": 4.0}
+const SHELTER_LINES := {
+	"roof": ["You stand in the dry and watch the rain come down in sheets beyond the edge of the roof.",
+		"The rain drums on the roof over your head. You are in no hurry.",
+		"Water runs off the eaves in a ragged curtain. Inside it, you are dry and content."],
+	"eaves": ["You stand close in against the wall, under the eaves, and watch the rain come down past you.",
+		"Water drips from the eaves in a line in front of your boots. Behind it, you are nearly dry.",
+		"You tuck yourself in under the eaves. Somewhere inside, someone is cooking supper."],
+	"tree": ["You put your back to the trunk. The leaves overhead take most of the rain.",
+		"Under the tree the rain is only a patter and the odd fat drop down your neck.",
+		"You wait under the branches, breathing in the smell of wet earth."],
+}  # bigger things are reached from further off (from their middle)
 
 const LINES := {
 	"bench": [
@@ -77,6 +89,7 @@ var _props := {}  # section name -> [the section node's instance id, [[kind, pro
 var _last_line := {}  # kind -> the line said last, not to say it twice running
 var _talk: RefCounted  # talk.gd
 var errands: Node  # errands.gd (finds.gd's journal reads it)
+var fishing: Node  # fishing.gd (finds.gd's journal reads it)
 var _fire: Node  # gathering.gd (progress.gd makes it)
 
 
@@ -84,10 +97,15 @@ func _ready() -> void:
 	errands = ERRANDS.new()
 	errands.world = world
 	add_child(errands)
+	fishing = FISHING.new()
+	fishing.world = world
+	fishing.walker = walker
+	add_child(fishing)
 	_talk = TALK.new()
 	_talk.world = world
 	_talk.finds = get_parent()
 	_talk.errands = errands
+	_talk.fishing = fishing
 
 
 ## What can be done now: ["stand", null] sitting, else [kind, prop] for the thing looked at within reach, or [].
@@ -96,6 +114,8 @@ func nearest(camera: Camera3D) -> Array:
 		return ["stand", null]
 	var eye := camera.global_position
 	var fwd := -camera.global_basis.z
+	if fishing.state != "":
+		return ["fishing", null]  # a line out: Q reels in, or strikes
 	var fire := _gathering()
 	if fire != null:
 		var join: Array = fire.nearest(eye, fwd)
@@ -129,6 +149,10 @@ func nearest(camera: Camera3D) -> Array:
 			if dot > best_dot:
 				best_dot = dot
 				best = ["villager", node, t[1]]
+	if best.is_empty() and _can_shelter():
+		best = ["shelter", null]  # under a roof or a tree in the rain: wait it out
+	if best.is_empty():
+		best = fishing.nearest(eye, fwd)  # looking out over water
 	return best
 
 
@@ -141,6 +165,10 @@ func prompt(near: Array) -> String:
 			return "Q  Talk to %s" % _talk.call_them(near[2])
 		"errand":
 			return errands.prompt()
+		"fish", "fishing", "ice":
+			return fishing.prompt(near[0])
+		"shelter":
+			return "Q  Wait out the %s" % world.weather_name()
 		"gathering":
 			return _gathering().prompt()
 		"bench":
@@ -167,6 +195,16 @@ func act(near: Array) -> Dictionary:
 	var kind: String = near[0]
 	var prop: Node3D = near[1]
 	match kind:
+		"fish", "fishing", "ice":
+			return fishing.act(kind, get_viewport().get_camera_3d())
+		"shelter":
+			var under: String = _shelter().cover()
+			walker.sit(walker.global_position, walker.rotation.y)
+			world.wait_out_rain()
+			var what: String = world.weather_name()
+			return {"head": "SHELTERING", "title": "Till the %s stops" % what,
+				"text": _pick_line(SHELTER_LINES[under]).replace("rain", what) + "
+Move to get up."}
 		"stand":
 			walker.seated = false
 			return {}
@@ -175,9 +213,11 @@ func act(near: Array) -> Dictionary:
 		"gathering":
 			return _gathering().join()
 		"villager":
+			var doing: String = _folk().doing(prop)  # before they stop to listen
 			_folk().listen(prop)
 			var was_strolling: bool = walker != null and walker.stop()  # stand still to talk; P strolls on
-			var card: Dictionary = _talk.say(near[2], walker.global_position if walker != null else prop.global_position)
+			var card: Dictionary = _talk.say(near[2], walker.global_position if walker != null else prop.global_position,
+				doing)
 			if was_strolling:
 				card["text"] += "
 
@@ -210,6 +250,23 @@ P walks on."
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
 	return {}
+
+
+## In rain, sheltered, standing (shelter.gd): you could wait it out here.
+func _can_shelter() -> bool:
+	var sh := _shelter()
+	return sh != null and world.weather == "rain" and float(world.weather_now()["rain"]) > 0.3 and sh.sheltered() 		and not world._wait_dry
+
+
+func _shelter() -> Node:
+	for n in world._life:
+		if is_instance_valid(n) and n.has_method("sheltered"):
+			return n
+	return null
+
+
+func _pick_line(lines: Array) -> String:
+	return lines[randi() % lines.size()]
 
 
 func _gathering() -> Node:

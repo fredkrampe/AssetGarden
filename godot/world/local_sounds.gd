@@ -2,7 +2,8 @@ extends Node
 ## Sounds that belong to a place, found from what the sections hold (no section lists its sounds):
 ##
 ## - SPOTS: a sound at each prop whose asset id starts with a given word, or at each building whose name has
-##   one, at the hours it is heard. A loop fades in and out over half an hour at the ends of its hours; a
+##   one, at the hours it is heard (a midsummer's hours, laid over today's sunrise and sunset: daylight.gd
+##   solar, so the rooster crows at dawn in winter too). A loop fades in and out over half an hour at the ends of its hours; a
 ##   call (a one-shot) plays now and then. One spot per sound per section (a stall and its awning are one
 ##   market).
 ## - The church bell, from beyond the village to the north-west (BELL_AT), strikes the hour from 07:00 to
@@ -11,6 +12,7 @@ extends Node
 ## Sounds with no file (supply sounds/<id>.ogg or .wav, sounds/README.md) are skipped.
 
 const SOUNDS := preload("res://world/sounds.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 # at: "prop:<asset id start>" or "building:<word in its name>". offset: from the prop, or from the middle of
 # a building's front (its door side, +z), in their own frame. every: seconds between calls (a one-shot);
 # without it the sound loops. unit / far: AudioStreamPlayer3D unit_size and max_distance (m).
@@ -94,7 +96,7 @@ func _find(section: Node3D, spec: Dictionary) -> Variant:
 
 
 func _process(delta: float) -> void:
-	var h: float = world.hour
+	var h: float = DAYLIGHT.solar(world.hour)  # a midsummer's hour: the rooster crows at today's dawn
 	var k := clampf(SMOOTH * delta, 0.0, 1.0)
 	for spot in _spots:
 		var spec: Dictionary = spot["spec"]

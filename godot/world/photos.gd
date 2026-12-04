@@ -41,9 +41,11 @@ const HEAD := Color(0.55, 0.70, 0.58)
 const THUMB := Vector2(144, 81)
 
 const SEASONS := preload("res://world/seasons.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const PAGES := ["Wildlife", "People and flocks", "Happenings", "Places", "Seasons", "Feasts and fairs"]
 ## id, page, name, what (a sightings kind; "prop:<asset ids>"; "event:<id>"; "lake"; "village": the houses), how
-## near (m, after the zoom), how many in the frame, hours (from, to; Vector2.ZERO any), weather ("" any), hint;
+## near (m, after the zoom), how many in the frame, hours (from, to, a midsummer's: today's sunrise and sunset laid
+## over them, daylight.gd solar; Vector2.ZERO any), weather ("" any), hint;
 ## and optionally the time of year it wants (_season_ok): {"season": name, a seasons.gd at() key (with world.gd's
 ## "snow_now"): at least this much, "-" and a key: at most this much}.
 const SHOTS := [
@@ -236,7 +238,7 @@ func take() -> void:
 func judge(camera: Camera3D) -> Array:
 	var subjects := _subjects()
 	var out := []
-	var h: float = world.hour
+	var h: float = DAYLIGHT.solar(world.hour)  # shots' hours are a midsummer's, laid over today's day
 	var rays := [0]
 	for s in SHOTS:
 		var hours: Vector2 = s[6]

@@ -56,6 +56,7 @@ const FOLK := preload("res://world/folk.gd")  # villagers on the paths and the l
 const SMOKE := preload("res://world/smoke.gd")
 const STORM := preload("res://world/storm.gd")
 const LOCAL_SOUNDS := preload("res://world/local_sounds.gd")
+const SHELTER := preload("res://world/shelter.gd")
 const INFO_PANEL := preload("res://world/info_panel.gd")
 const FIELD_GUIDE := preload("res://world/field_guide.gd")
 const MAP := preload("res://world/map.gd")
@@ -88,6 +89,8 @@ const HOUR_S := 60.0  # real seconds per hour of the day
 const NIGHT_PACE := 2.0  # the night (moonlit hours) passes this much faster
 const PARTS_H := [5.4, 9.0, 14.67, 19.8, 22.5]  # where N stops: sunrise, morning, afternoon, sunset, night
 const HURRY_H := 1.5  # hours per second while N hurries on
+const WAIT_MAX_H := 4.0  # waiting out a rain that will not pass (the weather fixed): it clears after this long
+const WAIT_BLEND := 6.0  # rain that passed while you waited clears this much faster than weather.gd BLEND_S
 const RAIN_DROPS := 9000  # raindrops falling round the camera at once, in a downpour
 const RAIN_BOX_M := 16.0  # ...within this far of it, either way
 const LEAVES := 260  # leaves coming down round the camera at once, at the height of the fall
@@ -142,6 +145,11 @@ var _lit_h := -100.0  # the hour the light was last set for
 var _wind := 0  # index into WINDS
 var _wind_to := -1.0  # the wind_strength it is easing to (set with the light)...
 var _wind_now := 1.0  # ...and what it is now
+var wind_gust := 1.0  # the wind's swell and ease now, times _wind_now in the plants (shelter.gd sets it)
+var _wind_shown := -1.0  # wind_strength as last set
+var _wait_dry := false  # waiting out the rain under shelter (wait_out_rain): the clock hurries on till it passes
+var _wait_dry_h := 0.0  # ...how many hours it has waited
+var _fast_blend := false  # the weather turning while you waited turns quickly
 var _cloud_drift := Vector2.ZERO  # how far the clouds have drifted (sky.gdshader)
 var _cloud_wait := 0.0
 var weather := "fair"  # the weather it is turning to (weather.gd ORDER)
@@ -746,6 +754,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		local_sounds.set_script(LOCAL_SOUNDS)
 		local_sounds.world = self
 		made.append(local_sounds)
+		var shelter := Node3D.new()  # under a roof or a tree: the rain kept off, and how it and the wind sound
+		shelter.set_script(SHELTER)
+		shelter.world = self
+		made.push_front(shelter)  # before the ambience, which reads it
 	for n in made:
 		add_child(n)
 	_life.append_array(made)
@@ -1256,8 +1268,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_watch_sections(delta)
 	var was_h := hour
-	var was_hurrying := _hurry_to >= 0.0 or clock_runs
-	if _hurry_to >= 0.0:
+	var was_hurrying := _hurry_to >= 0.0 or clock_runs or _wait_dry
+	if _wait_dry:
+		_wait_rain_on(delta)
+	elif _hurry_to >= 0.0:
 		var left := fposmod(_hurry_to - hour, 24.0)
 		if HURRY_H * delta >= left:
 			hour = _hurry_to
@@ -1272,7 +1286,8 @@ func _process(delta: float) -> void:
 		day += 1
 		_save_calendar()
 	if _wx_t < 1.0:
-		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S, 1.0)
+		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S * (WAIT_BLEND if _fast_blend else 1.0), 1.0)
+		_fast_blend = _fast_blend and _wx_t < 1.0
 	elif weather_drifts:
 		_wx_left_h -= fposmod(hour - was_h, 24.0)
 		if _wx_left_h <= 0.0:
@@ -1286,7 +1301,9 @@ func _process(delta: float) -> void:
 		RenderingServer.global_shader_parameter_set("wetness", wet)
 	if _wind_now != _wind_to and _wind_to >= 0.0:  # eased, so the plants never jump
 		_wind_now = move_toward(_wind_now, _wind_to, WIND_EASE * delta)
-		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
+	if absf(_wind_now * wind_gust - _wind_shown) > 0.01:
+		_wind_shown = _wind_now * wind_gust
+		RenderingServer.global_shader_parameter_set("wind_strength", _wind_shown)
 	_cloud_drift += WIND_DIR * CLOUD_SPEED * (0.4 + _wind_now) * delta
 	_cloud_wait -= delta
 	if _cloud_wait <= 0.0:  # 20 times a second is smooth enough for something so slow
@@ -1302,6 +1319,29 @@ func _process(delta: float) -> void:
 		if _haze != null:
 			_haze.global_position = camera.global_position + Vector3(0.0, HAZE_BOX.y * 0.25, 0.0)
 			_update_volumetric()
+
+
+## Under shelter in the rain (interactions.gd, shelter.gd): sit it out. The clock hurries on (as N does) till the
+## weather turns from rain, and then the rain passes quickly; getting up stops it. With the weather fixed
+## (--weather, R) it clears after WAIT_MAX_H.
+func wait_out_rain() -> void:
+	_wait_dry = true
+	_wait_dry_h = 0.0
+	_hurry_to = -1.0
+	print("world: %s, waiting out the %s" % [clock(), weather_name()])
+
+
+func _wait_rain_on(delta: float) -> void:
+	var step := HURRY_H * delta
+	hour = fposmod(hour + step, 24.0)
+	_wait_dry_h += step
+	var seated: bool = _walker != null and _walker.seated
+	if weather != "rain" or not seated:
+		_wait_dry = false
+		_fast_blend = weather != "rain"
+		print("world: %s, %s" % [clock(), "the rain passes" if weather != "rain" else "up again"])
+	elif _wait_dry_h >= WAIT_MAX_H:
+		_turn_weather("overcast")
 
 
 ## Begin turning to the weather `to`, which lasts weather.gd spell_h() once it has come.
@@ -1475,7 +1515,8 @@ func _set_light() -> void:
 	leaf_fall = season_now["falling"] * (0.35 + 0.65 * clampf(wind_now(l) / 2.0, 0.0, 1.0))
 	if _wind_to < 0.0:
 		_wind_now = wind_now(l)
-		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
+		_wind_shown = _wind_now * wind_gust
+		RenderingServer.global_shader_parameter_set("wind_strength", _wind_shown)
 	_wind_to = wind_now(l)
 	var mist: float = l["lowmist"] * maxf(0.0, 1.0 - MIST_WIND * _wind_to)
 	_mist_on = _mist != null and mist > 0.01
@@ -1717,6 +1758,7 @@ func _build_rain() -> void:
 	mat.initial_velocity_min = 9.0
 	mat.initial_velocity_max = 11.0
 	mat.gravity = Vector3.ZERO  # falling at their full speed already
+	mat.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT  # kept off under shelter (shelter.gd)
 	var drop := QuadMesh.new()
 	drop.size = Vector2(0.012, 0.42)
 	_rain_mat = StandardMaterial3D.new()

@@ -12,10 +12,11 @@ const SECTION := "fair_green"
 const HEARTH := Vector2(9.0, 0.0)  # the hearth in the section's frame
 const FIRE_Y := 0.25  # the fire sits this high over the ground at the hearth
 const FIRE_SIZE := 0.8
-const HOURS := Vector2(19.0, 23.5)
+const HOURS := Vector2(-1.0, 23.5)  # from this long after today's sunset (daylight.gd), till this clock hour
 const UPDATE_S := 0.5
 const JOIN_M := 7.5  # the prompt comes up this near the hearth...
 const LOOK_DEG := 40.0  # ...looking towards it
+const DAYLIGHT := preload("res://world/daylight.gd")
 const GONE_M := 40.0  # out of hours, it goes once you are this far off or it is out of view
 const TURN_RATE := 3.0
 const BLEND_S := 0.3
@@ -166,7 +167,8 @@ func join() -> Dictionary:
 func _wanted() -> bool:
 	if progress == null or not progress.stories_done() or not world._by_name.has(SECTION):
 		return false
-	return HOURS.x <= world.hour and world.hour < HOURS.y
+	var from := DAYLIGHT.set_h + HOURS.x  # from a little before sunset (an hour, at midsummer 19:00) till late
+	return from <= world.hour and world.hour < HOURS.y
 
 
 # -- the epilogue --------------------------------------------------------------------------------------------

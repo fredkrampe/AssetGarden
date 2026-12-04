@@ -3,8 +3,8 @@ extends Node3D
 ## particular places at particular hours, built here from fire, smoke, glowing motes and lights (EVENTS):
 ##
 ## - The bonfire on Bonfire Hill, after dusk every third night (the evening's day, counting from the first).
-## - The beacons on the Watch Tower, Beacon Hill and the Hill Fort, lit from nine to eleven on dry nights, seen
-##   from far off.
+## - The beacons on the Watch Tower, Beacon Hill and the Hill Fort, lit for two hours after dark on dry nights,
+##   seen from far off.
 ## - The bloomery at work by day: its two furnaces burning, sparks and smoke.
 ## - The fallen star at Starfall waking on clear nights round midnight: a slow cold pulse of light, motes rising.
 ## - The fairy dance at the Fairy Ring near midnight, when it is dry: lights circling the ring of toadstools.
@@ -22,7 +22,9 @@ extends Node3D
 ## - The frost fair on the mill pond, by day, when it has frozen hard ("need": "ice", seasons.gd ice): braziers
 ##   and booths out on the ice, and skaters going round.
 ##
-## Each fades in and out over RAMP_H at the ends of its hours. Walking (a walker to look), an event counts as
+## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
+## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
+## events on earlier and the day's work later; today_hours()). Each fades in and out over RAMP_H at the ends. Walking (a walker to look), an event counts as
 ## seen once it is under way and you look towards it (within LOOK_DEG of the middle of the view, within its
 ## `see` metres) for SEE_S: a note comes up, and the journal (finds.gd, Tab) lists the events, which you have
 ## seen and when to look for the rest. What has been seen is kept in user://events.json.
@@ -34,52 +36,53 @@ const LOOK_DEG := 30.0
 const SEE_S := 1.5
 const NOTE_S := 5.0
 
-## id, name, the places (section, x, z in its frame; "lake:NAME" for the middle of that lake's ice), its hours,
+## id, name, the places (section, x, z in its frame; "lake:NAME" for the middle of that lake's ice), its hours
+## ([from, to]: a clock hour, or "rise"/"set" and hours after or before it),
 ## the weather it needs ("" any, "dry" no rain, "clear" fair only), every how many nights (1 every night), what
 ## it looks like, how far off it can be seen, and the journal's hint. Optional: "season" (the year's positions,
 ## seasons.gd, it runs between; it may wrap round past 4), "not_season" (when it does not), "need" ("ice": only
 ## while still water is frozen hard).
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
-		"hours": Vector2(20.8, 1.5), "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
+		"hours": ["set+0.8", 1.5], "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
 		"not_season": Vector2(2.3, 2.6), "hint": "Lit after dusk, every third night, if it is dry."},
 	{"id": "beacons", "name": "The beacons lit", "at": [["watch_tower", 12.5, -11.0], ["beacon_hill", -3.0, 3.0],
 			["hill_fort", 3.5, -5.0]],
-		"hours": Vector2(21.0, 23.0), "weather": "dry", "every": 1, "kind": "fire", "size": 1.4, "see": 400.0,
-		"hint": "Fires on the high places, from nine to eleven on dry nights."},
+		"hours": ["set+1", "set+3"], "weather": "dry", "every": 1, "kind": "fire", "size": 1.4, "see": 400.0,
+		"hint": "Fires on the high places, for two hours after dark on dry nights."},
 	{"id": "bloomery", "name": "The bloomery at work", "at": [["bloomery", -6.0, -9.0], ["bloomery", -1.0, -10.0]],
-		"hours": Vector2(8.0, 17.0), "weather": "dry", "every": 1, "kind": "forge", "size": 0.7, "see": 50.0,
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "forge", "size": 0.7, "see": 50.0,
 		"hint": "The ironworkers keep their furnaces going by day, but not in the rain."},
 	{"id": "star", "name": "The star wakes", "at": [["starfall", 8.0, 0.0]],
-		"hours": Vector2(22.0, 3.0), "weather": "clear", "every": 1, "kind": "pulse", "size": 1.0, "see": 90.0,
+		"hours": [22.0, 3.0], "weather": "clear", "every": 1, "kind": "pulse", "size": 1.0, "see": 90.0,
 		"hint": "On clear nights, around midnight, where the star fell."},
 	{"id": "fairy_dance", "name": "The fairy dance", "at": [["fairy_ring", -12.03, 6.98]],
-		"hours": Vector2(23.0, 1.0), "weather": "dry", "every": 1, "kind": "dance", "size": 3.4, "see": 40.0,
+		"hours": [23.0, 1.0], "weather": "dry", "every": 1, "kind": "dance", "size": 3.4, "see": 40.0,
 		"hint": "In the ring of toadstools near midnight, when it is dry."},
 	{"id": "procession", "name": "The procession on the Corpse Road", "at": [["corpse_road", 0.0, 0.0]],
-		"hours": Vector2(0.0, 2.0), "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 45.0,
+		"hours": [0.0, 2.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 45.0,
 		"path": [[-24, -6], [-14, -4], [-4, -1], [6, 4], [14, 8], [24, 12]],
 		"hint": "Past midnight, along the old coffin way."},
 	{"id": "dawn", "name": "Dawn at the Stone Circle", "at": [["stone_circle", -12.5, -6.0]],
-		"hours": Vector2(5.0, 6.5), "weather": "clear", "every": 1, "kind": "dawn", "size": 6.5, "see": 60.0,
+		"hours": ["rise-0.2", "rise+1.3"], "weather": "clear", "every": 1, "kind": "dawn", "size": 6.5, "see": 60.0,
 		"hint": "At sunrise, on a clear morning."},
 	{"id": "lambing", "name": "Lambing at the sheepfold", "at": [["sheepfold", 13.7, 7.5]],
-		"hours": Vector2(7.0, 18.0), "weather": "", "every": 1, "kind": "lambs", "size": 3.6, "see": 45.0,
+		"hours": ["rise+1.5", "set-1.5"], "weather": "", "every": 1, "kind": "lambs", "size": 3.6, "see": 45.0,
 		"season": Vector2(0.15, 0.85), "hint": "In spring, by day: new lambs at the round fold on the upland pasture."},
 	{"id": "haymaking", "name": "Haymaking", "at": [["hay_meadow", 0.0, -9.0]],
-		"hours": Vector2(9.0, 18.5), "weather": "dry", "every": 1, "kind": "hay", "size": 11.0, "see": 70.0,
+		"hours": ["rise+4", "set-1.5"], "weather": "dry", "every": 1, "kind": "hay", "size": 11.0, "see": 70.0,
 		"season": Vector2(1.2, 1.9), "hint": "In high summer, on dry days: the hay cut and piled up in the hay meadows."},
 	{"id": "harvest_supper", "name": "The harvest supper", "at": [["tithe_barn", 4.5, -3.0]],
-		"hours": Vector2(18.5, 22.5), "weather": "dry", "every": 1, "kind": "supper", "size": 7.0, "see": 60.0,
+		"hours": ["set-1.2", "set+2.8"], "weather": "dry", "every": 1, "kind": "supper", "size": 7.0, "see": 60.0,
 		"season": Vector2(1.85, 2.3), "hint": "At summer's end, of an evening: tables set out before the tithe barn."},
 	{"id": "bonfire_night", "name": "Bonfire night", "at": [["bonfire_hill", -2.0, -5.0]],
-		"hours": Vector2(18.5, 23.5), "weather": "dry", "every": 1, "kind": "fireworks", "size": 2.8, "see": 500.0,
+		"hours": ["set+0.2", "set+5"], "weather": "dry", "every": 1, "kind": "fireworks", "size": 2.8, "see": 500.0,
 		"season": Vector2(2.3, 2.6), "hint": "One week in autumn, after dark: the great bonfire and rockets over Bonfire Hill."},
 	{"id": "carols", "name": "The carol singers", "at": [["clock_cross", 6.5, 3.8]],
-		"hours": Vector2(16.5, 20.5), "weather": "", "every": 1, "kind": "carols", "size": 1.3, "see": 40.0,
+		"hours": ["set-0.3", "set+3.7"], "weather": "", "every": 1, "kind": "carols", "size": 1.3, "see": 40.0,
 		"season": Vector2(3.1, 3.95), "hint": "On winter evenings, round the lamp on the green at Clock Cross."},
 	{"id": "frost_fair", "name": "The frost fair", "at": [["lake:mill_pond", 0.0, 0.0]],
-		"hours": Vector2(10.0, 16.0), "weather": "", "every": 1, "kind": "fair", "size": 9.0, "see": 120.0,
+		"hours": ["rise+1.75", "set-0.75"], "weather": "", "every": 1, "kind": "fair", "size": 9.0, "see": 120.0,
 		"season": Vector2(3.1, 3.95), "need": "ice",
 		"hint": "In deep winter, when the mill pond freezes hard, by day: braziers, booths and skaters on the ice."},
 ]
@@ -87,6 +90,7 @@ const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
 const SOUNDS := preload("res://world/sounds.gd")
 const SEASONS := preload("res://world/seasons.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const SKY_COLOURS := [Color(1.0, 0.35, 0.3), Color(0.4, 0.75, 1.0), Color(1.0, 0.85, 0.4), Color(0.6, 1.0, 0.55),
 		Color(1.0, 0.55, 0.9), Color(1.0, 1.0, 1.0)]
 
@@ -176,7 +180,7 @@ func _update() -> void:
 
 func _strength(e: Dictionary) -> float:
 	var h: float = world.hour
-	var f := _window(h, e["hours"])
+	var f := _window(h, today_hours(e))
 	if f <= 0.0 or not in_season(e):
 		return 0.0
 	var w: String = world.weather
@@ -186,6 +190,20 @@ func _strength(e: Dictionary) -> float:
 	if e["every"] > 1 and posmod(evening - 1, e["every"]) != 0:
 		return 0.0
 	return f
+
+
+## `e`'s hours today, as clock hours (from, to): its "rise"/"set" ends put at today's sunrise and sunset.
+static func today_hours(e: Dictionary) -> Vector2:
+	return Vector2(_hour(e["hours"][0]), _hour(e["hours"][1]))
+
+
+static func _hour(end: Variant) -> float:
+	if not end is String:
+		return float(end)
+	var text: String = end
+	var base := DAYLIGHT.rise_h if text.begins_with("rise") else DAYLIGHT.set_h
+	var off := text.trim_prefix("rise").trim_prefix("set")
+	return fposmod(base + (float(off) if off != "" else 0.0), 24.0)
 
 
 ## Whether `e` can happen at this time of year: within its "season", outside its "not_season", and with the

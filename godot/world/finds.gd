@@ -237,7 +237,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
-		var n := STORIES.THREADS.size() + 4  # the stories, the errands, the happenings, the year (year.gd), progress
+		var n := STORIES.THREADS.size() + 5  # the stories, the errands, the catch, the happenings, the year, progress
 		_j_at = (_j_at + (1 if event.physical_keycode == KEY_RIGHT else -1) + n) % n
 		_refresh_journal()
 
@@ -317,6 +317,8 @@ func _key() -> String:
 	if not _clue.is_empty():
 		return "clue:%d:%d" % _clue
 	if not _new_find() and not _act.is_empty():
+		if _act[0] == "fishing":  # each step of it its own, so the strike's prompt shows over the cast's card
+			return "act:fishing:" + _actions.fishing.state
 		return "act:%s:%d" % [_act[0], _act[1].get_instance_id() if _act[1] != null else 0]
 	if not _near.is_empty():
 		return "find:%s:%s" % [_near[0], _near[1]]
@@ -467,8 +469,13 @@ func _new_find() -> bool:
 func _do() -> void:
 	var key := _key()
 	var card: Dictionary = _actions.act(_act)
-	if card.is_empty():
-		return
+	if not card.is_empty():
+		show_card(card, key)
+
+
+## Shows a card {"head", "title", "text", "seconds"?, "low"?} for what the prompt key `key` is for ("": nothing in
+## reach, as fishing.gd's when a fish gets away).
+func show_card(card: Dictionary, key := "") -> void:
 	_card_head.text = card["head"]
 	_card_title.text = card["title"]
 	_card_text.text = card["text"]
@@ -666,15 +673,18 @@ func _refresh_journal() -> void:
 		_j_body.remove_child(c)
 		c.queue_free()
 	if _j_at == STORIES.THREADS.size():
-		_errands()
+		_rows_page(_actions.errands.journal())
 		return
 	if _j_at == STORIES.THREADS.size() + 1:
-		_happenings()
+		_rows_page(_actions.fishing.journal())
 		return
 	if _j_at == STORIES.THREADS.size() + 2:
+		_happenings()
+		return
+	if _j_at == STORIES.THREADS.size() + 3:
 		_year_page()
 		return
-	if _j_at > STORIES.THREADS.size() + 2:
+	if _j_at > STORIES.THREADS.size() + 3:
 		_progress_page()
 		return
 	var t: Dictionary = STORIES.THREADS[_j_at]
@@ -703,12 +713,12 @@ func _refresh_journal() -> void:
 	_journal.reset_size()
 
 
-## The journal's errands page (errands.gd journal): the errand on now, and those done with their gifts.
-func _errands() -> void:
-	var page: Array = _actions.errands.journal()
+## A journal page of rows, [title, [[head, text, gold?, dim?]...]]: the errands (errands.gd journal: the errand on
+## now, and those done with their gifts) and the catch (fishing.gd journal).
+func _rows_page(page: Array) -> void:
 	_j_title.text = page[0]
 	for r in page[1]:
-		var head := _label(15, GOLD if r[2] else Color(0.90, 0.90, 0.86))
+		var head := _label(15, GOLD if r[2] else (DIM if r.size() > 3 and r[3] else Color(0.90, 0.90, 0.86)))
 		head.text = r[0]
 		_j_body.add_child(head)
 		var text := _label(13, Color(SUBTLE, 0.9))

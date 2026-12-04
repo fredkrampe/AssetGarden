@@ -74,7 +74,7 @@ const THREAD_TALK := {
 ## A happening not seen yet (event id -> where it is and what it is).
 const EVENT_TALK := {
 	"bonfire": "They light a great fire on Bonfire Hill after dark, every third night, and half the village goes up to watch.",
-	"beacons": "On dry nights they light the beacons on the Watch Tower, Beacon Hill and the Hill Fort, from nine till eleven. You can see them for miles.",
+	"beacons": "On dry nights they light the beacons on the Watch Tower, Beacon Hill and the Hill Fort, for a couple of hours after dark. You can see them for miles.",
 	"bloomery": "The ironworkers at the Bloomery keep their furnaces roaring all day. Sparks everywhere. Worth a look, but not in the rain.",
 	"star": "The star that fell at Starfall isn't dead. On a clear night, round midnight, it wakes and glows.",
 	"fairy_dance": "Stay out late and go to the Fairy Ring near midnight, when it's dry. You'll see the little lights dancing. Don't join in.",
@@ -150,6 +150,38 @@ const WILDLIFE_TALK := {
 	"goose": "Listen in autumn, you'll hear the geese before you see them. High up, in a great V, honking all the way.",
 }
 
+## What they say about what they are doing (folk.gd doing): at work by an asset id, or going home.
+const DOING_TALK := {
+	"stall_market": ["\"Eggs, butter, honey, all fresh this morning. Can't stop long, there's the stall to mind.\"",
+		"\"Brisk trade today. Everyone wants honey when the sun's out.\""],
+	"pump_water": ["\"Twenty buckets a day. You'd think the house drank it.\""],
+	"well_stone": ["\"Sweetest water in the parish, this. Worth the winding.\""],
+	"churn_milk": ["\"Butter won't churn itself, more's the pity.\""],
+	"hay_bale_01": ["\"Hay to get in while the weather holds. Can't stop long.\""],
+	"scarecrow": ["\"The rooks laugh at him. I've told him to look fiercer.\""],
+	"pumpkin_pile_01": ["\"Biggest crop in years. My back knows it, too.\""],
+	"wheelbarrow": ["\"One more load and I'll stop. That's what I said an hour ago.\""],
+	"log_pile_01": ["\"Wood for the winter. You can never have too much.\""],
+	"gate_field_01": ["\"This gate's been sticking all week. Thought I'd see to it.\""],
+	"trough_water": ["\"Just filling the trough. Thirsty lot.\""],
+	"sheep_01": ["\"Just keeping an eye on this lot. They'd be off over the hill if I didn't.\""],
+	"shepherds_hut": ["\"Taking my ease by the hut. A shepherd's day is mostly watching.\""],
+	"sign_tavern": ["\"Waiting on a cart going north. Could be an hour. Could be a week.\""],
+	"signpost_crossroads": ["\"Just working out which way's shortest. The signpost and I disagree.\""],
+	"home": ["\"Off home now. It's getting dark.\"", "\"I'll not stop, I'm for my supper.\""],
+	"home_rain": ["\"Can't stop, I'm getting soaked!\"", "\"Home, before this gets any worse!\""],
+}
+const DOING_SAME := {"stall_market_awning": "stall_market", "well_stone_gabled": "well_stone", "sheep_02": "sheep_01"}
+
+## Fish not caught yet (fishing.gd id -> the talk), told with the wildlife.
+const FISHING_TALK := {
+	"old_pike": "There's a pike in one of these lakes older than I am. Thirty pound if it's an ounce. My father hooked it once, and it took his rod.",
+	"trout": "If you've a rod, try the streams at first light, after a night's rain. The trout come up for anything then.",
+	"carp": "The carp only feed at night, in summer. Sit by still water with a lantern and be patient.",
+	"tench": "Tench bite at dawn, in the lakes, when there's a mist on the water. Lovely fish. Green as a bottle.",
+	"grayling": "Grayling, now: a winter fish. When the streams are cold and clear, they'll take a bait at midday.",
+}
+
 const GREET := {
 	"dawn": ["Up early, you are.", "Morning. The day's barely started."],
 	"day": ["Good day to you.", "Hello there.", "Well, hello."],
@@ -167,6 +199,7 @@ const WEATHER := {
 var world: Node3D
 var finds: Node  # finds.gd: _found, _have, _story
 var errands: Node  # errands.gd: favours asked, messages carried
+var fishing: Node  # fishing.gd: what has been caught
 
 var _met := {}  # model id -> the day you met
 var _told := {}  # what has been told this walk -> true
@@ -189,7 +222,7 @@ func call_them(id: String) -> String:
 
 
 ## Talking to one: the card to show, {"head", "title", "text", "seconds", "low"} (low: below the one talking).
-func say(id: String, at: Vector3) -> Dictionary:
+func say(id: String, at: Vector3, doing := "") -> Dictionary:
 	var who: Dictionary = PEOPLE.get(id, {})
 	if who.is_empty():
 		return {"head": "A VILLAGER", "title": "", "text": "\"Hello.\"", "seconds": SECONDS, "low": true}
@@ -200,6 +233,9 @@ func say(id: String, at: Vector3) -> Dictionary:
 		parts.append(who["meet"])
 	else:
 		parts.append("\"%s %s\"" % [_pick(GREET[_part()]), _pick(WEATHER.get(world.weather_name(), WEATHER["fair"]))])
+	var busy := _doing_line(doing)
+	if busy != "":
+		parts.append(busy)
 	var n: int = _talks.get(id, 0)
 	_talks[id] = n + 1
 	var reply: String = errands.message_for(id) if errands != null else ""
@@ -223,6 +259,14 @@ func say(id: String, at: Vector3) -> Dictionary:
 			parts.append("%s %s\"" % [_pick(who["lead"]), news])
 	print("talk: %s" % who["name"])
 	return {"head": who["head"], "title": who["name"], "text": "\n\n".join(parts), "seconds": SECONDS, "low": true}
+
+
+func _doing_line(doing: String) -> String:
+	var key := doing.trim_prefix("work:")
+	if key == "home" and world.weather == "rain":
+		key = "home_rain"
+	key = DOING_SAME.get(key, key)
+	return _pick(DOING_TALK[key]) if DOING_TALK.has(key) else ""
 
 
 ## One piece of talk: the next topic round from where this villager left off that has something new to tell.
@@ -321,9 +365,9 @@ func _event_items() -> Array:
 ## Is it on soon, and what to say about when: [soon, words].
 func _when(e: Dictionary) -> Array:
 	var h: float = world.hour
-	var hours: Vector2 = e["hours"]
-	var w: String = world.weather
 	var ev := _events()
+	var hours: Vector2 = ev.today_hours(e) if ev != null else Vector2(e["hours"][0], e["hours"][1])
+	var w: String = world.weather
 	if ev != null and e.has("season") and not ev.in_season(e):
 		var days: float = ev.days_to_season(e)
 		if days <= 0.0:  # in its season but waiting on the ice
@@ -351,9 +395,9 @@ func _when(e: Dictionary) -> Array:
 			return [false, "Not tonight, though. Give it %d more night%s." % [wait, "" if wait == 1 else "s"]]
 	if on:
 		return [true, "It's going on right now, if you hurry."]
-	if hours.x >= 18.0 or hours.x < 3.0:
-		return [true, "Tonight, if the weather holds."]
-	if hours.x < 7.0:
+	if fposmod(hours.x - DAYLIGHT.set_h, 24.0) < 8.0 or fposmod(hours.x - DAYLIGHT.set_h, 24.0) > 23.0:
+		return [true, "Tonight, if the weather holds."]  # from about sunset into the night
+	if absf(hours.x - DAYLIGHT.rise_h) < 1.0:
 		return [true, "Tomorrow at first light, if the sky stays clear."]
 	return [true, ("Tomorrow, from %d o'clock." % int(hours.x)) if hours.x <= h else "Later today."]
 
@@ -386,6 +430,10 @@ func _wildlife_items() -> Array:
 		if guide._seen.has(id):
 			continue
 		out.append(["wildlife:" + id, WILDLIFE_TALK.get(id, "%s: %s" % [guide._kinds[id][0], guide._kinds[id][3]])])
+	if fishing != null:
+		for id in FISHING_TALK:
+			if not fishing.caught.has(id):
+				out.append(["fishing:" + id, FISHING_TALK[id]])
 	out.shuffle()
 	return out
 
