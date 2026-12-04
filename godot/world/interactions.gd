@@ -2,7 +2,7 @@ extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
 ## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), wish at the moon well, look over a
-## market stall, watch the deer or a windmill's sails, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## market stall, watch the deer or a windmill's sails, lay a hand on a stone stag, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -38,8 +38,11 @@ const KINDS := {
 	"stall_market": "stall", "stall_market_awning": "stall",
 	"deer_01": "deer",
 	"windmill": "mill", "windmill_capped": "mill",
+	"statue_stag": "stag",
 }
-const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0}
+const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0}
+## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
+const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
 	"roof": ["You stand in the dry and watch the rain come down in sheets beyond the edge of the roof.",
 		"The rain drums on the roof over your head. You are in no hurry.",
@@ -137,6 +140,12 @@ const LINES := {
 		"From inside comes the rumble of the stones grinding, and flour dust drifts from the door.",
 		"The miller has set the sails to the wind; they turn, steady as a clock, over the whole south country.",
 	],
+	"stag": [
+		"The stone is cold and rough with lichen, but under your palm it feels faintly warm, like a sleeping beast.",
+		"Spirals are cut into its flank, worn almost smooth by the hands of everyone who has stood here before you.",
+		"You lay a hand on it and the wind drops for a moment. Somewhere far below, a dog barks.",
+		"Up close it is all antler and shoulder, and its stone eye looks out over the whole country as if keeping watch.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -195,7 +204,10 @@ func nearest(camera: Camera3D) -> Array:
 			if not is_instance_valid(node) or node.has_meta("folk_seated"):  # a villager sits there (folk.gd)
 				continue
 			var base := node.global_position
-			if Vector2(base.x - eye.x, base.z - eye.z).length() > REACH.get(p[0], REACH_M):
+			var reach: float = REACH.get(p[0], REACH_M)
+			if p[0] in REACH_SCALES:
+				reach = maxf(REACH_M, reach * node.global_basis.get_scale().x)
+			if Vector2(base.x - eye.x, base.z - eye.z).length() > reach:
 				continue
 			var dot := fwd.dot((base + Vector3.UP * 0.6 * node.global_basis.get_scale().y - eye).normalized())
 			if dot > best_dot:
@@ -262,6 +274,8 @@ func prompt(near: Array) -> String:
 			return "Q  Watch the deer"
 		"mill":
 			return "Q  Watch the sails"
+		"stag":
+			return "Q  Lay a hand on the stag"
 	return ""
 
 
@@ -336,6 +350,8 @@ P walks on."
 			return {"head": "THE DEER", "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"mill":
 			return {"head": "THE WINDMILL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"stag":
+			return {"head": "THE STONE STAG", "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}

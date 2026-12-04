@@ -27,6 +27,8 @@ extends Node3D
 ## - The well dressing at Ladywell, of an evening as spring turns to summer: candles round the holy well.
 ## - Midsummer sunrise at the Hoarstone, on a clear midsummer morning: the dolmen on the down lit gold.
 ## - The Lammas fair on Lammas Field, by day at the start of harvest when it is dry: booths, braziers, a crowd.
+## - The stag's midwinter light on Stag Summit, on clear nights round midwinter: the stone stag glowing in slow
+##   pulses, motes rising off it, seen from far below.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -109,6 +111,9 @@ const EVENTS := [
 	{"id": "lammas_fair", "name": "The Lammas fair", "at": [["lammas_field", 3.0, -8.0]],
 		"hours": ["rise+1.75", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
 		"season": Vector2(1.6, 1.8), "hint": "At Lammas, as the harvest begins, by day: the fair on the field south of the allotments."},
+	{"id": "stag_light", "name": "The stag's midwinter light", "at": [["stag_summit", 8.0, -19.0]],
+		"hours": [22.0, 2.0], "weather": "clear", "every": 1, "kind": "pulse", "size": 6.0, "see": 300.0,
+		"season": Vector2(3.4, 3.6), "hint": "Round midwinter, on clear nights near midnight: up the Stag Stair to the summit, or watch from below."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

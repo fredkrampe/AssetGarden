@@ -92,6 +92,7 @@ const EVENT_TALK := {
 	"well_dressing": "They've dressed the well at Ladywell. Go down of an evening, when the candles are lit round it. Make a wish while you're there.",
 	"midsummer_dawn": "It's midsummer. Get up to the Hoarstone before sunrise and watch the sun come up through the stones. Mind it's a clear morning.",
 	"lammas_fair": "The Lammas fair's on at Lammas Field! Sheep, cider, cheeses, the lot. I've spent more than I meant already.",
+	"stag_light": "It's midwinter. On a clear night the stone stag up on the mountain shines, round about midnight. Climb the Stag Stair if your legs will take it.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -123,6 +124,7 @@ const COMING_TALK := {
 	"well_dressing": "They'll be dressing the well at Ladywell %s. My girl's been picking flowers for it all week.",
 	"midsummer_dawn": "Midsummer's %s. Some go up to the Hoarstone to see the sun rise through it. I'd rather my bed.",
 	"lammas_fair": "The Lammas fair's %s. I'm saving up for it.",
+	"stag_light": "Midwinter's %s. My grandad swore the stone stag on the mountain lights up then. I've seen something, mind.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

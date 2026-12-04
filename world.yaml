@@ -542,7 +542,7 @@ sections:
   - { name: hammer_pond, grid: [5, -8], description: "An old hammer pond where the packhorse beck ends behind a stone dam, the ruined forge on its bank, dead trees in the water" }
   - { name: almshouses, grid: [3, -9], description: "A walled court of almshouses east of the church: a row of little cottages round a garden, a pump and benches" }
   - { name: grotto_garden, grid: [4, -9], description: "A little pleasure garden with a rock grotto, a tiered fountain, statues and urns along gravel walks" }
-  - { name: stag_summit, grid: [10, -1], description: "The bare crown of the mountain above the lead mine: a colossal stone stag lies on the summit, ringed by fairy lights, with no path up to it" }
+  - { name: stag_summit, grid: [10, -1], description: "The bare crown of the mountain above the lead mine: a colossal stone stag lies on the summit, ringed by fairy lights, the stag path coming up from the west" }
   - { name: hunting_lodge, grid: [6, -7], description: "An old hunting lodge in a wood of tall oaks on the rim above the hammer pond: the stone lodge, a stag on a plinth, antlered deer among the trees and a kennel yard" }
   - { name: gallows_hill, grid: [7, -7], description: "A bare shoulder of hill where four ways meet: a dead oak that served as the gallows, a weathered cross, crows' bones of stones, and wind in the grass" }
   - { name: bloomery, grid: [6, -8], description: "An iron bloomery on the east shore of the hammer pond: clay furnaces and an anvil, ore heaps and charcoal stacks, slag strewn down the bank" }
@@ -583,3 +583,5 @@ sections:
   - { name: nether_cross, grid: [4, -12], description: "A small hamlet where two lanes cross: a few cottages, the smithy, an alehouse with its sign, a well and a pound" }
   - { name: withy_mill, grid: [5, -12], description: "A mill pond among willows and withy beds, the watermill on its bank, a footbridge, ducks and an angler's spot" }
   - { name: lammas_field, grid: [5, -11], description: "A level fair ground south of the allotments where the Lammas fair is held at harvest time: stalls, booths, braziers and a crowd" }
+  - { name: miners_brow, grid: [9, -2], description: "The steep brow above the lead mine, scree and spoil and wind-bent firs, the stag path climbing it in long slants" }
+  - { name: stag_stair, grid: [9, -1], description: "The Stag Stair: the path zigzags up the mountainside under the summit, a cairn at every hairpin and a wayside shrine halfway" }
