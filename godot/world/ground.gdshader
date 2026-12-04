@@ -3,7 +3,11 @@
 // tile edges listed in grass_edges, where the neighbour is not woods). To be replaced by tileable textures from the pipeline later.
 // All of them carry shaded relief near the eye (noise with analytic slopes, no extra samples or triangles);
 // grass and woods floor also turn to stony earth on steep banks, dry and pale on high ground and lush in
-// hollows, with big slow swathes of lighter and darker ground.
+// hollows, with big slow swathes of lighter and darker ground. Through the year (world.gd, seasons.gd) the grass
+// freshens in spring and dries to straw from late summer, fresh leaves fall on the woods floor in autumn, and in
+// winter frost rimes the ground and snow lies, thinner on the trodden paths and the steep banks, both
+// sparkling in the sun. Fallen leaves drift on the grass under the broadleaves (the leaf_litter map) from autumn
+// into spring; in spring daffodils come up in the grass and bluebells in the woods.
 shader_type spatial;
 
 uniform int kind = 0;
@@ -16,6 +20,14 @@ uniform vec2 patch_size = vec2(48.0);  // metres (set by surface_patch.gd)
 // lakes near this patch (world frame): box x0, z0, x1, z1 and water level. Under the water and along the edge
 // the ground turns to wet mud.
 global uniform float wetness;  // 0 dry .. 1 after rain (weather.gd): darker, glossier, puddles on roads
+global uniform float season_spring;  // 0-1: fresh spring grass
+global uniform float season_autumn;  // 0-1: fresh fallen leaves on the woods floor
+global uniform float season_dry;     // 0-1: dry, straw-coloured grass
+global uniform float snow_cover;     // 0-1: how much snow lies
+global uniform float frost;          // 0-1: rime on the ground now
+global uniform float season_bare;    // 0-1: how many leaves have fallen (litter under the trees)
+global uniform sampler2D leaf_litter : filter_linear;  // how much litter falls round here (season_life.gd)...
+global uniform vec4 leaf_litter_rect;  // ...over this: x, z of its north-west corner, width, depth (metres)
 uniform int lake_count = 0;
 uniform vec4 lake_rect[4];
 uniform float lake_level[4];
@@ -158,6 +170,11 @@ vec3 grass(vec2 p, float dry) {
 	col = mix(col, vec3(0.045, 0.095, 0.045), smoothstep(0.45, 0.85, patches(p * 0.7 + 7.0)) * 0.6);   // clover
 	col = mix(col, vec3(0.22, 0.19, 0.09), smoothstep(0.55, 0.95, patches(p * 0.9 + 17.0)) * 0.5);    // dry straw
 	col = mix(col, vec3(0.15, 0.115, 0.07), smoothstep(0.72, 1.0, patches(p * 0.5 + 53.0)) * 0.6); // worn earth
+	// the seasons: fresh in spring, drying to straw in swathes from late summer on
+	float lum = dot(col, vec3(0.3, 0.59, 0.11));
+	col = mix(col, vec3(0.30, 0.50, 0.10) * (lum / 0.396) * 1.1, season_spring * 0.35);
+	float sdry = clamp(season_dry * (0.6 + 0.8 * patches(p * 0.08 + 71.0)), 0.0, 1.0);
+	col = mix(col, vec3(0.70, 0.60, 0.36) * (lum / 0.604) * 1.2, sdry * 0.65);
 	col *= mix(vec3(0.82, 1.0, 0.84), vec3(1.0), smoothstep(0.0, 0.5, dry));            // lush in the hollows
 	col = mix(col, col * vec3(1.32, 1.10, 0.72) + vec3(0.012, 0.008, 0.0), smoothstep(0.5, 1.0, dry));  // dry uplands
 	float blades = fbm(vec2(p.x * 9.0, p.y * 3.5)) * 0.6 + fbm(vec2(p.x * 3.5, p.y * 9.0) + 5.0) * 0.4;
@@ -165,6 +182,45 @@ vec3 grass(vec2 p, float dry) {
 }
 
 // Dark earth under a mat of fallen leaves, with cushions of moss and the odd patch of thin grass.
+// Fallen leaves on the grass: each its own shade of gold, orange, rust or brown, darker as they lie.
+vec3 litter_leaves(vec2 p, float fresh) {
+	vec2 g = p * 10.0;
+	vec2 cell = floor(g);
+	float f1 = 8.0;
+	vec2 id = vec2(0.0);
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 c = cell + vec2(float(x), float(y));
+			float d = length(g - (c + hash2(c)));
+			if (d < f1) {
+				f1 = d;
+				id = c;
+			}
+		}
+	}
+	float h = hash(id);
+	vec3 leaf = mix(vec3(0.27, 0.16, 0.05), vec3(0.32, 0.11, 0.04), step(0.6, h));
+	leaf = mix(leaf, vec3(0.36, 0.26, 0.07), step(0.85, h));
+	leaf = mix(leaf * 0.45, leaf, fresh);  // old leaves brown and dark
+	return leaf * (0.75 + 0.25 * smoothstep(0.6, 0.0, f1));
+}
+
+// How much of the ground at `p` is under fallen leaves now: under the broadleaves (the litter map), as they fall
+// in autumn, lying through the winter and gone by late spring.
+float litter_at(vec2 p) {
+	if (leaf_litter_rect.z <= 0.0) {
+		return 0.0;
+	}
+	vec2 uv = (p - leaf_litter_rect.xy) / leaf_litter_rect.zw;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+		return 0.0;
+	}
+	float under = texture(leaf_litter, uv).r;
+	float fallen = clamp(season_bare * 1.3 + season_autumn * 0.2, 0.0, 1.0) * (1.0 - season_spring * 0.9);
+	float broken = (patches(p * 0.35 + 13.0) - 0.5) * 0.8 + (patches(p * 1.3 + 3.0) - 0.5) * 0.4;
+	return smoothstep(0.25, 0.85, min(under, 1.2) * fallen + broken);
+}
+
 vec3 woods_floor(vec2 p, float dry) {
 	vec3 earth = mix(vec3(0.075, 0.055, 0.035), vec3(0.13, 0.095, 0.06), fbm(p * 1.1));
 	// leaves: small cells, each a leaf of its own shade of brown, ochre or rust
@@ -185,6 +241,7 @@ vec3 woods_floor(vec2 p, float dry) {
 	float h = hash(id);
 	vec3 leaf = mix(vec3(0.20, 0.12, 0.05), vec3(0.30, 0.20, 0.08), h);
 	leaf = mix(leaf, vec3(0.25, 0.10, 0.04), step(0.82, h));  // a few rusty ones
+	leaf = mix(leaf, leaf * vec3(1.7, 1.25, 0.8), season_autumn * step(0.45, fract(h * 5.3)));  // this year's
 	leaf *= 0.7 + 0.3 * smoothstep(0.55, 0.0, f1);              // darker between leaves
 	float litter = smoothstep(0.35, 0.6, fbm(p * 0.5 + 2.0));    // drifts of litter, bare earth between
 	vec3 col = mix(earth, leaf, 0.35 + 0.6 * litter);
@@ -276,6 +333,12 @@ void fragment() {
 		float steep = 1.0 - smoothstep(c_full, c_start, n_geo.y + (fbm(p * 0.3 + 5.0) - 0.5) * 0.08);
 		if (kind == 3) {
 			col = woods_floor(p, dry);
+			// spring: bluebells in drifts, a blue haze over the litter
+			if (season_spring > 0.3) {
+				float drift = smoothstep(0.45, 0.65, patches(p * 0.07 + 61.0));
+				float bells = drift * (0.55 + 0.45 * step(0.4, hash(floor(p * 12.0)))) * smoothstep(0.4, 0.9, season_spring);
+				col = mix(col, vec3(0.20, 0.19, 0.45) * (0.8 + 0.4 * fbm(p * 5.0)), bells * 0.7);
+			}
 			// metres from each edge whose neighbour is grass: north (-z, v = 0), east (+x, u = 1), south, west
 			vec2 m = local_uv * patch_size;
 			float d = 1e6;
@@ -295,6 +358,14 @@ void fragment() {
 			}
 		} else {
 			col = grass(p, dry);
+			// spring: clumps of daffodils, here and there
+			if (season_spring > 0.3) {
+				float clump = smoothstep(0.72, 0.8, patches(p * 0.12 + 29.0));
+				float bloom = step(0.9, hash(floor(p * 7.0))) * clump * smoothstep(0.3, 0.8, season_spring);
+				col = mix(col, mix(vec3(0.85, 0.72, 0.08), vec3(0.92, 0.88, 0.62), step(0.5, hash(floor(p * 7.0) + 3.0))), bloom);
+			}
+			float lit = litter_at(p);
+			col = mix(col, litter_leaves(p, season_autumn), lit * 0.75);
 			if (fine) {
 				// tussocks, then clumps, then blades
 				octave(h, p, 1.7, 0.05);
@@ -312,6 +383,37 @@ void fragment() {
 	}
 	// shade the relief a little: hollows darker, tops lighter (near the eye, where it shows)
 	col *= 1.0 + clamp(h.x * 3.0, -0.15, 0.15) * fade;
+	bool trodden = kind == 1 || kind == 2;
+	float glint = 0.0;  // ice crystals in frost and snow: a few tiny tilted mirrors that catch the sun
+	vec2 glint_tilt = vec2(0.0);
+	if (frost > 0.0 || snow_cover > 0.0) {
+		vec2 gc = floor(p * 30.0);
+		glint = step(0.985, hash(gc + 0.5)) * fade;
+		glint_tilt = (hash2(gc + 1.7) - 0.5) * 1.4;
+	}
+	if (frost > 0.0) {
+		col = mix(col, vec3(0.74, 0.79, 0.85), frost * (trodden ? 0.2 : 0.5) * (0.6 + 0.4 * fbm(p * 7.0 + 3.0)));
+	}
+	if (snow_cover > 0.0) {
+		// drifts thicker and thinner, none on the steep banks; on the ways it is trodden thin down the middle
+		float lie = snow_cover * smoothstep(0.55, 0.85, n_geo.y);
+		float snow = smoothstep(-0.08, 0.08, lie * 1.3 - patches(p * 0.12 + 5.0) * 0.9 - 0.08);
+		vec3 white = vec3(0.86, 0.89, 0.94) * (0.93 + 0.07 * fbm(p * 3.0));
+		if (trodden) {
+			float tread = patches(p * 0.6 + 11.0);
+			float edge = kind == 2 ? smoothstep(0.55, 0.95, abs(local_uv.x - 0.5) * 2.0 + (tread - 0.5) * 0.35) : 0.0;
+			snow *= mix(mix(0.35, 0.8, tread), 1.0, edge);
+			white = mix(white, col * 1.4 + vec3(0.12), 0.35 * (1.0 - edge));  // trodden, a little dirty
+		}
+		col = mix(col, white, snow);
+		rough = mix(rough, 0.6, snow);
+		h *= 1.0 - 0.75 * snow;  // the snow smooths the small bumps
+		shape *= 1.0 - 0.75 * snow;
+		glint *= max(snow, trodden ? 0.0 : frost);
+	} else {
+		glint *= trodden ? 0.0 : frost;
+	}
+	rough = mix(rough, 0.04, glint);
 	float flat_water = 0.0;  // where water lies the relief is drowned
 	for (int i = 0; i < 4; i++) {
 		if (i >= lake_count) {
@@ -344,7 +446,7 @@ void fragment() {
 	// the relief bends the ground's normal: the analytic slopes along world x and z, and the patch-shaped
 	// relief through screen derivatives (surface gradient)
 	float k = bump_strength * fade * (1.0 - flat_water);
-	vec3 n = n_geo + vec3(-h.y, 0.0, -h.z) * k;
+	vec3 n = n_geo + vec3(-h.y, 0.0, -h.z) * k + vec3(glint_tilt.x, 0.0, glint_tilt.y) * glint;
 	vec3 dpdx = dFdx(world_pos);
 	vec3 dpdy = dFdy(world_pos);
 	float dsx = dFdx(shape);

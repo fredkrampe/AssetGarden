@@ -53,6 +53,42 @@ sun_light={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+season_spring={
+"type": "float",
+"value": 0.0
+}
+season_autumn={
+"type": "float",
+"value": 0.0
+}
+season_bare={
+"type": "float",
+"value": 0.0
+}
+season_dry={
+"type": "float",
+"value": 0.0
+}
+snow_cover={
+"type": "float",
+"value": 0.0
+}
+frost={
+"type": "float",
+"value": 0.0
+}
+ice={
+"type": "float",
+"value": 0.0
+}
+leaf_litter={
+"type": "sampler2D",
+"value": ""
+}
+leaf_litter_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
 
 [rendering]
 

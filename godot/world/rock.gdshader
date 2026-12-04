@@ -24,6 +24,8 @@ uniform float moss = 0.6;    // 0 bare .. 1 the tops thick with moss
 uniform float lichen = 0.5;  // pale lichen on the sides
 
 global uniform float wetness;  // 0 dry .. 1 after rain
+global uniform float snow_cover;  // 0-1: snow lies on the tops (seasons.gd)
+global uniform float frost;       // 0-1: rime on the stone
 
 varying vec3 wpos;
 varying vec3 wnormal;
@@ -69,12 +71,17 @@ void fragment() {
 	// rain: bare stone darker and glossy, moss a little darker
 	col *= 1.0 - wetness * mix(0.35, 0.15, m);
 	rough = mix(rough, rough * 0.35, wetness * (1.0 - m));
+	// winter: rime, then snow on the tops, its edge wandering like the moss's
+	col = mix(col, vec3(0.70, 0.74, 0.80), frost * 0.35 * smoothstep(-0.2, 0.6, up));
+	float snow = smoothstep(0.3, 0.45, up + (coarse - 0.5) * 0.7 - (1.0 - snow_cover) * 0.9) * step(0.01, snow_cover);
+	col = mix(col, vec3(0.86, 0.89, 0.94) * (0.94 + 0.06 * noise3(wpos * 6.0)), snow);
+	rough = mix(rough, 0.6, snow);
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = dot(orm, metallic_channel) * metallic;
 	SPECULAR = specular;
 	NORMAL_MAP = texture(texture_normal, UV).rgb;
-	NORMAL_MAP_DEPTH = normal_scale * (1.0 - 0.7 * m);  // moss smooths over the grain of the stone
+	NORMAL_MAP_DEPTH = normal_scale * (1.0 - 0.7 * m) * (1.0 - 0.8 * snow);  // moss smooths over the grain of the stone
 	vec3 glow = texture(texture_emission, UV).rgb;
 	EMISSION = (emission_multiply ? emission.rgb * glow : emission.rgb + glow) * emission_energy;
 }

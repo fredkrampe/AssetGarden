@@ -6,6 +6,7 @@ extends CanvasLayer
 ## out, and updates a few times a second. Walked distance and sections seen are counted while it is hidden too.
 
 const DAYLIGHT := preload("res://world/daylight.gd")
+const SEASONS := preload("res://world/seasons.gd")
 
 const UPDATE_S := 0.2
 const FADE_S := 0.18
@@ -72,7 +73,7 @@ func _ready() -> void:
 	_desc.custom_minimum_size.x = WIDTH
 	box.add_child(_desc)
 
-	for group in [["Time and weather", ["Time", "Sun", "Weather", "Wind", "Ground", "Hearing"]],
+	for group in [["Time and weather", ["Time", "Season", "Sun", "Weather", "Wind", "Ground", "Hearing"]],
 			["Where you are", ["In section", "In world", "Height", "Facing", "Underfoot"]],
 			["The walk", ["Moving", "Heading for", "Walked", "Seen", "Frame rate"]]]:
 		box.add_child(_gap(6))
@@ -168,7 +169,9 @@ func _refresh() -> void:
 		clock_note = "  · hurrying on"
 	elif not world.clock_runs:
 		clock_note = "  · clock stopped"
-	_show_row("Time", "%s  · %s  · day %d%s" % [world.clock(), _part(hour), world.day, clock_note])
+	_show_row("Time", "%s  · %s  · day %d%s" % [world.clock(), _part(DAYLIGHT.solar(hour)), world.day, clock_note])
+	_show_row("Season", "%s  · sunrise %s, sunset %s" % [_upper_first(SEASONS.label(world.season())),
+			_clock(DAYLIGHT.rise_h), _clock(DAYLIGHT.set_h)])
 
 	var w: Dictionary = world.weather_now()
 	var elev := DAYLIGHT.sun_elevation(hour)
@@ -184,12 +187,13 @@ func _refresh() -> void:
 
 	var turned: float = world.weather_turned()
 	if turned < 1.0 and world.weather_was != world.weather:
-		_show_row("Weather", "%s, turning %s (%d%%)" % [world.weather_was.capitalize(), world.weather, roundi(turned * 100.0)])
+		_show_row("Weather", "%s, turning %s (%d%%)" % [world.weather_name(world.weather_was).capitalize(),
+				world.weather_name(), roundi(turned * 100.0)])
 	else:
-		_show_row("Weather", "%s  · cloud %d%%" % [String(world.weather).capitalize(), roundi(w["cover"] * 100.0)])
+		_show_row("Weather", "%s  · cloud %d%%" % [world.weather_name().capitalize(), roundi(w["cover"] * 100.0)])
 	var wind: float = world.wind_now()
 	_show_row("Wind", "%s (%.1f)%s" % [_wind_word(wind), wind, "  · set with G" if world.wind_is_set() else ""])
-	_show_row("Ground", _wet_word(world.wet))
+	_show_row("Ground", _ground_word())
 	_show_row("Hearing", _hearing(hour, w, sec))
 
 	if sec != null:
@@ -274,6 +278,25 @@ static func _wind_word(w: float) -> String:
 	return "blustery"
 
 
+## The ground: snow lying, frost, or how wet it is.
+func _ground_word() -> String:
+	var s: Dictionary = world.season_now
+	var snow: float = s.get("snow_now", 0.0)
+	if snow > 0.6:
+		return "deep in snow"
+	if snow > 0.15:
+		return "a thin snow lying"
+	if float(s.get("frost_now", 0.0)) > 0.3:
+		return "white with frost"
+	return _wet_word(world.wet)
+
+
+## An hour as on a clock, e.g. "07:45".
+static func _clock(h: float) -> String:
+	var minutes := int(round(h * 60.0)) % 1440
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
+
+
 static func _wet_word(wet: float) -> String:
 	if wet < 0.05:
 		return "dry"
@@ -325,7 +348,7 @@ func _lake_at(p: Vector3) -> String:
 
 ## What you can hear now: the wildlife for the time of day as the weather lets it (daylight.gd sound, weather.gd
 ## birds and crickets), and the rain.
-static func _hearing(hour: float, w: Dictionary, sec: Node3D) -> String:
+func _hearing(hour: float, w: Dictionary, sec: Node3D) -> String:
 	var s := DAYLIGHT.sound(hour)
 	var heard: Array[String] = []
 	var birds: float = maxf(s["birds"], s["chorus"]) * w["birds"]
@@ -338,10 +361,16 @@ static func _hearing(hour: float, w: Dictionary, sec: Node3D) -> String:
 		heard.append("crickets")
 	if s["owls"] * w["crickets"] > 0.4:
 		heard.append("owls")
-	if w["rain"] > 0.6:
+	if world.snowing() > 0.5:
+		pass  # snow falls silently
+	elif w["rain"] > 0.6:
 		heard.append("heavy rain")
 	elif w["rain"] > 0.05:
 		heard.append("rain")
 	if w["wind"] > 1.5 and heard.size() < 3:
 		heard.append("the wind")
 	return ", ".join(heard) if not heard.is_empty() else "quiet"
+
+
+static func _upper_first(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1)

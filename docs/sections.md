@@ -32,6 +32,8 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/local_sounds.gd` | sounds of places: fountains, bees, the smithy, the market, the tavern, the farm dog, the church bell (see Sound) |
 | `godot/world/sky.gdshader` | the sky: blue overhead to a hazy horizon, the sun's disc and glow, clouds drifting downwind, lightning lighting them up |
 | `godot/world/foliage.gdshader` / `foliage_shadow.gdshader` / `wind.gdshaderinc` | leaf cards and their shadows swaying in the wind (set on import) |
+| `godot/world/seasons.gd` / `season.gdshaderinc` | the time of year: leaves, grass, ground, snow and the day's length through the seasons |
+| `godot/world/season_life.gd` / `snow_pass.gdshader` | snow on props and buildings, the leaf-litter map, your breath in the cold |
 | `godot/world/walker.gd` | the first-person walker (strolls the walk paths from section to section; WASD takes over, P resumes, H puts it back on the nearest path; `ag walk FROM TO...` sends it to sections, F picks one) |
 | `godot/world/destination_picker.gd` | F: every section nearest first by the paths, with how far; type to narrow it, Enter walks there, Ctrl+Enter jumps there |
 | `godot/world/info_panel.gd` | the info panel, toggled with I: the section you are in and its description, the time and day, sun or moon, weather, wind, how wet the ground is, what you can hear, your position in the section and the world, height, facing, slope underfoot, how you are moving, where you are heading and how far is left, distance walked, sections seen, frame rate |
@@ -408,10 +410,12 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 
 - **The time of day** runs on its own, an hour a minute (`HOUR_S`), twice as fast through the night
   (`NIGHT_PACE`). It starts at 14:40, early afternoon (`START_H`), or `ag world --hour H`. N hurries on to
-  the next part of the day (sunrise 5:24, morning 9:00, afternoon 14:40, sunset 19:48, night 22:30); T stops or
+  the next part of the day (at midsummer sunrise 5:24, morning 9:00, afternoon 14:40, sunset 19:48, night 22:30;
+  the same parts of a shorter day at other times of year, see Seasons); T stops or
   starts the clock. Screenshots and benches keep the clock stopped (at 14:40 unless `--hour` says otherwise).
 - **The sun** (`daylight.gd`) rises in the north-east at 5:00, stands 42 degrees up in the south half way
-  through the day and sets in the north-west at 20:00: a summer's day. At 14:40 it is warm
+  through the day and sets in the north-west at 20:00: a midsummer's day (the seasons shorten it, see Seasons;
+  screenshots and benches are taken at midsummer). At 14:40 it is warm
   (`light_color` 1.0, 0.93, 0.82), 38 degrees up in the south-west, so shadows are long enough to model the
   ground.
 - **Light by hour**: `daylight.gd` `LIGHT_KEYS` hold keyframes for night, first light (4:24), sunrise
@@ -423,7 +427,7 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
   light. At twilight it stands for the glow of the sky, so the land is not left black under a bright sky.
   The two lights overlap at dawn and dusk; a light that is out is hidden, so its shadows cost nothing.
 - **Moon phases** (`daylight.gd` `moon_age`): the moon waxes and wanes over eight days (`MOON_DAYS`), full on
-  the first night of a walk, then waning, new on the fifth night and waxing again; it changes smoothly, not at
+  the first night of the first walk, then waning, new on the fifth night and waxing again; it changes smoothly, not at
   midnight. Its phase changes the night (`NEW_MOON`, `FULL_MOON` multiply the night keys' moonlight, shade, haze
   light, sky and stars, blended by how much of the moon is lit; half a moon leaves them as they were). Under a
   full moon the land is pale blue and can be walked without a light; under a new moon it is near black but for
@@ -526,6 +530,68 @@ Set up in `world.gd` (`_build_environment`), the same for every section, and cha
 - **Cost**: about 0.05 to 0.1 ms of GPU time on `ag bench` (RTX 4090).
 - Shapes in the sky and on the grass come from gradient noise: value noise, stretched for contrast, shows its
   grid as blocks and streaks.
+
+## Seasons
+
+The year turns with the days of the walk (`seasons.gd`): spring, summer, autumn and winter, seven days each
+(`SEASON_DAYS`). A player's first walk begins in early summer (`START`), and each walk goes on from the day the
+last one reached (`user://calendar.json`, saved at each midnight and when Y is pressed), so the year goes on as
+you play. Y steps on to a little way into the next season; `ag world --season NAME` (spring, summer, autumn,
+winter: the middle of it, or the year's position 0-4) sets one for that walk without touching the calendar.
+Screenshots and benches are taken at midsummer unless `--season` is given. The info panel (I) shows the season
+and the day's sunrise and sunset.
+
+- **The year's position** runs 0 to 4 (0 the first day of spring, 1 summer, 2 autumn, 3 winter). `seasons.gd`
+  `KEYS` hold keyframes for how the land looks, blended in between: fresh spring green, how far the broadleaves
+  have turned and how many leaves have fallen, how dry the grass is, how much snow lies, how much frost forms,
+  whether rain falls as snow, and how far still water has frozen. world.gd sets them as the shader globals
+  `season_spring`, `season_autumn`, `season_bare`, `season_dry`, `snow_cover`, `frost` and `ice` (`_set_season`).
+- **The day's length**: 15 hours of daylight at midsummer (5:00 to 20:00), 8.5 at midwinter (8:15 to 16:45),
+  always about noon at 12:30; the sun stands 42 degrees up at noon in summer and 14 in winter, and rises in
+  the north-east in summer but the south-east in winter (`DAY_H`, `HIGH_DEG`, `ARC_DEG`). `daylight.gd` keeps its
+  midsummer keys and lays today's day over them (`solar`: sunrise to sunrise, sunset to sunset, the night
+  stretched or squeezed between), so the light, the sky, the birdsong, the lamps and the windows all follow
+  the shorter days: in midwinter it is dark soon after 17:00. N stops at the same parts of today's day
+  (`clock_hour`). The villagers, errands and happenings keep their clock hours.
+- **Leaves** (`season.gdshaderinc`, in `foliage.gdshader`): each plant's leaf cards have a kind, set on import
+  (`asset_post_import.gd` `LEAF_KINDS`): broadleaf (oaks, birches, bushes, shrubs, ferns), evergreen (firs,
+  the hedges), grass and reeds, or flowers. Broadleaves turn in autumn, clump by clump (about 30 cm each), to
+  their own colour (`AUTUMN_HUES`: birches gold, oaks russet and red, bushes orange to red, ferns brown), each
+  tree a little different, and then drop their leaves, the first clumps to turn falling first, until in winter
+  only the trunk, the branches and the twigs on the cards are left; their shade thins with them
+  (`foliage_shadow.gdshader`). In spring the leaves come back a fresh yellow-green. Grass and reeds freshen in
+  spring, dry to straw from late summer to winter, are rimed with frost on cold mornings and are pressed down
+  under snow. Flowers' petals wither brown and drop in autumn and come back in spring. Evergreens keep their
+  leaves, a darker green in the cold, and hold snow on their sprays. In spring the hawthorn hedges flower white
+  and the bushes and shrubs white or pink (`BLOSSOM`: how thick, and the colour), in small sprays over the
+  leaves. A change to the kinds, hues or blossom needs the assets imported again (`ag import --force`, after
+  deleting `godot/.godot/imported/*.glb-*`).
+- **The ground** (`ground.gdshader`): meadow grass freshens in spring and dries to straw in swathes; the woods
+  floor gets bright new leaves among the old in autumn. In winter frost rimes the ground (thawing as the sun
+  climbs, less of it in the deep cold) and snow lies in drifts, none on steep banks, trodden thin and a little
+  dirty down the middle of paths and roads and on cobbles; it smooths the small bumps. Frost and snow sparkle:
+  a few tiny tilted, glossy specks catch the sun near you. Fallen leaves drift on the grass under the oaks,
+  birches, bushes and shrubs (`season_life.gd` `LITTER` makes a map of them, 2 m a pixel, read through the
+  `leaf_litter` globals): coming as the trees drop them, browning through the winter and gone by late spring.
+  In spring daffodils come up in clumps in the meadow grass and bluebells in drifts on the woods floor.
+- **Snow on things** (`season_life.gd`, `snow_pass.gdshader`): while snow lies, every opaque material of the
+  sections' props, buildings and boundaries (not the rigged animals and villagers) draws a second pass, a little
+  proud of the surface, kept only on its upturned faces: roofs, fence rails, benches, carts, the tops of walls
+  turn white. The materials are gathered the first time snow lies and the pass is taken off when it has gone, so
+  it costs nothing the rest of the year (in snow it draws those props twice). Rocks, boulders and stone walls
+  (`rock.gdshader`) take rime and then snow on their tops in their own shader.
+- **Ice** (`water.gdshader`): in deep winter ponds and lakes freeze over, closing in patch by patch: grey-blue
+  ice, cloudy, with pale cracks between plates and snow in patches. Streams keep running. You cannot walk on
+  it.
+- **Your breath** (`season_life.gd`): when it is cold enough (frost on the ground, or the cold of winter) a
+  faint puff of mist rises from below your view every three or four seconds.
+- **Snow** (`world.gd` `_rain_as_snow`): in the cold the rain falls as snow, slow, drifting white flakes, and the
+  weather is called snow (info panel, villagers, field guide). It falls silently, brings no thunder, wets the
+  ground a quarter as much, and adds to the snow lying. The crickets fall silent when it is cold enough to snow.
+- **Falling leaves** (`world.gd` `_build_leaves`): in autumn, from when the trees have turned until they are
+  bare, leaves come down round you, gold, orange, red and brown, drifting downwind and fluttering; more of them in
+  a wind (up to 260 at once within 14 m), and only near broadleaves: none in open fields, all of them in a wood
+  (the litter map within 12 m of you).
 
 ## Wind
 

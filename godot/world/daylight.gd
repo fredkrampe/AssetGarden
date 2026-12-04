@@ -3,18 +3,24 @@ extends RefCounted
 ## the wildlife change through a summer's day. world.gd runs the clock and applies light(); ambience.gd
 ## follows sound(). Both are keyframes by hour, blended in between; the day wraps round at 24.
 ##
+## The keys are a midsummer's day's. Other times of the year (seasons.gd) have shorter days and a lower sun:
+## world.gd calls set_season(), and every hour given here is first turned into the hour of a midsummer's day
+## that looks the same (solar: today's sunrise to SUNRISE_H, sunset to SUNSET_H, the night stretched between).
+##
 ## The sun rises in the north-east at SUNRISE_H, is SUN_HIGH_DEG up in the south at midday and sets in the
 ## north-west at SUNSET_H. From dusk to first light a faint, cool light comes from MOON (at twilight it stands
 ## for the glow of the sky, so the land is not left black under a bright sky), and at night stars come out.
 ##
-## The moon waxes and wanes over MOON_DAYS days (moon_age: full on the first night of a walk). Its phase changes
-## the night (NEW_MOON, FULL_MOON, as the night keys hold it): under a full moon the land is pale and you can find
-## your way; under a new moon it is near black but for lamps, windows and the stars, which shine brighter.
+## The moon waxes and wanes over MOON_DAYS days (moon_age: full on the first night of the first walk; world.gd
+## keeps the day from walk to walk). Its phase changes the night (NEW_MOON, FULL_MOON, as the night keys hold it):
+## under a full moon the land is pale and you can find your way; under a new moon it is near black but for lamps,
+## windows and the stars, which shine brighter.
 
 const SUNRISE_H := 5.0
 const SUNSET_H := 20.0
 const SUN_HIGH_DEG := 42.0
-const SUN_SWING_DEG := 16.0  # the sun's bearing moves this far per hour
+const SUN_SWING_DEG := 16.0  # the sun's bearing moves this far per hour (at midsummer)
+const NIGHT_LOW_DEG := 21.0  # how far below the horizon the sun is at midnight
 const MOON := Vector2(160.0, 40.0)  # bearing from north (degrees, clockwise) and height of the moonlight
 const MOON_COLOR := Color(0.62, 0.70, 0.95)
 const MOON_DAYS := 8.0
@@ -24,6 +30,13 @@ const NEW_MOON := {"moon": 0.0, "ambient": 0.4, "fog_energy": 0.35, "sky": 0.7, 
 const FULL_MOON := {"moon": 2.4, "ambient": 1.6, "fog_energy": 2.0, "sky": 1.6, "stars": 0.55}
 const PHASES := ["new moon", "waxing crescent", "first quarter", "waxing gibbous", "full moon", "waning gibbous",
 		"last quarter", "waning crescent"]
+const SEASONS := preload("res://world/seasons.gd")
+
+## Today's sunrise and sunset, the sun's height at noon and how far round from the south it rises (set_season).
+static var rise_h := SUNRISE_H
+static var set_h := SUNSET_H
+static var high_deg := SUN_HIGH_DEG
+static var arc_deg := SUN_SWING_DEG * (SUNSET_H - SUNRISE_H) / 2.0
 
 # Light keyframes. sun / moon: their lights' energy (they overlap at dawn and dusk); sky: the sky's brightness; ambient: the shade's; fog_energy: how lit the haze is; haze: its
 # density; mist: how much thicker it lies in the hollows; stars: 0-1; lamps: how lit the street lamps are
@@ -91,7 +104,7 @@ const SOUND_KEYS := [
 ## "moon_dir" (unit vectors towards them), "moon_lit" (how much of the moon is lit, 0-1) and "moon_disc" (how
 ## bright its disc is drawn: as a full moon's, whatever the phase).
 static func light(hour: float, age := 0.5) -> Dictionary:
-	var out := _blend(LIGHT_KEYS, hour)
+	var out := _blend(LIGHT_KEYS, solar(hour))
 	var elev := sun_elevation(hour)
 	out["sun"] *= smoothstep(-1.0, 3.0, elev)  # gone as it sinks below the hills
 	out["sun_dir"] = _towards(sun_bearing(hour), maxf(elev, 0.5))
@@ -107,7 +120,7 @@ static func light(hour: float, age := 0.5) -> Dictionary:
 
 
 ## How far through its month the moon is at `hour` of `day`: 0 new, 0.25 first quarter, 0.5 full, 0.75 last
-## quarter. Full on the first night of a walk; it changes smoothly, so a night does not jump at midnight.
+## quarter. Full on the first night of the first walk; it changes smoothly, so a night does not jump at midnight.
 static func moon_age(day: int, hour: float) -> float:
 	return fposmod((float(day - 1) + (hour - 22.0) / 24.0) / MOON_DAYS + 0.5, 1.0)
 
@@ -124,22 +137,51 @@ static func moon_phase(age: float) -> String:
 
 ## How loud each kind of wildlife is at `hour`: {birds, chorus, crickets, owls}, each 0-1.
 static func sound(hour: float) -> Dictionary:
-	return _blend(SOUND_KEYS, hour)
+	return _blend(SOUND_KEYS, solar(hour))
+
+
+## Sets the day's length and the sun's path for the year's position `p` (seasons.gd).
+static func set_season(p: float) -> void:
+	rise_h = SEASONS.sunrise(p)
+	set_h = SEASONS.sunset(p)
+	high_deg = SEASONS.sun_high(p)
+	arc_deg = SEASONS.sun_arc(p)
+
+
+## The hour of a midsummer's day that looks like `hour` today: today's day from sunrise to sunset is laid over
+## SUNRISE_H..SUNSET_H, and its night over the summer's night.
+static func solar(hour: float) -> float:
+	var h := fposmod(hour - rise_h, 24.0)
+	var day := set_h - rise_h
+	if h <= day:
+		return SUNRISE_H + h / day * (SUNSET_H - SUNRISE_H)
+	return fposmod(SUNSET_H + (h - day) / (24.0 - day) * (24.0 - SUNSET_H + SUNRISE_H), 24.0)
+
+
+## The hour of today that looks like `summer_h` of a midsummer's day (solar turned round).
+static func clock_hour(summer_h: float) -> float:
+	var h := fposmod(summer_h - SUNRISE_H, 24.0)
+	var day := SUNSET_H - SUNRISE_H
+	var today := set_h - rise_h
+	if h <= day:
+		return fposmod(rise_h + h / day * today, 24.0)
+	return fposmod(set_h + (h - day) / (24.0 - day) * (24.0 - today), 24.0)
 
 
 ## The sun's height above the horizon in degrees (below 0 at night).
 static func sun_elevation(hour: float) -> float:
-	var h := fposmod(hour - SUNRISE_H, 24.0)
-	var day := SUNSET_H - SUNRISE_H
+	var h := fposmod(hour - rise_h, 24.0)
+	var day := set_h - rise_h
 	if h <= day:
-		return SUN_HIGH_DEG * sin(PI * h / day)
-	return -SUN_HIGH_DEG * 0.5 * sin(PI * (h - day) / (24.0 - day))
+		return high_deg * sin(PI * h / day)
+	return -NIGHT_LOW_DEG * sin(PI * (h - day) / (24.0 - day))
 
 
-## The sun's bearing in degrees clockwise from north: south (180) half way between sunrise and sunset.
+## The sun's bearing in degrees clockwise from north: south (180) half way between sunrise and sunset, arc_deg
+## round from the south as it rises and sets.
 static func sun_bearing(hour: float) -> float:
-	var noon := (SUNRISE_H + SUNSET_H) / 2.0
-	return 180.0 + wrapf(hour - noon, -12.0, 12.0) * SUN_SWING_DEG
+	var noon := (rise_h + set_h) / 2.0
+	return 180.0 + wrapf(hour - noon, -12.0, 12.0) * arc_deg / ((set_h - rise_h) / 2.0)
 
 
 ## The world's frame: north is -z, east +x.

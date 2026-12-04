@@ -13,6 +13,9 @@ extends Node3D
 ##                                     benches keep the clock stopped there
 ##                     --weather=NAME  fix the weather (weather.gd ORDER: fair, overcast, rain, fog); without it
 ##                                     it starts fair and drifts
+##                     --season=NAME   the time of year (seasons.gd: spring, summer, autumn, winter, or the year's
+##                                     position 0-4); without it a walk goes on from the last walk's day
+##                                     (user://calendar.json) and screenshots are taken at midsummer
 ##                     --from=NAME     the whole world, the walker starting on that section's walk path
 ##                     --to=NAME,...   the walker walks to that section by the shortest way along the walk paths
 ##                                     (plan_route), then to the next one listed, and then strolls on as it likes;
@@ -24,7 +27,7 @@ extends Node3D
 ##                                     and `ag walk` pass their own)
 ## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
-## overcast, rain, fog: it changes over weather.gd BLEND_S), I shows or hides the info panel (info_panel.gd: where
+## overcast, rain, fog: it changes over weather.gd BLEND_S), Y on to the next season (seasons.gd), I shows or hides the info panel (info_panel.gd: where
 ## you are, the time, the weather and more), J the field guide (field_guide.gd: the wildlife you have seen), M the
 ## map of the sections explored (map.gd), Q looks closer at a find or a clue, or uses a bench, signpost, bell,
 ## pump, lantern or animal (interactions.gd), K lists the finds and Tab shows the journal of the stories (finds.gd,
@@ -35,11 +38,16 @@ extends Node3D
 ##
 ## The time of day (daylight.gd) runs on its own, an hour a minute (twice as fast through the night), and
 ## so does the weather (weather.gd NEXT), unless --weather fixes it; R turns it on to the next all the same.
+## The seasons (seasons.gd) turn with the days: the leaves, the grass and the ground change through the
+## "season_*", "snow_cover" and "frost" shader globals (_set_season), the days shorten towards winter, rain
+## falls as snow in the cold, and leaves come down in autumn (_leaves).
 
 const WALKER := preload("res://world/walker.gd")
 const AMBIENCE := preload("res://world/ambience.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
 const WEATHER := preload("res://world/weather.gd")
+const SEASONS := preload("res://world/seasons.gd")
+const SEASON_LIFE := preload("res://world/season_life.gd")  # snow on the props, the leaf litter map, your breath
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
 const BIRDS := preload("res://world/birds.gd")
 const CRITTERS := preload("res://world/beasts.gd")  # critters.gd and the second lot of wildlife on top
@@ -80,6 +88,11 @@ const PARTS_H := [5.4, 9.0, 14.67, 19.8, 22.5]  # where N stops: sunrise, mornin
 const HURRY_H := 1.5  # hours per second while N hurries on
 const RAIN_DROPS := 9000  # raindrops falling round the camera at once, in a downpour
 const RAIN_BOX_M := 16.0  # ...within this far of it, either way
+const LEAVES := 260  # leaves coming down round the camera at once, at the height of the fall
+const LEAF_BOX_M := 14.0  # ...within this far of it, either way
+const FROST_THAW := 0.65  # how much of the frost the sun takes off by day (all of it in a mild spell, less in deep
+                          # winter: see _set_season)
+const CALENDAR := "user://calendar.json"  # the day a walk goes on from (seasons.gd)
 const MIST_STEP_M := 2.0  # the mist's ground map (_build_mist): a height every this far...
 const MIST_MARGIN_M := 120.0  # ...out to this far beyond the loaded tiles
 const MIST_BOX := Vector3(150.0, 16.0, 150.0)  # the box the mist is drawn in, round the camera
@@ -114,7 +127,13 @@ var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _sky_mat: ShaderMaterial
 var hour := START_H  # the time of day, 0-24 (ambience.gd listens)
-var day := 1  # which day of the walk it is (a new one each midnight)
+var day := 1  # which day of the walk it is (a new one each midnight; walks go on from the last one's)
+var season_offset := 0.0  # seasons the year has been moved on by (Y, --season), as seasons.gd position takes it
+var _season_fixed := false  # --season, or screenshots: the calendar is not read or saved
+var season_now := {}  # seasons.gd at() for now, with "p" the year's position
+var _snow_mode := false  # the rain particles are falling as snow
+var _leaves: GPUParticles3D
+var leaf_fall := 0.0  # how many leaves come down now, 0-1, before season_life.gd thins them away from the trees
 var clock_runs := true
 var _hurry_to := -1.0  # N: the hour being hurried on to, or -1
 var _lit_h := -100.0  # the hour the light was last set for
@@ -187,6 +206,13 @@ func _ready() -> void:
 			edit_with = arg.substr(12)
 		elif arg.begins_with("--hour="):
 			hour = fposmod(arg.substr(7).to_float(), 24.0)
+		elif arg.begins_with("--season="):
+			var p := SEASONS.parse(arg.substr(9))
+			if p < 0.0:
+				push_error("world: no season %s (%s, or 0-4)" % [arg.substr(9), ", ".join(SEASONS.NAMES)])
+			else:
+				season_offset = p - SEASONS.position(1, hour)
+				_season_fixed = true
 		elif arg.begins_with("--weather="):
 			weather = arg.substr(10)
 			if not WEATHER.STATES.has(weather):
@@ -199,9 +225,15 @@ func _ready() -> void:
 	weather_drifts = weather_drifts and clock_runs
 	_wx_rng.randomize()
 	_wx_left_h = WEATHER.spell_h(weather, hour, _wx_rng)
+	if not _season_fixed and not clock_runs:  # screenshots and benches: midsummer, as they always were
+		season_offset = SEASONS.MIDSUMMER - SEASONS.position(1, hour)
+		_season_fixed = true
+	elif not _season_fixed:
+		_load_calendar()
 
 	_build_environment()
 	_build_rain()
+	_build_leaves()
 	_set_light()
 	_build_surroundings()
 
@@ -686,6 +718,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		smoke.set_script(SMOKE)
 		smoke.world = self
 		made.append(smoke)
+		var season_life := Node3D.new()  # the seasons in the sections: snow on props, leaf litter, breath
+		season_life.set_script(SEASON_LIFE)
+		season_life.world = self
+		made.append(season_life)
 		var events := Node3D.new()  # timed events: the bonfire, the beacons, the fairy dance...
 		events.set_script(EVENTS)
 		events.world = self
@@ -1192,6 +1228,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_light()  # sets the wind, which blows the mist away
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
 		_turn_weather(WEATHER.ORDER[(WEATHER.ORDER.find(weather) + 1) % WEATHER.ORDER.size()])
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Y:
+		var p := season()
+		season_offset += floorf(p) + 1.2 - p  # a little way into the next season
+		_save_calendar()
+		print("world: %s, %s" % [clock(), SEASONS.label(season())])
+		_set_light()
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		var from := _hurry_to if _hurry_to >= 0.0 else hour
 		_hurry_to = _next_part(from)
@@ -1217,6 +1259,7 @@ func _process(delta: float) -> void:
 		hour = fposmod(hour + delta / HOUR_S * pace, 24.0)
 	if was_hurrying and hour < was_h - 12.0:  # past midnight
 		day += 1
+		_save_calendar()
 	if _wx_t < 1.0:
 		_wx_t = minf(_wx_t + delta / WEATHER.BLEND_S, 1.0)
 	elif weather_drifts:
@@ -1225,7 +1268,7 @@ func _process(delta: float) -> void:
 			_turn_weather(WEATHER.next(weather, hour, _wx_rng))
 	if absf(wrapf(hour - _lit_h, -12.0, 12.0)) >= RELIGHT_H or absf(_wx_t - _wx_lit) >= 0.02 			or (_wx_t >= 1.0 and _wx_lit < 1.0):
 		_set_light()
-	var wet_to: float = weather_now()["wet"]
+	var wet_to: float = weather_now()["wet"] * (1.0 - 0.75 * snowing())  # snow lies rather than soaks
 	wet = wet_to if wet_to >= wet else move_toward(wet, wet_to, fposmod(hour - was_h, 24.0) / DRY_H)
 	if absf(wet - _wet_set) > 0.005 or (wet != _wet_set and (wet == 0.0 or wet == wet_to)):
 		_wet_set = wet
@@ -1241,6 +1284,8 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		_rain.global_position = camera.global_position + Vector3(0, 8.0, 0)
+		if _leaves.emitting:
+			_leaves.global_position = camera.global_position + Vector3(0, 6.0, 0)
 		if _mist != null:
 			_mist.global_position = Vector3(camera.global_position.x, _mist.global_position.y, camera.global_position.z)
 		if _haze != null:
@@ -1266,6 +1311,63 @@ func weather_now() -> Dictionary:
 ## How far the weather has turned from weather_was to weather (0-1; 1 once it has come).
 func weather_turned() -> float:
 	return _wx_t
+
+
+## Where the year is now (seasons.gd position: 0 the first day of spring .. 4).
+func season() -> float:
+	return SEASONS.position(day, hour, season_offset)
+
+
+## How much of any rain falls as snow now, 0-1 (seasons.gd "cold").
+func snowing() -> float:
+	if season_now.is_empty():
+		return 0.0
+	return smoothstep(0.35, 0.65, season_now["cold"])
+
+
+## The weather `w` (weather.gd ORDER; `weather` if not given) as it is called now: rain is "snow" in the cold.
+func weather_name(w := "") -> String:
+	if w == "":
+		w = weather
+	return "snow" if w == "rain" and snowing() > 0.5 else w
+
+
+## The season's shader globals for now (seasons.gd at), and the day's length and the sun's path (daylight.gd
+## set_season). The frost thaws as the sun climbs, less of it in the deep cold; falling snow adds to what lies.
+func _set_season(w: Dictionary) -> void:
+	var p := season()
+	season_now = SEASONS.at(p)
+	season_now["p"] = p
+	DAYLIGHT.set_season(p)
+	var high := DAYLIGHT.sun_elevation(hour) / maxf(DAYLIGHT.high_deg, 1.0)
+	var thaw := FROST_THAW * smoothstep(0.0, 0.8, high) * (1.0 - 0.6 * float(season_now["cold"]))
+	var frost: float = season_now["frost"] * (1.0 - thaw)
+	var snow := clampf(float(season_now["snow"]) + snowing() * float(w["rain"]) * 0.35, 0.0, 1.0)
+	season_now["frost_now"] = frost
+	season_now["snow_now"] = snow
+	for k in ["spring", "autumn", "bare", "dry"]:
+		RenderingServer.global_shader_parameter_set("season_" + k, season_now[k])
+	RenderingServer.global_shader_parameter_set("snow_cover", snow)
+	RenderingServer.global_shader_parameter_set("frost", frost)
+	RenderingServer.global_shader_parameter_set("ice", season_now["ice"])
+
+
+## The day and the season a walk goes on from (CALENDAR), as the last walk left them.
+func _load_calendar() -> void:
+	if not FileAccess.file_exists(CALENDAR):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(CALENDAR))
+	if data is Dictionary:
+		day = maxi(1, int(data.get("day", 1)))
+		season_offset = float(data.get("offset", 0.0))
+
+
+func _save_calendar() -> void:
+	if _season_fixed:
+		return
+	var f := FileAccess.open(CALENDAR, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"day": day, "offset": season_offset}))
 
 
 ## Whether G has set the wind (rather than the weather and the time of day).
@@ -1295,10 +1397,12 @@ func clock() -> String:
 
 
 func _next_part(after: float) -> float:
-	for h in PARTS_H:
+	var today: Array = PARTS_H.map(func(h: float) -> float: return DAYLIGHT.clock_hour(h))
+	today.sort()
+	for h: float in today:
 		if h > after + 0.01:
 			return h
-	return PARTS_H[0]
+	return today[0]
 
 
 ## The sun and moon, sky, shade and haze for the time of day (daylight.gd). A light that is out is hidden,
@@ -1307,6 +1411,7 @@ func _set_light() -> void:
 	_lit_h = hour
 	_wx_lit = _wx_t
 	var w := weather_now()
+	_set_season(w)
 	var age := DAYLIGHT.moon_age(day, hour)
 	var l := WEATHER.apply(DAYLIGHT.light(hour, age), w)
 	var sun_dir: Vector3 = l["sun_dir"]
@@ -1344,12 +1449,18 @@ func _set_light() -> void:
 	_sky_mat.set_shader_parameter("cloud_cover", l["cloud_cover"])
 	_env.fog_sky_affect = l["veil"]
 	if _wet_set < 0.0 or not clock_runs:  # at the start (and in screenshots) as wet as the weather is
-		wet = w["wet"]
+		wet = w["wet"] * (1.0 - 0.75 * snowing())
 		_wet_set = wet
 		RenderingServer.global_shader_parameter_set("wetness", wet)
-	RenderingServer.global_shader_parameter_set("rain_amount", w["rain"])
-	_rain.amount_ratio = w["rain"]
+	var snow := snowing()
+	RenderingServer.global_shader_parameter_set("rain_amount", w["rain"] * (1.0 - snow))
+	if (snow > 0.5) != _snow_mode:
+		_rain_as_snow(snow > 0.5)
+	_rain.amount_ratio = w["rain"] * (0.6 if _snow_mode else 1.0)
+	if _snow_mode:  # flakes lit by the whole sky round them, not only from above: they show white against it
+		_rain_mat.emission_energy_multiplier = 0.6 * float(l["sky"])
 	_rain.emitting = w["rain"] > 0.01
+	leaf_fall = season_now["falling"] * (0.35 + 0.65 * clampf(wind_now(l) / 2.0, 0.0, 1.0))
 	if _wind_to < 0.0:
 		_wind_now = wind_now(l)
 		RenderingServer.global_shader_parameter_set("wind_strength", _wind_now)
@@ -1492,6 +1603,99 @@ static func _far_height(far: Dictionary, x: float, z: float) -> float:
 
 
 ## Rain: drops falling in a box round the camera (moved with it in _process), as many as weather "rain" asks.
+## The rain falls as snow (`on`) or as rain: slow, drifting white flakes or fast slanting drops.
+func _rain_as_snow(on: bool) -> void:
+	_snow_mode = on
+	var mat := _rain.process_material as ParticleProcessMaterial
+	var quad := _rain.draw_pass_1 as QuadMesh
+	mat.direction = Vector3(0.3, -1.0, 0.2) if on else Vector3(0.08, -1.0, 0.05)
+	mat.spread = 20.0 if on else 2.0
+	mat.initial_velocity_min = 0.9 if on else 9.0
+	mat.initial_velocity_max = 1.4 if on else 11.0
+	mat.turbulence_enabled = on
+	quad.size = Vector2(0.04, 0.04) if on else Vector2(0.012, 0.42)
+	_rain_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED if on else BaseMaterial3D.BILLBOARD_FIXED_Y
+	_rain_mat.albedo_color = Color(0.96, 0.97, 1.0, 0.9) if on else Color(0.8, 0.84, 0.9, 0.3)
+	_rain_mat.albedo_texture = _soft_dot() if on else null
+	_rain_mat.emission_enabled = on
+	_rain_mat.emission = Color(0.85, 0.88, 0.95)
+	_rain.lifetime = 10.0 if on else 1.8
+	_rain.preprocess = _rain.lifetime
+	_rain.restart()
+
+
+## A round spot, soft at the edge: a snowflake or a leaf far off.
+func _soft_dot() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.55, Color(1, 1, 1, 0.9))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 32
+	t.height = 32
+	return t
+
+
+## Leaves coming down in autumn round the camera (seasons.gd "falling", more in a wind): each its own gold,
+## orange, red or brown, drifting with the wind and fluttering as it falls.
+func _build_leaves() -> void:
+	var mat := ParticleProcessMaterial.new()
+	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mat.emission_box_extents = Vector3(LEAF_BOX_M, 5.0, LEAF_BOX_M)
+	mat.direction = Vector3(WIND_DIR.x, -0.6, WIND_DIR.y)
+	mat.spread = 35.0
+	mat.initial_velocity_min = 0.4
+	mat.initial_velocity_max = 1.1
+	mat.gravity = Vector3(WIND_DIR.x * 0.3, -0.9, WIND_DIR.y * 0.3)
+	mat.damping_min = 0.6
+	mat.damping_max = 1.2
+	mat.turbulence_enabled = true
+	mat.turbulence_noise_strength = 2.0
+	mat.turbulence_noise_scale = 3.0
+	mat.turbulence_influence_min = 0.08
+	mat.turbulence_influence_max = 0.25
+	mat.angle_min = -180.0
+	mat.angle_max = 180.0
+	mat.angular_velocity_min = -220.0
+	mat.angular_velocity_max = 220.0
+	mat.scale_min = 0.7
+	mat.scale_max = 1.3
+	var colours := Gradient.new()
+	colours.set_color(0, Color(0.80, 0.55, 0.12))
+	colours.set_color(1, Color(0.36, 0.22, 0.10))
+	colours.add_point(0.3, Color(0.85, 0.40, 0.08))
+	colours.add_point(0.6, Color(0.62, 0.16, 0.06))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = colours
+	mat.color_initial_ramp = ramp
+	var leaf := QuadMesh.new()
+	leaf.size = Vector2(0.06, 0.04)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _soft_dot()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.4
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	leaf.material = m
+	_leaves = GPUParticles3D.new()
+	_leaves.amount = LEAVES
+	_leaves.lifetime = 9.0
+	_leaves.preprocess = 9.0
+	_leaves.local_coords = false
+	_leaves.process_material = mat
+	_leaves.draw_pass_1 = leaf
+	_leaves.visibility_aabb = AABB(Vector3(-25, -25, -25), Vector3(50, 50, 50))
+	_leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_leaves.emitting = false
+	add_child(_leaves)
+
+
 func _build_rain() -> void:
 	var mat := ParticleProcessMaterial.new()
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX

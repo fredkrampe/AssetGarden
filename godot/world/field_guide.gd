@@ -171,7 +171,7 @@ func _sighted(id: String) -> void:
 	if first:
 		var p := walker.global_position if walker != null else Vector3.ZERO
 		var sec: Node3D = world.section_at(p.x, p.z)
-		_seen[id] = {"count": 0, "day": world.day, "time": world.clock(), "weather": world.weather,
+		_seen[id] = {"count": 0, "day": world.day, "time": world.clock(), "weather": world.weather_name(),
 				"where": String(sec.section_name).capitalize() if sec != null else "beyond the paths"}
 	_seen[id]["count"] += 1
 	_save()
@@ -267,7 +267,8 @@ func _refresh() -> void:
 
 
 static func _weather(w: String) -> String:
-	return {"fair": "in fair weather", "overcast": "under a grey sky", "rain": "in the rain", "fog": "in the fog"}.get(w, w)
+	return {"fair": "in fair weather", "overcast": "under a grey sky", "rain": "in the rain", "fog": "in the fog",
+			"snow": "in the snow"}.get(w, w)
 
 
 # -- the note when something new is seen ---------------------------------------------------------------------

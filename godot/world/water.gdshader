@@ -7,6 +7,8 @@
 // reflected view ray through the depth buffer (screen-space: what is off screen is not reflected, and the
 // mirror fades out towards the screen's edges). Drawn in the transparent pass (it reads the screen and the
 // depth buffer behind it).
+// In deep winter still water freezes over (the ice global, seasons.gd): grey-blue ice, cloudy and cracked,
+// snow lying on it in patches; streams keep running.
 shader_type spatial;
 render_mode blend_mix, depth_draw_always, cull_disabled, specular_schlick_ggx;
 
@@ -28,6 +30,8 @@ uniform float mirror_m = 50.0;     // ...up to this far along the reflected ray
 global uniform float wind_strength;  // 0 still .. 1 a breeze .. 2 blustery (world.gd)
 global uniform vec2 wind_direction;
 global uniform float rain_amount;    // 0 dry .. 1 pouring (world.gd)
+global uniform float ice;            // 0 open water .. 1 frozen over (still water only)
+global uniform float snow_cover;     // 0-1: how much snow lies (some of it on the ice)
 
 const float WAVE_SLOPE = 0.14;  // the slope the ripples come to at `ripple` 1
 
@@ -122,6 +126,12 @@ void fragment() {
 	float calm = flow > 0.0 ? 0.6 : still;
 	float ruffle = mix(calm, 1.0, clamp(w, 0.0, 1.0) * mix(1.0, gust, clamp(w, 0.0, 1.0))) + 0.7 * max(w - 1.0, 0.0) * gust;
 	vec2 slope = -waves(p, TIME) * ripple * WAVE_SLOPE * ruffle;
+	// ice: it closes in from the shallows and in patches as it forms
+	float frozen = 0.0;
+	if (ice > 0.0 && flow <= 0.0) {
+		frozen = smoothstep(0.0, 0.15, ice * 1.4 - hash(floor(world_pos.xz * 0.35)) * 0.4 - 0.05);
+		slope *= 1.0 - frozen;
+	}
 	// rain: the rings near by; farther off, where they would be finer than a pixel, the surface only dulls
 	float px = length(fwidth(world_pos.xz));
 	float near = 1.0 - smoothstep(0.02, 0.07, px);
@@ -197,4 +207,28 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.5 * (1.0 - hit);  // where the mirror found the banks, Godot's sky reflection gives way to it
 	ALPHA = feather_m > 0.0 ? smoothstep(0.0, feather_m, thickness) : 1.0;
+	if (frozen > 0.0) {
+		vec2 q = world_pos.xz;
+		// cloudy grey-blue, darker where it is clear and thick, with pale cracks between plates
+		vec2 cell = floor(q * 0.9);
+		float f1 = 8.0;
+		float f2 = 8.0;
+		for (int y = -1; y <= 1; y++) {
+			for (int x = -1; x <= 1; x++) {
+				vec2 c = cell + vec2(float(x), float(y));
+				float dd = length(q * 0.9 - (c + hash2(c)));
+				if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) { f2 = dd; }
+			}
+		}
+		float crack = 1.0 - smoothstep(0.0, 0.05, f2 - f1);
+		float cloud = hash(floor(q * 3.0)) * 0.15 + 0.5 + 0.35 * sin(q.x * 0.7 + sin(q.y * 0.5) * 2.0) * 0.3;
+		vec3 ice_col = mix(vec3(0.12, 0.18, 0.23), vec3(0.42, 0.50, 0.57), cloud) + crack * 0.22;
+		float snow = smoothstep(0.5, 0.62, hash(floor(q * 0.25)) * 0.6 + cloud * 0.5 - 0.75 + snow_cover * 0.55);
+		ice_col = mix(ice_col, vec3(0.86, 0.89, 0.94), snow);
+		ALBEDO = mix(ALBEDO, ice_col, frozen);
+		EMISSION *= 1.0 - frozen;
+		ROUGHNESS = mix(ROUGHNESS, mix(0.18, 0.6, snow), frozen);
+		SPECULAR = mix(SPECULAR, 0.5, frozen);
+		ALPHA = mix(ALPHA, 1.0, frozen);
+	}
 }

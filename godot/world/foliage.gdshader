@@ -3,11 +3,13 @@
 // which copies that material's textures and settings here, so the leaves look as before: albedo with an
 // alpha cut-out and alpha to coverage, roughness and metallic from the ORM map, a normal map, both sides drawn.
 // On top of that: light through the leaves against the sun (backlight), and each plant's greens a little
-// different from the next (plant_tint).
+// different from the next (plant_tint), and the seasons (season.gdshaderinc): autumn colours and bare
+// branches, fresh spring green, dry grass, frost and snow.
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
 
 #include "res://world/wind.gdshaderinc"
+#include "res://world/season.gdshaderinc"
 
 uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
@@ -37,6 +39,8 @@ global uniform vec3 sun_light;      // its colour times its energy (0 at night, 
 uniform float sun_glow = 3.5;
 
 varying vec3 plant_tint;
+varying vec3 rest_pos;  // where the vertex is before the wind moves it (season_clump)
+varying float plant_seed;
 
 float plant_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -59,6 +63,9 @@ void vertex() {
 	float bright = 1.0 + (a * 2.0 - 1.0) * vary_brightness;
 	float hue = (b * 2.0 - 1.0) * vary_hue;  // + yellower, - bluer
 	plant_tint = bright * vec3(1.0 + hue, 1.0 + 0.25 * hue, 1.0 - hue);
+	plant_seed = plant_hash(origin.xz + 0.37);
+	VERTEX.y = origin.y + (VERTEX.y - origin.y) * season_squash();  // low plants pressed down under snow
+	rest_pos = VERTEX;
 	VERTEX = wind_sway(VERTEX, NORMAL, MODEL_MATRIX, TIME);
 }
 
@@ -66,13 +73,21 @@ void fragment() {
 	vec4 albedo = texture(texture_albedo, UV) * albedo_color;
 	// how green this texel is (leaves, grass): only those take the plant's tint
 	float green = smoothstep(0.0, 0.08, albedo.g - max(albedo.r, albedo.b) * 0.9);
+	float clump = season_clump(rest_pos, plant_seed);
+	float leafy = season_leafy(albedo.rgb);
+	// fallen leaves (the twigs stay) and withered petals
+	if (season_fallen(clump) && (leaf_kind == 3 ? green < 0.5 : leafy > 0.3)) {
+		discard;
+	}
+	vec3 n_world = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	ALBEDO = mix(albedo.rgb, albedo.rgb * plant_tint, green);
+	ALBEDO = season_colour(ALBEDO, leaf_kind == 0 ? leafy : green, plant_seed, clump, max(n_world.y, 0.0));
+	ALBEDO = season_blossom(ALBEDO, max(green, leafy), rest_pos, plant_seed);
 	BACKLIGHT = ALBEDO * backlight;
 	vec3 to_eye = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float facing = max(dot(-to_eye, sun_direction), 0.0);
 	float through = pow(facing, 3.0) * 0.6 + pow(facing, 24.0) * 0.8;  // a wide soft glow, brightest round the sun
 	// a leaf turned to face you (its lit side away from you, towards the sun) glows most; one edge-on hardly
-	vec3 n_world = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float back = clamp(dot(-n_world, sun_direction), 0.0, 1.0);
 	EMISSION = ALBEDO * vec3(1.0, 1.1, 0.7) * sun_light * (sun_glow * through * (0.25 + 0.75 * back));
 	vec4 orm = texture(texture_orm, UV);

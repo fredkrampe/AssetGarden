@@ -7,7 +7,8 @@ extends Node
 ## - Crickets at night, quieter in the woods.
 ## - Owls call now and then at night from the woods round about, up in the trees.
 ## How loud the birds, the chorus, the crickets and the owls are follows the time of day (daylight.gd sound).
-## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife.
+## - Rain, everywhere, as hard as the weather's rain (weather.gd); the weather also quietens the wildlife. Snow
+##   (world.gd snowing) falls silently, and the cold of winter stills the crickets.
 ## - Wind: as hard as it blows (world.gd wind_now: the weather's, or G's setting), sheltered in the woods.
 ## - Brooks: one sound per stream, kept at the point on the stream nearest the listener, so it is heard from
 ##   the water and grows louder as you near it. A stream crossing several sections is one stream (its parts
@@ -145,11 +146,12 @@ func _process(delta: float) -> void:
 	var wx: Dictionary = world.weather_now()  # rain quietens the birds and stills the crickets and owls
 	now["birds"] *= wx["birds"]
 	now["chorus"] *= wx["birds"]
-	now["crickets"] *= wx["crickets"]
-	now["owls"] *= wx["crickets"]
+	var snow: float = world.snowing()
+	now["crickets"] *= wx["crickets"] * (1.0 - snow)
+	now["owls"] *= wx["crickets"] if snow < 0.5 else 1.0  # owls call on a still winter's night
 	var target := {"crickets": crickets * now["crickets"],
 			"wind": clampf(world.wind_now() * WIND_GAIN, 0.0, 1.0) * lerpf(1.0, WOODS_WIND, woods),
-			"rain": wx["rain"],
+			"rain": wx["rain"] * (1.0 - snow),
 			"dawn_chorus": now["chorus"] * maxf(birds.get("birds_woods", 0.0),
 					birds.get("birds_fields", 0.0) * FIELDS_CHORUS)}
 	for id in ["birds_woods", "birds_fields"]:

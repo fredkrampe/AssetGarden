@@ -33,6 +33,18 @@ const FOLIAGE_ALPHA_CUT := 0.3        # leaf cards: cut-out threshold (see above
 const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
 const FOLIAGE_SHADOW_SHADER := preload("res://world/foliage_shadow.gdshader")
 const ROCK_SHADER := preload("res://world/rock.gdshader")
+## Leaf cards through the seasons (world/season.gdshaderinc leaf_kind): broadleaf (0, the default) turn and
+## drop their leaves; these keep theirs (1), dry like grass (2) or flower and wither (3).
+const LEAF_KINDS := {"tree_fir_01": 1, "tree_fir_02": 1, "hedge_01": 1, "grass_tuft_01": 2, "grass_tuft_02": 2,
+		"reeds_01": 2, "flowers_clover_01": 3, "flowers_daisy_01": 3, "flowers_foxglove_01": 3,
+		"flowers_meadow_01": 3, "flowers_parsley_01": 3, "flowers_poppy_01": 3, "flowers_wild_01": 3,
+		"planter_flower": 3}
+## ...and the broadleaves' autumn colour (season.gdshaderinc autumn_hue: 0 gold .. 1 brown; default 0.5).
+const AUTUMN_HUES := {"tree_birch_01": 0.05, "tree_birch_02": 0.1, "tree_oak_01": 0.55, "tree_oak_02": 0.62,
+		"tree_oak_ancient": 0.75, "bush_01": 0.6, "bush_02": 0.4, "shrub_01": 0.3, "fern_01": 0.9}
+## ...and spring blossom (season.gdshaderinc blossom, blossom_color): how thick, and its colour.
+const BLOSSOM := {"hedge_01": [0.9, Color(1.0, 0.97, 0.93)], "bush_01": [0.7, Color(1.0, 0.97, 0.95)],
+		"bush_02": [0.7, Color(1.0, 0.80, 0.87)], "shrub_01": [0.6, Color(0.98, 0.78, 0.86)]}
 ## Natural stone: its glTF materials become res://world/rock.gdshader (moss on top, lichen, wet in rain),
 ## with how mossy each is. Dressed stone (bridges, wells) keeps its own material.
 const ROCKS := {"boulder_01": 0.6, "boulder_02": 0.6, "boulder_03": 0.6, "stones_01": 0.5, "dolmen": 0.6,
@@ -63,7 +75,8 @@ func _post_import(scene: Node) -> Object:
 		if ROCKS.has(rock_id) and not String(mesh_instance.name).ends_with("_foliage"):
 			_rock_materials(mesh_instance.mesh, ROCKS[rock_id])
 		if String(mesh_instance.name).ends_with("_foliage"):
-			_foliage_materials(mesh_instance.mesh, (_transform_to(scene, mesh_instance) * mesh_instance.mesh.get_aabb()).end.y)
+			_foliage_materials(mesh_instance.mesh, (_transform_to(scene, mesh_instance) * mesh_instance.mesh.get_aabb()).end.y,
+					source.get_file().get_basename())
 		if size < NO_SHADOW_BELOW_M:
 			mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif String(mesh_instance.name).ends_with("_foliage"):
@@ -81,8 +94,9 @@ func _post_import(scene: Node) -> Object:
 
 
 ## Leaf-card materials become the swaying foliage shader (see the top), with a lower cut-out threshold and
-## alpha to coverage, so far trees keep their leaves. `top_m`: the plant's top above its base.
-func _foliage_materials(mesh: Mesh, top_m: float) -> void:
+## alpha to coverage, so far trees keep their leaves. `top_m`: the plant's top above its base; `id`: the asset's
+## (LEAF_KINDS, AUTUMN_HUES).
+func _foliage_materials(mesh: Mesh, top_m: float, id: String) -> void:
 	for s in mesh.get_surface_count():
 		var src := mesh.surface_get_material(s) as BaseMaterial3D
 		if src == null or src.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
@@ -103,6 +117,11 @@ func _foliage_materials(mesh: Mesh, top_m: float) -> void:
 		m.set_shader_parameter("texture_normal", src.normal_texture if src.normal_enabled else null)
 		m.set_shader_parameter("normal_scale", src.normal_scale)
 		_set_sway(m, top_m)
+		m.set_shader_parameter("leaf_kind", LEAF_KINDS.get(id, 0))
+		m.set_shader_parameter("autumn_hue", AUTUMN_HUES.get(id, 0.5))
+		if BLOSSOM.has(id):
+			m.set_shader_parameter("blossom", BLOSSOM[id][0])
+			m.set_shader_parameter("blossom_color", BLOSSOM[id][1])
 		mesh.surface_set_material(s, m)
 
 
@@ -274,6 +293,7 @@ func _cutout_material(src: ShaderMaterial) -> Material:
 	var m := ShaderMaterial.new()
 	m.shader = FOLIAGE_SHADOW_SHADER
 	if src != null:
-		for k in ["texture_albedo", "alpha_scissor_threshold", "sway_top_m", "sway_m", "sway_hz", "flutter_m"]:
+		for k in ["texture_albedo", "alpha_scissor_threshold", "sway_top_m", "sway_m", "sway_hz", "flutter_m",
+				"leaf_kind", "autumn_hue"]:
 			m.set_shader_parameter(k, src.get_shader_parameter(k))
 	return m

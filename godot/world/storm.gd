@@ -58,7 +58,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if world.weather != _was_weather:
 		_was_weather = world.weather
-		_stormy = world.weather == "rain" and randf() < STORM_CHANCE
+		_stormy = world.weather_name() == "rain" and randf() < STORM_CHANCE
 	var storm := smoothstep(STORM_FROM, 1.0, world.weather_now()["rain"]) if _stormy else 0.0
 	_wait -= delta
 	if _wait <= 0.0:

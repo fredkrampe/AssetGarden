@@ -123,6 +123,7 @@ const WEATHER := {
 	"overcast": ["Grey old sky.", "Looks like it might turn."],
 	"rain": ["Wet enough for you?", "This rain's set in, I reckon."],
 	"fog": ["Can't see your hand in front of you in this.", "Thick fog today. Stay on the paths."],
+	"snow": ["Snowing again! Mind how you go.", "Bitter out, isn't it? Snow'll lie, I reckon."],
 }
 
 var world: Node3D
@@ -160,7 +161,7 @@ func say(id: String, at: Vector3) -> Dictionary:
 		_save()
 		parts.append(who["meet"])
 	else:
-		parts.append("\"%s %s\"" % [_pick(GREET[_part()]), _pick(WEATHER.get(world.weather, WEATHER["fair"]))])
+		parts.append("\"%s %s\"" % [_pick(GREET[_part()]), _pick(WEATHER.get(world.weather_name(), WEATHER["fair"]))])
 	var n: int = _talks.get(id, 0)
 	_talks[id] = n + 1
 	var reply: String = errands.message_for(id) if errands != null else ""
@@ -258,7 +259,7 @@ func _when(e: Dictionary) -> Array:
 	var hours: Vector2 = e["hours"]
 	var w: String = world.weather
 	if (e["weather"] == "dry" and w == "rain"):
-		return [false, "Not in this rain, mind."]
+		return [false, "Not in this %s, mind." % world.weather_name()]
 	if (e["weather"] == "clear" and w != "fair"):
 		return [false, "Only under a clear sky, mind."]
 	var on := (hours.x <= h and h < hours.y) if hours.x < hours.y else (h >= hours.x or h < hours.y)
