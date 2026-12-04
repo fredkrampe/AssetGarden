@@ -301,7 +301,7 @@ def zoo(
 @app.command()
 def world(
     section: Annotated[Optional[str], typer.Argument(help="Only this section (as named in world.yaml); default: the whole world.")] = None,
-    at: Annotated[Optional[str], typer.Option("--at", help="Load the whole world but start in this section.")] = None,
+    at: Annotated[Optional[str], typer.Option("--at", help="Load the whole world but start in this section (random: one picked at random).")] = None,
     check: Annotated[bool, typer.Option("--check", help="Validate world.yaml and the sections, then exit.")] = False,
     shots: Annotated[bool, typer.Option("--shots", help="Render screenshots along the walk path to <data_root>/qa/world and exit.")] = False,
     hour: Annotated[Optional[float], typer.Option("--hour", min=0, max=24, help="Start at this time of day (0-24; default early afternoon). Screenshots keep the clock stopped there.")] = None,
@@ -323,7 +323,7 @@ def world(
 
     F picks a section to walk to (Enter) or jump to (Ctrl+Enter); `ag walk` sets off to one from the start.
 
-    Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter
+    Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --at random   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter
     """
     import subprocess
     from pathlib import Path
@@ -333,6 +333,8 @@ def world(
     project = load_project()
     if section and at:
         raise typer.BadParameter("give a section to show alone, or --at to start in one, not both", param_hint="--at")
+    if at == "random":
+        at = _random_section()
     _build_world(project, [s for s in (section, at) if s])
     if check:
         return
@@ -350,6 +352,23 @@ def world(
     console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Y next season, J field guide, M map, Q look closer, use or talk (benches, bells, pumps, lanterns, villagers...), K finds, Tab journal, errands and progress, C camera (click to take, wheel to zoom), V photo album, Esc release mouse, F11 window/full screen, F10 next monitor, E edit this section.")
     subprocess.run([godot_exe(cfg), "--path", str(GODOT_PROJECT), "--fullscreen", "res://world/world.tscn", "--", *args,
                     _edit_with()])
+
+
+def _random_section() -> str:
+    """A section of world.yaml picked at random (for --at random)."""
+    import random
+
+    from . import world as worldmap
+
+    try:
+        names = [s.name for s in worldmap.load_world().sections]
+    except Exception as e:
+        raise typer.BadParameter(f"world.yaml: {e}")
+    if not names:
+        raise typer.BadParameter("world.yaml lists no sections", param_hint="--at")
+    pick = random.choice(names)
+    console.print(f"starting at random in [bold]{pick}[/]")
+    return pick
 
 
 def _edit_with() -> str:

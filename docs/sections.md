@@ -217,7 +217,7 @@ looking (H in the editor goes back to it). There is no Walk it button here, beca
       type any part of a name to narrow it, Up and Down to choose, Enter walks there (`world.gd` `walk_to`),
       Ctrl+Enter jumps there (`jump_to`: onto its path nearest the middle), Esc closes. The walker ignores its
       keys while it is open.
-    - **`ag world --at NAME`** loads the whole world and starts in that section (`ag world NAME` loads it alone).
+    - **`ag world --at NAME`** loads the whole world and starts in that section (`ag world NAME` loads it alone); `--at random` picks the section at random and prints which.
     - `--hour` and `--weather` work as for `ag world`; in Godot the arguments are `--from=NAME --to=A,B,...
       [--stop] [--scenic]`. The searches keep the piece ends in `JOIN_M` squares, so even the picker's search
       of the whole world takes a few milliseconds.
