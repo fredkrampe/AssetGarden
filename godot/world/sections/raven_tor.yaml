@@ -188,6 +188,7 @@ props:
 - [grass_tuft_02, 1.5, 20.58, 92.8]
 - [moss_01, 10.21, 15.96, 74.1, 0.89]
 - [moss_01, 14.94, 1.94, 74.3, 1.12]
+- [crag_face_01, 0.60, -1.07, 139.9, 1.6, -0.56]
 
 connectors:
 - {name: South, at: [-6, 24], width: 2, kind: path}

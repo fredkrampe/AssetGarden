@@ -42,8 +42,8 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    empty cell is fine (that's where the world grows); list those as open in the docs.
 4. Prefer imported assets (`ls godot/assets/*.glb`). Count how often each is used
    (`grep -l "\[ID," godot/world/sections/*.yaml | wc -l`) and favour ones never or rarely placed. A new asset
-   needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section. There is no crag
-   or cliff model: build crags with `crag()` (great overlapping boulders).
+   needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section. Build crags with
+   `crag()` (great overlapping boulders), then crown a big one with a `crag_face_01` slab (docs "Crag slabs").
 
 ## 2. Shape the land and register
 

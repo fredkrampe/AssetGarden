@@ -1,0 +1,10 @@
+# Group: churchyard. See assets/README.md.
+assets:
+  - { id: gravestone_01, category: prop_medium, size_m: 1.1, status: pending, prompt: "old weathered upright stone headstone with a rounded top, worn illegible carving, grey lichen and green moss, plain background" }
+  - { id: gravestone_02, category: prop_medium, size_m: 1.7, status: pending, prompt: "old weathered celtic cross grave marker, a stone cross with a ring round its centre on a squat base, grey stone with moss and lichen, plain background" }
+  - { id: gravestone_03, category: prop_medium, size_m: 0.9, status: pending, prompt: "small dark slate headstone with a scalloped top and a carved winged skull, chipped corners, weathered, plain background" }
+  - { id: gravestone_04, category: prop_large, size_m: 2.1, status: pending, prompt: "old rectangular stone chest tomb with a flat slab lid and carved panels on its sides, cracked, mossy and lichen-stained, plain background" }
+  - { id: gravestone_05, category: prop_medium, size_m: 1.2, status: pending, prompt: "simple old wooden grave cross made of two weathered planks, grey cracked wood, a little lopsided, plain background" }
+  - { id: crypt_01, category: prop_large, size_m: 4.5, status: pending, prompt: "small gothic stone mausoleum crypt with a steep stone roof, a pointed arched doorway with a rusted iron gate standing ajar onto darkness, a cracked stone angel on the roof peak, ivy and moss, weathered dark grey stone, plain background" }
+  - { id: crypt_02, category: prop_large, size_m: 4, status: pending, prompt: "half-sunken stone burial vault built into a grassy mound, a low round-arched entrance with rusted iron bars and stone steps leading down into darkness, a skull carved on the keystone, mossy weathered stone, plain background" }
+  - { id: lych_gate, category: prop_large, size_m: 4.5, status: pending, prompt: "old wooden churchyard lych gate, a small steep tiled roof on four heavy oak posts over an open passage, a low wooden gate between the posts, weathered timber, mossy roof tiles, plain background" }

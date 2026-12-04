@@ -53,6 +53,27 @@ assets:
           prompt: "flat spray of a spruce fir branch densely covered in short needles, deep dark forest green, natural pine green, not blue" } ] }
   - { id: tree_dead_01, category: prop_large, size_m: 5, tri_budget: 20000, status: pending,
       prompt: "broken dead tree snag, a thick twisted grey weathered trunk snapped off with a jagged top, three short thick broken-off limbs, peeling bark, no twigs, no thin branches, plain background" }
+  - { id: tree_yew_01, category: prop_large, size_m: 9, status: pending,
+      prompt: "ancient churchyard yew tree, a broad dense dark crown on a thick fluted reddish trunk",
+      # a squat, wide, dense dome coming low down the trunk: the gloom of a churchyard yew
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 4.5, tri_budget: 16000,
+          prompt: "ancient yew tree trunk, very thick, short and fluted, made of twisted merged reddish brown stems with peeling bark, splitting low into many stout spreading limbs ending in blunt stubs, bare, no twigs, no leaves, plain background" },
+        { name: needles, kind: foliage, cards: 4800, card_size_m: 0.55, rng_seed: 17,
+          lobes: [[0, 0, 0.78, 0.46, 0.46, 0.26, 1.0], [0.34, 0.1, 0.56, 0.3, 0.3, 0.2, 0.8], [-0.32, -0.12, 0.58, 0.3, 0.3, 0.2, 0.8],
+                  [0.08, 0.34, 0.6, 0.28, 0.28, 0.2, 0.7], [-0.06, -0.34, 0.6, 0.28, 0.28, 0.2, 0.7], [0, 0, 0.42, 0.36, 0.36, 0.14, 0.5]],
+          prompt: "flat spray of a yew branch with rows of short flat needles, very dark blackish green, deep shadowy evergreen, not bright, not light green, a few small red berries" } ] }
+  - { id: tree_willow_01, category: prop_large, size_m: 10, status: pending,
+      prompt: "weeping willow tree by the water, a wide crown of long trailing fronds hanging nearly to the ground",
+      # a wide crown whose outer lobes hang low and wide, so the fronds come down round a short trunk
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 4.5, tri_budget: 14000,
+          prompt: "old willow tree trunk, short and very thick, leaning slightly, with deeply furrowed grey brown bark, dividing at head height into several long arching limbs ending in stubs, bare, no twigs, no leaves, plain background" },
+        { name: leaves, kind: foliage, cards: 4400, card_size_m: 0.7, rng_seed: 18,
+          # a flat dome on top and a ring of tall narrow lobes hanging round it: the curtain of a weeping willow
+          lobes: [[0, 0, 0.92, 0.42, 0.42, 0.12, 1.0], [0.36, 0.00, 0.6, 0.13, 0.13, 0.3, 0.55], [0.25, 0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [0.00, 0.36, 0.6, 0.13, 0.13, 0.3, 0.55],
+                  [-0.25, 0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.36, 0.00, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.25, -0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.00, -0.36, 0.6, 0.13, 0.13, 0.3, 0.55], [0.25, -0.25, 0.6, 0.13, 0.13, 0.3, 0.55]],
+          prompt: "long hanging weeping willow frond, a thin drooping twig lined with narrow pale green leaves" } ] }
   # --------------------------------------------------------------------------------------- undergrowth
   - { id: bush_01, category: prop_large, size_m: 2.2, prompt: "wild hazel bush, a loose clump of leafy upright stems",
       parts: [
@@ -80,6 +101,7 @@ assets:
   - { id: boulder_02, category: prop_medium, size_m: 1.4, prompt: "low flat-topped weathered grey stone boulder with moss on top" }
   - { id: boulder_03, category: prop_large, size_m: 2.0, status: pending,
       prompt: "cluster of three rough natural grey granite rocks of different sizes resting together, angular weathered faces, patches of moss, no holes, no craters" }
+  - { id: crag_face_01, category: landmark, size_m: 8, status: pending, prompt: "wide low weathered grey granite rock outcrop, much wider than it is tall, a long ridge of stacked blocky slabs with one steep cliff face of jagged ledges and cracks, moss and heather in the crevices, flat base, plain background" }
   - { id: stones_01, category: prop_small, size_m: 1.0, prompt: "loose scatter of a dozen small mossy grey stones on the ground" }
   - { id: log_fallen, category: prop_large, size_m: 4.5, prompt: "long fallen tree trunk lying on the ground, rotting bark with moss and a broken jagged end" }
   - { id: mushrooms_01, category: prop_small, size_m: 0.4, prompt: "small cluster of brown woodland toadstool mushrooms on a bit of moss" }

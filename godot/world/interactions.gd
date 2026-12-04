@@ -1,7 +1,7 @@
 extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
-## the sheep and cows, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -12,6 +12,7 @@ const SOUNDS := preload("res://world/sounds.gd")
 const TALK := preload("res://world/talk.gd")
 const ERRANDS := preload("res://world/errands.gd")
 const FISHING := preload("res://world/fishing.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const TALK_M := 3.2  # a villager this near can be talked to
 const REACH_M := 3.5
 const LOOK_DEG := 30.0
@@ -29,8 +30,11 @@ const KINDS := {
 	"lamp_lantern": "lantern",
 	"sheep_01": "sheep", "sheep_02": "sheep",
 	"cow_01": "cow",
+	"gravestone_01": "grave", "gravestone_02": "grave", "gravestone_03": "grave", "gravestone_04": "grave",
+	"gravestone_05": "grave",
+	"crypt_01": "crypt", "crypt_02": "crypt",
 }
-const REACH := {"bell": 6.0, "well": 4.0}
+const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5}
 const SHELTER_LINES := {
 	"roof": ["You stand in the dry and watch the rain come down in sheets beyond the edge of the roof.",
 		"The rain drums on the roof over your head. You are in no hurry.",
@@ -73,6 +77,32 @@ const LINES := {
 		"Its wool is thick and warm and smells of rain and grass.",
 		"The sheep gives you a long look, decides you have nothing to eat, and goes back to grazing.",
 		"It leans into your hand, quite heavily, and sighs.",
+	],
+	"grave": [
+		"HERE LIES JOSIAH TWELL, MILLER. HE GAVE GOOD WEIGHT. The rest is moss.",
+		"IN LOVING MEMORY OF MARY ANN, WHO SANG. Below, someone has scratched a little bird.",
+		"The letters are worn to shallow dents. You can feel a date with your fingertips, but not read it.",
+		"SACRED TO THE MEMORY OF THOMAS PIKE, DROWNED IN HATCH POND. HE WOULD GO OUT IN THE FOG.",
+		"HERE REST TWO SISTERS, NELL AND KATE. THEY NEVER DID AGREE. The stone leans one way, then the other.",
+		"AS I AM NOW, SO YOU MUST BE. PREPARE FOR DEATH AND FOLLOW ME. Someone has added, in chalk: NOT YET.",
+		"ABEL CROOK, SEXTON. HE DUG FOR OTHERS FORTY YEARS AND NOW HAS ONE OF HIS OWN.",
+		"Only a name is left, HESTER, and a carved hand pointing upwards.",
+		"GONE BEFORE. That is all it says. Fresh primroses lie at its foot.",
+		"WILLIAM GARROW, FARMER. HIS FURROWS WERE STRAIGHT. A Garrow still farms nearby, you think.",
+		"HERE LIES A STRANGER, FOUND ON THE MOSS. GOD KNOWS HIS NAME.",
+		"The stone is so old the lichen has made a map on it, grey islands in a green sea.",
+	],
+	"crypt": [
+		"You peer through the bars. Steps go down into the dark, and a cold breath comes up them, smelling of stone.",
+		"Inside, dust lies thick on a stone shelf. Something small scuttles away from the light.",
+		"The iron is rusted almost through. Carved over the door, a skull grins at nobody in particular.",
+		"It is very quiet in there. Quieter, somehow, than it should be.",
+	],
+	"crypt_night": [
+		"You peer into the dark. From somewhere far below comes a slow, patient knock. Then nothing.",
+		"A faint light moves deep inside, like a candle being carried, and goes out as you watch.",
+		"The gate creaks, though there is no wind. You decide you have seen enough.",
+		"You hear your own name, very softly, from the bottom of the steps. Probably the wind.",
 	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
@@ -187,6 +217,10 @@ func prompt(near: Array) -> String:
 			return "Q  Pat the sheep"
 		"cow":
 			return "Q  Pat the cow"
+		"grave":
+			return "Q  Read the stone"
+		"crypt":
+			return "Q  Peer into the crypt"
 	return ""
 
 
@@ -246,6 +280,13 @@ P walks on."
 				if is_instance_valid(n) and n.has_method("relight"):
 					n.relight()
 			return {}
+		"grave":
+			return {"head": "A GRAVESTONE", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"crypt":
+			var h: float = world.hour
+			var night: bool = h < DAYLIGHT.rise_h - 0.5 or h > DAYLIGHT.set_h + 0.75
+			return {"head": "THE CRYPT", "title": _section_of(prop).capitalize(),
+				"text": _line("crypt_night" if night else "crypt")}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
