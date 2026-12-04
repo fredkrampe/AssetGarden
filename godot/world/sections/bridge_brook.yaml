@@ -24,7 +24,7 @@ buildings: []
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
-- [bridge_stone, -4.97, -0.24, 166, 1.3, -0.29]
+- [footbridge_plank, -4.97, -0.24, 166, 1, 0.37]
 - [boulder_02, -0.9, 19.8, -85.5, 1, -0.1]
 - [boulder_02, -3, 19.9, 94.7, 0.8, -0.1]
 - [boulder_02, -1.8, 20.6, -31.9, 1.2, -0.1]

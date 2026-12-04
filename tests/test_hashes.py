@@ -80,6 +80,12 @@ class MeshHashIgnores(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertNotEqual(hashes(parted(**change))["clean"], base)
 
+    def test_collide_reassembles_only(self):
+        """A part with `collide: false` re-assembles (its hull leaves the asset's) but never re-meshes."""
+        base, new = hashes(parted()), hashes(parted(awning__collide=False))
+        self.assertEqual(new["mesh"], base["mesh"])
+        self.assertNotEqual(new["clean"], base["clean"])
+
     def test_wording_only_changes_concept(self):
         base = hashes(parted())
         new = hashes(parted(frame__prompt="another frame"))

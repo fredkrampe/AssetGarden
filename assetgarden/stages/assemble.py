@@ -85,6 +85,7 @@ def assemble(project, state, a) -> None:
                 raise FileNotFoundError(f"{pid}: run `ag clean` first ({glb} missing)")
             mesh_parts.append({"name": p.name, "glb": str(glb), "offset": list(p.offset),
                                "rotate": list(p.rotate), "scale": list(p.scale), "orient": p.orient,
+                               "collide": p.collide,
                                "place": ({"mode": p.place.mode, "targets": p.place.targets, "sink": p.place.sink,
                                           "align": p.place.align} if p.place else None)})
             mf = pdir / "clean" / "metrics.json"

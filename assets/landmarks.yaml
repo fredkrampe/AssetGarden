@@ -21,6 +21,19 @@ assets:
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" },
         { name: wallr, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, rotate: [0, 0, 180], scale: [1, 0.75, 1], offset: [0, 0.58, 0.3],
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" } ] }
+  # Built to carry a walk path over a stream unsunk: a dead-flat plank deck (its convex hull is the walkable top) that
+  # spans a stream's cut with its banks, and two handrails with `collide: false`, so they never lift the hull or block
+  # the path. Placing it: docs/sections.md, Streams.
+  - { id: footbridge_plank, category: prop_large, size_m: 7, status: pending, prompt: "low flat wooden plank footbridge with simple handrails",
+      parts: [
+        { name: deck, kind: mesh, category: prop_large, size_m: 7.0, tri_budget: 14000, orient: long_x, scale: [1, 1, 0.65],
+          prompt: "a long straight low wooden footbridge deck on its own: thick weathered oak planks laid crosswise on two heavy squared timber beams, dead flat and level from end to end, no railings, no posts, no arch, no steps" },
+        { name: raill, kind: mesh, category: prop_medium, size_m: 7.0, tri_budget: 6000, rotate: [0, 0, -38], orient: long_x, collide: false,
+          scale: [0.78, 0.8, 0.37], place: { on_top_of: [deck], sink: 0.04 }, offset: [0, -0.88, 0],
+          prompt: "a long low rustic wooden handrail on its own: five square weathered oak posts joined by one thick squared top rail, a single straight railing section with no floor and no ground" },
+        { name: railr, kind: mesh, category: prop_medium, size_m: 7.0, tri_budget: 6000, rotate: [0, 0, 142], orient: long_x, collide: false,
+          scale: [0.78, 0.8, 0.37], place: { on_top_of: [deck], sink: 0.04 }, offset: [0, 0.88, 0],
+          prompt: "a long low rustic wooden handrail on its own: five square weathered oak posts joined by one thick squared top rail, a single straight railing section with no floor and no ground" } ] }
   - { id: obelisk, category: prop_large, size_m: 4, status: approved, prompt: "tall tapered stone obelisk on a stepped square base, weathered with faint carvings" }
   - { id: tree_oak_ancient, category: landmark, size_m: 8, status: approved, prompt: "huge gnarled ancient oak tree with thick twisting roots and a wide leafy crown",
       # Split-and-recompose (prompt above is only a description). The trunk is a real mesh with the full texture

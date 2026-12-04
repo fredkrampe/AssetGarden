@@ -28,7 +28,8 @@ def _h(obj) -> str:
 # Which Part fields feed each hash. This is an ALLOW-list on purpose: a field added to Part later is ignored
 # by the hashes until somebody lists it here, so adding one can never mark the whole library stale (mesh
 # output is not repeatable, so a surprise re-mesh changes approved assets). Everything else about a part
-# either has its own, narrower rule in input_hashes() (offset, rotate, scale, orient, place, despeckle, lobe_units) or only
+# either has its own, narrower rule in input_hashes() (offset, rotate, scale, orient, place, collide, despeckle,
+# lobe_units) or only
 # affects the concept images (prompt).
 # The cards/card_size_m/center/radius/rng_seed/lobes entries for mesh parts are legacy: they never differ
 # from their defaults on a mesh part, and are kept so every existing hash stays byte-identical.
@@ -75,6 +76,9 @@ def _base_hashes(project: Project, a: Asset) -> dict[str, str]:
                        if any(p.place for p in a.parts or []) else [])
                     + ([{"orient": [p.orient for p in a.parts]}]
                        if any(p.orient for p in a.parts or []) else [])
+                    # collision left out of a part: only appended when some part does it
+                    + ([{"collide": [p.collide for p in a.parts]}]
+                       if any(not p.collide for p in a.parts or []) else [])
                     # lobe units are appended only when not the default, so existing hashes stay put
                     + ([{"lobe_units": [p.lobe_units for p in a.parts]}]
                        if any(p.lobe_units != "height" for p in a.parts or []) else [])),

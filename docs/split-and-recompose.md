@@ -23,6 +23,7 @@ TRELLIS mesh and its own full texture bake, and Blender then assembles them into
 | `scale: [x, y, z]` | stretches the part (thin a wall with `[1, 0.75, 1]`) | no |
 | `place: { on_top_of: [a] }` / `{ within: [a] }` | positions the part relative to parts listed **earlier**; `sink` embeds it, `align: none` keeps x/y | no |
 | `offset: [x, y, z]` | final nudge, applied after everything else | no |
+| `collide: false` | the part gets no collision: its hull is left out of the asset's one convex hull, so it can be walked through and never lifts the hull (a bridge's handrails, `footbridge_plank`). At least one part must still collide | no |
 | `mesh_resolution: "512"` | skip the full-resolution attempt that is known to run out of memory | no (not hashed) |
 
 Order of operations when assembling: `rotate`, `orient`, `scale`, `place`, `offset`. Never write `on:` in YAML: it parses as

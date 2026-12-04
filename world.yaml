@@ -364,7 +364,7 @@ sections:
   - { name: thorn_green, grid: [0, 4], description: "A hamlet where the road runs north out of the oak forest: cottages, an inn, and a green with a bell tower and a well" }
   - { name: abbey_ruins, grid: [1, 4], description: "The roofless ruins of an abbey in a grassy hollow: arcades, broken walls, a robed saint and an old yew" }
   - { name: witch_hollow, grid: [-2, -2], description: "A dark hollow in the woods south of the coppice where someone keeps a moon well, spirit lanterns and a cauldron" }
-  - { name: bridge_brook, grid: [-5, -1], description: "A brook rising at a spring under the hills, crossed on an old stone bridge; alders along it, meadow either side" }
+  - { name: bridge_brook, grid: [-5, -1], description: "A brook rising at a spring under the hills, crossed on a plank footbridge; alders along it, meadow either side" }
   - { name: windy_knoll, grid: [5, -2], description: "A bare, windy knoll under the mountain with a capped windmill on its crown and sheep grazing" }
   - { name: hill_fort, grid: [-1, -6], description: "An old hill fort west of the glen: the path climbs through a ring of tumbled walls to a beacon hearth on the top" }
   - { name: shepherds_common, grid: [-1, 2], description: "A rough common west of the heath, gorse and birches among outcrops, where a shepherd keeps a wheeled hut beside a fold of sheep" }
@@ -418,7 +418,7 @@ sections:
   - { name: wren_green, grid: [3, -3], description: "A hamlet on a cobbled street round a sloping green: cottages and a village shop, a bandstand, a phone box, a street clock, a well and an old oak" }
   - { name: mill_hill, grid: [4, -3], description: "A windmill on the crown of a hill above the hamlet, the miller's house below it, sacks, carts and scales about the mill" }
   - { name: heron_springs, grid: [1, -4], description: "A hollow under the tor where the river Wend rises among mossy stones, with a stone well-head over the main spring, reeds, birches and alders" }
-  - { name: kingfisher_ford, grid: [2, -4], description: "Where the farm path fords the Wend on stepping stones, with a stone bridge downstream, willows on the banks, a picnic table and a fisherman's bench" }
+  - { name: kingfisher_ford, grid: [2, -4], description: "Where the farm path fords the Wend on stepping stones, with a plank footbridge downstream, willows on the banks, a picnic table and a fisherman's bench" }
   - { name: osier_beds, grid: [3, -4], description: "Willow beds along the Wend, cut for baskets: a basket-maker's cottage, bundles of withies, a boat drawn up on the bank" }
   - { name: water_meadows, grid: [4, -4], description: "Wet pasture where the Wend meanders east, a ditch feeding it, pollard willows on the banks, a footbridge, cattle and a fishing hut" }
   - { name: cider_orchard, grid: [5, -3], description: "An apple orchard on the slope below Windy Knoll, a timbered cider house with its press, barrels and racks, ladders and apple crates under the trees, sheep grazing the grass" }

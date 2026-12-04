@@ -125,8 +125,12 @@ for part in job["mesh_parts"]:
               f"({d[0]:.3f}, {d[1]:.3f}, {d[2]:.3f}) m", flush=True)
     for o in mine:
         o.data.transform(Matrix.Translation(part["offset"]))
-        (hulls if "colonly" in o.name else visual).append((o, part))
     placed[part["name"]] = visual_box(mine)
+    for o in mine:
+        if "colonly" in o.name and part.get("collide") is False:  # no collision for this part (a bridge's rails)
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        (hulls if "colonly" in o.name else visual).append((o, part))
 if not visual:
     raise RuntimeError("no visible mesh in the mesh parts")
 for o, part in visual:

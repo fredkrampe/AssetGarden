@@ -180,6 +180,10 @@ class Part(BaseModel):
     # Relative placement (see Placement): sit on / inside parts listed earlier. Applied after rotate and scale,
     # before `offset`. Mesh parts only.
     place: Placement | None = None
+    # False: the part gets no collision. Its hull is left out of the asset's one convex hull, so the hull is the
+    # other parts' alone and the part can be walked through: a bridge's handrails, which would otherwise lift the
+    # walkable top to the rails' height. Mesh parts only; at least one part must collide. Only re-assembles.
+    collide: bool = True
     # kind=foliage. center/radius are fractions of the mesh parts' height, measured from their base.
     cards: int | None = Field(default=None, gt=0)
     card_size_m: float | None = Field(default=None, gt=0, description="Card width, in the mesh parts' own metres")
@@ -200,6 +204,8 @@ class Part(BaseModel):
             raise ValueError(f"mesh part {self.name!r} needs category and size_m")
         if self.kind == "foliage" and (self.cards is None or self.card_size_m is None):
             raise ValueError(f"foliage part {self.name!r} needs cards and card_size_m")
+        if self.kind == "foliage" and not self.collide:
+            raise ValueError(f"foliage part {self.name!r}: `collide` is for mesh parts (foliage never collides)")
         if self.kind == "foliage" and self.place is not None:
             raise ValueError(f"foliage part {self.name!r}: `place` is for mesh parts (foliage uses center/radius)")
         return self
