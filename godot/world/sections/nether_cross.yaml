@@ -1,0 +1,188 @@
+# Section nether_cross: edit with `ag edit nether_cross` (or by hand). `ag world` builds nether_cross.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: nether_cross
+theme: countryside, village
+
+surfaces:
+- name: nether_lane
+  kind: dirt
+  width: 3.4
+  points: [[-24, 4], [-10, 4], [0, 3], [12, 2.5], [24, 2]]
+- name: south_lane
+  kind: dirt
+  width: 2.4
+  points: [[0, 3], [1, 14], [0, 24]]
+
+boundaries:
+- name: village_pound
+  kind: wall
+  points: [[13, -12], [20, -12], [20, -19], [13, -19], [13, -12]]
+  gates: [3.5]
+
+buildings:
+- name: tavern
+  at: [-9, -5.5]
+  turn: 0
+  size: [9, 5.5, 6]
+  style: timber
+  wall: '#efe6d2'
+  roof: '#5b3f2e'
+  trim: '#3a2a20'
+  roof_height: 3.2
+  chimney: true
+- name: smithy
+  at: [9.5, -4.5]
+  turn: 0
+  size: [6, 4, 5]
+  style: stone
+  wall: '#a89f8e'
+  roof: '#4c4f55'
+  trim: '#2f2a26'
+  roof_height: 2.4
+  chimney: true
+- name: cottage_west
+  at: [-19, -6]
+  turn: 0
+  size: [6, 4.5, 5]
+  style: plaster
+  wall: '#e8d9b8'
+  roof: '#7a5a3c'
+  trim: '#4a3a2c'
+  roof_height: 2.8
+  chimney: true
+- name: cottage_south
+  at: [-12, 12]
+  turn: 180
+  size: [6, 4.5, 5]
+  style: plaster
+  wall: '#efe2c8'
+  roof: '#6b4f3a'
+  trim: '#4a3a2c'
+  roof_height: 2.8
+  chimney: true
+- name: cottage_east
+  at: [12, 11.5]
+  turn: 180
+  size: [7, 4.5, 5]
+  style: timber
+  wall: '#f0e8d6'
+  roof: '#5e4433'
+  trim: '#3a2a20'
+  roof_height: 2.8
+  chimney: true
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [signpost_crossroads, -2, 6.2, 30]
+- [pump_water, 3.4, 0.2, 180]
+- [trough_water, 5.2, 0.4, 0]
+- [bench_park, -3.6, 0.4, 180]
+- [lamp_street, 3, 6.4, 0]
+- [sign_tavern, -3.6, -1.4, 0]
+- [table_picnic, -10.5, -0.6, 0]
+- [table_picnic, -6.8, -0.4, 10]
+- [barrel_01, -14.4, -2, 0]
+- [barrel_01, -14.4, -2.8, 30]
+- [barrel_01, -14.4, -2.4, 0, 1, 0.72]
+- [anvil, 7.8, -1, 90]
+- [cart_hand, 14.4, -0.6, 200]
+- [log_pile_01, 13.6, -8.2, 0]
+- [cow_01, 16.5, -15.5, 40]
+- [well_stone, 5, 11, 0]
+- [beehive_skep, -16.6, 15.4, 0]
+- [wheelbarrow, -17, 9.6, 60]
+- [planter_flower, -14.6, 8.6, 0]
+- [planter_flower, 9.2, 8.4, 0]
+- [mailbox, 6.2, 7.8, 180]
+- [tree_oak_01, 14.61, 18.12, 124.9, 0.85]
+- [tree_oak_01, -0.69, -23, -7.3, 1.01]
+- [tree_birch_01, -8.1, 20.06, 67.5, 1.01]
+- [tree_birch_01, -18.98, -16.86, 155.3, 1.13]
+- [tree_birch_01, 8.31, -20.75, 117.9, 0.89]
+- [tree_oak_01, 22.06, -8.35, 142, 0.94]
+- [tree_oak_02, 23.3, 9.78, -18.2, 1.09]
+- [tree_oak_01, -16.9, 21.87, -23.9, 0.89]
+- [tree_oak_01, -7.64, -18.33, 173, 0.9]
+- [tree_birch_01, 2.25, 22.77, 175.8, 0.91]
+- [tree_oak_01, 9.51, 22.18, 1.8, 0.93]
+- [bush_01, 12.92, 21.93, 99.8, 0.85]
+- [bush_02, 1.97, -10.96, -168.3, 0.72]
+- [bush_02, -1.44, 15.88, 160.1, 0.62]
+- [bush_01, 2.49, -15.96, 54.9, 0.91]
+- [bush_02, -4.64, -17.93, -143.8, 0.64]
+- [bush_02, -14.16, -20.42, -136.7, 0.97]
+- [bush_02, -23.02, -21.68, 124.8, 0.61]
+- [bush_02, -10.68, -15.03, 173.6, 0.75]
+- [bush_02, 18.03, 8.42, 176.9, 0.69]
+- [bush_02, 22.52, 12.31, -173.9, 0.92]
+- [bush_02, 7.1, 21.27, 167.3, 0.74]
+- [bush_02, -20.74, 12.83, -41, 0.78]
+- [bush_02, -22.06, -13.51, 18.1, 0.87]
+- [bush_01, 22.64, 21.78, 158.4, 0.63]
+- [bush_02, -16.72, -19.06, -83.8, 0.83]
+- [bush_01, 23.29, 15.71, 29, 0.73]
+- [flowers_poppy_01, 0.76, -9.01, -52.5, 0.89]
+- [flowers_parsley_01, -5.5, -10.45, 9.5, 1.01]
+- [flowers_daisy_01, 14.07, -20.2, -16.7, 0.85]
+- [flowers_parsley_01, 19.83, 22.26, 158.2, 0.88]
+- [flowers_poppy_01, 7.6, -12.5, 27.3, 1.05]
+- [flowers_poppy_01, 19.47, -3.94, -173.4, 1.03]
+- [flowers_parsley_01, -2.74, 19.45, 51.3, 1.07]
+- [flowers_parsley_01, 7, -17.08, -123.2, 0.84]
+- [flowers_daisy_01, -20.2, 11.13, 161.9, 1.09]
+- [flowers_parsley_01, 13.98, -9.57, -28.1, 0.96]
+- [flowers_parsley_01, -11.02, -11.54, -94.7, 0.8]
+- [flowers_daisy_01, 5.87, -11.03, -174.6, 0.85]
+- [flowers_daisy_01, -16.21, -20.48, 10.7, 1.01]
+- [flowers_daisy_01, 19.84, 6.83, -124.7, 0.95]
+- [flowers_daisy_01, -0.57, -16.16, -157.6, 0.98]
+- [flowers_poppy_01, -4.06, 13.27, 128.4, 0.98]
+- [flowers_poppy_01, -9.27, -12.44, 43.3, 0.87]
+- [flowers_parsley_01, 16.13, 16.9, 150.1, 0.85]
+- [flowers_parsley_01, 20.44, 17.65, 147.3, 0.97]
+- [flowers_parsley_01, -15.49, -15.56, 62.1, 0.9]
+- [flowers_parsley_01, -23.26, 16.14, 35, 0.83]
+- [flowers_daisy_01, 11.68, -18.28, 26, 0.88]
+- [flowers_daisy_01, -8.06, 22.36, -51.8, 1.06]
+- [flowers_poppy_01, 15.03, -16.25, 83.6, 1.08]
+- [flowers_poppy_01, 15.67, 5.18, 150.2, 1.05]
+- [flowers_daisy_01, 20.41, 5.15, 114, 0.94]
+- [grass_tuft_02, -2.81, -16.37, -136.7, 0.67]
+- [grass_tuft_02, -10.83, -21.78, 104.1, 0.52]
+- [grass_tuft_01, -15.11, -10.46, 61.8, 0.61]
+- [grass_tuft_02, 18.01, -17.56, -115.8, 0.67]
+- [grass_tuft_02, -4.29, 18.28, -176, 0.71]
+- [grass_tuft_01, 15.46, -1.87, -1.6, 0.68]
+- [grass_tuft_01, -3.39, -14.16, -157.8, 0.52]
+- [grass_tuft_02, -15.65, -14.57, -34.6, 0.78]
+- [grass_tuft_01, -9.23, 19.67, 116.4, 0.86]
+- [grass_tuft_01, 17.88, 4.69, 14.3, 0.86]
+- [grass_tuft_02, 14.12, -17.7, -94, 0.68]
+- [grass_tuft_02, 13.24, 18.11, -15.1, 0.75]
+- [grass_tuft_01, 16.12, -5.69, 14.4, 0.82]
+- [grass_tuft_01, -10.11, -20.34, -95, 0.73]
+- [grass_tuft_01, 0.59, -7.67, -101.3, 0.66]
+- [grass_tuft_02, 9.94, -22.05, 99.9, 0.61]
+- [grass_tuft_01, 18.32, -13.52, -7.2, 0.77]
+- [grass_tuft_01, -10.72, 1.22, 5.3, 0.77]
+- [grass_tuft_01, -3.08, 22.13, 99.8, 0.52]
+- [grass_tuft_02, -0.02, -21.51, -83.6, 0.79]
+- [grass_tuft_01, -0.32, -18.25, -38.9, 0.65]
+- [grass_tuft_02, 6.15, -14.08, 58.9, 0.77]
+- [grass_tuft_01, -13.79, -21.74, 134, 0.5]
+- [grass_tuft_02, 14.52, -5.19, -11.2, 0.89]
+- [grass_tuft_02, -17.27, 18.11, -143.1, 0.88]
+- [grass_tuft_02, 7.57, -21.58, -43.1, 0.52]
+- [grass_tuft_02, -10.75, 21.63, 116.8, 0.53]
+- [grass_tuft_02, 3.2, 12.24, -58.3, 0.79]
+- [grass_tuft_01, 10.33, -20.51, -32.3, 0.67]
+- [grass_tuft_01, 2.93, -11.51, -96.1, 0.51]
+
+connectors:
+- {name: West, at: [-24, 4], width: 2, kind: path}
+- {name: East, at: [24, 2], width: 2, kind: path}
+- {name: South, at: [0, 24], width: 2, kind: path}
+
+walk: [[-24, 4], [-10, 4], [0, 3], [12, 2.5], [24, 2]]
+walks:
+- [[0, 3], [1, 14], [0, 24]]

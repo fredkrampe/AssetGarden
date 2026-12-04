@@ -737,15 +737,24 @@ func _happenings() -> void:
 			lines = n.journal_lines()
 	var seen := lines.filter(func(l): return l[1]).size()
 	_j_title.text = "Happenings   %d of %d seen" % [seen, lines.size()]
+	var grid := GridContainer.new()  # two columns, so the page stays on the screen as the happenings grow
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 8)
+	_j_body.add_child(grid)
 	for l in lines:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 1)
+		cell.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		grid.add_child(cell)
 		var head := _label(15, GOLD if l[1] else DIM)
 		head.text = l[0]
-		_j_body.add_child(head)
+		cell.add_child(head)
 		var text := _label(13, Color(SUBTLE, 0.9))
 		text.text = l[2] + ("  " + l[3] if l[1] else "")
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.custom_minimum_size.x = WIDTH + 90.0
-		_j_body.add_child(text)
+		text.custom_minimum_size.x = WIDTH
+		cell.add_child(text)
 	_journal.reset_size()
 
 

@@ -24,6 +24,9 @@ extends Node3D
 ## - The frost fair on the mill pond, by day, when it has frozen hard ("need": "ice", seasons.gd ice): braziers
 ##   and booths out on the ice, and skaters going round.
 ## - All Souls in the lych yard, of an evening for a few days in late autumn: candles lit on the graves.
+## - The well dressing at Ladywell, of an evening as spring turns to summer: candles round the holy well.
+## - Midsummer sunrise at the Hoarstone, on a clear midsummer morning: the dolmen on the down lit gold.
+## - The Lammas fair on Lammas Field, by day at the start of harvest when it is dry: booths, braziers, a crowd.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -97,6 +100,15 @@ const EVENTS := [
 	{"id": "all_souls", "name": "All Souls in the lych yard", "at": [["lych_yard", -7.0, -3.0]],
 		"hours": ["set-0.3", "set+4"], "weather": "", "every": 1, "kind": "candles", "size": 8.0, "see": 50.0,
 		"season": Vector2(2.2, 2.45), "hint": "For a few evenings in late autumn: candles on the graves below the church."},
+	{"id": "well_dressing", "name": "The well dressing at Ladywell", "at": [["ladywell", -6.5, 3.5]],
+		"hours": ["set-0.5", "set+3"], "weather": "", "every": 1, "kind": "candles", "size": 3.5, "see": 40.0,
+		"season": Vector2(0.85, 1.05), "hint": "As spring turns to summer, of an evening: the holy well dressed with candles."},
+	{"id": "midsummer_dawn", "name": "Midsummer sunrise at the Hoarstone", "at": [["hoarstone_down", 1.5, -11.0]],
+		"hours": ["rise-0.2", "rise+1.3"], "weather": "clear", "every": 1, "kind": "dawn", "size": 5.0, "see": 60.0,
+		"season": Vector2(1.4, 1.6), "hint": "At midsummer, at sunrise on a clear morning: the dolmen on the down."},
+	{"id": "lammas_fair", "name": "The Lammas fair", "at": [["lammas_field", 3.0, -8.0]],
+		"hours": ["rise+1.75", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
+		"season": Vector2(1.6, 1.8), "hint": "At Lammas, as the harvest begins, by day: the fair on the field south of the allotments."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

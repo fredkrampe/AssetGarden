@@ -89,6 +89,9 @@ const EVENT_TALK := {
 	"lantern_men": "Don't go out on Lantern Moss after dark. The lantern men walk there, little lights over the bog, and they'll lead you in if you follow.",
 	"green_lanterns": "Once a week of a summer evening the bowling club sits out on the green with lanterns and a fire. They don't mind folk watching.",
 	"all_souls": "It's All Souls. They light candles on the graves in the lych yard below the church of an evening. It's a lovely sight, and a sad one.",
+	"well_dressing": "They've dressed the well at Ladywell. Go down of an evening, when the candles are lit round it. Make a wish while you're there.",
+	"midsummer_dawn": "It's midsummer. Get up to the Hoarstone before sunrise and watch the sun come up through the stones. Mind it's a clear morning.",
+	"lammas_fair": "The Lammas fair's on at Lammas Field! Sheep, cider, cheeses, the lot. I've spent more than I meant already.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -117,6 +120,9 @@ const COMING_TALK := {
 	"frost_fair": "If this cold keeps up, the mill pond might freeze hard enough for a frost fair %s.",
 	"green_lanterns": "The bowling club'll be sitting out on the green of an evening %s, once summer comes in.",
 	"all_souls": "All Souls is %s. I'll take a candle down to the lych yard for my mother.",
+	"well_dressing": "They'll be dressing the well at Ladywell %s. My girl's been picking flowers for it all week.",
+	"midsummer_dawn": "Midsummer's %s. Some go up to the Hoarstone to see the sun rise through it. I'd rather my bed.",
+	"lammas_fair": "The Lammas fair's %s. I'm saving up for it.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

@@ -100,6 +100,9 @@ const SHOTS := [
 	["frost_fair", 5, "The frost fair", "event:frost_fair", 80.0, 1, Vector2.ZERO, "", "On the mill pond, when it freezes hard."],
 	["green_lanterns", 5, "Lanterns on the green", "event:green_lanterns", 50.0, 1, Vector2.ZERO, "", "At the bowling green, one summer evening a week."],
 	["all_souls", 5, "Candles at All Souls", "event:all_souls", 35.0, 1, Vector2.ZERO, "", "In the lych yard, late in autumn."],
+	["well_dressing", 5, "The well dressed", "event:well_dressing", 30.0, 1, Vector2.ZERO, "", "At Ladywell, as spring turns to summer."],
+	["midsummer_dawn", 5, "Midsummer sunrise", "event:midsummer_dawn", 50.0, 1, Vector2.ZERO, "", "At the Hoarstone, on a clear midsummer morning."],
+	["lammas_fair", 5, "The Lammas fair", "event:lammas_fair", 70.0, 1, Vector2.ZERO, "", "On Lammas Field, at the start of harvest."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,

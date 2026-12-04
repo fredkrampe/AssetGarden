@@ -1,7 +1,8 @@
 extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
-## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), wish at the moon well, look over a
+## market stall, watch the deer or a windmill's sails, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -33,8 +34,12 @@ const KINDS := {
 	"gravestone_01": "grave", "gravestone_02": "grave", "gravestone_03": "grave", "gravestone_04": "grave",
 	"gravestone_05": "grave",
 	"crypt_01": "crypt", "crypt_02": "crypt",
+	"well_moon": "wish",
+	"stall_market": "stall", "stall_market_awning": "stall",
+	"deer_01": "deer",
+	"windmill": "mill", "windmill_capped": "mill",
 }
-const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5}
+const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0}
 const SHELTER_LINES := {
 	"roof": ["You stand in the dry and watch the rain come down in sheets beyond the edge of the roof.",
 		"The rain drums on the roof over your head. You are in no hurry.",
@@ -103,6 +108,34 @@ const LINES := {
 		"A faint light moves deep inside, like a candle being carried, and goes out as you watch.",
 		"The gate creaks, though there is no wind. You decide you have seen enough.",
 		"You hear your own name, very softly, from the bottom of the steps. Probably the wind.",
+	],
+	"wish": [
+		"The coin turns over and over going down, and lands without a sound. Something feels settled.",
+		"You wish, and a bubble rises from the deep and breaks. That is supposed to be a good sign.",
+		"The coin drops in among a hundred others, a whole silver bed of other people's wishes.",
+		"You wish for the obvious thing. The water ripples once, as if it had heard that one before.",
+		"For a moment the moon's reflection wobbles in the well, though there is no moon up.",
+		"You can't think what to wish for, so you wish for the people who come after you. That seems to do.",
+	],
+	"stall": [
+		"Cheeses in waxed cloths, a whole round of something blue, and a woman who swears it will keep till winter.",
+		"Ribbons in every colour, pins, buttons and a tray of little tin brooches shaped like hares.",
+		"Gingerbread men and honey cakes. The stallholder breaks a corner off one for you to try.",
+		"Apples, pears and late plums, and a barrel of last year's cider that smells like next week's headache.",
+		"Pots and pans, a pair of good boots, and a fiddle with three strings, all at the one stall.",
+		"Wool, fleeces and knitted stockings; the sheep they came from are in the pens across the field.",
+	],
+	"deer": [
+		"The deer lifts its head and watches you, ears turning, then goes back to grazing. You are not worth running from.",
+		"A fallow buck, his antlers broad and flat. He looks at you as if you were the one in the park.",
+		"The deer flicks its white tail and steps away under the oaks, unhurried.",
+		"So still it might be the stone stag's living twin. Then it snorts, and moves off.",
+	],
+	"mill": [
+		"The sails go round with a long creak and a swish, and the whole mill seems to breathe.",
+		"Up close the sails are enormous, canvas on a lattice of wood, sweeping down past your head.",
+		"From inside comes the rumble of the stones grinding, and flour dust drifts from the door.",
+		"The miller has set the sails to the wind; they turn, steady as a clock, over the whole south country.",
 	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
@@ -221,6 +254,14 @@ func prompt(near: Array) -> String:
 			return "Q  Read the stone"
 		"crypt":
 			return "Q  Peer into the crypt"
+		"wish":
+			return "Q  Drop a coin and make a wish"
+		"stall":
+			return "Q  Look over the stall"
+		"deer":
+			return "Q  Watch the deer"
+		"mill":
+			return "Q  Watch the sails"
 	return ""
 
 
@@ -287,6 +328,14 @@ P walks on."
 			var night: bool = h < DAYLIGHT.rise_h - 0.5 or h > DAYLIGHT.set_h + 0.75
 			return {"head": "THE CRYPT", "title": _section_of(prop).capitalize(),
 				"text": _line("crypt_night" if night else "crypt")}
+		"wish":
+			return {"head": "THE WISHING WELL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"stall":
+			return {"head": "THE STALL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"deer":
+			return {"head": "THE DEER", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"mill":
+			return {"head": "THE WINDMILL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
