@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetGarden Play Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a card you keep beside the keyboard while you walk
+   IDEA the key of a walker's map: symbols in field colours, each explained in a line
+   PICTURE the keyboard itself, every key the game uses tinted by what it does
+   COLOUR white sheet, dark ink, field green, brook blue, gorse yellow, brick red
+   TYPE Barlow Semi Condensed for headings and keys, Barlow for text, JetBrains Mono for commands
+   LAYOUT one A4/Letter page: title, keyboard band, start + goals, three columns of keys; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#121513);--paper:light-dark(#fff,#1b1f1c);--ink:light-dark(#1d2420,#e8ece8);--soft:light-dark(#5d675f,#a6b0a8);--rule:light-dark(#d6dbd5,#343b36);--code:light-dark(#f2f4f1,#252a26);--go:#2e6b3c;--sky:#1d5c96;--do:#c9971a;--book:#b5452b;--win:#7c847e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding:24px 16px}
+.sheet{background:var(--paper);max-width:794px;margin:0 auto;padding:30px 34px 26px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+h1,h2,.k{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.top p{margin:0;color:var(--soft);font-size:12.5px;text-align:right}
+h2{font-size:17px;margin:0 0 5px;font-weight:700;letter-spacing:-.01em}
+code,.cmd{font-family:"JetBrains Mono",Consolas,monospace;font-size:11.3px}
+.cmd{display:block;background:var(--code);border-radius:3px;padding:3px 7px;margin:2px 0 1px;overflow-wrap:anywhere}
+.note{color:var(--soft);font-size:12px;margin:0 0 5px}
+/* keyboard */
+.kb{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:18px;align-items:center;padding:14px 0 12px;border-bottom:1px solid var(--rule)}
+.rows{display:grid;gap:4px}
+.row{display:flex;gap:4px}
+.k{flex:1 1 0;height:30px;border-radius:4px;border:1px solid var(--rule);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--soft);background:var(--paper)}
+.k.w15{flex-grow:1.5}.k.w2{flex-grow:2.2}.k.w6{flex-grow:6.5}.k.gap{visibility:hidden}
+.k.go,.k.sky,.k.do,.k.book,.k.win{color:#fff;border-color:transparent}
+.go{background:var(--go)}.sky{background:var(--sky)}.do{background:var(--do)}.book{background:var(--book)}.win{background:var(--win)}
+.k.do{color:#1d2420}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12.5px}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:3px;flex:none}
+/* body */
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:12px 0 6px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:baseline}
+dt{white-space:nowrap}
+dd{margin:0}
+kbd{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:12px;display:inline-block;min-width:20px;text-align:center;padding:0 5px;border-radius:3px;color:#fff;line-height:18px}
+kbd.do{color:#1d2420}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin-top:5px;font-size:12.5px}
+.opts code{white-space:nowrap}
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:4px 0 8px}
+.goals b{display:block;font:700 22px/1 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+.goals span{font-size:11.5px;color:var(--soft)}
+.q{margin:6px 0 0;font-size:12.5px}
+ul.plain{margin:2px 0 0;padding-left:15px}
+ul.plain li{margin:1px 0}
+.foot{border-top:1px solid var(--rule);margin-top:8px;padding-top:6px;font-size:11.5px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.sheet{padding:20px 16px}.kb,.two,.three{grid-template-columns:minmax(0,1fr)}.k{height:24px;font-size:11px}.goals{grid-template-columns:repeat(3,minmax(0,1fr))}.top p{text-align:left}}
+@media print{
+  @page{size:auto;margin:9mm}
+  :root{color-scheme:light}
+  body{background:#fff;padding:0;font-size:12px}
+  .sheet{box-shadow:none;padding:0;max-width:none;--paper:#fff;--ink:#1d2420;--soft:#525b54;--rule:#c9cfc8;--code:#f1f3f0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="top">
+    <h1>Walking the world</h1>
+    <p>AssetGarden play card. Run commands in PowerShell<br>from <code>C:\Users\user\Claude\AssetGarden</code></p>
+  </header>
+
+  <section class="kb" aria-label="Keys the game uses">
+    <div class="rows">
+      <div class="row"><span class="k go">Esc</span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k gap"></span><span class="k win">F10</span><span class="k win">F11</span></div>
+      <div class="row"><span class="k book w15">Tab</span><span class="k do">Q</span><span class="k go">W</span><span class="k win">E</span><span class="k sky">R</span><span class="k sky">T</span><span class="k sky">Y</span><span class="k">U</span><span class="k book">I</span><span class="k book">O</span><span class="k go">P</span></div>
+      <div class="row"><span class="k w15">Caps</span><span class="k go">A</span><span class="k go">S</span><span class="k go">D</span><span class="k go">F</span><span class="k sky">G</span><span class="k go">H</span><span class="k book">J</span><span class="k book">K</span><span class="k sky">L</span><span class="k">;</span></div>
+      <div class="row"><span class="k go w2">Shift</span><span class="k">Z</span><span class="k">X</span><span class="k book">C</span><span class="k book">V</span><span class="k">B</span><span class="k sky">N</span><span class="k book">M</span><span class="k">,</span><span class="k">.</span></div>
+      <div class="row"><span class="k gap w2"></span><span class="k go w6">Space</span><span class="k gap w2"></span></div>
+    </div>
+    <ul class="legend">
+      <li><i class="go"></i>Moving and finding the way</li>
+      <li><i class="sky"></i>Time, weather and light</li>
+      <li><i class="do"></i>Q: look, use, talk</li>
+      <li><i class="book"></i>Journal, maps and camera</li>
+      <li><i class="win"></i>Window and editing</li>
+    </ul>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Start a walk</h2>
+      <code class="cmd">uv run ag world</code>
+      <p class="note">The whole world, strolling on its own along the paths. The year goes on from the day your last walk reached.</p>
+      <code class="cmd">uv run ag world --at random</code>
+      <p class="note">Whole world, starting in a random section (or <code>--at market_lane</code>). Give a section name without <code>--at</code> to load only that section.</p>
+      <code class="cmd">uv run ag walk thorn_green reed_lough</code>
+      <p class="note">Walks the shortest way there. Name several sections for a tour.</p>
+      <div class="opts">
+        <code>--hour 5.5</code><span>start at a time of day (0 to 24)</span>
+        <code>--weather rain</code><span>fix it: fair, overcast, rain or fog</span>
+        <code>--season winter</code><span>spring, summer, autumn or winter</span>
+        <code>--stop</code><span>(walk) pause in each section; P walks on</span>
+        <code>--scenic</code><span>(walk) prefer sections not walked yet</span>
+      </div>
+    </div>
+    <div>
+      <h2>What to look for</h2>
+      <div class="goals">
+        <div><b>4</b><span>story threads, 5 clues each</span></div>
+        <div><b>8</b><span>sets of finds</span></div>
+        <div><b>23</b><span>kinds of wildlife</span></div>
+        <div><b>43</b><span>photos to take</span></div>
+        <div><b>13</b><span>fish, and an old pike</span></div>
+        <div><b>3</b><span>errands per villager</span></div>
+      </div>
+      <p class="note" style="margin:0">Happenings come at their hours and seasons: beacons after dusk, dawn at the Stone Circle, a frost fair on the ice. Finish all four stories and the villagers gather by the fire on Fair Green of an evening.</p>
+      <h2 style="margin-top:9px">The clock</h2>
+      <p class="note" style="margin:0">An hour of the day passes each minute. Each season lasts a week of days, and short winter days bring the villagers in early. Your progress carries on from walk to walk.</p>
+    </div>
+  </section>
+
+  <section class="three">
+    <div>
+      <h2>Moving</h2>
+      <dl>
+        <dt><kbd class="go">W A S D</kbd></dt><dd>walk; takes over from the stroll</dd>
+        <dt><kbd class="go">Mouse</kbd></dt><dd>look round</dd>
+        <dt><kbd class="go">Shift</kbd></dt><dd>hurry</dd>
+        <dt><kbd class="go">Space</kbd></dt><dd>jump, or stand up</dd>
+        <dt><kbd class="go">P</kbd></dt><dd>stroll on by itself again</dd>
+        <dt><kbd class="go">H</kbd></dt><dd>back to the nearest path</dd>
+        <dt><kbd class="go">F</kbd></dt><dd>pick a place: type to narrow, Enter walks there, Ctrl+Enter jumps</dd>
+        <dt><kbd class="go">Esc</kbd></dt><dd>free the mouse</dd>
+      </dl>
+      <h2 style="margin-top:9px">Time and sky</h2>
+      <dl>
+        <dt><kbd class="sky">N</kbd></dt><dd>on to the next part of the day</dd>
+        <dt><kbd class="sky">T</kbd></dt><dd>stop or start the clock</dd>
+        <dt><kbd class="sky">Y</kbd></dt><dd>next season</dd>
+        <dt><kbd class="sky">R</kbd></dt><dd>change the weather</dd>
+        <dt><kbd class="sky">G</kbd></dt><dd>change the wind</dd>
+        <dt><kbd class="sky">L</kbd></dt><dd>a warm glow to see by at night</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Q, when a prompt shows</h2>
+      <ul class="plain">
+        <li>look closer at a find or a story clue</li>
+        <li>talk to a villager: news, help, errands</li>
+        <li>sit on a bench and rest till later</li>
+        <li>read a signpost, ring a bell</li>
+        <li>drink at a pump or a well</li>
+        <li>light or put out a lantern</li>
+        <li>pat the sheep and cows</li>
+        <li>fish at a lake or stream: Q casts, Q again strikes when the float bobs</li>
+        <li>in rain, under a tree or the eaves: sit and wait it out</li>
+        <li>join the gathering by the fire</li>
+      </ul>
+      <p class="q">Moving, Space or Q again gets you up from a seat.</p>
+    </div>
+    <div>
+      <h2>Books and camera</h2>
+      <dl>
+        <dt><kbd class="book">Tab</kbd></dt><dd>journal; Left and Right turn pages: stories, errands, fishing, happenings, year, progress</dd>
+        <dt><kbd class="book">J</kbd></dt><dd>field guide of wildlife</dd>
+        <dt><kbd class="book">K</kbd></dt><dd>finds collected</dd>
+        <dt><kbd class="book">M</kbd></dt><dd>map; click a section to walk there</dd>
+        <dt><kbd class="book">I</kbd></dt><dd>info panel: time, weather, place</dd>
+        <dt><kbd class="book">C</kbd></dt><dd>raise the camera; wheel zooms, click takes</dd>
+        <dt><kbd class="book">V</kbd></dt><dd>photo album; <kbd class="book">O</kbd> opens the photos folder</dd>
+      </dl>
+      <h2 style="margin-top:9px">Window</h2>
+      <dl>
+        <dt><kbd class="win">F11</kbd></dt><dd>full screen or window</dd>
+        <dt><kbd class="win">F10</kbd></dt><dd>move to the next monitor</dd>
+        <dt><kbd class="win">E</kbd></dt><dd>edit the section you stand in</dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Saves: <code>%APPDATA%\Godot\app_userdata\AssetGarden Zoo</code></span>
+    <span>Look at the assets on their own: <code>uv run ag zoo</code></span>
+  </footer>
+</main>
+</body>
+</html>

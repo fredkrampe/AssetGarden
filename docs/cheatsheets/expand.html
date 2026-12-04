@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetGarden Builder Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference: the companion to the play card, for growing the world
+   IDEA a route card: the asset pipeline drawn as a footpath with stations, like the walk paths in the game
+   PICTURE the route from a prompt to a placed prop, each station with its command
+   COLOUR white sheet, dark ink, field green route, brook blue for sections, gorse yellow for checks, brick red for warnings
+   TYPE Barlow Semi Condensed headings, Barlow text, JetBrains Mono commands
+   LAYOUT one A4/Letter page: title, route band, then assets | sections, then sounds | code | rules; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#121513);--paper:light-dark(#fff,#1b1f1c);--ink:light-dark(#1d2420,#e8ece8);--soft:light-dark(#5d675f,#a6b0a8);--rule:light-dark(#d6dbd5,#343b36);--code:light-dark(#f2f4f1,#252a26);--go:#2e6b3c;--sky:#1d5c96;--do:#c9971a;--warn:#b5452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding:24px 16px}
+.sheet{background:var(--paper);max-width:794px;margin:0 auto;padding:30px 34px 26px;border-radius:4px;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+h1,h2,.st b{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.top p{margin:0;color:var(--soft);font-size:12.5px;text-align:right}
+h2{font-size:17px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+h2 i{width:12px;height:12px;border-radius:50%;flex:none}
+h3{font:600 13px/1.3 Barlow,sans-serif;margin:7px 0 2px}
+code,.cmd{font-family:"JetBrains Mono",Consolas,monospace;font-size:11px}
+.cmd{display:block;background:var(--code);border-radius:3px;padding:3px 7px;margin:2px 0 1px;overflow-wrap:anywhere}
+p{margin:0 0 4px}
+.note{color:var(--soft);font-size:12px}
+/* route */
+.route{padding:14px 0 10px;border-bottom:1px solid var(--rule)}
+.line{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative}
+.line::before{content:"";position:absolute;left:6%;right:6%;top:11px;border-top:4px dashed var(--go)}
+.st{position:relative;text-align:center;padding:0 3px}
+.st::before{content:"";display:block;width:22px;height:22px;margin:0 auto 5px;border-radius:50%;background:var(--paper);border:4px solid var(--go)}
+.st.chk::before{border-color:var(--do)}
+.st.sec::before{border-color:var(--sky)}
+.st b{display:block;font-size:14.5px;line-height:1.1}
+.st span{display:block;font-size:11px;color:var(--soft);line-height:1.25;margin-top:2px}
+.st code{font-size:10px}
+.routenote{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--soft)}
+/* body */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:11px 0 4px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline;font-size:12.5px}
+dt{white-space:nowrap}
+dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:3px 0 4px}
+th,td{text-align:left;padding:2px 6px 2px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+th{font-weight:600;color:var(--soft)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.plain{margin:2px 0 0;padding-left:15px;font-size:12.5px}
+ul.plain li{margin:1px 0}
+.warn li::marker{color:var(--warn)}
+.foot{border-top:1px solid var(--rule);margin-top:8px;padding-top:6px;font-size:11.5px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.sheet{padding:20px 16px}.two,.three{grid-template-columns:minmax(0,1fr)}.line{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.line::before{display:none}.top p{text-align:left}}
+@media print{
+  @page{size:auto;margin:9mm}
+  :root{color-scheme:light}
+  body{background:#fff;padding:0;font-size:12px}
+  .sheet{box-shadow:none;padding:0;max-width:none;--paper:#fff;--ink:#1d2420;--soft:#525b54;--rule:#c9cfc8;--code:#f1f3f0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="top">
+    <h1>Growing the world</h1>
+    <p>AssetGarden builder card. Commands run in PowerShell<br>from <code>C:\Users\user\Claude\AssetGarden</code></p>
+  </header>
+
+  <section class="route" aria-label="From a prompt to a placed prop">
+    <div class="line">
+      <div class="st"><b>Add</b><span><code>ag add</code><br>prompt, group, size</span></div>
+      <div class="st"><b>Concept</b><span>images from the style bible</span></div>
+      <div class="st"><b>Mesh</b><span>image to 3D, PBR textures (GPU)</span></div>
+      <div class="st"><b>Clean</b><span>Blender bake, collision, GLB</span></div>
+      <div class="st"><b>Rig</b><span>people and animals only</span></div>
+      <div class="st chk"><b>QA</b><span>turntables, metrics, contact sheet</span></div>
+      <div class="st chk"><b>Review</b><span><code>ag review</code><br>approve or reject</span></div>
+      <div class="st sec"><b>Place</b><span><code>ag edit</code><br>drop it in a section</span></div>
+    </div>
+    <div class="routenote">
+      <span><code>uv run ag run --only ID</code> runs every stage in turn and imports into Godot, skipping stages already done. A long GPU job.</span>
+    </div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2><i style="background:var(--go)"></i>A new asset</h2>
+      <code class="cmd">uv run ag add stone_trough "mossy stone water trough" -g countryside -c prop_medium -s 1.4</code>
+      <code class="cmd">uv run ag run --only stone_trough</code>
+      <table>
+        <thead><tr><th>-c category</th><th>for</th><th class="n">triangles</th><th class="n">texture</th></tr></thead>
+        <tbody>
+          <tr><td><code>prop_small</code></td><td>about 0.3 m</td><td class="n">6k</td><td class="n">1024</td></tr>
+          <tr><td><code>prop_medium</code></td><td>about 1.2 m</td><td class="n">15k</td><td class="n">2048</td></tr>
+          <tr><td><code>prop_large</code></td><td>about 3 m</td><td class="n">30k</td><td class="n">2048</td></tr>
+          <tr><td><code>landmark</code></td><td>8 m and up</td><td class="n">60k</td><td class="n">4096</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><b>-g group</b> is a file in <code>assets/</code>: street, market, countryside, garden, mystic, landmarks, woods, waterside, people. A new name starts a new file. <b>-s</b> is the main (vertical) size in metres.</p>
+      <h3>Look and fix</h3>
+      <dl>
+        <dt><code>ag status</code></dt><dd>each asset's stages (<code>-g</code>, <code>-t</code> filter)</dd>
+        <dt><code>ag zoo --only ID</code></dt><dd>walk round it in Godot</dd>
+        <dt><code>ag review new</code></dt><dd>approve or reject; rejected ones rebuild</dd>
+        <dt><code>ag pick ID SEED</code></dt><dd>build from another concept image</dd>
+        <dt><code>ag prompt ID</code></dt><dd>print the full prompt (no GPU)</dd>
+        <dt><code>ag compare A B</code></dt><dd>QA numbers side by side</dd>
+        <dt><code>ag rename OLD NEW</code></dt><dd>everywhere, sections too</dd>
+        <dt><code>ag reroll ID PART</code></dt><dd>redo one part of a multi-part asset</dd>
+      </dl>
+      <p class="note" style="margin-top:4px">Entry extras: <code>parts</code> (built from pieces), <code>decal</code> (lettering on a sign), <code>rig</code> (humanoid or quadruped; prompt people in an A-pose), <code>tags</code>.</p>
+    </div>
+    <div>
+      <h2><i style="background:var(--sky)"></i>A new section</h2>
+      <code class="cmd">uv run ag new east_woods --next-to mill_road --side east --theme woods -d "Woodland with a track"</code>
+      <code class="cmd">uv run ag edit east_woods</code>
+      <p class="note">A 48 m tile on the world grid. <code>ag new</code> adds it to <code>world.yaml</code> with connectors that meet its neighbour's roads. The editor opens in your browser.</p>
+      <h3>In the editor</h3>
+      <ul class="plain">
+        <li>drag props, buildings, roads and the walk path</li>
+        <li><b>B</b> scatter brush, <b>V</b> vary size and turn</li>
+        <li>Save rebuilds the section; Walk it opens it in Godot</li>
+        <li>while walking, <b>E</b> edits where you stand; saving swaps it in live</li>
+      </ul>
+      <h3>The section file</h3>
+      <p><code>godot/world/sections/NAME.yaml</code></p>
+      <p class="note">Props are rows <code>[id, x, z, turn, scale]</code>. x runs east, z south, each from -24 to 24. Turn 0 faces south, 90 faces east.</p>
+      <h3>Check it</h3>
+      <dl>
+        <dt><code>ag world --check</code></dt><dd>build and validate everything, no window</dd>
+        <dt><code>ag world NAME --shots</code></dt><dd>pictures to <code>D:\AssetGarden\qa\world</code></dd>
+        <dt><code>ag bench NAME</code></dt><dd>frame times and draw calls</dd>
+      </dl>
+      <p class="note" style="margin-top:4px">Several at once: ask Claude to "add 4 more sections" (the add-sections skill shapes the land, lays out, checks and documents).</p>
+    </div>
+  </section>
+
+  <section class="three">
+    <div>
+      <h2><i style="background:var(--do)"></i>Sounds</h2>
+      <p>Drop a recording in <code>sounds/</code> named after the sound: <code>sounds/brook.ogg</code> replaces the synthesized brook. Several takes: <code>owl_1.ogg</code>, <code>owl_2.ogg</code>.</p>
+      <code class="cmd">uv run ag sounds</code>
+      <p class="note">Shows where each sound comes from. Silent until you supply one: market, tavern, dog, rooster, carols.</p>
+    </div>
+    <div>
+      <h2><i style="background:var(--ink)"></i>Game code</h2>
+      <p>GDScript in <code>godot/world/</code>; conventions and every system in <code>docs/sections.md</code>.</p>
+      <code class="cmd">uv run python -m unittest discover -s tests</code>
+      <code class="cmd">uv run ag check</code>
+      <p class="note">Tests, then which tools (GPU, Blender, Godot) are found.</p>
+    </div>
+    <div>
+      <h2><i style="background:var(--warn)"></i>Don't trip</h2>
+      <ul class="plain warn">
+        <li>edit the section YAML, never its <code>.tscn</code> or <code>world.json</code>; both are built</li>
+        <li>commit the <code>.uid</code> files beside scripts</li>
+        <li>models face +z (south)</li>
+        <li>changing a built asset's prompt or size rebuilds it, and it comes out different</li>
+        <li>after changing the import script, delete <code>godot/.godot/imported/*.glb-*</code>, then <code>ag import --force</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Build files and QA pictures: <code>D:\AssetGarden</code></span>
+    <span>More: <code>assets/README.md</code>, <code>docs/rigging.md</code></span>
+  </footer>
+</main>
+</body>
+</html>
