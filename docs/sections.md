@@ -552,7 +552,9 @@ and the day's sunrise and sunset.
   midsummer keys and lays today's day over them (`solar`: sunrise to sunrise, sunset to sunset, the night
   stretched or squeezed between), so the light, the sky, the birdsong, the lamps and the windows all follow
   the shorter days: in midwinter it is dark soon after 17:00. N stops at the same parts of today's day
-  (`clock_hour`). The villagers, errands and happenings keep their clock hours.
+  (`clock_hour`). The villagers keep the day too: they are out from a little after sunrise till a little after
+  sunset (folk.gd `PEOPLE_H`, midsummer hours laid over today's), about 9:05 to 17:35 at midwinter, and greet you
+  by today's dawn, day and dusk (talk.gd `_part`). Errands, happenings and the gathering keep their clock hours.
 - **Leaves** (`season.gdshaderinc`, in `foliage.gdshader`): each plant's leaf cards have a kind, set on import
   (`asset_post_import.gd` `LEAF_KINDS`): broadleaf (oaks, birches, bushes, shrubs, ferns), evergreen (firs,
   the hedges), grass and reeds, or flowers. Broadleaves turn in autumn, clump by clump (about 30 cm each), to
@@ -788,8 +790,8 @@ life (`ag rig`, docs/rigging.md):
   placed (the seating). Beyond `HERD_M` animals stand still where they last stopped. Patting one
   (interactions.gd) finds it wherever it has wandered.
 - **Villagers.** Up to `VILLAGERS` (5) people, one of each model in `PEOPLE` that is built (the rigged humanoids in
-  `assets/people.yaml`; two alike walking together look wrong), are out from `PEOPLE_H` (6:30 till 20:30), fewer in
-  fog and overcast, none in rain or at night. Each comes into being on a walk piece 30-60 m from you, out of sight
+  `assets/people.yaml`; two alike walking together look wrong), are out from `PEOPLE_H` (6:30 till 20:30 at
+  midsummer, a shorter day in winter: see Seasons), fewer in fog and overcast, none in rain or at night. Each comes into being on a walk piece 30-60 m from you, out of sight
   (screenshots: anywhere), and walks on along the walk pieces, 0.45 m right of the middle, choosing its way at
   random where pieces meet (`world._ways_from`, as the walker) and turning round at a dead end. Every 25-80 s it
   stands a few seconds; two coming towards each other within 2.4 m stop, face each other and talk (`Idle_Talking`)

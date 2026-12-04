@@ -16,6 +16,7 @@ extends RefCounted
 ## a message to answers it; one whose errand is on reminds you of it.
 
 const STORIES := preload("res://world/stories.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const SAVE := "user://talk.json"
 const SECONDS := 14.0  # how long the card stays up
 const TOPICS := ["story", "event", "find", "wildlife"]
@@ -331,7 +332,7 @@ func _guide() -> Node:
 
 
 func _part() -> String:
-	var h: float = world.hour
+	var h: float = DAYLIGHT.solar(world.hour)  # a midsummer's hour: dawn and dusk follow the season
 	if h >= 4.5 and h < 8.0:
 		return "dawn"
 	if h >= 8.0 and h < 18.5:

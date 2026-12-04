@@ -6,9 +6,10 @@ extends Node3D
 ##   steps to another spot within WANDER_M of where it was placed (on open ground: nothing in the way, not
 ##   into water, not up a steep bank), and grazes again. Further off they stand still.
 ## - Villagers: people (PEOPLE, rigged humanoids) out on the walk paths by day (PEOPLE_H), fewer in poor weather,
-##   none in rain or at night; one of each model, so no two alike. They come into being out of sight, COME_M from
-##   you, and walk the paths (keeping to the right of the way), choosing their way at junctions as the walker does
-##   (world.gd _ways_from) and turning round where a path ends. Now and then one stops and stands a moment; two who
+##   none in rain or at night; PEOPLE_H are a midsummer's hours, laid over today's sunrise and sunset (daylight.gd
+##   solar), so in midwinter they are out from about 9:05 till about 17:35. One of each model, so no two alike.
+##   They come into being out of sight, COME_M from you, and walk the paths (keeping to the right of the way),
+##   choosing their way at junctions as the walker does (world.gd _ways_from) and turning round where a path ends. Now and then one stops and stands a moment; two who
 ##   meet stop and talk; passing a free bench one may sit a while; and one about to walk into you stops, turns to you
 ##   and waits till you have moved on. Out of sight beyond LOST_M they go.
 ##   Those at the gathering on Fair Green of an evening (gathering.gd present()) are not out on the paths.
@@ -18,9 +19,10 @@ extends Node3D
 ## With the clock stopped (screenshots, benches) they are seeded.
 
 const SURFACE_PATCH := preload("res://world/surface_patch.gd")
+const DAYLIGHT := preload("res://world/daylight.gd")
 const PEOPLE := ["villager_shepherd", "villager_farmwife", "villager_farmer", "villager_traveller"]
 const VILLAGERS := 5
-const PEOPLE_H := Vector2(6.5, 20.5)  # out from early morning till dusk
+const PEOPLE_H := Vector2(6.5, 20.5)  # out from early morning till dusk, on a midsummer's day (shorter days: solar)
 const RAMP_H := 0.6
 const RECOUNT_S := 0.5
 const COME_M := Vector2(30.0, 60.0)  # they appear this far from you, out of sight
@@ -158,7 +160,8 @@ func _recount_now() -> void:
 		var e: Array = world._piece_ends(piece)
 		if _flat(e[0], cam) < COME_M.y + e[2] or _flat(e[1], cam) < COME_M.y + e[2]:
 			_near.append(piece)
-	_people_n = roundi(_people.size() * _window(world.hour, PEOPLE_H) * clampf(float(w["birds"]) * 1.4, 0.0, 1.0))
+	var out := _window(DAYLIGHT.solar(world.hour), PEOPLE_H)
+	_people_n = roundi(_people.size() * out * clampf(float(w["birds"]) * 1.4, 0.0, 1.0))
 	_away.clear()
 	for n in world.get_children():
 		if n.has_method("present"):  # gathering.gd: those round the fire on Fair Green
