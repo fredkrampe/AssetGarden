@@ -1,6 +1,6 @@
 ---
 name: add-sections
-description: Add new world sections (48 m tiles) to AssetGarden — pick empty cells that open connectors face, shape the terrain in world.yaml, lay each section out with a generator script, check, render shots, document and commit. Use when asked to "add N more sections", "grow the world", or add a named section next to an existing one.
+description: Add new world sections (48 m tiles) to AssetGarden — pick empty cells that open connectors face, make any new assets they need, shape the terrain in world.yaml, lay each section out with a generator script, check, render shots, wire in their events, interactions, photos and villager talk, document and commit. Use when asked to "add N more sections", "grow the world", or add a named section next to an existing one.
 ---
 
 # Adding world sections
@@ -44,6 +44,36 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    (`grep -l "\[ID," godot/world/sections/*.yaml | wc -l`) and favour ones never or rarely placed. A new asset
    needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section. Build crags with
    `crag()` (great overlapping boulders), then crown a big one with a `crag_face_01` slab (docs "Crag slabs").
+5. Check the names against the section table in `docs/sections.md` and against `world.yaml` before settling
+   them: several planned names (cider_orchard, dovecote_farm, charcoal_wood, sheep_wash) turned out to exist.
+   When a planned piece already exists, put the batch's new asset into that section instead (see below).
+
+### New assets
+
+Start any new asset as soon as the cells are chosen: the GPU run takes a long time, and it can go on in the
+background while you shape the land and lay out.
+
+1. Add an entry to the right `assets/<group>.yaml` (groups in `assets/README.md`), with `status: pending`:
+   `{ id, category, size_m, prompt }`. The category is `prop_small`, `prop_medium`, `prop_large` or `landmark`, and
+   `size_m` is the longest side. An optional `tri_budget` (props default to about 6,000) goes up for a big or
+   detailed thing. A tree or bush has `parts:` (a trunk mesh and foliage cards) and goes in `woods.yaml`: copy
+   `tree_apple` and see `docs/split-and-recompose.md`.
+2. Write the prompt as one object on a plain background, saying what it is made of and how it lies, and saying
+   what must not be there. The world adds smoke, fire and light itself (events.gd), so leave them out:
+   `charcoal_clamp` with smoke in its prompt broke the clean stage.
+3. `uv run ag run --only A --only B ...` in the background. Don't wait on the `ag.exe` process (an `ag edit`
+   server is one too): wait for `D:/AssetGarden/qa/index.html` to be newer than a marker file. Its log ends with
+   one `[clean]` and one `[qa]` line per asset.
+4. If QA fails (`qa failed for: X`), nothing is imported. Look at `D:/AssetGarden/qa/index.html`. If the failure is
+   only a budget or texel-density number and the asset looks right, import it anyway with
+   `uv run ag import --only X`. If clean fails, read `D:/AssetGarden/assets/X/clean/clean.log`. Then change the
+   prompt and run again, or use `uv run ag reroll ASSET PART` for one part of a multi-part asset.
+5. Read the imported size (the `[clean]` line gives it) before placing the asset. `gen.py`'s `radius()` reads the
+   GLB, so `put` needs `r=` for an asset that is not imported yet; take it out once it is.
+6. A new asset can also upgrade existing sections: replace a stand-in (small oaks used as apple trees, a
+   `Building` used as a dovecote, a stone hearth used as a clamp) by editing their YAML as text with a Python
+   script that asserts each match, so the rest of the layout is kept. Regenerate nothing for those; just render
+   them again.
 
 ## 2. Shape the land and register
 
@@ -128,17 +158,70 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    base. `--no-gen` re-checks without regenerating, `--no-check` skips the slow world build; a quick loop while
    moving paths is `batch.py $SCRATCH NAME --no-check`.
 2. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
-3. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
+3. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check that the user is not
+   playing, copy `C:/Users/user/AppData/Roaming/Godot/app_userdata/AssetGarden Zoo/*.json` to `$SCRATCH/bNN/saves`
+   with an `md5sum` list, and at the end run `md5sum -c` and restore only what your runs changed. A render that
+   meets a new asset rewrites `bird_perches.json`, the birds' perch-spot cache.
+4. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
    `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
    `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,
    props in paths, odd turns, crags hidden by trees, big boulders looming over a path (keep a crag's centre a few
    metres further off a path than its radius). The walk shots follow the walk route, which runs on into the
    neighbours, so a shot may show a neighbour's props; one past an open connector looks out over empty land. STALE
    means the shot is older than the section file (it may only have been regenerated unchanged).
-4. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
+   Things the sheets have caught:
+   - **Empty land beside a river or past the yard.** Fill it with trees, scrub and grazing beasts.
+   - **A fenced plot left empty.** `scatter` never places inside a closed boundary, so plant it by hand with a
+     jittered grid of `put`s and a small `r=`.
+   - **Trees that won't fit.** Scatter calls run in order and each keeps clear of what is already placed, so
+     scatter trees before bushes, or the bushes take the trees' room.
+   - **Small plants missing from the overview.** Flowers and grass are not drawn that far off, so judge them
+     from the walk shots.
+5. For a night or seasonal event, render a section at its time too:
+   `uv run ag world NAME --shots --hour H --season S` (season a number, as in events.gd) writes to
+   `D:/AssetGarden/qa/world/NAME_<H>h_<S>/`. Check that the lamps, fires and lit windows show.
+6. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
    `uv run python -m unittest discover -s tests`.
 
-## 5. Document and commit
+## 5. Events and interactions
+
+Every batch gives its new places something to happen and something to do. Wire each one into four scripts in
+`godot/world/`, and keep each script's doc comment at the top in step with what you add.
+
+1. **`events.gd` `EVENTS`**: `{"id", "name", "at": [[section, x, z], ...], "hours": [from, to], "weather",
+   "every", "kind", "size", "see", "hint"}`. The comment above `EVENTS` documents every field.
+   - **Hours** are a clock hour or `"rise+1.5"` / `"set-0.5"` (hours from today's sunrise or sunset).
+   - **`every`** is every how many days or nights (1 is every one).
+   - **`weather`** is `""` (any), `"dry"` or `"clear"`.
+   - **`"season": Vector2(a, b)`** limits it to a time of year. The year runs 0 spring, 1 summer, 2 autumn,
+     3 winter: midsummer 1.5, midwinter 3.5, Christmas about 3.45-3.62, Twelfth Night 3.62-3.72, Easter
+     0.38-0.52. A range may wrap past 4.
+   - **Kinds used most:**
+     - `fire`
+     - `forge` (fires with smoke; `"smoke": [x, y, z]` sets where the smoke rises)
+     - `folk`: `"count"` and `"scale"` people. `"mode": "work"` puts them at `"spots"`, `[x, z]` off the middle;
+       `"mode": "play"` has them running about within `size` m.
+     - `procession`: lanterns along a `"path"`, with `count`, `speed`, `gap`, `lift`, `pause`
+     - `wisps`
+
+     Others are `pulse`, `dance`, `maypole`, `drove`, `bounds` and `cheeses`. Copy the nearest existing event.
+   - Add the event to the list in the file's top comment: the seasonal list, or the all-year paragraph.
+2. **`photos.gd` `SHOTS`**: one row per event, and one for a new landmark prop:
+   `["id", page, "Name", "event:ID" or "prop:asset_id", near_m, count, Vector2.ZERO (any hour), "" (any weather),
+   "Hint."]`. Give a tall prop an `AIM_UP` height.
+3. **`talk.gd`**: `EVENT_TALK[id]` is a villager telling of the event when it has not been seen. A seasonal
+   event also gets `COMING_TALK[id]`, with `%s` for how many days off it is.
+4. **`interactions.gd`**: for a new prop worth a look:
+   - `KINDS`: asset id -> kind
+   - `REACH`: kind -> metres, if not 3.5
+   - `LINES`: kind -> four lines, taken in turn
+   - the prompt (`"Q  Lift the eel trap"`) in `prompt()`'s match
+   - the card in the do-it match: add the kind to the shared branch with its `heads` entry
+5. **Check that each changed script parses**:
+   `"$G" --headless --path godot --check-only --script res://world/events.gd` (and the others), where `G` is the
+   `godot:` path in `config.yaml`.
+
+## 6. Document and commit
 
 1. Write `$SCRATCH/docs.yaml` with `rows:` (each new section's description column: a detailed description
    naming the theme and the assets used, counts and scales of the main filler) and `lakes:` (each new lake's
@@ -146,9 +229,16 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    $SCRATCH/docs.yaml`. It fills in the grid and connectors columns, adds "to NAME" to the neighbours' rows and
    places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, list it
    under `lakes:` too with its full new comment (docs.py replaces the entry and rewraps it); an existing section
-   whose connectors moved goes under `rows:` with its whole description.
-2. Only commit when the user asks. Previous batches used one commit titled like
+   whose connectors moved goes under `rows:` with its whole description, and so does one a new asset upgraded.
+   Take counts and prop names from the generated YAML, not from memory: count each section's props by id
+   (`grep -oE "^- \[[a-z_0-9]+" godot/world/sections/NAME.yaml | sort | uniq -c`) before writing its row.
+2. Update the rest of `docs/sections.md` with a Python script that asserts each replacement matches once:
+   - the `events.gd` row in the table of pieces (near the top): add the new events
+   - the `interactions.gd` row: add the new things to do
+   - the Seasons paragraph that lists the seasonal events
+   - the album count in the `photos.gd` row (the number of rows in `photos.gd` `SHOTS`)
+3. Only commit when the user asks. Previous batches used one commit titled like
    "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
-   are, what each is, and any terrain changes to existing cells. `.tscn` files are build output and gitignored.
-3. Optional: `ag bench thorn_green --world` (three runs) to add a cost note under "Dense sections and render
+   are, what each is, the new events and assets, and any changes to existing sections or terrain. `.tscn` files are build output and gitignored.
+4. Optional: `ag bench thorn_green --world` (three runs) to add a cost note under "Dense sections and render
    cost", as some earlier batches did.
