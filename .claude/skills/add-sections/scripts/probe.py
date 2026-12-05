@@ -24,6 +24,8 @@ def cell(s):
 
 def main():
     ap = argparse.ArgumentParser()
+    # cells west of the village start with a minus ("-2,-11"): let argparse take them as values, not options
+    ap._negative_number_matcher = re.compile(r'^-\d+(,-?\d+)?$|^-\d*\.\d+$')
     ap.add_argument('cells', nargs='*', type=cell)
     ap.add_argument('--step', type=float, default=6)
     ap.add_argument('--lake', type=cell, help='cell to flood')

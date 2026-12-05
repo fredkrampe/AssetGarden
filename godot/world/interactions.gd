@@ -2,7 +2,8 @@ extends Node
 ## Small things to do (finds.gd asks it, and shows its prompt and cards): sit on a bench and rest till the next
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
 ## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), wish at the moon well, look over a
-## market stall, watch the deer or a windmill's sails, lay a hand on a stone stag, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## market stall, watch the deer or a windmill's sails, lay a hand on a stone stag, look at the ducking stool, the
+## maypole, the topiary peacocks, the bottle kiln and the oast house, pick a sprig of lavender, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -39,8 +40,11 @@ const KINDS := {
 	"deer_01": "deer",
 	"windmill": "mill", "windmill_capped": "mill",
 	"statue_stag": "stag",
+	"ducking_stool": "stool", "maypole": "maypole", "topiary_peacock": "topiary", "kiln_bottle": "kiln",
+	"oast_house": "oast", "lavender_bush": "lavender",
 }
-const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0}
+const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
+		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -145,6 +149,42 @@ const LINES := {
 		"Spirals are cut into its flank, worn almost smooth by the hands of everyone who has stood here before you.",
 		"You lay a hand on it and the wind drops for a moment. Somewhere far below, a dog barks.",
 		"Up close it is all antler and shoulder, and its stone eye looks out over the whole country as if keeping watch.",
+	],
+	"stool": [
+		"The chair at the end of the beam is black with damp. They ducked scolds in it, once, and worse.",
+		"You lean on the beam and it dips, creaking, the empty chair swinging out over the green water.",
+		"Someone has carved initials in the arm of the chair. The ducks below take no notice of it at all.",
+		"The post is sound oak, the iron worn bright where the beam turns. It could still be used, if anyone wanted.",
+	],
+	"maypole": [
+		"The pole is a whole straight ash, painted in stripes, with the faded ends of last May's ribbons at the top.",
+		"You walk once round the maypole, as you are supposed to for luck. A crow on the garland watches you do it.",
+		"Up close you can see the grooves worn in the turf where the dancers go round, year after year.",
+		"The garland at the top rustles in the wind. Come May Day, the whole green will be dancing.",
+	],
+	"topiary": [
+		"A peacock in clipped yew, its tail fanned out behind it, every leaf in its place. It must take all summer.",
+		"The bird's head is a little lopsided, as if it had turned to look at you. You could swear it had not, before.",
+		"Snip marks on the yew are still fresh; somebody was out here this morning with the shears.",
+		"It smells of resin and green shade. A wren goes in under the tail and does not come out.",
+	],
+	"kiln": [
+		"Warmth still comes off the brick, and the air at the mouth smells of smoke and baked clay.",
+		"You look up the neck of the kiln to a small round of sky. It is like standing in a great brick bottle.",
+		"Bricks stacked inside in a lattice, waiting for the next firing. The kiln burns three nights to bake them.",
+		"The bricks of the kiln itself are glazed black and green by the heat, nothing like the red ones it makes.",
+	],
+	"oast": [
+		"The cowl on the kiln turns slowly to keep its back to the wind, and the smell of hops comes down from it.",
+		"Through the door, the drying floor upstairs, and sacks of hops pressed hard into long pockets.",
+		"The round kiln, the square barn and that white cowl on top, pointing its finger at the weather.",
+		"A sweet, bitter, sleepy smell. They say a pillow of hops will put anyone to sleep.",
+	],
+	"lavender": [
+		"You pinch off a sprig and roll it between your fingers. The smell stays on your hands for an hour.",
+		"Bees are working every flower spike, too busy to mind you. You take one sprig and leave them the rest.",
+		"A sprig of lavender goes in your buttonhole. You smell like a linen press all the way down the lane.",
+		"Grey-green leaves and violet spikes, humming with bees. The air is so sweet it is almost too much.",
 	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
@@ -276,6 +316,18 @@ func prompt(near: Array) -> String:
 			return "Q  Watch the sails"
 		"stag":
 			return "Q  Lay a hand on the stag"
+		"stool":
+			return "Q  Look at the ducking stool"
+		"maypole":
+			return "Q  Walk round the maypole"
+		"topiary":
+			return "Q  Admire the topiary"
+		"kiln":
+			return "Q  Look into the kiln"
+		"oast":
+			return "Q  Look in at the oast"
+		"lavender":
+			return "Q  Pick a sprig of lavender"
 	return ""
 
 
@@ -352,6 +404,10 @@ P walks on."
 			return {"head": "THE WINDMILL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"stag":
 			return {"head": "THE STONE STAG", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"stool", "maypole", "topiary", "kiln", "oast", "lavender":
+			var heads := {"stool": "THE DUCKING STOOL", "maypole": "THE MAYPOLE", "topiary": "THE TOPIARY",
+					"kiln": "THE BOTTLE KILN", "oast": "THE OAST HOUSE", "lavender": "LAVENDER"}
+			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}

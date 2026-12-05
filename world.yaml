@@ -36,6 +36,7 @@ terrain:
     - { name: hatch_pond, at: [3, -10], level: -1.0 }
     - { name: lantern_moss, at: [2, -11], level: 0.6 }
     - { name: withy_pool, at: [5, -12], level: -0.6 }
+    - { name: ducking_pond, at: [-1, -13], level: -1.7 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -344,12 +345,23 @@ terrain:
     - [4, -12, 3, 0.5]  # nether_cross: a hamlet at a crossroads
     - [5, -12, -1.0, 0.3] # withy_mill: a hollow holding the mill pond
     - [5, -11, 2.5, 0.4] # lammas_field: level fair ground south of the allotments
-    - [6, -12, 2.5, 0.8] # the mill pond's east rim (no section yet)
+    - [6, -12, 2.5, 0.8] # topiary_cottage: the cottage garden, still the mill pond's east rim
     - [5, -13, 2.0, 0.6] # lazar_house: the spital by the mill brook's spring, still the mill pond's south rim
     # below the south edge: rogues_hollow, mark_oak, cheese_hill, lazar_house
     - [2, -13, 1.5, 0.8] # rogues_hollow: a dark hollow by the old coach road
     - [3, -13, 4.5, 0.6] # mark_oak: a low rise where three parishes meet
     - [4, -13, 9.5, 1.0] # cheese_hill: a steep knoll south of the hamlet
+    # west of the windmill and below the south edge: oast_farm, seven_yews, maypole_green, ducking_pond, dame_school, brickfield; east of the mill pond: topiary_cottage, lavender_still
+    - [-2, -11, 1.5, 0.6] # oast_farm: a hop garden on the slope below the windmill hill
+    - [-2, -12, 4.5, 0.8] # seven_yews: a round knoll crowned with old yews
+    - [-1, -12, 1.5, 0.4] # maypole_green: a level green below the windmill hill
+    - [-1, -13, -2.2, 0.3] # ducking_pond: the hollow holding the village pond
+    - [0, -13, 0.6, 0.4] # dame_school: level ground by the pond
+    - [1, -13, 0.6, 0.5] # brickfield: the clay flats where the coach road runs west
+    - [6, -13, 2.0, 0.5] # lavender_still: a gentle slope of lavender below the cottage
+    # west of the windmill and below the south edge: oast_farm, seven_yews, maypole_green, ducking_pond, dame_school, brickfield; east of the mill pond: topiary_cottage, lavender_still
+    - [-1, -14, 1.0, 0.5] # the ducking pond's south rim (no section yet)
+    - [-2, -13, 1.0, 0.5] # the ducking pond's west rim (no section yet)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -593,3 +605,11 @@ sections:
   - { name: mark_oak, grid: [3, -13], description: "A great oak on a low rise where three parishes meet, their boundary stones round it; at Rogationtide the parishes come to beat the bounds" }
   - { name: cheese_hill, grid: [4, -13], description: "A steep knoll south of the hamlet where, at Whitsun, they roll cheeses down the slope and the young men tumble after them" }
   - { name: lazar_house, grid: [5, -13], description: "The old spital chapel where the lepers were kept, long disused,, out by the spring where the mill brook rises; candles in it at Candlemas" }
+  - { name: oast_farm, grid: [-2, -11], description: "A hop garden on the slope below the windmill hill: rows of hop poles hung with bines, the oast house with its white cowl, and in late summer the pickers at the bins" }
+  - { name: seven_yews, grid: [-2, -12], description: "A round knoll crowned by a ring of seven ancient yews, older than the church they say, dark and still inside; on Midsummer Eve lights are seen among them" }
+  - { name: maypole_green, grid: [-1, -12], description: "A hamlet green below the windmill hill with its maypole, cottages round it, a gabled well and benches under an old oak; on May Day they dance the ribbons round the pole" }
+  - { name: ducking_pond, grid: [-1, -13], description: "The village pond in its hollow, the old ducking stool still on its post at the water's edge, ducks and willows, and a bench for the gossips" }
+  - { name: dame_school, grid: [0, -13], description: "A little dame school on the coach road above the pond: the stone schoolroom, its fenced yard where the children play at break, a pump and the conker tree" }
+  - { name: brickfield, grid: [1, -13], description: "The brickfield on the clay flats where the coach road goes west: a bottle kiln, stacks of bricks drying in hacks, the clay pit and the brickmaker's cottage; at night the kiln glows" }
+  - { name: topiary_cottage, grid: [6, -12], description: "A cottage east of the mill pond whose garden is all clipped yew: peacocks, balls and cones of topiary, box edging, a sundial and beehives" }
+  - { name: lavender_still, grid: [6, -13], description: "Rows of lavender on a gentle slope below the topiary cottage and the still house where it is distilled; in high summer the field is cut and the bundles stacked" }

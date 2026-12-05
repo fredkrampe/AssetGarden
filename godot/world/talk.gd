@@ -97,6 +97,11 @@ const EVENT_TALK := {
 	"beating_bounds": "It's Rogationtide. The parson's taking us round the bounds at the Mark Oak in the morning. The boys get bumped on the stones so they'll remember where they are.",
 	"cheese_rolling": "Whitsun! They're rolling the cheeses down Cheese Hill today, south of Nether Cross. Go and watch the lads go head over heels after them.",
 	"candlemas": "It's Candlemas. They light candles in the old spital chapel out by the mill brook of an evening, for the poor souls that were kept there.",
+	"maypole_dance": "It's May Day! They're dancing the maypole on the green below the windmill. Go and see the ribbons plait themselves round it.",
+	"lavender_harvest": "They're cutting the lavender below the topiary cottage. The whole lane smells of it, and the still house is going day and night.",
+	"yew_lights": "It's Midsummer Eve. Don't go up to the Seven Yews tonight, late. Or do, and tell me what you see. I never have the nerve.",
+	"hop_picking": "The hops are in at Oast Farm. Half the parish is up there picking; the pay's poor but the cider's free.",
+	"kiln_firing": "They're firing the kiln at the brickfield tonight. You'll see it glow from the coach road, and the smoke off the neck.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -132,6 +137,10 @@ const COMING_TALK := {
 	"beating_bounds": "We'll be beating the bounds at the Mark Oak %s. Bring a stout pair of boots.",
 	"cheese_rolling": "The cheese rolling's %s, Whitsun. My cousin broke his arm at it last year and he's going again.",
 	"candlemas": "Candlemas is %s. There'll be candles in the old Lazar House again.",
+	"maypole_dance": "May Day's %s. My girl's to dance the maypole this year; she's been practising round the washing line.",
+	"lavender_harvest": "They'll be cutting the lavender %s, down by the still. Smells like heaven for a week.",
+	"yew_lights": "Midsummer Eve's %s. You know what they say about the Seven Yews on Midsummer Eve.",
+	"hop_picking": "Hop picking's %s at Oast Farm. They'll want every pair of hands.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

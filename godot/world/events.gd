@@ -36,6 +36,13 @@ extends Node3D
 ## - The cheese rolling on Cheese Hill at Whitsun, by day when it is dry: cheeses bowled from the crown down the
 ##   east face, the young men tumbling after them into the hay bales, a crowd at the top and the foot.
 ## - Candlemas at the Lazar House as winter wanes, of an evening: candles lit in and round the old spital chapel.
+## - May Day on Maypole Green, by day when it is dry: eight dancers weaving their ribbons round the maypole.
+## - The lavender harvest at the Lavender Still at midsummer, by day when it is dry: the cutters bent along the rows.
+## - Midsummer Eve at the Seven Yews, late at night: pale lights going in and out among the yews.
+## - Hop picking at Oast Farm at summer's end, by day when it is dry: the pickers at the bins among the poles.
+##
+## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
+## up from the neck; break time at the Dame School, the children running about the yard.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -59,6 +66,9 @@ const NOTE_S := 5.0
 ## while still water is frozen hard). A procession may set "count" (lanterns, 7), "speed" (m/s, 0.9), "gap"
 ## (metres between them, 3.2), "lift" (how high they are carried, 1.15) and "pause" (metres of nothing before
 ## they come round again, 30). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
+## A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
+## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
+## their "spots", [x, z] off the middle) or "play" (running about within `size` metres).
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
 		"hours": ["set+0.8", 1.5], "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
@@ -142,6 +152,32 @@ const EVENTS := [
 		"hours": ["set-0.3", "set+3.5"], "weather": "", "every": 1, "kind": "candles", "size": 6.0, "see": 50.0,
 		"season": Vector2(3.85, 4.05),
 		"hint": "At Candlemas, as winter wanes, of an evening: candles in the old spital chapel by the mill brook's spring."},
+	{"id": "maypole_dance", "name": "Dancing the maypole", "at": [["maypole_green", -6.0, 9.0]],
+		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 1, "kind": "maypole", "size": 4.0, "see": 70.0,
+		"season": Vector2(0.62, 0.78), "count": 8, "top": 6.2,
+		"hint": "At May Day, by day when it is dry: the ribbons danced round the maypole on the green below the windmill."},
+	{"id": "lavender_harvest", "name": "The lavender harvest", "at": [["lavender_still", 12.0, -14.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.35, 1.6), "count": 7, "scale": 1.0, "mode": "work",
+		"spots": [[-7.8, -5.6], [-4.2, -2.4], [-0.6, -5.6], [3.0, -0.8], [6.6, -4.0], [-2.4, 2.4], [4.8, 4.0]],
+		"hint": "At midsummer, by day when it is dry: the field below the topiary cottage cut for the still."},
+	{"id": "yew_lights", "name": "Midsummer Eve at the Seven Yews", "at": [["seven_yews", 0.0, -4.0]],
+		"hours": [22.5, 1.5], "weather": "", "every": 1, "kind": "wisps", "size": 5.5, "see": 60.0,
+		"season": Vector2(1.44, 1.56),
+		"hint": "On Midsummer Eve, late at night: inside the ring of yews on the knoll above the maypole green."},
+	{"id": "hop_picking", "name": "Hop picking", "at": [["oast_farm", -15.0, -8.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.8, 2.05), "count": 9, "scale": 1.0, "mode": "work",
+		"spots": [[-5.75, -8.0], [-3.25, -6.7], [-0.75, -9.3], [1.75, -4.1], [-5.75, -1.5], [-3.25, 2.4],
+			[-0.75, 1.1], [1.75, 5.0], [4.25, -3.0]],
+		"hint": "At summer's end, by day when it is dry: the pickers in the hop garden below the windmill hill."},
+	{"id": "kiln_firing", "name": "The kiln fired", "at": [["brickfield", 4.0, -9.3]],
+		"hours": ["set+0.3", 5.0], "weather": "", "every": 3, "kind": "forge", "size": 0.9, "see": 160.0, "smoke": [0.0, 9.6, -2.7],
+		"hint": "Every third night, after dark: the bottle kiln at the brickfield on the coach road west of Rogue's Hollow."},
+	{"id": "school_break", "name": "Break at the dame school", "at": [["dame_school", 8.0, -12.0]],
+		"hours": ["rise+3.2", "rise+3.7"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.6, "see": 50.0,
+		"count": 8, "scale": 0.68, "mode": "play",
+		"hint": "Of a dry morning, for half an hour: the children let out into the yard of the little school by the pond."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
@@ -386,7 +422,11 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 		"fire", "forge":
 			p["parts"].append(_flames(node, at + Vector3.UP * 0.2, s))
 			p["parts"].append(_sparks(node, at + Vector3.UP * 0.4 * s, s, FIRE))
-			p["parts"].append(_smoke(node, at + Vector3.UP * (1.2 * s + 0.6), s * (1.6 if e["kind"] == "forge" else 1.0)))
+			var up := Vector3.UP * (1.2 * s + 0.6)
+			if e.has("smoke"):  # [x, y, z] off the fire in the section's frame: a chimney's top
+				var sm: Array = e["smoke"]
+				up = Vector3(sm[0], sm[1], sm[2]) if sec == null else sec.global_transform.basis * Vector3(sm[0], sm[1], sm[2])
+			p["parts"].append(_smoke(node, at + up, s * (1.6 if e["kind"] == "forge" else 1.0)))
 			p["lights"].append([_light(node, at + Vector3.UP * (0.8 * s + 0.4), FIRE, 8.0 * s + 4.0), 1.6 + s])
 		"pulse":
 			p["lights"].append([_light(node, at + Vector3.UP * 2.0, STAR, 28.0), 6.0])
@@ -436,6 +476,10 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 			_build_bounds(p, e)
 		"cheeses":
 			_build_cheeses(p, e)
+		"maypole":
+			_build_maypole(p, e)
+		"folk":
+			_build_folk(p, e)
 	return p
 
 
@@ -798,6 +842,85 @@ func _cheeses(p: Dictionary) -> void:
 					n.rotation.x = 0.25 + 0.1 * run  # leaning back against the slope, legs going
 
 
+## Dancing the maypole: dancers in pairs going round the pole opposite ways, weaving in and out past each other,
+## each holding a ribbon that runs up to the pole's crown.
+func _build_maypole(p: Dictionary, e: Dictionary) -> void:
+	var node: Node3D = p["node"]
+	var frocks := [Color(0.95, 0.93, 0.86), Color(0.35, 0.5, 0.75), Color(0.92, 0.9, 0.82), Color(0.4, 0.55, 0.3)]
+	var ribbons := [Color(0.95, 0.25, 0.3), Color(0.25, 0.55, 0.95), Color(1.0, 0.85, 0.25), Color(0.4, 0.8, 0.4),
+			Color(0.95, 0.55, 0.85), Color(1.0, 1.0, 1.0), Color(0.6, 0.4, 0.9), Color(1.0, 0.55, 0.2)]
+	var tape := BoxMesh.new()
+	tape.size = Vector3(0.06, 0.012, 1.0)
+	for i in int(e.get("count", 8)):
+		var f := _figure(node, Vector3.ZERO, frocks[i % frocks.size()])
+		f.scale = Vector3.ONE * (0.85 if i % 2 else 0.92)
+		var hold := Node3D.new()
+		node.add_child(hold)
+		var m := _mesh(hold, tape, _material(ribbons[i % ribbons.size()], 0.6), Vector3(0, 0, -0.5))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p["things"].append({"node": f, "ribbon": hold, "dir": 1.0 if i % 2 == 0 else -1.0, "slot": TAU * i / int(e.get("count", 8))})
+	p["top"] = p["at"] + Vector3.UP * float(e.get("top", 6.2))
+
+
+func _maypole(p: Dictionary, e: Dictionary) -> void:
+	var r: float = e["size"]
+	var w := 0.32  # radians a second round the pole
+	var top: Vector3 = p["top"]
+	for th in p["things"]:
+		var dir: float = th["dir"]
+		var a: float = th["slot"] + dir * _t * w
+		var rr := r + 0.55 * dir * sin(4.0 * _t * w + th["slot"] * 2.0)  # in past one, out past the next
+		var g := _ground_off(p, cos(a) * rr, sin(a) * rr)
+		var f: Node3D = th["node"]
+		f.global_position = g + Vector3.UP * 0.1 * absf(sin(_t * 6.0 + th["slot"]))
+		f.rotation.y = atan2(-sin(a) * dir, cos(a) * dir)  # facing along the way round
+		var hand := g + Vector3.UP * 1.25
+		var rb: Node3D = th["ribbon"]
+		rb.global_position = top
+		rb.look_at(hand, Vector3.UP)
+		rb.scale = Vector3(1.0, 1.0, top.distance_to(hand))
+
+
+## Folk at work or at play: villagers bending to the crop at their spots, each with a basket at their feet, or
+## children running about a yard.
+func _build_folk(p: Dictionary, e: Dictionary) -> void:
+	var node: Node3D = p["node"]
+	var coats := [Color(0.42, 0.18, 0.14), Color(0.88, 0.85, 0.76), Color(0.3, 0.22, 0.16), Color(0.22, 0.28, 0.2),
+			Color(0.5, 0.38, 0.22), Color(0.32, 0.3, 0.38), Color(0.82, 0.78, 0.66), Color(0.2, 0.24, 0.35)]
+	var basket := CylinderMesh.new()
+	basket.top_radius = 0.32
+	basket.bottom_radius = 0.24
+	basket.height = 0.38
+	var wicker := _material(Color(0.62, 0.48, 0.28))
+	var spots: Array = e.get("spots", [])
+	for i in int(e.get("count", 6)):
+		var f := _figure(node, Vector3.ZERO, coats[(i * 3) % coats.size()])
+		f.scale = Vector3.ONE * float(e.get("scale", 1.0))
+		var th := {"node": f, "phase": i * 1.37, "speed": 0.9 + 0.17 * (i % 4), "r": e["size"] * (0.4 + 0.12 * (i % 5))}
+		if e.get("mode", "work") == "work" and i < spots.size():
+			th["spot"] = Vector2(spots[i][0], spots[i][1])
+			var g := _ground_off(p, th["spot"].x, th["spot"].y)
+			f.global_position = g
+			f.rotation.y = i * 2.1
+			_mesh(node, basket, wicker, g - node.global_position + Vector3(0.55, 0.19, 0.25))
+		p["things"].append(th)
+
+
+func _folk(p: Dictionary, e: Dictionary) -> void:
+	for th in p["things"]:
+		var f: Node3D = th["node"]
+		if th.has("spot"):  # bent to it a while, then up to drop an armful in the basket
+			var u := fposmod(_t * 0.2 + th["phase"], 1.0)
+			f.rotation.x = 0.85 * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.75, 0.85, u))
+		else:  # running round in loops about the yard, now one way, now the other
+			var a: float = _t * th["speed"] * (1.0 if int(th["phase"]) % 2 == 0 else -1.0) + th["phase"]
+			var r: float = th["r"] * (0.75 + 0.25 * sin(_t * 0.5 + th["phase"]))
+			var g := _ground_off(p, cos(a) * r * 1.4, sin(a) * r * 0.6)
+			f.global_position = g + Vector3.UP * 0.12 * absf(sin(_t * 8.0 + th["phase"]))
+			var ahead := Vector2(-sin(a) * 1.4, cos(a) * 0.6) * signf(th["speed"] * (1.0 if int(th["phase"]) % 2 == 0 else -1.0))
+			f.rotation.y = atan2(ahead.x, ahead.y)
+
+
 ## Each frame, while under way: flickering fires, the pulsing star, the dancers and the procession moving.
 func _animate(b: Dictionary, _delta: float) -> void:
 	var e: Dictionary = b["event"]
@@ -903,6 +1026,10 @@ func _animate(b: Dictionary, _delta: float) -> void:
 					th["node"].rotation.z = 0.04 * sin(_t * 2.5 + th["phase"])
 			"cheeses":
 				_cheeses(p)
+			"maypole":
+				_maypole(p, e)
+			"folk":
+				_folk(p, e)
 			"fair":
 				for th in p["things"]:  # skating round, leaning into the turn
 					var a: float = _t * th["speed"] + th["phase"]
