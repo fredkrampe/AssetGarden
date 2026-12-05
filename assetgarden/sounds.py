@@ -611,6 +611,20 @@ def burner(seed: int = 115, secs: float = 8.0) -> np.ndarray:
     swell = envelope(rng, n, 2.5, 0.6, 0.85, 1.0)
     return (roar * flutter * swell + 0.45 * body * flutter + 0.12 * hiss) * 0.8
 
+
+def wisp(seed: int = 117, secs: float = 16.0) -> np.ndarray:
+    """Drifting as a will-o'-the-wisp (a loop, flight.gd): a faint glassy shimmer of high tones, each wandering
+    a little in pitch and swelling and fading on its own, over a breath of airy whisper."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    unit = lambda x: x / np.sqrt((x ** 2).mean())
+    shimmer = np.zeros(n)
+    for f0 in (523.3, 659.3, 784.0, 987.8, 1174.7, 1568.0):
+        tone = periodic_tone(rng, n, f0, 0.006, ((1, 1.0), (2, 0.15), (3, 0.05)))
+        shimmer += unit(tone) * envelope(rng, n, 5.0, 1.2, 0.0, 1.0) ** 2
+    breath = unit(shaped_noise(rng, n, band(1800, 6000, 1.5))) * envelope(rng, n, 4.0, 1.0, 0.2, 0.6)
+    return reverb(rng, unit(shimmer) + 0.25 * breath, 1.2, 0.45)
+
 # -- footsteps -----------------------------------------------------------------------------------------------
 # One file per surface, holding STEPS_PER_FILE steps, each in its own STEP_SLOT_S slot from the slot's start
 # (godot/world/sounds.gd variants() cuts them apart; footsteps.gd plays one at random per step). A step is a
@@ -794,7 +808,7 @@ CALLS = {"owl": owl, "geese": geese, "redwing": redwing, "bell": bell, "anvil": 
          "plop": plop, "reel": reel}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
          "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "rain_roof": rain_roof,
-         "rain_leaves": rain_leaves, "drips": drips, "fountain": fountain, "bees": bees, "burner": burner,
+         "rain_leaves": rain_leaves, "drips": drips, "fountain": fountain, "bees": bees, "burner": burner, "wisp": wisp,
          **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)",

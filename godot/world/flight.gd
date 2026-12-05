@@ -14,6 +14,10 @@ extends Node3D
 ##   swinging from its tip (lit at night). The fastest and most nimble: it skims just over the treetops,
 ##   swooping from side to side on its way, rolling hard into the turns and diving as it comes down, and rises
 ##   and lands in a whirl of autumn leaves.
+## - "wisp": you become a will-o'-the-wisp, your body dissolving into blue-green motes, the world seen pale and
+##   ghostly through your own light (wisp_veil.gdshader). A wisp floats ahead leading the way and a few small
+##   ones drift round you; the way meanders, wavering from side to side and up and down over the trees, to a
+##   faint glassy shimmer. As you land the motes gather into you again.
 ## Either way you go straight to the section above the trees and come down onto its path where a jump would
 ## put you (world.gd _middle_of), on your own two feet again. The way keeps CLEAR_M over the highest ground
 ## near it (so it lifts over the
@@ -26,6 +30,7 @@ const SOUNDS := preload("res://world/sounds.gd")
 const CARPET_SHADER := preload("res://world/carpet.gdshader")
 const BALLOON_SHADER := preload("res://world/balloon.gdshader")
 const FLAME_SHADER := preload("res://world/flame.gdshader")
+const VEIL_SHADER := preload("res://world/wisp_veil.gdshader")
 const DAYLIGHT := preload("res://world/daylight.gd")
 
 const CLEAR_M := 34.0  # cruise this high over the highest ground round the way (the tallest trees are ~25 m)
@@ -44,6 +49,8 @@ const PUFF_S := 1.6  # the feathers' puff at take-off and landing lasts this lon
 const WIND_DB := Vector2(-30.0, -10.0)  # the rush of air: at rest, and at full speed
 const SHOT_EVERY_S := 1.5  # --fly-shots
 const SWEEP := 0.45  # the wings held swept forward (radians), so they show at the lower corners of the view
+const LIFT_M := 22.0  # at take-off it rises this high (less for a short hop)...
+const LIFT_RUN_M := 5.0  # ...within this far of where you stood
 const RAMP := 0.7  # the steepest the way rises to clear a roof or sinks after it (rise per metre)
 const BIRDS := {
 	"rook": {"name": "a rook", "speed": 18.0, "flap_hz": 3.4, "lift": 0.11, "span": 0.9,
@@ -53,7 +60,7 @@ const BIRDS := {
 		"top": Color(0.78, 0.6, 0.36), "under": Color(0.96, 0.93, 0.86), "tips": Color(0.62, 0.5, 0.36),
 		"rough": 0.85, "feathers": Color(0.93, 0.88, 0.78), "pale": 0.5},
 }
-const WAYS := ["bird", "carpet", "balloon", "broom"]  # Tab in the picker goes round them
+const WAYS := ["bird", "carpet", "balloon", "broom", "wisp"]  # Tab in the picker goes round them
 const CARPET := {"name": "the magic carpet", "speed": 11.0, "clear": 24.0, "eye": 0.95, "look_down": -0.36,
 	"bank": 1.4, "bob_m": 0.12, "bob_hz": 0.45, "wind": 0.6}
 const CARPET_M := Vector2(1.3, 2.2)  # the woven part, across and along
@@ -67,6 +74,12 @@ const BROOM := {"name": "the broomstick", "speed": 21.0, "clear": 27.0, "eye": 1
 ## (x right, y up, -z ahead), with its radius at each.
 const HANDLE := [Vector4(0.0, -0.56, 0.95, 0.03), Vector4(0.0, -0.53, 0.45, 0.032), Vector4(0.0, -0.5, 0.0, 0.031),
 	Vector4(0.0, -0.45, -0.6, 0.028), Vector4(0.01, -0.38, -1.15, 0.025), Vector4(0.0, -0.31, -1.6, 0.022)]
+const WISP := {"name": "a will-o'-the-wisp", "speed": 13.0, "clear": 30.0, "look_down": -0.12, "bank": 0.6,
+	"turn": 1.6, "wind": 0.25, "weave": 14.0, "rise": 3.0, "climb_k": 0.6}
+const LEAD_M := 7.0  # the leading wisp floats this far ahead along the way
+const WISP_COLOUR := Color(0.55, 1.0, 0.85)
+const VEIL_S := 1.5  # the ghostly view fades in over this long, and out over the last VEIL_M
+const VEIL_M := 15.0
 const GRIP_Z := Vector2(-0.5, -0.9)  # the cord grip along the handle, where your hands hold it
 const LANTERN_K := 1.6  # the lantern's size
 const BASKET_M := Vector3(1.3, 1.05, 1.3)  # across, high, deep
@@ -107,6 +120,12 @@ var _swing := Vector2.ZERO  # the lantern's swing (x forward and back, y side to
 var _swing_v := Vector2.ZERO
 var _pitch := 0.0  # the broom's nose: down as it dives, up as it climbs
 var _v_was := 0.0
+var _veil: MeshInstance3D  # the wisp's ghostly view, just in front of the camera
+var _veil_mat: ShaderMaterial
+var _guide: Node3D  # the wisp leading the way
+var _companions: Array[Node3D] = []  # small wisps drifting round you
+var _wisp_snd: AudioStreamPlayer
+var _motes: GPUParticles3D  # you dissolving into motes and gathering again
 var _carpet: Node3D  # the carpet's pivot, at the eye (it banks with the view), the cloth below it
 var _carpet_mat: ShaderMaterial
 var _sparkle_mat: StandardMaterial3D
@@ -179,6 +198,12 @@ func _ready() -> void:
 	_sparkle_mat.albedo_texture = _round_texture()
 	_burst = _sparkles(90, 1.4, true)
 	add_child(_burst)
+	_motes = _sparkles(160, 2.0, true, false)
+	add_child(_motes)
+	_wisp_snd = AudioStreamPlayer.new()
+	_wisp_snd.stream = SOUNDS.stream("wisp")
+	_wisp_snd.volume_db = -60.0
+	add_child(_wisp_snd)
 	_burner = AudioStreamPlayer.new()
 	_burner.stream = SOUNDS.stream("burner")
 	_burner.volume_db = -60.0
@@ -187,7 +212,8 @@ func _ready() -> void:
 
 ## The way it will fly next, said for the picker: "as a bird" / "on the magic carpet".
 func way_name() -> String:
-	return {"carpet": "on the magic carpet", "balloon": "in the balloon", "broom": "on the broomstick"}.get(way, "as a bird")
+	return {"carpet": "on the magic carpet", "balloon": "in the balloon", "broom": "on the broomstick",
+		"wisp": "as a will-o'-the-wisp"}.get(way, "as a bird")
 
 
 func next_way() -> void:
@@ -206,9 +232,10 @@ func fly_to(to: String) -> String:
 	if here == sec:
 		return "Here already: %s" % to.capitalize()
 	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
-	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM}.get(way, BIRDS["rook"] if day else BIRDS["owl"])
+	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM, "wisp": WISP}.get(way,
+			BIRDS["rook"] if day else BIRDS["owl"])
 	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M), _bird.get("climb_k", 1.0),
-			_bird.get("weave", 0.0))
+			_bird.get("weave", 0.0), _bird.get("rise", 0.0))
 	_to = to
 	_s = 0.0
 	_v = 0.0
@@ -233,6 +260,12 @@ func fly_to(to: String) -> String:
 		_build_balloon(not day)
 		_burner.play()
 		return "The burner roars and the balloon lifts you away to %s" % to.capitalize()
+	if _bird == WISP:
+		_build_wisp(not day)
+		_motes.global_position = walker.global_position + Vector3.UP * 1.0
+		_motes.restart()
+		_wisp_snd.play()
+		return "You fade into a will-o'-the-wisp and drift away to %s" % to.capitalize()
 	if _bird == BROOM:
 		_pitch = 0.0
 		_v_was = 0.0
@@ -295,6 +328,8 @@ func _process(delta: float) -> void:
 		_balloon(delta, ahead, left)
 	elif _bird == BROOM:
 		_ride(delta, ahead, turning)
+	elif _bird == WISP:
+		_drift(delta, left)
 	elif carpet:
 		camera.position.y = _bird["eye"]
 		_carpet.rotation.z = camera.rotation.z  # the carpet leans into the turn with you
@@ -357,10 +392,24 @@ func _land() -> void:
 	if _broom != null:
 		_broom.queue_free()
 		_broom = null
+	if _veil != null:
+		_veil.queue_free()
+		_veil = null
+		walker._camera.fov = 75.0
+	if _guide != null:
+		_guide.queue_free()
+		_guide = null
+	for c in _companions:
+		c.queue_free()
+	_companions.clear()
+	_wisp_snd.stop()
 	_burner.stop()
 	world.jump_to(to)  # onto its path near the middle, strolling on
 	if _bird == CARPET:
 		_sparkle_at(walker.global_position + Vector3.UP * 0.3)
+	elif _bird == WISP:  # the motes gather into you
+		_motes.global_position = walker.global_position + Vector3.UP * 1.0
+		_motes.restart()
 	elif _bird != BALLOON:
 		_feathers(walker.global_position + Vector3.UP * 1.0)  # feathers, or the broom's whirl of leaves
 	print("flight: landed in %s" % to)
@@ -384,7 +433,7 @@ func _shoot(name: String) -> void:
 
 ## The way: a straight line to the landing point, CLEAR_M over the highest ground near it, climbing from where
 ## you stand and gliding down to where you land.
-func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.0) -> void:
+func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.0, rise_m := 0.0) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
 	var d := flat.length()
 	var n := maxi(int(d / SAMPLE_M), 2)
@@ -397,7 +446,8 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.
 	var xz: Array[Vector2] = []
 	for i in n + 1:
 		var t := float(i) / n
-		xz.append(Vector2(a.x, a.z).lerp(Vector2(b.x, b.z), t) + across * amp * sin(PI * t * swoops) * sin(PI * t))
+		# the swaying grows slowly from the start (sin^2), so it climbs clear of the trees first
+		xz.append(Vector2(a.x, a.z).lerp(Vector2(b.x, b.z), t) + across * amp * sin(PI * t * swoops) * sin(PI * t) ** 2.0)
 	var side := flat.normalized().orthogonal() * AROUND_M if d > 0.01 else Vector2.ZERO
 	var along := flat.normalized() * AROUND_M if d > 0.01 else Vector2.ZERO
 	var high: Array[float] = []
@@ -453,6 +503,9 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.
 		var x := xz[i].x
 		var z := xz[i].y
 		var y := lerpf(lerpf(a.y, b.y, t), cruise[i], minf(up, down))
+		y += rise_m * sin(PI * t * swoops * 1.3 + 0.7) * minf(up, down)  # wavering up and down as it goes
+		if s < d * 0.5:  # lifting off nearly straight up, clear of the trees round where you stood, before going on
+			y = maxf(y, a.y + minf(LIFT_M, clear * 0.7) * smoothstep(0.0, LIFT_RUN_M, s))
 		if i > 0 and i < n:
 			y = maxf(y, lowest[i])
 		var p := Vector3(x, y, z)
@@ -598,6 +651,81 @@ func _tri(st: SurfaceTool, p: Array, cols: Array, under: Color) -> void:
 	for i in [0, 2, 1]:
 		st.set_color(under.lerp(cols[i], 0.25))
 		st.add_vertex(p[i] - lift)
+
+
+## Drifting as a wisp: the ghostly view fading in and out, the view breathing a little wider and narrower, the
+## leading wisp bobbing ahead along the way (on to where you land at the end), the small ones circling you.
+func _drift(delta: float, left: float) -> void:
+	var camera: Camera3D = walker._camera
+	var k := minf(_t / VEIL_S, 1.0) * clampf(left / VEIL_M, 0.0, 1.0)
+	_veil_mat.set_shader_parameter("strength", k)
+	camera.fov = 75.0 + 2.5 * sin(_t * 0.9) * k
+	_wisp_snd.volume_db = linear_to_db(maxf(k, 0.001)) - 6.0
+	var lead := _at(minf(_s + LEAD_M, _len)) + Vector3.UP * 1.6
+	var bob := Vector3(0.5 * sin(_t * 1.3), 0.45 * sin(_t * 2.1), 0.0)
+	_guide.global_position = _guide.global_position.lerp(lead + walker.global_basis * bob, 1.0 - exp(-4.0 * delta))
+	_guide.scale = Vector3.ONE * (1.0 + 0.12 * sin(_t * 5.3) * sin(_t * 3.1))  # its flame flickers
+	var eye := walker.global_position + Vector3.UP * 1.5
+	for i in _companions.size():
+		var ph := TAU * i / _companions.size()
+		var r := 2.6 + 0.8 * sin(_t * 0.7 + ph)
+		var ang := _t * (0.5 + 0.12 * i) + ph
+		_companions[i].global_position = eye + Vector3(cos(ang) * r, 0.8 * sin(_t * 1.1 + ph * 2.0), sin(ang) * r)
+
+
+## The wisp's things: the veil on the camera, the leading wisp (a glowing orb with a trail of motes and, more
+## so at night, a light of its own) and three small wisps round you. `night`: their light is brighter.
+func _build_wisp(night: bool) -> void:
+	var camera: Camera3D = walker._camera
+	_veil = MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.6, 0.4)
+	_veil.mesh = quad
+	_veil_mat = ShaderMaterial.new()
+	_veil_mat.shader = VEIL_SHADER
+	_veil_mat.render_priority = -1  # drawn before the wisps, so they shine through it unveiled
+	_veil.material_override = _veil_mat
+	_veil.position = Vector3(0.0, 0.0, -0.12)
+	_veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_veil.extra_cull_margin = 16.0
+	camera.add_child(_veil)
+	_guide = _orb(1.0, night)
+	_guide.global_position = walker.global_position + walker.global_basis * Vector3(0.0, 1.6, -3.0)
+	var trail := _sparkles(90, 1.6, false, false)
+	(trail.process_material as ParticleProcessMaterial).emission_box_extents = Vector3(0.12, 0.12, 0.12)
+	_guide.add_child(trail)
+	trail.emitting = true
+	var light := OmniLight3D.new()
+	light.omni_range = 10.0 if night else 5.0
+	light.light_energy = 1.4 if night else 0.4
+	light.light_color = WISP_COLOUR
+	light.light_specular = 0.2
+	_guide.add_child(light)
+	for i in 3:
+		_companions.append(_orb(0.45, night))
+
+
+## A wisp: a soft glow round a bright core, both always facing you.
+func _orb(size: float, night: bool) -> Node3D:
+	var orb := Node3D.new()
+	add_child(orb)
+	for layer in [[1.4, 0.35 if night else 0.55], [0.45, 1.0]]:
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * size * layer[0]
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_texture = _round_texture()
+		m.albedo_color = WISP_COLOUR.lightened(0.5 if layer[0] < 1.0 else 0.0) * layer[1]
+		m.no_depth_test = false
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orb.add_child(mi)
+	return orb
 
 
 ## The broomstick in flight: it rolls with the view, its nose dips as it dives and lifts as it climbs (and the
@@ -1023,7 +1151,7 @@ func _build_carpet(glow: float) -> void:
 
 
 ## Gold sparkles: a one-shot burst, or a trail left hanging in the air behind.
-func _sparkles(amount: int, life: float, burst: bool) -> GPUParticles3D:
+func _sparkles(amount: int, life: float, burst: bool, gold := true) -> GPUParticles3D:
 	var ps := GPUParticles3D.new()
 	ps.amount = amount
 	ps.lifetime = life
@@ -1052,9 +1180,14 @@ func _sparkles(amount: int, life: float, burst: bool) -> GPUParticles3D:
 	pm.scale_min = 0.5
 	pm.scale_max = 1.3
 	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.85, 0.45, 1.0))
-	fade.add_point(0.4, Color(1.0, 0.7, 0.3, 0.8))
-	fade.set_color(fade.get_point_count() - 1, Color(0.9, 0.5, 0.2, 0.0))
+	if gold:
+		fade.set_color(0, Color(1.0, 0.85, 0.45, 1.0))
+		fade.add_point(0.4, Color(1.0, 0.7, 0.3, 0.8))
+		fade.set_color(fade.get_point_count() - 1, Color(0.9, 0.5, 0.2, 0.0))
+	else:  # the wisp's motes, blue-green
+		fade.set_color(0, Color(0.8, 1.0, 0.95, 1.0))
+		fade.add_point(0.4, Color(0.45, 1.0, 0.8, 0.8))
+		fade.set_color(fade.get_point_count() - 1, Color(0.2, 0.6, 0.9, 0.0))
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
 	pm.color_ramp = ramp
