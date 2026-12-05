@@ -25,7 +25,7 @@ extends Node3D
 ##                     --scenic        ...preferring sections it has not been in yet (SCENIC_SEEN)
 ##                     --edit-with=PY  the Python that runs `ag edit` when E is pressed (editor_link.gd; `ag world`
 ##                                     and `ag walk` pass their own)
-## Keys: walker keys (see walker.gd), F picks a section to walk to or jump to (destination_picker.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
+## Keys: walker keys (see walker.gd), F picks a section to walk, fly or jump to (destination_picker.gd, flight.gd), N on to the next part of the day (sunrise, morning, afternoon, sunset,
 ## night), T stops or starts the clock, L the walker's glow (glow.gd), G the wind (a breeze, blustery, still, then back to the weather's), R the weather (fair,
 ## overcast, rain, fog: it changes over weather.gd BLEND_S), Y on to the next season (seasons.gd), I shows or hides the info panel (info_panel.gd: where
 ## you are, the time, the weather and more), J the field guide (field_guide.gd: the wildlife you have seen), M the
@@ -67,6 +67,7 @@ const YEAR := preload("res://world/year.gd")  # the journal's Year page: what ea
 const EVENTS := preload("res://world/events.gd")
 const GLOW := preload("res://world/glow.gd")
 const PICKER := preload("res://world/destination_picker.gd")
+const FLIGHT := preload("res://world/flight.gd")  # fly there as a bird (the picker's Shift+Enter)
 const PATCH := preload("res://world/surface_patch.gd")
 const SECTION := preload("res://world/section.gd")
 const WATER := preload("res://world/water.gdshader")
@@ -122,6 +123,8 @@ var stops: Array = []  # --to=a,b,c: the sections to walk to after destination, 
 var halt_on_arrival := false  # --stop
 var scenic := false  # --scenic
 var picking := false  # the destination picker is open: the walker leaves its keys alone
+var flight: Node3D  # flight.gd
+var trial := false  # a test run (--fly-shots): the map, finds and field guide do not save
 var _walker: Node
 var _route: Array = []  # the ways still to set off along to get there, in order ({path, offset, dir})
 var _ends := {}  # walk piece -> [its start, its end (global), its length, its section's name] (_piece_ends)
@@ -193,6 +196,8 @@ func _ready() -> void:
 	var bench_file := ""
 	var from := ""
 	var edit_with := ""
+	var fly := ""
+	var fly_shots := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--section="):
 			only = arg.substr(10)
@@ -215,6 +220,11 @@ func _ready() -> void:
 			bench_file = arg.substr(8)
 		elif arg.begins_with("--edit-with="):
 			edit_with = arg.substr(12)
+		elif arg.begins_with("--fly="):
+			fly = arg.substr(6)
+		elif arg.begins_with("--fly-shots="):
+			fly_shots = arg.substr(12)
+			trial = true
 		elif arg.begins_with("--hour="):
 			hour = fposmod(arg.substr(7).to_float(), 24.0)
 		elif arg.begins_with("--season="):
@@ -338,10 +348,18 @@ func _ready() -> void:
 	year.set_script(YEAR)
 	year.world = self
 	add_child(year)
-	var picker := CanvasLayer.new()  # F: walk or jump to a section
+	var picker := CanvasLayer.new()  # F: walk, fly or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self
 	add_child(picker)
+	flight = Node3D.new()
+	flight.set_script(FLIGHT)
+	flight.world = self
+	flight.walker = walker
+	flight.shots_dir = fly_shots
+	add_child(flight)
+	if fly != "":  # --fly: take off for it once the world has settled
+		_fly_soon.call_deferred(fly)
 	_link = CanvasLayer.new()  # E: edit the section you are in
 	_link.set_script(EDITOR_LINK)
 	_link.world = self
@@ -412,6 +430,25 @@ func walk_to(to: String) -> String:
 	if _route.is_empty():
 		_arrive(first)
 	return "Walking to %s, %s" % [to.capitalize(), words.split(":")[0]]
+
+
+## F, Shift+Enter (or Shift+click on the map): fly there as a bird (flight.gd). Returns what to say.
+func fly_to(to: String) -> String:
+	return flight.fly_to(to) if flight != null else ""
+
+
+func _fly_soon(to: String) -> void:
+	for i in 30:
+		await get_tree().process_frame
+	print(fly_to(to))
+
+
+## The ground's height at (x, z): a loaded tile's, else the far terrain's.
+func ground_at(x: float, z: float) -> float:
+	var sec := _section_at(x, z)
+	if sec != null:
+		return sec.position.y + sec.height_at(x - sec.position.x, z - sec.position.z)
+	return _far_height(_far, x, z)
 
 
 ## F, Ctrl+Enter: put the walker straight into the section `name`, on its walk path near the middle, strolling.

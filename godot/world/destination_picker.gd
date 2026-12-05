@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## The destination picker (world.gd adds it; F opens it): every section, nearest first by the walk paths, with
 ## how far each is. Type to narrow the list (any part of the name), Up and Down to choose, Enter to walk there
-## (world.gd walk_to: the shortest way, then strolling on), Ctrl+Enter to jump straight there (jump_to), Esc to
-## close. While it is open the walker leaves its keys alone (world.gd `picking`).
+## (world.gd walk_to: the shortest way, then strolling on), Shift+Enter to fly there as a bird (flight.gd),
+## Ctrl+Enter to jump straight there (jump_to), Esc to close. While it is open the walker leaves its keys alone (world.gd `picking`).
 
 const ROWS := 12  # sections listed at once
 const WIDTH := 420.0
@@ -72,7 +72,7 @@ func _ready() -> void:
 		_rows.append(row)
 		_names.append(nm)
 		_far.append(far)
-	box.add_child(_label("Enter walk there  ·  Ctrl+Enter jump there  ·  Esc close", 12, SUBTLE))
+	box.add_child(_label("Enter walk  ·  Shift+Enter fly  ·  Ctrl+Enter jump  ·  Esc close", 12, SUBTLE))
 	_note = _label("", 16, TITLE)
 	_note.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_note.position = Vector2(-300, 24)
@@ -120,6 +120,8 @@ func _input(event: InputEvent) -> void:
 			if event.ctrl_pressed:
 				world.jump_to(sec)
 				_say("Jumped to %s" % sec.capitalize())
+			elif event.shift_pressed:
+				_say(world.fly_to(sec))
 			else:
 				_say(world.walk_to(sec))
 		KEY_BACKSPACE:

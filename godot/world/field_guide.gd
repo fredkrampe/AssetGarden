@@ -328,6 +328,8 @@ func _load() -> void:
 
 
 func _save() -> void:
+	if world != null and world.trial:  # a test run (--fly-shots) leaves the player's saves alone
+		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"seen": _seen}, "\t"))

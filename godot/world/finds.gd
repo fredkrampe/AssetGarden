@@ -286,7 +286,7 @@ func _process(delta: float) -> void:
 	_wait = SCAN_S
 	_refresh_props()
 	var camera := get_viewport().get_camera_3d()
-	var off: bool = camera == null or world.picking or _epilogue()
+	var off: bool = camera == null or world.picking or _epilogue() or (walker != null and walker.flying)
 	_clue = [] if off else _nearest_clue(camera)
 	_near = [] if off else _nearest(camera)
 	_act = [] if off or walker == null else _actions.nearest(camera)
@@ -897,6 +897,8 @@ func _load() -> void:
 
 
 func _save() -> void:
+	if world != null and world.trial:  # a test run (--fly-shots) leaves the player's saves alone
+		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"found": _found, "story": _story}, "\t"))

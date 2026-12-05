@@ -6,7 +6,7 @@ extends CanvasLayer
 ## shown. An arrow marks where you are and which way you face, a gold edge the section the walker is walking to.
 ##
 ## While it is open the mouse is free: point at a section for its name and description, click to walk there
-## (world.gd walk_to), Ctrl+click to jump there (jump_to). The walker leaves its keys alone (world.gd `picking`).
+## (world.gd walk_to), Shift+click to fly there (fly_to), Ctrl+click to jump there (jump_to). The walker leaves its keys alone (world.gd `picking`).
 ##
 ## A section is explored once you have stood in it. Which have been is kept in user://map.json, so the map
 ## carries on from one walk to the next (sections no longer in the world are left out).
@@ -117,6 +117,8 @@ func _process(delta: float) -> void:
 ## Notes the section the walker stands in as explored (and redraws the map if it is new and showing).
 func _mark_here() -> void:
 	if walker == null:
+		return
+	if walker.flying:  # flown over, not stood in
 		return
 	var sec: Node3D = world.section_at(walker.global_position.x, walker.global_position.z)
 	if sec == null or _explored.has(sec.section_name):
@@ -366,10 +368,13 @@ func _on_canvas_input(event: InputEvent) -> void:
 			return
 		var name: String = world._sections[g].section_name
 		var ctrl: bool = event.ctrl_pressed
+		var shift: bool = event.shift_pressed
 		close()
 		if ctrl:
 			world.jump_to(name)
 			_note("Jumped to %s" % name.capitalize())
+		elif shift:
+			_note(world.fly_to(name))
 		else:
 			_note(world.walk_to(name))
 
@@ -452,7 +457,7 @@ func _build() -> void:
 	_hover_desc.size_flags_horizontal = Control.SIZE_FILL
 	box.add_child(_hover_desc)
 	var foot := _label(12, Color(SUBTLE, 0.7))
-	foot.text = "Click a section to walk there, Ctrl+click to jump  · M to close"
+	foot.text = "Click a section to walk there, Shift+click to fly, Ctrl+click to jump  · M to close"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(foot)
 	_dim.modulate.a = 0.0
@@ -479,6 +484,8 @@ func _load() -> void:
 
 
 func _save() -> void:
+	if world != null and world.trial:  # a test run (--fly-shots) leaves the player's saves alone
+		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
 		var names := _explored.keys()

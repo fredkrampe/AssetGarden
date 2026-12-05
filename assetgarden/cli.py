@@ -321,7 +321,8 @@ def world(
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
     The seasons turn with the days, a week each; a walk goes on from the day the last one reached.
 
-    F picks a section to walk to (Enter) or jump to (Ctrl+Enter); `ag walk` sets off to one from the start.
+    F picks a section to walk to (Enter), fly to as a bird (Shift+Enter; Space lands) or jump to (Ctrl+Enter);
+    `ag walk` sets off to one from the start.
 
     Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --at random   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter
     """
@@ -434,7 +435,8 @@ def walk(
 
     The whole world is loaded. The route is printed at the start, and the info panel (I) shows how far is
     left. WASD takes over as in `ag world`; P or H gives it back and it finds the way again from there.
-    Shift hurries it along. F picks somewhere else to walk to, or to jump to with Ctrl+Enter.
+    Shift hurries it along. F picks somewhere else to walk to, to fly to with Shift+Enter, or to jump to with
+    Ctrl+Enter.
 
     Examples:  ag walk chapel_hill alder_wood   |   ag walk thorn_green reed_lough --hour 19.5
                ag walk thorn_green fairy_ring ladys_well windmill_rise --stop   |   ag walk lakeside duck_mere --scenic

@@ -18,6 +18,7 @@ extends CharacterBody3D
 ## Halting: strolling along `halt_path` past `halt_at` (world.gd sets them: `ag walk --stop` arriving), it stops
 ## there and stands, as if you had taken over; P strolls on. Talking to a villager (Q) stops it the same way. While the world's destination picker is open (F,
 ## world.gd `picking`) its keys are typed into that, not walked with.
+## Flying (flight.gd sets `flying`): the walker is left alone, flight.gd moves it and its camera; P and H wait.
 ## Glow: L lights or puts out a warm, magical glow carried with you (glow.gd), to see the way ahead and to the
 ## sides at night.
 ## Physical key codes throughout, so the project needs no input map.
@@ -54,6 +55,7 @@ var path: Path3D  # set before adding to the tree
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
 var look_scale := 1.0  # the mouse turns the view this much slower or faster (photos.gd: slower when zoomed in)
+var flying := false  # flight.gd is flying it somewhere: no walking, no physics
 var seated := false  # on a bench (interactions.gd sit): WASD, Space, P, H or Q gets up
 var halt_path: Path3D  # strolling along this piece past halt_at, it stops and stands (world.gd _arrive)
 var halt_at := -1.0
@@ -116,6 +118,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED \
 					else Input.MOUSE_MODE_CAPTURED
+		elif flying and event.physical_keycode in [KEY_P, KEY_H]:
+			pass
 		elif event.physical_keycode == KEY_P and path != null:
 			if auto:
 				_go_manual()
@@ -134,6 +138,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if flying:
+		return
 	if auto and _wasd_pressed():
 		_go_manual()
 	if auto:
