@@ -345,7 +345,11 @@ terrain:
     - [5, -12, -1.0, 0.3] # withy_mill: a hollow holding the mill pond
     - [5, -11, 2.5, 0.4] # lammas_field: level fair ground south of the allotments
     - [6, -12, 2.5, 0.8] # the mill pond's east rim (no section yet)
-    - [5, -13, 2.0, 0.6] # the mill pond's south rim (no section yet)
+    - [5, -13, 2.0, 0.6] # lazar_house: the spital by the mill brook's spring, still the mill pond's south rim
+    # below the south edge: rogues_hollow, mark_oak, cheese_hill, lazar_house
+    - [2, -13, 1.5, 0.8] # rogues_hollow: a dark hollow by the old coach road
+    - [3, -13, 4.5, 0.6] # mark_oak: a low rise where three parishes meet
+    - [4, -13, 9.5, 1.0] # cheese_hill: a steep knoll south of the hamlet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -585,3 +589,7 @@ sections:
   - { name: lammas_field, grid: [5, -11], description: "A level fair ground south of the allotments where the Lammas fair is held at harvest time: stalls, booths, braziers and a crowd" }
   - { name: miners_brow, grid: [9, -2], description: "The steep brow above the lead mine, scree and spoil and wind-bent firs, the stag path climbing it in long slants" }
   - { name: stag_stair, grid: [9, -1], description: "The Stag Stair: the path zigzags up the mountainside under the summit, a cairn at every hairpin and a wayside shrine halfway" }
+  - { name: rogues_hollow, grid: [2, -13], description: "A dark hollow of holly and fir where the old coach road dips, the highwayman's lonely grave by the road and his loot never found; some nights his lantern still rides the road" }
+  - { name: mark_oak, grid: [3, -13], description: "A great oak on a low rise where three parishes meet, their boundary stones round it; at Rogationtide the parishes come to beat the bounds" }
+  - { name: cheese_hill, grid: [4, -13], description: "A steep knoll south of the hamlet where, at Whitsun, they roll cheeses down the slope and the young men tumble after them" }
+  - { name: lazar_house, grid: [5, -13], description: "The old spital chapel where the lepers were kept, long disused,, out by the spring where the mill brook rises; candles in it at Candlemas" }

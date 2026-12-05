@@ -12,6 +12,8 @@ extends Node3D
 ## - The dawn at the Stone Circle on a clear morning: the ring lit gold, motes of light rising from it.
 ## - The lantern men on Lantern Moss at night: pale lights wandering low over the bog, going out and coming back.
 ## - Lanterns on the bowling green on summer evenings, once a week when it is dry: a long table, lanterns and a fire.
+## - The highwayman's lantern in Rogue's Hollow, every third night in the small hours: one pale light riding hard
+##   along the old coach road, and then nothing for a long while.
 ##
 ## Some come only at their time of year (an event's "season": the year's positions it runs between, seasons.gd):
 ## - Lambing at the sheepfold in spring, by day: new lambs skipping about the round fold.
@@ -29,6 +31,11 @@ extends Node3D
 ## - The Lammas fair on Lammas Field, by day at the start of harvest when it is dry: booths, braziers, a crowd.
 ## - The stag's midwinter light on Stag Summit, on clear nights round midwinter: the stone stag glowing in slow
 ##   pulses, motes rising off it, seen from far below.
+## - Beating the bounds at the Mark Oak at Rogationtide, late in spring, of a morning when it is dry: the parish
+##   walking its bounds up the line of mere stones and round the oak, wands in hand.
+## - The cheese rolling on Cheese Hill at Whitsun, by day when it is dry: cheeses bowled from the crown down the
+##   east face, the young men tumbling after them into the hay bales, a crowd at the top and the foot.
+## - Candlemas at the Lazar House as winter wanes, of an evening: candles lit in and round the old spital chapel.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -49,7 +56,9 @@ const NOTE_S := 5.0
 ## the weather it needs ("" any, "dry" no rain, "clear" fair only), every how many nights (1 every night), what
 ## it looks like, how far off it can be seen, and the journal's hint. Optional: "season" (the year's positions,
 ## seasons.gd, it runs between; it may wrap round past 4), "not_season" (when it does not), "need" ("ice": only
-## while still water is frozen hard).
+## while still water is frozen hard). A procession may set "count" (lanterns, 7), "speed" (m/s, 0.9), "gap"
+## (metres between them, 3.2), "lift" (how high they are carried, 1.15) and "pause" (metres of nothing before
+## they come round again, 30). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
 		"hours": ["set+0.8", 1.5], "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
@@ -114,6 +123,25 @@ const EVENTS := [
 	{"id": "stag_light", "name": "The stag's midwinter light", "at": [["stag_summit", 8.0, -19.0]],
 		"hours": [22.0, 2.0], "weather": "clear", "every": 1, "kind": "pulse", "size": 6.0, "see": 300.0,
 		"season": Vector2(3.4, 3.6), "hint": "Round midwinter, on clear nights near midnight: up the Stag Stair to the summit, or watch from below."},
+	{"id": "highwayman", "name": "The highwayman's lantern", "at": [["rogues_hollow", 0.0, 7.0]],
+		"hours": [0.5, 3.0], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 70.0,
+		"count": 1, "speed": 6.5, "lift": 2.1, "pause": 160.0,
+		"path": [[-24, 4], [-14, 6], [-4, 8], [6, 6], [14, 3], [24, 2]],
+		"hint": "Some nights, in the small hours, on the old coach road through Rogue's Hollow."},
+	{"id": "beating_bounds", "name": "Beating the bounds", "at": [["mark_oak", -5.0, 3.0]],
+		"hours": ["rise+2", "rise+6"], "weather": "dry", "every": 1, "kind": "bounds", "size": 1.0, "see": 60.0,
+		"season": Vector2(0.75, 0.95),
+		"path": [[-19.5, 21], [-15, 16.5], [-10.5, 12], [-6, 7.5], [-5.5, 0.5], [-6.8, -4.0], [-3.5, 1.6], [1, 2],
+			[4.5, -0.2], [5.5, -3.5], [8, 7.8], [-2, 4.5], [-12, 1], [-17, 11], [-19.5, 21]],
+		"hint": "At Rogationtide, late in spring, of a morning when it is dry: the parish walks its bounds round the Mark Oak."},
+	{"id": "cheese_rolling", "name": "The cheese rolling", "at": [["cheese_hill", 13.0, -6.5]],
+		"hours": ["rise+3", "rise+7"], "weather": "dry", "every": 1, "kind": "cheeses", "size": 1.0, "see": 90.0,
+		"season": Vector2(0.95, 1.15), "path": [[5, -4], [21, -9]],
+		"hint": "At Whitsun, by day when it is dry: cheeses bowled down Cheese Hill south of Nether Cross, and the young men after them."},
+	{"id": "candlemas", "name": "Candlemas at the Lazar House", "at": [["lazar_house", -10.0, -6.0]],
+		"hours": ["set-0.3", "set+3.5"], "weather": "", "every": 1, "kind": "candles", "size": 6.0, "see": 50.0,
+		"season": Vector2(3.85, 4.05),
+		"hint": "At Candlemas, as winter wanes, of an evening: candles in the old spital chapel by the mill brook's spring."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
@@ -370,10 +398,10 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 			p["lights"].append([_light(node, at + Vector3.UP * 1.2, Color(0.7, 1.0, 0.8), 10.0), 1.8])
 		"procession":
 			for q in e["path"]:
-				p["path"].append(sec.to_global(Vector3(q[0], sec.height_at(q[0], q[1]) + 1.15, q[1])))
+				p["path"].append(sec.to_global(Vector3(q[0], sec.height_at(q[0], q[1]) + float(e.get("lift", 1.15)), q[1])))
 			for i in p["path"].size() - 1:
 				p["length"] += p["path"][i].distance_to(p["path"][i + 1])
-			for i in 7:  # each lantern lights the way round it a little
+			for i in int(e.get("count", 7)):  # each lantern lights the way round it a little
 				var lantern := _sprite(node, GHOST, 0.7)
 				p["sprites"].append(lantern)
 				var l := _light(lantern, Vector3.ZERO, GHOST, 6.0)
@@ -404,6 +432,10 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 				p["lights"].append([_light(w, Vector3.ZERO, WISP, 4.5), 0.6])
 		"candles":
 			_build_candles(p, s)
+		"bounds":
+			_build_bounds(p, e)
+		"cheeses":
+			_build_cheeses(p, e)
 	return p
 
 
@@ -647,6 +679,125 @@ func _build_fair(p: Dictionary, r: float) -> void:
 		p["things"].append({"node": f, "phase": i * TAU / 4.0, "r": r * (0.45 + 0.12 * i), "speed": 0.35 + 0.05 * i})
 
 
+## The ground at (x, z) in a place's section frame.
+func _sec_ground(p: Dictionary, x: float, z: float) -> Vector3:
+	var sec: Node3D = p["sec"]
+	return sec.to_global(Vector3(x, sec.height_at(x, z), z))
+
+
+## A point `d` metres along a line of section-frame points, and the line's length.
+static func _along2(pts: Array, d: float) -> Vector2:
+	for i in pts.size() - 1:
+		var seg: float = pts[i].distance_to(pts[i + 1])
+		if d <= seg:
+			return pts[i].lerp(pts[i + 1], d / seg)
+		d -= seg
+	return pts[pts.size() - 1]
+
+
+static func _length2(pts: Array) -> float:
+	var n := 0.0
+	for i in pts.size() - 1:
+		n += pts[i].distance_to(pts[i + 1])
+	return n
+
+
+## Beating the bounds: the parish in a straggling line, walking round the event's path (a loop), the boys and
+## the curate with willow wands to beat the mere stones.
+func _build_bounds(p: Dictionary, e: Dictionary) -> void:
+	var pts := []
+	for q in e["path"]:
+		pts.append(Vector2(q[0], q[1]))
+	p["pts"] = pts
+	p["length"] = _length2(pts)
+	var coats := [Color(0.12, 0.12, 0.14), Color(0.42, 0.18, 0.14), Color(0.3, 0.22, 0.16), Color(0.22, 0.28, 0.2),
+			Color(0.5, 0.38, 0.22), Color(0.32, 0.3, 0.38), Color(0.25, 0.2, 0.25), Color(0.45, 0.4, 0.32),
+			Color(0.2, 0.24, 0.35)]
+	var wood := _material(Color(0.55, 0.45, 0.3))
+	var wand := CylinderMesh.new()
+	wand.top_radius = 0.015
+	wand.bottom_radius = 0.025
+	wand.height = 1.9
+	for i in coats.size():
+		var f := _figure(p["node"], p["at"] - p["node"].global_position, coats[i])
+		if i == 0 or i % 2 == 1:  # the parson goes first; every other one carries a wand
+			var w := _mesh(f, wand, wood, Vector3(0.3, 1.25, 0.1))
+			w.rotation.x = -0.35
+		if i % 3 == 2:
+			f.scale = Vector3.ONE * 0.75  # the boys
+		p["things"].append({"node": f, "phase": i * 1.9})
+
+
+## The cheese rolling: a crowd at the crown and at the foot by the bales, and every so often two cheeses bowled
+## down the path with three young men pelting after them, one of them head over heels.
+func _build_cheeses(p: Dictionary, e: Dictionary) -> void:
+	var node: Node3D = p["node"]
+	var a := Vector2(e["path"][0][0], e["path"][0][1])
+	var b := Vector2(e["path"][1][0], e["path"][1][1])
+	p["pts"] = [a, b]
+	p["length"] = a.distance_to(b)
+	var dir := (b - a).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	p["heading"] = atan2(dir.x, dir.y)
+	var coats := [Color(0.42, 0.18, 0.14), Color(0.3, 0.22, 0.16), Color(0.22, 0.28, 0.2), Color(0.5, 0.38, 0.22),
+			Color(0.32, 0.3, 0.38), Color(0.25, 0.2, 0.25), Color(0.45, 0.4, 0.32), Color(0.2, 0.24, 0.35)]
+	for i in 12:  # the crowd: five at the top either side of the start, seven along the foot
+		var at: Vector2
+		if i < 5:  # beside the start, clear of the run
+			at = a - dir * 1.0 + side * [-4.2, -2.8, 2.8, 4.2, 5.6][i]
+		else:  # behind the bales, looking up the hill
+			at = b + dir * 2.2 + side * ((i - 8) * 1.4) + dir * (0.6 if i % 2 else -0.4)
+		var f := _figure(node, _sec_ground(p, at.x, at.y) - node.global_position, coats[i % coats.size()])
+		f.rotation.y = p["heading"] + (0.0 if i < 5 else PI)
+		p["things"].append({"node": f, "role": "crowd", "phase": i * 1.1})
+	var cheese := CylinderMesh.new()
+	cheese.top_radius = 0.26
+	cheese.bottom_radius = 0.26
+	cheese.height = 0.14
+	cheese.radial_segments = 16
+	var rind := _material(Color(0.86, 0.68, 0.3), 0.7)
+	for k in 2:
+		var pivot := Node3D.new()
+		node.add_child(pivot)
+		var spin := Node3D.new()
+		pivot.add_child(spin)
+		var m := _mesh(spin, cheese, rind, Vector3.ZERO)
+		m.rotation.z = PI / 2.0  # its axis across the slope, so it rolls down it
+		p["things"].append({"node": pivot, "spin": spin, "role": "cheese", "lag": k * 0.06, "off": (k - 0.5) * 1.2})
+	for k in 3:
+		var f := _figure(node, Vector3.ZERO, coats[(k + 3) % coats.size()])
+		p["things"].append({"node": f, "role": "runner", "lag": 0.1 + k * 0.05, "off": (k - 1) * 1.4, "tumble": k == 1})
+
+
+func _cheeses(p: Dictionary) -> void:
+	var cycle := 11.0  # seconds from one bowling to the next
+	var u := fposmod(_t, cycle) / cycle
+	var pts: Array = p["pts"]
+	var dir: Vector2 = (pts[1] - pts[0]).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	for th in p["things"]:
+		var n: Node3D = th["node"]
+		match th["role"]:
+			"crowd":  # cheering: swaying, bobbing as the cheeses go
+				n.rotation.z = 0.08 * sin(_t * 3.0 + th["phase"])
+			"cheese", "runner":
+				var run := clampf((u - th["lag"]) / 0.55, 0.0, 1.0)  # gathering speed down the face
+				var d: float = p["length"] * run * run
+				var l: Vector2 = _along2(pts, d) + side * th["off"] * (1.0 + 0.4 * run)
+				var g := _sec_ground(p, l.x, l.y)
+				n.visible = u >= th["lag"] and u < 0.9
+				n.rotation.y = p["heading"]
+				if th["role"] == "cheese":
+					n.global_position = g + Vector3.UP * (0.26 + 0.3 * absf(sin(d * 0.9 + th["off"])))
+					th["spin"].rotation.x = d / 0.26
+				elif th["tumble"] and run > 0.35 and run < 0.8:  # head over heels down the steepest part
+					n.global_position = g + Vector3.UP * 0.7
+					n.rotation.x = (run - 0.35) * 14.0
+				else:
+					n.global_position = g + Vector3.UP * 0.12 * absf(sin(_t * 9.0 + th["off"]))
+					n.rotation.x = 0.25 + 0.1 * run  # leaning back against the slope, legs going
+
+
 ## Each frame, while under way: flickering fires, the pulsing star, the dancers and the procession moving.
 func _animate(b: Dictionary, _delta: float) -> void:
 	var e: Dictionary = b["event"]
@@ -672,8 +823,9 @@ func _animate(b: Dictionary, _delta: float) -> void:
 				p["lights"][0][0].light_energy = p["lights"][0][1] * f
 			"procession":
 				var n: int = p["sprites"].size()
-				for i in n:
-					var d: float = fposmod(_t * 0.9 - i * 3.2, p["length"] + 30.0) - 15.0  # each walks the way, then again
+				var pause: float = e.get("pause", 30.0)
+				for i in n:  # each walks the way, then again
+					var d: float = fposmod(_t * float(e.get("speed", 0.9)) - i * float(e.get("gap", 3.2)), p["length"] + pause) - pause / 2.0
 					var s: MeshInstance3D = p["sprites"][i]
 					var inside: bool = d >= 0.0 and d <= p["length"]
 					s.visible = inside
@@ -740,6 +892,17 @@ func _animate(b: Dictionary, _delta: float) -> void:
 					th["node"].transparency = 1.0 - f * (0.7 + 0.25 * sin(_t * 7.0 + th["phase"]) + 0.05 * sin(_t * 17.0))
 				for l in p["lights"]:
 					l[0].light_energy = l[1] * f * (0.85 + 0.15 * sin(_t * 8.0 + l[0].get_instance_id() % 13))
+			"bounds":
+				for th in p["things"]:  # each walking the loop in turn, a little apart
+					var d: float = fposmod(_t * 0.85 - th["phase"], p["length"])
+					var l := _along2(p["pts"], d)
+					var ahead := _along2(p["pts"], fposmod(d + 0.6, p["length"])) - l
+					th["node"].global_position = _sec_ground(p, l.x, l.y) + Vector3.UP * 0.04 * absf(sin(_t * 5.0 + th["phase"]))
+					if ahead.length() > 0.01:
+						th["node"].rotation.y = atan2(ahead.x, ahead.y)
+					th["node"].rotation.z = 0.04 * sin(_t * 2.5 + th["phase"])
+			"cheeses":
+				_cheeses(p)
 			"fair":
 				for th in p["things"]:  # skating round, leaning into the turn
 					var a: float = _t * th["speed"] + th["phase"]

@@ -104,6 +104,9 @@ const SHOTS := [
 	["midsummer_dawn", 5, "Midsummer sunrise", "event:midsummer_dawn", 50.0, 1, Vector2.ZERO, "", "At the Hoarstone, on a clear midsummer morning."],
 	["lammas_fair", 5, "The Lammas fair", "event:lammas_fair", 70.0, 1, Vector2.ZERO, "", "On Lammas Field, at the start of harvest."],
 	["stag_light", 5, "The stag's midwinter light", "event:stag_light", 120.0, 1, Vector2.ZERO, "", "On Stag Summit, on a clear midwinter night."],
+	["beating_bounds", 5, "Beating the bounds", "event:beating_bounds", 45.0, 1, Vector2.ZERO, "", "At the Mark Oak, at Rogationtide in late spring."],
+	["cheese_rolling", 5, "The cheese rolling", "event:cheese_rolling", 70.0, 1, Vector2.ZERO, "", "On Cheese Hill, at Whitsun."],
+	["candlemas", 5, "Candlemas candles", "event:candlemas", 35.0, 1, Vector2.ZERO, "", "In the Lazar House, as winter wanes."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,

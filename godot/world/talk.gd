@@ -93,6 +93,10 @@ const EVENT_TALK := {
 	"midsummer_dawn": "It's midsummer. Get up to the Hoarstone before sunrise and watch the sun come up through the stones. Mind it's a clear morning.",
 	"lammas_fair": "The Lammas fair's on at Lammas Field! Sheep, cider, cheeses, the lot. I've spent more than I meant already.",
 	"stag_light": "It's midwinter. On a clear night the stone stag up on the mountain shines, round about midnight. Climb the Stag Stair if your legs will take it.",
+	"highwayman": "There's a light rides the old coach road through Rogue's Hollow, some nights, small hours. They hanged him there, you know. I don't go that way after dark.",
+	"beating_bounds": "It's Rogationtide. The parson's taking us round the bounds at the Mark Oak in the morning. The boys get bumped on the stones so they'll remember where they are.",
+	"cheese_rolling": "Whitsun! They're rolling the cheeses down Cheese Hill today, south of Nether Cross. Go and watch the lads go head over heels after them.",
+	"candlemas": "It's Candlemas. They light candles in the old spital chapel out by the mill brook of an evening, for the poor souls that were kept there.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -125,6 +129,9 @@ const COMING_TALK := {
 	"midsummer_dawn": "Midsummer's %s. Some go up to the Hoarstone to see the sun rise through it. I'd rather my bed.",
 	"lammas_fair": "The Lammas fair's %s. I'm saving up for it.",
 	"stag_light": "Midwinter's %s. My grandad swore the stone stag on the mountain lights up then. I've seen something, mind.",
+	"beating_bounds": "We'll be beating the bounds at the Mark Oak %s. Bring a stout pair of boots.",
+	"cheese_rolling": "The cheese rolling's %s, Whitsun. My cousin broke his arm at it last year and he's going again.",
+	"candlemas": "Candlemas is %s. There'll be candles in the old Lazar House again.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
