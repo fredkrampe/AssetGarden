@@ -74,6 +74,16 @@ assets:
           lobes: [[0, 0, 0.92, 0.42, 0.42, 0.12, 1.0], [0.36, 0.00, 0.6, 0.13, 0.13, 0.3, 0.55], [0.25, 0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [0.00, 0.36, 0.6, 0.13, 0.13, 0.3, 0.55],
                   [-0.25, 0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.36, 0.00, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.25, -0.25, 0.6, 0.13, 0.13, 0.3, 0.55], [-0.00, -0.36, 0.6, 0.13, 0.13, 0.3, 0.55], [0.25, -0.25, 0.6, 0.13, 0.13, 0.3, 0.55]],
           prompt: "long hanging weeping willow frond, a thin drooping twig lined with narrow pale green leaves" } ] }
+  - { id: tree_apple, category: prop_large, size_m: 5, status: pending,
+      prompt: "old orchard apple tree, a short gnarled trunk and a low wide rounded crown hung with red apples",
+      # a broad low dome: the crown starts at head height and spreads wider than the tree is tall
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 3.2, tri_budget: 12000,
+          prompt: "old orchard apple tree trunk, short, gnarled and leaning a little, with rough grey bark, dividing at head height into five crooked spreading limbs ending in stubs, bare, no twigs, no leaves, plain background" },
+        { name: leaves, kind: foliage, cards: 2400, card_size_m: 0.5, rng_seed: 31,
+          lobes: [[0, 0, 0.78, 0.44, 0.44, 0.2, 1.0], [0.34, 0.12, 0.68, 0.26, 0.26, 0.16, 0.7], [-0.32, -0.1, 0.7, 0.26, 0.26, 0.16, 0.7],
+                  [0.08, 0.34, 0.66, 0.24, 0.24, 0.16, 0.6], [-0.06, -0.34, 0.68, 0.24, 0.24, 0.16, 0.6]],
+          prompt: "apple tree branch sprig with green oval leaves and two small round red apples" } ] }
   # --------------------------------------------------------------------------------------- undergrowth
   - { id: bush_01, category: prop_large, size_m: 2.2, prompt: "wild hazel bush, a loose clump of leafy upright stems",
       parts: [

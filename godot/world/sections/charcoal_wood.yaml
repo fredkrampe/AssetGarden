@@ -26,7 +26,7 @@ buildings:
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
-- [fire_pit_hearth, -8, -17, 0]
+- [charcoal_clamp, -8, -17, 0, 0.75]
 - [fire_pit, -1, -14.5, 0]
 - [log_pile_01, -5.49, -16.33, -105]
 - [log_pile_01, -7.33, -14.49, -165]

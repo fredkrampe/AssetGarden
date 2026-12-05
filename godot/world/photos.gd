@@ -127,11 +127,20 @@ const SHOTS := [
 	["glow_worms", 5, "Glow-worms in the lane", "event:glow_worms", 30.0, 1, Vector2.ZERO, "", "In Glow-worm Lane, on summer nights."],
 	["painted_wagons", 3, "The painted wagons", "prop:vardo", 30.0, 1, Vector2.ZERO, "", "On the common above the hop garden."],
 	["hag_stone_moon", 3, "The hag stone by night", "prop:holed_stone", 25.0, 1, Vector2(22.0, 3.0), "", "On its knoll west of the cooper's yard, at night."],
+	["mummers", 5, "The mummers' play", "event:mummers", 35.0, 1, Vector2.ZERO, "", "On Mummers' Green, at Christmas."],
+	["maze_running", 5, "Running the maze", "event:maze_running", 40.0, 1, Vector2.ZERO, "", "At the Turf Maze, at Easter."],
+	["hurdle_making", 5, "The hurdle makers", "event:hurdle_making", 35.0, 1, Vector2.ZERO, "", "In Hurdle Copse, through the winter."],
+	["eel_lanterns", 5, "Lanterns on the Lode", "event:eel_lanterns", 40.0, 1, Vector2.ZERO, "", "At the Eel Weir, on dark autumn nights."],
+	["wassail", 5, "Wassailing the orchard", "event:wassail", 40.0, 1, Vector2.ZERO, "", "In the Cider Orchard, at Twelfth Night."],
+	["washing_day", 2, "Washing day", "event:washing_day", 35.0, 1, Vector2.ZERO, "", "At the Washing Place, one morning a week."],
+	["dyeing_day", 2, "The vats fired", "event:dyeing_day", 40.0, 1, Vector2.ZERO, "", "At the Dyers' Yard, every third day."],
+	["charcoal_burning", 2, "The clamp burning", "event:charcoal_burning", 40.0, 1, Vector2.ZERO, "", "In Charcoal Wood, every third night."],
+	["dovecote_doves", 3, "The dovecote", "prop:dovecote", 35.0, 1, Vector2.ZERO, "", "In the yard at Dovecote Farm."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
 		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0,
-		"vardo": 2.0, "holed_stone": 1.2}
+		"vardo": 2.0, "holed_stone": 1.2, "dovecote": 3.5}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

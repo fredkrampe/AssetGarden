@@ -113,6 +113,14 @@ const EVENT_TALK := {
 	"baking_day": "It's baking day! The oven's been fired at the bakehouse since dawn. Take your loaf up before the heat goes.",
 	"gleaning": "The carts are in, so the gleaning's open in the cornfield by the cooper's. Every ear you pick up is bread at Christmas.",
 	"glow_worms": "Go down the sunken lane under the ducking pond tonight. The glow-worms are out, all along the banks.",
+	"mummers": "The mummers are out! St George, the Turkish Knight and the Doctor with his bottle, on the green by the alehouse tonight.",
+	"maze_running": "It's Easter, and they're running the turf maze above the Lode. My little brother fell over on the third ring.",
+	"dyeing_day": "They've fired the vats at the dyers' yard. If you see a man with blue arms to the elbow, he's not ill, he's a dyer.",
+	"hurdle_making": "The hurdle makers are in the copse above the tannery. They'll make you a hurdle in an hour, and it'll last ten years.",
+	"eel_lanterns": "The eels are running on the Lode. You'll see the eel men's lanterns by the weir tonight, if there's no moon.",
+	"washing_day": "It's washing day. Every woman in the hamlet is down at the stones on the Lode, and woe betide you if you muddy the water.",
+	"wassail": "It's Twelfth Night! They're wassailing the apple trees in the cider orchard, toast in the branches and a shotgun for the bad spirits.",
+	"charcoal_burning": "The colliers have a clamp burning in Charcoal Wood. They'll not sleep a wink till it's done.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -161,6 +169,11 @@ const COMING_TALK := {
 	"shearing": "The shearers come %s. Every sheep in the parish goes through the fold west of the oast.",
 	"gleaning": "Gleaning's %s, once the corn's carted. I've a sack ready.",
 	"glow_worms": "The glow-worms come out %s, down in the sunken lane. Little green lamps in the grass.",
+	"mummers": "The mummers will play on the green %s. My uncle's the Doctor; he's had the same lines for thirty years.",
+	"maze_running": "They run the turf maze %s, at Easter. Nobody knows who cut it. It was there before the church.",
+	"hurdle_making": "The hurdle makers will be in the copse %s, when the sap's down.",
+	"eel_lanterns": "The eels run %s, on the dark nights. Watch for the lanterns along the Lode.",
+	"wassail": "Twelfth Night's %s. We'll wassail the orchard; the trees won't bear if we don't.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

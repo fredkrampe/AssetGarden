@@ -38,6 +38,7 @@ terrain:
     - { name: withy_pool, at: [5, -12], level: -0.6 }
     - { name: ducking_pond, at: [-1, -13], level: -1.7 }
     - { name: crannog_loch, at: [6, 0], level: 6.0 }
+    - { name: ferry_pool, at: [0, -15], level: -1.65 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -376,6 +377,15 @@ terrain:
     - [-3, -12, 2.5, 0.4] # bakehouse: a level lane end west of the yews
     - [-3, -13, 5.0, 1.0] # hag_stone: a little knoll with the holed stone
     - [-2, -14, 2.0, 0.5] # gleaners_field: a cornfield sloping south
+    # the valley of the Lode along the south: mummers_green, dyers_yard, turf_maze, hurdle_copse above it; ferry_pool, washing_place, eel_weir, tannery along the river
+    - [0, -14, 2.0, 0.5] # mummers_green: a hamlet green above the valley
+    - [1, -14, 1.5, 0.4] # dyers_yard: the dye works on the gentle valley side
+    - [2, -14, 3.0, 0.8] # turf_maze: a low rise with the maze cut in its turf
+    - [3, -14, 3.0, 1.0] # hurdle_copse: a wooded rise of hazel coppice
+    - [0, -15, -2.0, 0.4] # ferry_pool: a hollow holding the pool the Lode ends in
+    - [1, -15, 0.2, 0.2] # washing_place: the Lode's flat lower reach
+    - [2, -15, 0.6, 0.2] # eel_weir: the Lode's middle reach
+    - [3, -15, 1.2, 0.3] # tannery: the spring where the Lode rises
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -643,3 +653,11 @@ sections:
   - { name: coopers_yard, grid: [-2, -13], description: "The cooper's yard on the west rim of the ducking pond, casks stacked high, staves seasoning and the fire where the hoops are driven on" }
   - { name: gleaners_field, grid: [-2, -14], description: "A cornfield sloping south, cut and stooked at harvest; after the carts have gone the gleaners come for the fallen ears" }
   - { name: glowworm_lane, grid: [-1, -14], description: "A sunken lane under the pond's south rim, its high banks thick with hazel and fern; on summer nights the glow-worms light it" }
+  - { name: mummers_green, grid: [0, -14], description: "A hamlet green with its alehouse and a great oak; at Christmas the mummers come and play out St George and the Turkish Knight by lantern light" }
+  - { name: dyers_yard, grid: [1, -14], description: "The dye works on the valley side: vats steaming over fires, barrels of woad and madder, the dyer's hands blue to the wrist" }
+  - { name: turf_maze, grid: [2, -14], description: "A low rise where an ancient maze is cut in the turf, its winding path kept open by the village; at Easter the young folk run it" }
+  - { name: hurdle_copse, grid: [3, -14], description: "A hazel copse cut in rotation, where the hurdle makers split the rods and weave the sheep hurdles, stacks of them waiting to be carted" }
+  - { name: ferry_pool, grid: [0, -15], description: "The broad pool the little river Lode spreads into, a ferryman's punt at the jetty and a bell on a post to call him" }
+  - { name: washing_place, grid: [1, -15], description: "The washing place on the Lode, where the women beat the linen on the stones and spread it to dry on the frames and the bushes" }
+  - { name: eel_weir, grid: [2, -15], description: "The Lode's middle reach, where the eel-man sets his woven willow traps along a wattle weir, osiers along the banks" }
+  - { name: tannery, grid: [3, -15], description: "The tan yard by the spring where the Lode rises: pits of oak-bark liquor, hides hung to dry, stacks of bark; you smell it before you see it" }

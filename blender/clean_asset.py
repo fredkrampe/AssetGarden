@@ -181,7 +181,11 @@ if tri_count(low) > BUDGET * 1.02:
         bpy.ops.object.voxel_remesh()
         if np.abs(extents(low) - ref).max() > FORCED_TOL * ref.max():
             print(f"[clean] coarse voxel x{mult}: shape lost a part, skipped", flush=True)
-            bpy.data.meshes.remove(low.data)
+            # Swap the best mesh back in before dropping this one: removing a mesh an object still uses
+            # takes the object with it, and the next retry would find `low` gone.
+            dead = low.data
+            low.data = best
+            bpy.data.meshes.remove(dead)
             continue
         decimate_guarded(low, BUDGET, tol_frac=FORCED_TOL)
         print(f"[clean] coarse voxel x{mult}: -> {tri_count(low):,} tris", flush=True)

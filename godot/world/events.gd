@@ -49,11 +49,19 @@ extends Node3D
 ## - Shearing at the Shearing Fold in early summer, by day when it is dry: the shearers bent over the sheep in the pens.
 ## - Gleaning in the Gleaners' Field at harvest, by day when it is dry: the gleaners bent among the stooks.
 ## - The glow-worms in Glow-worm Lane on summer nights: little green lights low along the banks of the sunken lane.
+## - The mummers on Mummers' Green at Christmas, of an evening when it is dry: the players going through their play.
+## - Running the turf maze at Easter, by day when it is dry: the young folk racing round its rings.
+## - Hurdle making in Hurdle Copse through the winter, by day when it is dry: the makers at work in the clearing.
+## - The eel men's lanterns on the Lode on dark autumn nights: lights going slowly along the bank by the weir.
+## - Wassailing the apple trees at the Cider Orchard at Twelfth Night, of an evening when it is dry: a line of
+##   lanterns going up and down the rows.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
 ## Smugglers' Bothy run every other night, a glow and a thread of smoke in the hidden fold; baking day at the
-## Bakehouse once a week, of a morning, the great oven fired and smoke going up.
+## Bakehouse once a week, of a morning, the great oven fired and smoke going up; the vats fired at the Dyers'
+## Yard every third day; washing day at the Washing Place on the Lode once a week, of a morning; and the charcoal
+## clamp at Charcoal Wood burning every third night, a glow and smoke in the clearing.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -234,6 +242,41 @@ const EVENTS := [
 	{"id": "glow_worms", "name": "Glow-worms in the lane", "at": [["glowworm_lane", 0.0, 0.0]],
 		"hours": ["set+1", 1.0], "weather": "", "every": 1, "kind": "wisps", "size": 10.0, "see": 50.0,
 		"season": Vector2(1.2, 1.7), "hint": "On summer nights: little lights along the banks of the sunken lane under the ducking pond."},
+	{"id": "mummers", "name": "The mummers' play", "at": [["mummers_green", 9.0, 9.0]],
+		"hours": ["set-0.5", "set+3"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.5, "see": 50.0,
+		"season": Vector2(3.45, 3.62), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "At Christmas, of an evening when it is dry: the mummers on the green by the alehouse above the ferry pool."},
+	{"id": "maze_running", "name": "Running the maze", "at": [["turf_maze", 4.0, 6.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 8.0, "see": 60.0,
+		"season": Vector2(0.38, 0.52), "count": 8, "scale": 0.72, "mode": "play",
+		"hint": "At Easter, by day when it is dry: the young folk running the turf maze on its rise above the Lode."},
+	{"id": "dyeing_day", "name": "The vats fired", "at": [["dyers_yard", -12.0, -8.0], ["dyers_yard", -5.0, -8.0]],
+		"hours": ["rise+1", "set-1"], "weather": "", "every": 3, "kind": "forge", "size": 0.5, "see": 60.0,
+		"hint": "Every third day: the fires under the vats at the dyers' yard on the lane above the Lode."},
+	{"id": "hurdle_making", "name": "Hurdle making", "at": [["hurdle_copse", -1.0, -3.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(3.1, 3.95), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-3.5, -3.5], [3.5, -3.5], [4.5, 2.5], [-4.5, 3.5]],
+		"hint": "Through the winter, by day when it is dry: the hurdle makers in their clearing in the copse above the tannery."},
+	{"id": "eel_lanterns", "name": "The eel men's lanterns", "at": [["eel_weir", 0.0, 4.0]],
+		"hours": ["set+1", 2.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"season": Vector2(2.1, 2.5), "count": 3, "speed": 0.35, "gap": 6.0, "lift": 0.9, "pause": 25.0,
+		"path": [[20, 1.5], [10, 3.5], [0, 4.5], [-10, 5.0], [-22, 4.5]],
+		"hint": "On dark autumn nights: the eel men going along the Lode by the weir with their lanterns."},
+	{"id": "washing_day", "name": "Washing day", "at": [["washing_place", 0.0, 2.0]],
+		"hours": ["rise+1.5", "rise+6"], "weather": "dry", "every": 7, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 5, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, 0.6], [-1.0, 0.8], [2.5, 0.8], [5.0, 0.4], [1.5, -16.5]],
+		"hint": "Once a week, of a dry morning: the washing done at the stones on the Lode above the ferry pool."},
+	{"id": "wassail", "name": "Wassailing the orchard", "at": [["cider_orchard", 10.0, 9.0]],
+		"hours": ["set-0.2", "set+3"], "weather": "dry", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"season": Vector2(3.62, 3.72), "count": 7, "speed": 0.6, "gap": 2.6, "lift": 1.2, "pause": 18.0,
+		"path": [[-4, 6.6], [8, 6.8], [22, 6.8], [22.5, 11.4], [10, 11.4], [-2, 11.4], [-6, 16.2], [10, 16.2], [22, 16.2]],
+		"hint": "At Twelfth Night, of an evening when it is dry: lanterns among the apple trees of the cider orchard below Windy Knoll."},
+	{"id": "charcoal_burning", "name": "The clamp burning", "at": [["charcoal_wood", -8.0, -17.0]],
+		"hours": ["set-1", "rise+1"], "weather": "", "every": 3, "kind": "forge", "size": 0.6, "see": 70.0,
+		"smoke": [0.0, 1.8, 0.0],
+		"hint": "Every third night: the charcoal clamp smouldering in the burners' clearing in Charcoal Wood."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

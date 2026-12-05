@@ -6,7 +6,8 @@ extends Node
 ## maypole, the topiary peacocks, the bottle kiln and the oast house, pick a sprig of lavender, look out to the
 ## crannog and into the broch, look over the bothy still, take a peat, try a lifting stone (the bigger, the less
 ## it gives), admire a painted wagon, look at the cloth on the tenters, warm your hands at the bread oven, look
-## through the hag stone (by night you see more than you should), pull an ear from a stook, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## through the hag stone (by night you see more than you should), pull an ear from a stook, lift an eel trap,
+## pick an apple, look over the cider press, watch the doves at the dovecote, look at a charcoal clamp, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -47,11 +48,13 @@ const KINDS := {
 	"oast_house": "oast", "lavender_bush": "lavender",
 	"crannog": "crannog", "broch": "broch", "pot_still": "still", "peat_stack": "peat", "lifting_stone": "lift",
 	"vardo": "vardo", "tenter_frame": "tenter", "bread_oven": "oven", "holed_stone": "hagstone", "corn_stook": "stook",
+	"eel_trap": "eel", "tree_apple": "apple", "cider_press": "press", "dovecote": "doves", "charcoal_clamp": "clamp",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
-		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0}
+		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0,
+		"eel": 2.2, "apple": 3.0, "press": 3.0, "doves": 6.0, "clamp": 4.5}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -253,6 +256,36 @@ const LINES := {
 		"A harvest mouse goes up the stook and over the top. You are left holding one ear of corn and feeling large.",
 		"The stubble pricks your ankles. The gleaners will be in after the carts, picking up what you are holding.",
 	],
+	"eel": [
+		"You lift the trap out of the shallows. Something long and dark and furious is inside it, going round and round. You put it back.",
+		"Woven willow, tight as a basket, with a funnel inside so the eels can get in and never find the way out. You know the feeling.",
+		"Empty, and smelling of river. The eel-man says they only run on the dark nights, when there is no moon to see them by.",
+		"Two eels in it, thick as your wrist, tied in knots round each other. Somebody's supper, and not yours.",
+	],
+	"apple": [
+		"You reach up and twist an apple off. It is small and sharp and makes your eyes water, a cider apple. You eat it anyway.",
+		"An old tree, half hollow, propped on a forked stick, and still bearing. There is mistletoe in the top of it.",
+		"The apples are russet and rough-skinned. This one is sweet as honey, and you take a second for the road.",
+		"A wasp has got there first, and is drunk on it. You leave the rest of the windfalls to him.",
+	],
+	"press": [
+		"A great oak screw comes down through the beam onto the cheese of pulp and straw. The juice runs brown and sweet into the tub.",
+		"The press smells of apples and sour wood. The floor round it is sticky, and every wasp in the parish knows.",
+		"You lean on the bar and the screw turns a quarter, groaning. A trickle of juice comes out of the spout. It is very hard work.",
+		"Layers of pomace wrapped in straw, stacked like a fat brown cake. In a month this will be cider, and in two the whole village will know.",
+	],
+	"doves": [
+		"The doves go in and out of the lantern on top, clattering. Inside, you hear hundreds of them murmuring in the dark.",
+		"You look in at the low door: nest holes from floor to roof, a ladder that turns on a post to reach them all. A smell of feathers and dust.",
+		"A cloud of doves goes up off the roof all at once, wheels round the yard and settles again, exactly where they were.",
+		"Only the lord of the manor may keep a dovecote, and his doves eat everybody else's corn. Nobody says so in his hearing.",
+	],
+	"clamp": [
+		"A low dome of turf and earth, warm when you lay a hand on it. Thin smoke leaks from the vents. Inside, the wood is turning to charcoal.",
+		"The collier watches it day and night: if it catches and flares, the whole burn is ashes. He sleeps in snatches beside it.",
+		"Blue smoke seeps out of the turf and hangs between the trees. Everything here, the leaves, the logs, the collier, smells of it.",
+		"A blackened ring in the clearing where the last clamp was opened. A few lumps of charcoal glitter in the ash, light as cork.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -415,6 +448,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look through the hag stone"
 		"stook":
 			return "Q  Pull an ear of corn"
+		"eel":
+			return "Q  Lift the eel trap"
+		"apple":
+			return "Q  Pick an apple"
+		"press":
+			return "Q  Look over the cider press"
+		"doves":
+			return "Q  Watch the doves"
+		"clamp":
+			return "Q  Look at the clamp"
 	return ""
 
 
@@ -500,9 +543,10 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
-					"stook": "THE STOOKS"}
+					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
+					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
