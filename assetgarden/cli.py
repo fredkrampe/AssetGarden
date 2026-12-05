@@ -321,7 +321,7 @@ def world(
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
     The seasons turn with the days, a week each; a walk goes on from the day the last one reached.
 
-    F picks a section to walk to (Enter), fly to (Shift+Enter: as a bird or on the magic carpet, Tab switches;
+    F picks a section to walk to (Enter), fly to (Shift+Enter: as a bird, on the magic carpet or in a balloon, Tab switches;
     Space lands) or jump to (Ctrl+Enter);
     `ag walk` sets off to one from the start.
 

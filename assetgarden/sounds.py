@@ -596,6 +596,21 @@ def thunder_far(seed: int = 113) -> np.ndarray:
     return one_shot(rng, lowpass(roll, 500), 2.5, 0.4)
 
 
+
+def burner(seed: int = 115, secs: float = 8.0) -> np.ndarray:
+    """A hot-air balloon's burner firing, close overhead (a loop; flight.gd fades it in and out as the burner
+    blasts): a deep, ragged roar of flame, its turbulence fluttering it many times a second, and the hiss of gas
+    through the jets."""
+    rng = np.random.default_rng(seed)
+    n = int(secs * SR)
+    unit = lambda x: x / np.sqrt((x ** 2).mean())
+    roar = unit(shaped_noise(rng, n, band(60, 900, 1.5)))
+    body = unit(shaped_noise(rng, n, band(300, 2200, 2.0)))
+    hiss = unit(shaped_noise(rng, n, band(3000, 9000, 1.5)))
+    flutter = envelope(rng, n, 0.25, 0.03, 0.55, 1.0)  # the flame's turbulence
+    swell = envelope(rng, n, 2.5, 0.6, 0.85, 1.0)
+    return (roar * flutter * swell + 0.45 * body * flutter + 0.12 * hiss) * 0.8
+
 # -- footsteps -----------------------------------------------------------------------------------------------
 # One file per surface, holding STEPS_PER_FILE steps, each in its own STEP_SLOT_S slot from the slot's start
 # (godot/world/sounds.gd variants() cuts them apart; footsteps.gd plays one at random per step). A step is a
@@ -779,7 +794,7 @@ CALLS = {"owl": owl, "geese": geese, "redwing": redwing, "bell": bell, "anvil": 
          "plop": plop, "reel": reel}  # synthesized one-shots, played now and then (the rest loop)
 SYNTH = {"brook": brook, "wind": wind, "birds_woods": birds_woods, "birds_fields": birds_fields,
          "dawn_chorus": dawn_chorus, "crickets": crickets, "rain": rain, "rain_roof": rain_roof,
-         "rain_leaves": rain_leaves, "drips": drips, "fountain": fountain, "bees": bees,
+         "rain_leaves": rain_leaves, "drips": drips, "fountain": fountain, "bees": bees, "burner": burner,
          **CALLS, **STEP_SOUNDS}
 FILE_ONLY = {"sheep": "a sheep's bleat (played now and then near sheep)",
              "cow": "a cow's moo (played now and then near cows)",

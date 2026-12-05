@@ -25,6 +25,7 @@ so two market stalls don't murmur in step. Footsteps put every take's steps toge
 | `thunder_far` | thunder far off: a low roll | after a lightning strike farther off, in a thunderstorm |
 | `fountain` | a fountain splashing into its basin | at a fountain, always |
 | `bees` | bees buzzing round a hive | at a beehive, 09:00 to 19:00 |
+| `burner` | a hot-air balloon's burner roaring, close overhead (a loop, faded in and out) | in the balloon, as the burner blasts (flight.gd) |
 | `anvil` | one bout of a smith hammering | now and then at an anvil, 08:00 to 17:30 |
 | `bell` | one stroke of a distant church bell | the clock strikes the hour with it, 07:00 to 21:00 |
 | `market` | a market's murmur of voices and clatter | at a market stall, 08:00 to 18:00; silent until you supply it |

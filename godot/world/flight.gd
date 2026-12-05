@@ -6,6 +6,10 @@ extends Node3D
 ## - "carpet": you sit cross-legged on a magic carpet (carpet.gdshader), lower and slower, its cloth rippling
 ##   in the wind of its going, its tassels streaming, a trail of gold sparkles behind; at night its gold
 ##   threads glow. It rises in a burst of sparkles and banks deeply into its turns.
+## - "balloon": you stand in the wicker basket of a hot-air balloon (balloon.gdshader, flame.gdshader), the
+##   striped envelope high over your head. The burner roars as it climbs and in blasts now and then after,
+##   lighting the envelope from within (it glows at night); it is the slowest and the highest, turns lazily,
+##   and the basket sways under it. At take-off you look up into the envelope as the burner fires.
 ## Either way you go straight to the section above the trees and come down onto its path where a jump would
 ## put you (world.gd _middle_of), on your own two feet again. The way keeps CLEAR_M over the highest ground
 ## near it (so it lifts over the
@@ -16,6 +20,8 @@ extends Node3D
 
 const SOUNDS := preload("res://world/sounds.gd")
 const CARPET_SHADER := preload("res://world/carpet.gdshader")
+const BALLOON_SHADER := preload("res://world/balloon.gdshader")
+const FLAME_SHADER := preload("res://world/flame.gdshader")
 const DAYLIGHT := preload("res://world/daylight.gd")
 
 const CLEAR_M := 34.0  # cruise this high over the highest ground round the way (the tallest trees are ~25 m)
@@ -43,12 +49,21 @@ const BIRDS := {
 		"top": Color(0.78, 0.6, 0.36), "under": Color(0.96, 0.93, 0.86), "tips": Color(0.62, 0.5, 0.36),
 		"rough": 0.85, "feathers": Color(0.93, 0.88, 0.78), "pale": 0.5},
 }
-const WAYS := ["bird", "carpet"]  # Tab in the picker goes round them
+const WAYS := ["bird", "carpet", "balloon"]  # Tab in the picker goes round them
 const CARPET := {"name": "the magic carpet", "speed": 11.0, "clear": 24.0, "eye": 0.95, "look_down": -0.36,
 	"bank": 1.4, "bob_m": 0.12, "bob_hz": 0.45, "wind": 0.6}
 const CARPET_M := Vector2(1.3, 2.2)  # the woven part, across and along
 const FRINGE_M := 0.12  # the tassels at each end
 const CARPET_Z := -0.55  # the carpet's middle is this far ahead of where you sit
+const BALLOON := {"name": "the balloon", "speed": 7.0, "clear": 40.0, "climb_k": 0.45, "look_down": -0.3,
+	"bank": 0.0, "turn": 0.5, "wind": 0.35}
+const BASKET_M := Vector3(1.3, 1.05, 1.3)  # across, high, deep
+const BASKET_Z := -0.1  # the basket's middle is this far ahead of where you stand
+const BURNER_Y := 2.65  # the burner, over your head
+const LOOK_UP := 0.95  # at take-off you look up this far (radians) into the envelope as the burner fires
+## The envelope's outline from its mouth up (radius, height over the basket's floor), a dome on top of this.
+const ENVELOPE := [Vector2(1.4, 4.6), Vector2(2.3, 6.0), Vector2(3.6, 7.6), Vector2(5.0, 9.4), Vector2(6.2, 11.2),
+	Vector2(7.0, 13.0), Vector2(7.35, 14.6)]
 
 var world: Node  # world.gd: set before adding to the tree
 var way := "bird"  # how it flies: one of WAYS
@@ -67,6 +82,13 @@ var _wings: Array[Node3D] = []
 var _flap := 0.0  # the wingbeat's phase
 var _beat := 0.0  # how hard the wings are beating now (0 gliding, 1 flat out)
 var _burst_s := 0.0  # gliding: a burst of wingbeats every so often
+var _rig: Node3D  # the balloon: basket, burner, ropes and envelope, at your feet
+var _flame_mat: ShaderMaterial
+var _envelope_mat: ShaderMaterial
+var _burner_light: OmniLight3D
+var _burner: AudioStreamPlayer
+var _fire := 0.0  # the burner: 0 off, 1 blasting
+var _fire_s := 0.0  # cruising: a blast every so often
 var _carpet: Node3D  # the carpet's pivot, at the eye (it banks with the view), the cloth below it
 var _carpet_mat: ShaderMaterial
 var _sparkle_mat: StandardMaterial3D
@@ -139,11 +161,15 @@ func _ready() -> void:
 	_sparkle_mat.albedo_texture = _round_texture()
 	_burst = _sparkles(90, 1.4, true)
 	add_child(_burst)
+	_burner = AudioStreamPlayer.new()
+	_burner.stream = SOUNDS.stream("burner")
+	_burner.volume_db = -60.0
+	add_child(_burner)
 
 
 ## The way it will fly next, said for the picker: "as a bird" / "on the magic carpet".
 func way_name() -> String:
-	return "on the magic carpet" if way == "carpet" else "as a bird"
+	return {"carpet": "on the magic carpet", "balloon": "in the balloon"}.get(way, "as a bird")
 
 
 func next_way() -> void:
@@ -162,8 +188,8 @@ func fly_to(to: String) -> String:
 	if here == sec:
 		return "Here already: %s" % to.capitalize()
 	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
-	_bird = CARPET if way == "carpet" else (BIRDS["rook"] if day else BIRDS["owl"])
-	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M))
+	_bird = {"carpet": CARPET, "balloon": BALLOON}.get(way, BIRDS["rook"] if day else BIRDS["owl"])
+	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M), _bird.get("climb_k", 1.0))
 	_to = to
 	_s = 0.0
 	_v = 0.0
@@ -182,6 +208,12 @@ func fly_to(to: String) -> String:
 	_yaw_was = walker.rotation.y
 	_wind.play()
 	print("flight: %s flies to %s, %.0f m (%s)" % [_bird["name"], to, _len, "climbing to %.0f m over the ground" % _top()])
+	if _bird == BALLOON:
+		_fire = 0.0
+		_fire_s = 0.0
+		_build_balloon(not day)
+		_burner.play()
+		return "The burner roars and the balloon lifts you away to %s" % to.capitalize()
 	if _bird == CARPET:
 		_build_carpet(0.0 if day else 0.55)
 		_sparkle_at(walker.global_position + Vector3.UP * 0.4)
@@ -221,7 +253,7 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = walker._camera
 	if Vector2(ahead.x, ahead.z).length() > 0.5:
 		var yaw := atan2(-ahead.x, -ahead.z)
-		walker.rotation.y = lerp_angle(walker.rotation.y, yaw, 1.0 - exp(-TURN_RATE * delta))
+		walker.rotation.y = lerp_angle(walker.rotation.y, yaw, 1.0 - exp(-_bird.get("turn", TURN_RATE) * delta))
 	var turning := angle_difference(_yaw_was, walker.rotation.y) / maxf(delta, 0.001)
 	_yaw_was = walker.rotation.y
 	var bank: float = _bird.get("bank", BANK)
@@ -231,7 +263,9 @@ func _process(delta: float) -> void:
 		camera.rotation.y = lerp_angle(camera.rotation.y, 0.0, 1.0 - exp(-1.2 * delta))
 		camera.rotation.x = lerpf(camera.rotation.x, _bird.get("look_down", LOOK_DOWN), 1.0 - exp(-1.2 * delta))
 	var speed_k := clampf(_v / cruise, 0.0, 1.0)
-	if carpet:
+	if _bird == BALLOON:
+		_balloon(delta, ahead, left)
+	elif carpet:
 		camera.position.y = _bird["eye"]
 		_carpet.rotation.z = camera.rotation.z  # the carpet leans into the turn with you
 		_carpet_mat.set_shader_parameter("speed_k", speed_k)
@@ -287,10 +321,14 @@ func _land() -> void:
 	if _carpet != null:
 		_carpet.queue_free()
 		_carpet = null
+	if _rig != null:
+		_rig.queue_free()
+		_rig = null
+	_burner.stop()
 	world.jump_to(to)  # onto its path near the middle, strolling on
 	if _bird == CARPET:
 		_sparkle_at(walker.global_position + Vector3.UP * 0.3)
-	else:
+	elif _bird != BALLOON:
 		_feathers(walker.global_position + Vector3.UP * 1.0)
 	print("flight: landed in %s" % to)
 	if shots_dir != "":
@@ -313,7 +351,7 @@ func _shoot(name: String) -> void:
 
 ## The way: a straight line to the landing point, CLEAR_M over the highest ground near it, climbing from where
 ## you stand and gliding down to where you land.
-func _plan(a: Vector3, b: Vector3, clear_m: float) -> void:
+func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
 	var d := flat.length()
 	var n := maxi(int(d / SAMPLE_M), 2)
@@ -346,7 +384,7 @@ func _plan(a: Vector3, b: Vector3, clear_m: float) -> void:
 				cnt += 1
 			smooth.append(maxf(sum / cnt, high[i] + clear * 0.8))
 		cruise = smooth
-	var climb := clampf(d * 0.3, CLIMB_M.x, CLIMB_M.y)
+	var climb := clampf(d * 0.3 * climb_k, CLIMB_M.x, CLIMB_M.y * climb_k)  # a balloon goes up more steeply
 	_pts = PackedVector3Array()
 	_cum = PackedFloat32Array()
 	_len = 0.0
@@ -518,6 +556,178 @@ func _tri(st: SurfaceTool, p: Array, cols: Array, under: Color) -> void:
 	for i in [0, 2, 1]:
 		st.set_color(under.lerp(cols[i], 0.25))
 		st.add_vertex(p[i] - lift)
+
+
+## The balloon in flight: the basket swaying a little under the envelope, the burner blasting as it climbs and
+## now and then as it cruises (the flame, its light on the envelope and the basket, its roar), quiet as it
+## comes down to land; at take-off, unless you move the mouse, you look up into the envelope.
+func _balloon(delta: float, ahead: Vector3, left: float) -> void:
+	var camera: Camera3D = walker._camera
+	_rig.rotation.x = 0.022 * sin(_t * 0.8)
+	_rig.rotation.z = 0.03 * sin(_t * 0.55 + 1.0)
+	camera.rotation.z = _rig.rotation.z
+	var target := 0.0
+	if _t < 4.0 or ahead.y > 0.8:
+		target = 1.0
+	elif left > SLOW_M * 2.0:
+		_fire_s -= delta
+		if _fire_s <= -1.8:  # a blast of a couple of seconds every eight or so
+			_fire_s = randf_range(6.0, 9.0)
+		target = 1.0 if _fire_s < 0.0 else 0.0
+	_fire = move_toward(_fire, target, delta * 5.0)
+	var flicker := 0.85 + 0.15 * sin(_t * 31.0) * sin(_t * 17.0)
+	_flame_mat.set_shader_parameter("fire", _fire)
+	_envelope_mat.set_shader_parameter("fire", _fire * flicker)
+	_burner_light.light_energy = 2.5 * _fire * flicker
+	_burner.volume_db = linear_to_db(maxf(_fire, 0.001)) - 3.0
+	if _t < 3.5 and walker._idle_look >= _t - 0.01:  # the mouse untouched since take-off: looking up
+		camera.rotation.x = lerpf(camera.rotation.x, LOOK_UP, 1.0 - exp(-2.0 * delta))
+	elif _t < 6.0 and walker._idle_look >= _t - 0.01:
+		camera.rotation.x = lerpf(camera.rotation.x, _bird["look_down"], 1.0 - exp(-1.5 * delta))
+
+
+## The balloon, built round you where you stand: the wicker basket with its leather rim, the uprights holding
+## the burner over your head, its flame and light, the ropes up to the envelope's mouth and the envelope
+## itself (a lathe of ENVELOPE with a dome on top). `night`: the burner's light shows through the envelope.
+func _build_balloon(night: bool) -> void:
+	_rig = Node3D.new()
+	walker.add_child(_rig)
+	var c := Vector3(0.0, 0.0, BASKET_Z)
+	var hx := BASKET_M.x * 0.5
+	var hz := BASKET_M.z * 0.5
+	var top := BASKET_M.y
+	var wicker := ShaderMaterial.new()
+	wicker.shader = BALLOON_SHADER
+	wicker.set_shader_parameter("part", 0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var corners := [Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz)]
+	for i in 4:
+		var a: Vector3 = corners[i]
+		var b: Vector3 = corners[(i + 1) % 4]
+		for v in [a, b, b + Vector3.UP * top, a, b + Vector3.UP * top, a + Vector3.UP * top]:
+			st.add_vertex(v)
+	for v in [corners[0], corners[2], corners[1], corners[0], corners[3], corners[2]]:
+		st.add_vertex(v + Vector3.UP * 0.02)
+	st.generate_normals()
+	var basket := MeshInstance3D.new()
+	basket.mesh = st.commit()
+	basket.material_override = wicker
+	basket.position = c
+	_rig.add_child(basket)
+	var leather := _plain(Color(0.24, 0.14, 0.08), 0.6)
+	var steel := _plain(Color(0.55, 0.56, 0.58), 0.35, 0.8)
+	var rope := _plain(Color(0.62, 0.53, 0.38), 0.95)
+	for i in 4:  # the padded rim
+		var a: Vector3 = c + corners[i] + Vector3.UP * top
+		var b: Vector3 = c + corners[(i + 1) % 4] + Vector3.UP * top
+		_rod(a, b, 0.045, leather)
+	var frame: Array[Vector3] = []
+	for i in 4:  # the uprights, from the basket's corners to the frame round the burner
+		var k: Vector3 = corners[i]
+		var f := c + Vector3(k.x * 0.45, BURNER_Y, k.z * 0.45)
+		frame.append(f)
+		_rod(c + k * 0.93 + Vector3.UP * top, f, 0.013, leather)
+	for i in 4:
+		_rod(frame[i], frame[(i + 1) % 4], 0.02, steel)
+	for k in 3:  # the burner: a coil of steel pipe, open in the middle, so from below you see the flame through it
+		var jet := MeshInstance3D.new()
+		var coil := TorusMesh.new()
+		coil.inner_radius = 0.09 + 0.012 * k
+		coil.outer_radius = 0.12 + 0.012 * k
+		jet.mesh = coil
+		jet.material_override = steel
+		jet.position = c + Vector3.UP * (BURNER_Y + 0.05 * k)
+		_rig.add_child(jet)
+	var flame := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.03
+	cone.bottom_radius = 0.17
+	cone.height = 2.0
+	cone.radial_segments = 16
+	cone.rings = 8
+	flame.mesh = cone
+	_flame_mat = ShaderMaterial.new()
+	_flame_mat.shader = FLAME_SHADER
+	flame.material_override = _flame_mat
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flame.position = c + Vector3.UP * (BURNER_Y + 1.0)
+	flame.extra_cull_margin = 1.0
+	_rig.add_child(flame)
+	_burner_light = OmniLight3D.new()
+	_burner_light.position = c + Vector3.UP * (BURNER_Y + 0.8)
+	_burner_light.omni_range = 16.0
+	_burner_light.light_color = Color(1.0, 0.6, 0.3)
+	_burner_light.light_energy = 0.0
+	_rig.add_child(_burner_light)
+	# the envelope
+	var outline: Array[Vector2] = []
+	outline.assign(ENVELOPE)
+	var crown: Vector2 = ENVELOPE[-1]
+	for k in range(1, 11):
+		var ang := k / 10.0 * PI * 0.5
+		outline.append(Vector2(crown.x * cos(ang), crown.y + crown.x * sin(ang)))
+	var along: Array[float] = [0.0]
+	for i in range(1, outline.size()):
+		along.append(along[i - 1] + outline[i].distance_to(outline[i - 1]))
+	var segs := 48
+	var est := SurfaceTool.new()
+	est.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in outline.size() - 1:
+		for j in segs:
+			var q := []
+			for di in [0, 1]:
+				for dj in [0, 1]:
+					var o: Vector2 = outline[i + di]
+					var ang := TAU * float(j + dj) / segs
+					q.append([Vector3(o.x * cos(ang), o.y, o.x * sin(ang)), Vector2(float(j + dj) / segs, along[i + di] / along[-1])])
+			for idx in [0, 2, 3, 0, 3, 1]:
+				est.set_uv(q[idx][1])
+				est.add_vertex(q[idx][0])
+	est.generate_normals()
+	var envelope := MeshInstance3D.new()
+	envelope.mesh = est.commit()
+	_envelope_mat = ShaderMaterial.new()
+	_envelope_mat.shader = BALLOON_SHADER
+	_envelope_mat.set_shader_parameter("part", 1)
+	_envelope_mat.set_shader_parameter("glow", 1.0 if night else 0.2)
+	envelope.material_override = _envelope_mat
+	envelope.position = c
+	_rig.add_child(envelope)
+	var mouth: Vector2 = ENVELOPE[0]
+	for j in 16:  # the cables from the frame up to the mouth, four from each corner
+		var ang := TAU * (j + 0.5) / 16.0
+		var m := c + Vector3(mouth.x * cos(ang), mouth.y, mouth.x * sin(ang))
+		var f: Vector3 = frame[0]
+		for fc in frame:
+			if fc.distance_to(m) < f.distance_to(m):
+				f = fc
+		_rod(f, m, 0.008, rope)
+
+
+func _plain(colour: Color, rough: float, metal := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colour
+	m.roughness = rough
+	m.metallic = metal
+	return m
+
+
+## A rod (a strut, a rope) from `a` to `b` in the balloon's rig.
+func _rod(a: Vector3, b: Vector3, radius: float, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = a.distance_to(b)
+	cyl.radial_segments = 8
+	cyl.rings = 1
+	mi.mesh = cyl
+	mi.material_override = mat
+	_rig.add_child(mi)
+	var up := (b - a).normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	mi.transform = Transform3D(Basis(side, up, side.cross(up)).orthonormalized(), (a + b) * 0.5)
 
 
 ## The carpet, under you as you sit at its back: a pivot at the eye, so it banks about where you are, the cloth

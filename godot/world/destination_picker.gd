@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## The destination picker (world.gd adds it; F opens it): every section, nearest first by the walk paths, with
 ## how far each is. Type to narrow the list (any part of the name), Up and Down to choose, Enter to walk there
-## (world.gd walk_to: the shortest way, then strolling on), Shift+Enter to fly there (flight.gd: as a bird, or on
-## the magic carpet; Tab switches),
+## (world.gd walk_to: the shortest way, then strolling on), Shift+Enter to fly there (flight.gd: as a bird, on the
+## magic carpet or in a balloon; Tab switches),
 ## Ctrl+Enter to jump straight there (jump_to), Esc to close. While it is open the walker leaves its keys alone (world.gd `picking`).
 
 const ROWS := 12  # sections listed at once
