@@ -18,6 +18,9 @@ extends Node3D
 ##   ghostly through your own light (wisp_veil.gdshader). A wisp floats ahead leading the way and a few small
 ##   ones drift round you; the way meanders, wavering from side to side and up and down over the trees, to a
 ##   faint glassy shimmer. As you land the motes gather into you again.
+## - "thistle": you are a thistle seed adrift, hanging under the feathery white parasol of your down, other
+##   seeds floating by. A thermal lifts you in a lazy spiral at the start; then you drift on the breeze, slow,
+##   speeding and slackening with the gusts, swaying and bobbing, and sink softly down at the end.
 ## Either way you go straight to the section above the trees and come down onto its path where a jump would
 ## put you (world.gd _middle_of), on your own two feet again. The way keeps CLEAR_M over the highest ground
 ## near it (so it lifts over the
@@ -60,7 +63,7 @@ const BIRDS := {
 		"top": Color(0.78, 0.6, 0.36), "under": Color(0.96, 0.93, 0.86), "tips": Color(0.62, 0.5, 0.36),
 		"rough": 0.85, "feathers": Color(0.93, 0.88, 0.78), "pale": 0.5},
 }
-const WAYS := ["bird", "carpet", "balloon", "broom", "wisp"]  # Tab in the picker goes round them
+const WAYS := ["bird", "carpet", "balloon", "broom", "wisp", "thistle"]  # Tab in the picker goes round them
 const CARPET := {"name": "the magic carpet", "speed": 11.0, "clear": 24.0, "eye": 0.95, "look_down": -0.36,
 	"bank": 1.4, "bob_m": 0.12, "bob_hz": 0.45, "wind": 0.6}
 const CARPET_M := Vector2(1.3, 2.2)  # the woven part, across and along
@@ -76,6 +79,11 @@ const HANDLE := [Vector4(0.0, -0.56, 0.95, 0.03), Vector4(0.0, -0.53, 0.45, 0.03
 	Vector4(0.0, -0.45, -0.6, 0.028), Vector4(0.01, -0.38, -1.15, 0.025), Vector4(0.0, -0.31, -1.6, 0.022)]
 const WISP := {"name": "a will-o'-the-wisp", "speed": 13.0, "clear": 30.0, "look_down": -0.12, "bank": 0.6,
 	"turn": 1.6, "wind": 0.25, "weave": 14.0, "rise": 3.0, "climb_k": 0.6}
+const THISTLE := {"name": "a thistle seed", "speed": 8.0, "clear": 30.0, "look_down": -0.05, "bank": 0.3,
+	"turn": 0.8, "wind": 0.55, "weave": 10.0, "rise": 4.0, "climb_k": 1.6, "spiral": 7.0, "gusty": true,
+	"feathers": Color(0.95, 0.94, 0.9)}
+const PAPPUS_R := 1.8  # the down's parasol: this far out...
+const PAPPUS_H := Vector2(0.8, 0.5)  # ...from its hub this far over your eye down to its rim this high
 const LEAD_M := 7.0  # the leading wisp floats this far ahead along the way
 const WISP_COLOUR := Color(0.55, 1.0, 0.85)
 const VEIL_S := 1.5  # the ghostly view fades in over this long, and out over the last VEIL_M
@@ -126,6 +134,8 @@ var _guide: Node3D  # the wisp leading the way
 var _companions: Array[Node3D] = []  # small wisps drifting round you
 var _wisp_snd: AudioStreamPlayer
 var _motes: GPUParticles3D  # you dissolving into motes and gathering again
+var _pappus: Node3D  # the thistledown's parasol over you, swaying
+var _seeds: GPUParticles3D  # other seeds drifting round you
 var _carpet: Node3D  # the carpet's pivot, at the eye (it banks with the view), the cloth below it
 var _carpet_mat: ShaderMaterial
 var _sparkle_mat: StandardMaterial3D
@@ -213,7 +223,7 @@ func _ready() -> void:
 ## The way it will fly next, said for the picker: "as a bird" / "on the magic carpet".
 func way_name() -> String:
 	return {"carpet": "on the magic carpet", "balloon": "in the balloon", "broom": "on the broomstick",
-		"wisp": "as a will-o'-the-wisp"}.get(way, "as a bird")
+		"wisp": "as a will-o'-the-wisp", "thistle": "as thistledown"}.get(way, "as a bird")
 
 
 func next_way() -> void:
@@ -232,10 +242,10 @@ func fly_to(to: String) -> String:
 	if here == sec:
 		return "Here already: %s" % to.capitalize()
 	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
-	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM, "wisp": WISP}.get(way,
+	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM, "wisp": WISP, "thistle": THISTLE}.get(way,
 			BIRDS["rook"] if day else BIRDS["owl"])
 	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M), _bird.get("climb_k", 1.0),
-			_bird.get("weave", 0.0), _bird.get("rise", 0.0))
+			_bird.get("weave", 0.0), _bird.get("rise", 0.0), _bird.get("spiral", 0.0))
 	_to = to
 	_s = 0.0
 	_v = 0.0
@@ -260,6 +270,10 @@ func fly_to(to: String) -> String:
 		_build_balloon(not day)
 		_burner.play()
 		return "The burner roars and the balloon lifts you away to %s" % to.capitalize()
+	if _bird == THISTLE:
+		_build_thistle(not day)
+		_feathers(walker.global_position + Vector3.UP * 1.2)  # a puff of down
+		return "The breeze takes you, a thistle seed, away towards %s" % to.capitalize()
 	if _bird == WISP:
 		_build_wisp(not day)
 		_motes.global_position = walker.global_position + Vector3.UP * 1.0
@@ -299,6 +313,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	var cruise: float = _bird["speed"]
 	var want := cruise * minf(1.0, 0.15 + _t / ACCEL_S)
+	if _bird.get("gusty", false):  # carried on the breeze: faster in the gusts, slower in the lulls
+		var gust: float = world.get("wind_gust") if world.get("wind_gust") != null else 1.0
+		want *= (0.7 + 0.45 * (0.5 + 0.5 * sin(_t * 0.37) * sin(_t * 0.23 + 1.0))) * clampf(gust, 0.7, 1.4)
 	var left := _len - _s
 	if left < SLOW_M:
 		want = minf(want, lerpf(LAND_V, cruise, left / SLOW_M))
@@ -330,6 +347,8 @@ func _process(delta: float) -> void:
 		_ride(delta, ahead, turning)
 	elif _bird == WISP:
 		_drift(delta, left)
+	elif _bird == THISTLE:
+		_float(delta, ahead)
 	elif carpet:
 		camera.position.y = _bird["eye"]
 		_carpet.rotation.z = camera.rotation.z  # the carpet leans into the turn with you
@@ -402,6 +421,12 @@ func _land() -> void:
 	for c in _companions:
 		c.queue_free()
 	_companions.clear()
+	if _pappus != null:
+		_pappus.queue_free()
+		_pappus = null
+	if _seeds != null:
+		_seeds.queue_free()
+		_seeds = null
 	_wisp_snd.stop()
 	_burner.stop()
 	world.jump_to(to)  # onto its path near the middle, strolling on
@@ -433,9 +458,23 @@ func _shoot(name: String) -> void:
 
 ## The way: a straight line to the landing point, CLEAR_M over the highest ground near it, climbing from where
 ## you stand and gliding down to where you land.
-func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.0, rise_m := 0.0) -> void:
+func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.0, rise_m := 0.0,
+		spiral_m := 0.0, lift := true) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
 	var d := flat.length()
+	if spiral_m > 0.0 and d > 60.0:  # a thermal first: spiralling up, then on from the top of it
+		var coil := _spiral(a, b, spiral_m, clampf(clear_m * 0.8, 12.0, 30.0))
+		_plan(coil[-1], b, clear_m, climb_k, weave_m, rise_m, 0.0, false)
+		var rest := _pts
+		_pts = PackedVector3Array()
+		_cum = PackedFloat32Array()
+		_len = 0.0
+		for p in coil.slice(0, coil.size() - 1) + Array(rest):
+			if not _pts.is_empty():
+				_len += p.distance_to(_pts[-1])
+			_pts.append(p)
+			_cum.append(_len)
+		return
 	var n := maxi(int(d / SAMPLE_M), 2)
 	var step := d / n
 	# where each point of the way is over the ground: on the straight line, or swooping from side to side of it
@@ -504,7 +543,7 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.
 		var z := xz[i].y
 		var y := lerpf(lerpf(a.y, b.y, t), cruise[i], minf(up, down))
 		y += rise_m * sin(PI * t * swoops * 1.3 + 0.7) * minf(up, down)  # wavering up and down as it goes
-		if s < d * 0.5:  # lifting off nearly straight up, clear of the trees round where you stood, before going on
+		if lift and s < d * 0.5:  # lifting off nearly straight up, clear of the trees round where you stood, before going on
 			y = maxf(y, a.y + minf(LIFT_M, clear * 0.7) * smoothstep(0.0, LIFT_RUN_M, s))
 		if i > 0 and i < n:
 			y = maxf(y, lowest[i])
@@ -513,6 +552,31 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.
 			_len += p.distance_to(_pts[i - 1])
 		_pts.append(p)
 		_cum.append(_len)
+
+
+## A thermal's spiral from `a`: round and up `height` in 1.25 turns or more, `radius` across, leaving it heading
+## for `b`; kept over trunks and roofs.
+func _spiral(a: Vector3, b: Vector3, radius: float, height: float) -> Array[Vector3]:
+	var to_b := Vector2(b.x - a.x, b.z - a.z).normalized()
+	var centre := Vector2(a.x, a.z) + to_b.orthogonal() * radius
+	var start := (Vector2(a.x, a.z) - centre).angle()
+	# turning one way round, the heading at angle th is (-sin th, cos th): find where it first points at b
+	var leave := to_b.angle() - PI * 0.5
+	var turns := start + TAU * 1.25
+	var end := leave
+	while end < turns:
+		end += TAU
+	var steps := maxi(int((end - start) * radius / SAMPLE_M), 8)
+	var out: Array[Vector3] = []
+	for i in steps + 1:
+		var t := float(i) / steps
+		var th := lerpf(start, end, t)
+		var p := centre + Vector2(cos(th), sin(th)) * radius
+		var y := a.y + height * smoothstep(0.0, 1.0, minf(t * 1.6, 1.0)) * 0.6 + height * 0.4 * t
+		if i > 0:
+			y = maxf(y, _solid_top(p.x, p.y) + 0.6)
+		out.append(Vector3(p.x, y, p.y))
+	return out
 
 
 ## The highest solid thing at (x, z): the ground, or a roof, wall or trunk over it.
@@ -651,6 +715,164 @@ func _tri(st: SurfaceTool, p: Array, cols: Array, under: Color) -> void:
 	for i in [0, 2, 1]:
 		st.set_color(under.lerp(cols[i], 0.25))
 		st.add_vertex(p[i] - lift)
+
+
+## Adrift as thistledown: the parasol swaying over you like a pendulum and turning slowly, the view swaying
+## with it, the other seeds drifting along round you.
+func _float(delta: float, ahead: Vector3) -> void:
+	var camera: Camera3D = walker._camera
+	var sway := Vector2(0.06 * sin(_t * 0.9), 0.08 * sin(_t * 0.67 + 1.3))
+	_pappus.rotation = Vector3(sway.x, _pappus.rotation.y + delta * 0.25, sway.y)
+	camera.rotation.z = lerpf(camera.rotation.z, sway.y * 0.6, 1.0 - exp(-2.0 * delta))
+	_seeds.global_position = walker.global_position + Vector3.UP * 1.5
+
+
+## The thistledown: its parasol over your head (fine white filaments radiating from a hub, rising to its rim,
+## each with feathery hairs along it) and the other seeds drifting round you. `night`: the down catches a
+## little of the light, a faint glow.
+func _build_thistle(night: bool) -> void:
+	_pappus = Node3D.new()
+	_pappus.position = Vector3(0.0, walker.EYE_HEIGHT + PAPPUS_H.x, 0.0)
+	walker.add_child(_pappus)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var eye := Vector3(0.0, -PAPPUS_H.x, 0.0)  # the camera, below the hub
+	var plumes := 30
+	for k in plumes:  # feathery plumes arching out and down from the hub, like the ribs of a parasol
+		var ang := TAU * (k + rng.randf_range(-0.4, 0.4)) / plumes
+		var reach := PAPPUS_R * rng.randf_range(0.8, 1.05)
+		var out := Vector3(cos(ang), 0.0, sin(ang))
+		var drop := (PAPPUS_H.y - PAPPUS_H.x) * rng.randf_range(0.85, 1.15)
+		var segs := 6
+		for i in segs:
+			var t0 := float(i) / segs
+			var t1 := float(i + 1) / segs
+			var a := out * reach * t0 + Vector3.UP * drop * t0 * t0
+			var b := out * reach * t1 + Vector3.UP * drop * t1 * t1
+			_plume(st, a, b, lerpf(0.01, 0.09, t0), lerpf(0.01, 0.09, t1), t0, t1, eye)
+	st.generate_normals()
+	var down := MeshInstance3D.new()
+	down.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.97, 0.96, 0.92)
+	m.albedo_texture = _plume_texture()
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.6
+	m.rim_enabled = true  # silky down shines at its edges against the light
+	m.rim = 0.6
+	m.backlight_enabled = true
+	m.backlight = Color(0.8, 0.78, 0.7)
+	if night:
+		m.emission_enabled = true
+		m.emission = Color(0.75, 0.8, 0.9)
+		m.emission_energy_multiplier = 0.25
+	down.material_override = m
+	down.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	down.extra_cull_margin = 1.0
+	_pappus.add_child(down)
+	var hub := MeshInstance3D.new()
+	var bead := SphereMesh.new()
+	bead.radius = 0.035
+	bead.height = 0.07
+	hub.mesh = bead
+	hub.material_override = _plain(Color(0.55, 0.45, 0.3), 0.7)
+	_pappus.add_child(hub)
+	# the other seeds, floating along with you on the same breeze
+	_seeds = GPUParticles3D.new()
+	_seeds.amount = 110
+	_seeds.lifetime = 12.0
+	_seeds.preprocess = 12.0
+	_seeds.local_coords = false
+	_seeds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_seeds.visibility_aabb = AABB(Vector3(-60, -40, -60), Vector3(120, 80, 120))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(9.0, 4.0, 9.0)
+	pm.direction = Vector3(0.0, 0.3, 0.0)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.1
+	pm.initial_velocity_max = 0.6
+	pm.gravity = Vector3(0.0, -0.05, 0.0)
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.6
+	pm.turbulence_noise_scale = 6.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.15, Color(1, 1, 1, 0.9))
+	fade.add_point(0.85, Color(1, 1, 1, 0.9))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
+	_seeds.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.45, 0.45)
+	var sm := StandardMaterial3D.new()
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_texture = _down_texture()
+	sm.albedo_color = Color(1.0, 0.99, 0.95)
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED  # bright in the light, as down in sunshine is
+	if night:
+		sm.albedo_color = Color(0.45, 0.5, 0.6)
+	quad.material = sm
+	_seeds.draw_pass_1 = quad
+	add_child(_seeds)
+	_seeds.global_position = walker.global_position + Vector3.UP * 1.5
+	_seeds.emitting = true
+
+
+## A piece of a plume from `a` to `b` (`t0`..`t1` of the way along it), `wa` and `wb` wide, turned flat to `eye`
+## so it never shows edge-on; the texture (_plume_texture) draws its shaft and barbs.
+func _plume(st: SurfaceTool, a: Vector3, b: Vector3, wa: float, wb: float, t0: float, t1: float, eye: Vector3) -> void:
+	var dir := (b - a).normalized()
+	var side := dir.cross((a + b) * 0.5 - eye).normalized()
+	var pts := [a - side * wa, a + side * wa, b + side * wb, a - side * wa, b + side * wb, b - side * wb]
+	var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t0), Vector2(1, t1), Vector2(0, t1)]
+	for i in 6:
+		st.set_uv(uvs[i])
+		st.add_vertex(pts[i])
+
+
+## A plume of down: a fine shaft up the middle (v along it, from the hub at 0 to the rim at 1) and silky barbs
+## slanting out from it, longer and fainter towards the rim.
+func _plume_texture() -> ImageTexture:
+	var w := 64
+	var h := 256
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var v := float(y) / (h - 1)
+		for x in w:
+			var u := absf((x + 0.5) / w - 0.5) * 2.0  # 0 at the shaft, 1 at the edges
+			var shaft := clampf(1.0 - u / 0.07, 0.0, 1.0) * 0.9
+			var phase := fposmod(v * 34.0 - u * 1.6, 1.0)
+			var barb := smoothstep(0.0, 0.12, phase) * smoothstep(0.42, 0.18, phase)  # soft-edged barbs, no shimmer
+			var reach := lerpf(0.4, 1.0, v)  # the barbs reach further out towards the rim
+			barb *= clampf(1.0 - u / reach, 0.0, 1.0) * lerpf(0.55, 0.3, v)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(maxf(shaft, barb), 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## A seed's down seen from afar: a soft white star of fine rays round a bright middle.
+func _down_texture() -> ImageTexture:
+	var size := 64
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var c := Vector2(x + 0.5, y + 0.5) / size - Vector2(0.5, 0.5)
+			var r := c.length() * 2.0
+			var rays := pow(absf(cos(c.angle() * 9.0)), 6.0)
+			var a := clampf((1.0 - r) * (0.25 + 0.75 * rays), 0.0, 1.0) + clampf(1.0 - r * 6.0, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
 
 
 ## Drifting as a wisp: the ghostly view fading in and out, the view breathing a little wider and narrower, the
