@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## The destination picker (world.gd adds it; F opens it): every section, nearest first by the walk paths, with
 ## how far each is. Type to narrow the list (any part of the name), Up and Down to choose, Enter to walk there
-## (world.gd walk_to: the shortest way, then strolling on), Shift+Enter to fly there as a bird (flight.gd),
+## (world.gd walk_to: the shortest way, then strolling on), Shift+Enter to fly there (flight.gd: as a bird, or on
+## the magic carpet; Tab switches),
 ## Ctrl+Enter to jump straight there (jump_to), Esc to close. While it is open the walker leaves its keys alone (world.gd `picking`).
 
 const ROWS := 12  # sections listed at once
@@ -23,6 +24,7 @@ var _rows: Array[PanelContainer] = []
 var _names: Array[Label] = []
 var _far: Array[Label] = []
 var _note: Label
+var _keys: Label  # the keys along the bottom, saying which way Shift+Enter flies
 var _note_s := 0.0
 var _filter := ""
 var _reach := {}  # section name -> metres along the paths (world.gd distances)
@@ -72,7 +74,9 @@ func _ready() -> void:
 		_rows.append(row)
 		_names.append(nm)
 		_far.append(far)
-	box.add_child(_label("Enter walk  ·  Shift+Enter fly  ·  Ctrl+Enter jump  ·  Esc close", 12, SUBTLE))
+	_keys = _label("", 12, SUBTLE)
+	box.add_child(_keys)
+	_show_keys()
 	_note = _label("", 16, TITLE)
 	_note.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_note.position = Vector2(-300, 24)
@@ -89,6 +93,7 @@ func open() -> void:
 	_reach = world.distances()
 	_filter = ""
 	_at = 0
+	_show_keys()
 	_refresh()
 	_panel.visible = true
 	world.picking = true
@@ -124,6 +129,10 @@ func _input(event: InputEvent) -> void:
 				_say(world.fly_to(sec))
 			else:
 				_say(world.walk_to(sec))
+		KEY_TAB:  # bird or carpet
+			if world.flight != null:
+				world.flight.next_way()
+				_show_keys()
 		KEY_BACKSPACE:
 			_filter = _filter.left(-1)
 			_at = 0
@@ -140,6 +149,11 @@ func _process(delta: float) -> void:
 		_note_s -= delta
 		_note.modulate.a = clampf(_note_s, 0.0, 1.0)
 		_note.visible = _note_s > 0.0
+
+
+func _show_keys() -> void:
+	var how: String = world.flight.way_name() if world.flight != null else "as a bird"
+	_keys.text = "Enter walk  ·  Shift+Enter fly %s (Tab to change)  ·  Ctrl+Enter jump  ·  Esc close" % how
 
 
 func _say(text: String) -> void:

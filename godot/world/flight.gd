@@ -1,15 +1,21 @@
 extends Node3D
-## Flying there (world.gd adds it; the destination picker's Shift+Enter, or Shift+click on the map): you turn
-## into a bird, a rook by day or a barn owl after dark, rise in a puff of feathers above the trees, fly
-## straight to the section, and come down onto its path where a jump would put you (world.gd _middle_of), on
-## your own two feet again. Your wings beat at the edges of the view: hard while climbing, in bursts as you
-## glide, flared as you land. The way keeps CLEAR_M over the highest ground near it (so it lifts over the
+## Flying there (world.gd adds it; the destination picker's Shift+Enter, or Shift+click on the map), one of two
+## ways (`way`, Tab in the picker switches it):
+## - "bird": you turn into a bird, a rook by day or a barn owl after dark, and rise in a puff of feathers. Your
+##   wings beat at the edges of the view: hard while climbing, in bursts as you glide, flared as you land.
+## - "carpet": you sit cross-legged on a magic carpet (carpet.gdshader), lower and slower, its cloth rippling
+##   in the wind of its going, its tassels streaming, a trail of gold sparkles behind; at night its gold
+##   threads glow. It rises in a burst of sparkles and banks deeply into its turns.
+## Either way you go straight to the section above the trees and come down onto its path where a jump would
+## put you (world.gd _middle_of), on your own two feet again. The way keeps CLEAR_M over the highest ground
+## near it (so it lifts over the
 ## hills and the mountain and drops into the hollows), smoothed so it never lurches. The mouse looks round as
 ## you fly; left alone the view drifts back to looking ahead and a little down. Space comes down at once,
 ## where you were going. While flying the walker is left alone (walker.gd `flying`), nothing is in reach of
 ## Q, and the sections flown over do not count as explored on the map (you never stood in them).
 
 const SOUNDS := preload("res://world/sounds.gd")
+const CARPET_SHADER := preload("res://world/carpet.gdshader")
 const DAYLIGHT := preload("res://world/daylight.gd")
 
 const CLEAR_M := 34.0  # cruise this high over the highest ground round the way (the tallest trees are ~25 m)
@@ -37,8 +43,15 @@ const BIRDS := {
 		"top": Color(0.78, 0.6, 0.36), "under": Color(0.96, 0.93, 0.86), "tips": Color(0.62, 0.5, 0.36),
 		"rough": 0.85, "feathers": Color(0.93, 0.88, 0.78), "pale": 0.5},
 }
+const WAYS := ["bird", "carpet"]  # Tab in the picker goes round them
+const CARPET := {"name": "the magic carpet", "speed": 11.0, "clear": 24.0, "eye": 0.95, "look_down": -0.36,
+	"bank": 1.4, "bob_m": 0.12, "bob_hz": 0.45, "wind": 0.6}
+const CARPET_M := Vector2(1.3, 2.2)  # the woven part, across and along
+const FRINGE_M := 0.12  # the tassels at each end
+const CARPET_Z := -0.55  # the carpet's middle is this far ahead of where you sit
 
 var world: Node  # world.gd: set before adding to the tree
+var way := "bird"  # how it flies: one of WAYS
 var walker: CharacterBody3D
 
 var _to := ""
@@ -54,6 +67,10 @@ var _wings: Array[Node3D] = []
 var _flap := 0.0  # the wingbeat's phase
 var _beat := 0.0  # how hard the wings are beating now (0 gliding, 1 flat out)
 var _burst_s := 0.0  # gliding: a burst of wingbeats every so often
+var _carpet: Node3D  # the carpet's pivot, at the eye (it banks with the view), the cloth below it
+var _carpet_mat: ShaderMaterial
+var _sparkle_mat: StandardMaterial3D
+var _burst: GPUParticles3D  # the carpet's sparkles at take-off and landing
 var _puff: GPUParticles3D
 var _puff_mat: StandardMaterial3D
 var _wind: AudioStreamPlayer
@@ -113,7 +130,24 @@ func _ready() -> void:
 	_hoot.stream = SOUNDS.stream("owl")
 	_hoot.volume_db = -8.0
 	add_child(_hoot)
+	_sparkle_mat = StandardMaterial3D.new()
+	_sparkle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_sparkle_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	_sparkle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_sparkle_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_sparkle_mat.vertex_color_use_as_albedo = true
+	_sparkle_mat.albedo_texture = _round_texture()
+	_burst = _sparkles(90, 1.4, true)
+	add_child(_burst)
 
+
+## The way it will fly next, said for the picker: "as a bird" / "on the magic carpet".
+func way_name() -> String:
+	return "on the magic carpet" if way == "carpet" else "as a bird"
+
+
+func next_way() -> void:
+	way = WAYS[(WAYS.find(way) + 1) % WAYS.size()]
 
 func flying() -> bool:
 	return walker != null and walker.flying
@@ -127,9 +161,10 @@ func fly_to(to: String) -> String:
 	var here: Node3D = world.section_at(walker.global_position.x, walker.global_position.z)
 	if here == sec:
 		return "Here already: %s" % to.capitalize()
-	_plan(walker.global_position, world._middle_of(sec))
+	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
+	_bird = CARPET if way == "carpet" else (BIRDS["rook"] if day else BIRDS["owl"])
+	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M))
 	_to = to
-	_bird = BIRDS["rook"] if DAYLIGHT.light(world.hour)["sun"] > 0.0 else BIRDS["owl"]
 	_s = 0.0
 	_v = 0.0
 	_t = 0.0
@@ -145,12 +180,16 @@ func fly_to(to: String) -> String:
 	walker.flying = true
 	walker.velocity = Vector3.ZERO
 	_yaw_was = walker.rotation.y
+	_wind.play()
+	print("flight: %s flies to %s, %.0f m (%s)" % [_bird["name"], to, _len, "climbing to %.0f m over the ground" % _top()])
+	if _bird == CARPET:
+		_build_carpet(0.0 if day else 0.55)
+		_sparkle_at(walker.global_position + Vector3.UP * 0.4)
+		return "The carpet rises beneath you, bound for %s" % to.capitalize()
 	_build_wings()
 	_feathers(walker.global_position + Vector3.UP * 1.2)
-	_wind.play()
 	if _bird == BIRDS["owl"]:
 		_hoot.play()
-	print("flight: %s flies to %s, %.0f m (%s)" % [_bird["name"], to, _len, "climbing to %.0f m over the ground" % _top()])
 	return "You take wing as %s for %s" % [_bird["name"], to.capitalize()]
 
 
@@ -174,6 +213,9 @@ func _process(delta: float) -> void:
 	_v = move_toward(_v, want, cruise * delta)
 	_s = minf(_s + _v * delta, _len)
 	var p := _at(_s)
+	var carpet := _bird == CARPET
+	if carpet:  # the carpet bobs gently on the air, settling as it lands
+		p.y += _bird["bob_m"] * sin(_t * TAU * _bird["bob_hz"]) * clampf((_len - _s) / SLOW_M, 0.0, 1.0)
 	walker.global_position = p
 	var ahead := _at(minf(_s + 10.0, _len)) - p
 	var camera: Camera3D = walker._camera
@@ -182,15 +224,21 @@ func _process(delta: float) -> void:
 		walker.rotation.y = lerp_angle(walker.rotation.y, yaw, 1.0 - exp(-TURN_RATE * delta))
 	var turning := angle_difference(_yaw_was, walker.rotation.y) / maxf(delta, 0.001)
 	_yaw_was = walker.rotation.y
-	camera.rotation.z = lerpf(camera.rotation.z, clampf(turning * BANK, -0.5, 0.5), 1.0 - exp(-3.0 * delta))
+	var bank: float = _bird.get("bank", BANK)
+	camera.rotation.z = lerpf(camera.rotation.z, clampf(turning * bank, -0.5, 0.5), 1.0 - exp(-3.0 * delta))
 	walker._idle_look += delta
 	if walker._idle_look > IDLE_S:
 		camera.rotation.y = lerp_angle(camera.rotation.y, 0.0, 1.0 - exp(-1.2 * delta))
-		camera.rotation.x = lerpf(camera.rotation.x, LOOK_DOWN, 1.0 - exp(-1.2 * delta))
-	_wingbeat(delta, ahead, left)
-	camera.position.y = walker.EYE_HEIGHT + _bird["lift"] * _beat * sin(_flap + PI * 0.5)
+		camera.rotation.x = lerpf(camera.rotation.x, _bird.get("look_down", LOOK_DOWN), 1.0 - exp(-1.2 * delta))
 	var speed_k := clampf(_v / cruise, 0.0, 1.0)
-	_wind.volume_db = lerpf(WIND_DB.x, WIND_DB.y, speed_k)
+	if carpet:
+		camera.position.y = _bird["eye"]
+		_carpet.rotation.z = camera.rotation.z  # the carpet leans into the turn with you
+		_carpet_mat.set_shader_parameter("speed_k", speed_k)
+	else:
+		_wingbeat(delta, ahead, left)
+		camera.position.y = walker.EYE_HEIGHT + _bird["lift"] * _beat * sin(_flap + PI * 0.5)
+	_wind.volume_db = lerpf(WIND_DB.x, WIND_DB.y, speed_k) + linear_to_db(_bird.get("wind", 1.0))
 	_wind.pitch_scale = 0.9 + 0.25 * speed_k
 	if shots_dir != "":
 		_shot_wait -= delta
@@ -236,8 +284,14 @@ func _land() -> void:
 	for w in _wings:
 		w.queue_free()
 	_wings.clear()
+	if _carpet != null:
+		_carpet.queue_free()
+		_carpet = null
 	world.jump_to(to)  # onto its path near the middle, strolling on
-	_feathers(walker.global_position + Vector3.UP * 1.0)
+	if _bird == CARPET:
+		_sparkle_at(walker.global_position + Vector3.UP * 0.3)
+	else:
+		_feathers(walker.global_position + Vector3.UP * 1.0)
 	print("flight: landed in %s" % to)
 	if shots_dir != "":
 		_after_landing.call_deferred()
@@ -259,7 +313,7 @@ func _shoot(name: String) -> void:
 
 ## The way: a straight line to the landing point, CLEAR_M over the highest ground near it, climbing from where
 ## you stand and gliding down to where you land.
-func _plan(a: Vector3, b: Vector3) -> void:
+func _plan(a: Vector3, b: Vector3, clear_m: float) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
 	var d := flat.length()
 	var n := maxi(int(d / SAMPLE_M), 2)
@@ -273,7 +327,7 @@ func _plan(a: Vector3, b: Vector3) -> void:
 		for o in [Vector2.ZERO, side, -side, along, -along]:
 			g = maxf(g, world.ground_at(c.x + o.x, c.y + o.y))
 		high.append(g)
-	var clear := minf(CLEAR_M, 8.0 + d * 0.35)  # a short hop does not go so high
+	var clear := minf(clear_m, 8.0 + d * 0.35)  # a short hop does not go so high
 	var w := maxi(int(LOOK_M / step), 1)
 	var cruise: Array[float] = []
 	for i in n + 1:
@@ -464,6 +518,107 @@ func _tri(st: SurfaceTool, p: Array, cols: Array, under: Color) -> void:
 	for i in [0, 2, 1]:
 		st.set_color(under.lerp(cols[i], 0.25))
 		st.add_vertex(p[i] - lift)
+
+
+## The carpet, under you as you sit at its back: a pivot at the eye, so it banks about where you are, the cloth
+## below it, a trail of sparkles from its back edge. `glow`: its gold threads' glow (at night).
+func _build_carpet(glow: float) -> void:
+	var eye: float = _bird["eye"]
+	_carpet = Node3D.new()
+	_carpet.position = Vector3(0.0, eye, 0.0)
+	walker.add_child(_carpet)
+	var whole := CARPET_M.y + 2.0 * FRINGE_M
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(CARPET_M.x, whole)
+	plane.subdivide_width = 14
+	plane.subdivide_depth = 44
+	_carpet_mat = ShaderMaterial.new()
+	_carpet_mat.shader = CARPET_SHADER
+	_carpet_mat.set_shader_parameter("size_m", CARPET_M)
+	_carpet_mat.set_shader_parameter("fringe", FRINGE_M / whole)
+	_carpet_mat.set_shader_parameter("glow", glow)
+	var cloth := MeshInstance3D.new()
+	cloth.mesh = plane
+	cloth.material_override = _carpet_mat
+	cloth.position = Vector3(0.0, 0.02 - eye, CARPET_Z)
+	cloth.extra_cull_margin = 0.5  # the waves lift it out of its plane
+	_carpet.add_child(cloth)
+	if glow > 0.0:  # at night it gives off a faint warm light of its own, enough to see its colours by
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(0.0, 0.5 - eye, CARPET_Z)
+		lamp.omni_range = 2.4
+		lamp.light_energy = 0.4
+		lamp.light_color = Color(1.0, 0.8, 0.5)
+		lamp.light_specular = 0.0
+		_carpet.add_child(lamp)
+	var trail := _sparkles(140, 1.8, false)
+	trail.position = Vector3(0.0, 0.02 - eye, CARPET_Z + whole * 0.5)
+	_carpet.add_child(trail)
+	trail.emitting = true
+
+
+## Gold sparkles: a one-shot burst, or a trail left hanging in the air behind.
+func _sparkles(amount: int, life: float, burst: bool) -> GPUParticles3D:
+	var ps := GPUParticles3D.new()
+	ps.amount = amount
+	ps.lifetime = life
+	ps.one_shot = burst
+	ps.explosiveness = 0.9 if burst else 0.0
+	ps.emitting = false
+	ps.local_coords = false
+	ps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	if burst:
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = 0.9
+		pm.direction = Vector3.UP
+		pm.spread = 180.0
+		pm.initial_velocity_min = 0.5
+		pm.initial_velocity_max = 2.2
+	else:
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		pm.emission_box_extents = Vector3(CARPET_M.x * 0.5, 0.03, 0.08)
+		pm.initial_velocity_min = 0.0
+		pm.initial_velocity_max = 0.3
+		pm.spread = 180.0
+	pm.gravity = Vector3(0, -0.35, 0)
+	pm.damping_min = 0.8
+	pm.damping_max = 1.6
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.85, 0.45, 1.0))
+	fade.add_point(0.4, Color(1.0, 0.7, 0.3, 0.8))
+	fade.set_color(fade.get_point_count() - 1, Color(0.9, 0.5, 0.2, 0.0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
+	ps.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.06, 0.06)
+	quad.material = _sparkle_mat
+	ps.draw_pass_1 = quad
+	return ps
+
+
+func _sparkle_at(at: Vector3) -> void:
+	_burst.global_position = at
+	_burst.restart()
+
+
+func _round_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.add_point(0.25, Color(1, 1, 1, 0.6))
+	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = 32
+	tex.height = 32
+	return tex
 
 
 func _feather_texture() -> GradientTexture2D:

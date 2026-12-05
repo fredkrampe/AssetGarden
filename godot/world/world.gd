@@ -124,7 +124,7 @@ var halt_on_arrival := false  # --stop
 var scenic := false  # --scenic
 var picking := false  # the destination picker is open: the walker leaves its keys alone
 var flight: Node3D  # flight.gd
-var trial := false  # a test run (--fly-shots): the map, finds and field guide do not save
+var trial := false  # a test run (--fly-shots): the calendar, year, map, finds and field guide do not save
 var _walker: Node
 var _route: Array = []  # the ways still to set off along to get there, in order ({path, offset, dir})
 var _ends := {}  # walk piece -> [its start, its end (global), its length, its section's name] (_piece_ends)
@@ -198,6 +198,7 @@ func _ready() -> void:
 	var edit_with := ""
 	var fly := ""
 	var fly_shots := ""
+	var fly_way := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--section="):
 			only = arg.substr(10)
@@ -222,6 +223,8 @@ func _ready() -> void:
 			edit_with = arg.substr(12)
 		elif arg.begins_with("--fly="):
 			fly = arg.substr(6)
+		elif arg.begins_with("--fly-way="):
+			fly_way = arg.substr(10)
 		elif arg.begins_with("--fly-shots="):
 			fly_shots = arg.substr(12)
 			trial = true
@@ -357,6 +360,8 @@ func _ready() -> void:
 	flight.world = self
 	flight.walker = walker
 	flight.shots_dir = fly_shots
+	if fly_way in FLIGHT.WAYS:  # --fly-way: bird or carpet
+		flight.way = fly_way
 	add_child(flight)
 	if fly != "":  # --fly: take off for it once the world has settled
 		_fly_soon.call_deferred(fly)
@@ -1452,7 +1457,7 @@ func _load_calendar() -> void:
 
 
 func _save_calendar() -> void:
-	if _season_fixed:
+	if _season_fixed or trial:
 		return
 	var f := FileAccess.open(CALENDAR, FileAccess.WRITE)
 	if f != null:

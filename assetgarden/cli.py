@@ -321,7 +321,8 @@ def world(
     The time of day runs on its own, an hour a minute, and so does the weather (unless --weather fixes it).
     The seasons turn with the days, a week each; a walk goes on from the day the last one reached.
 
-    F picks a section to walk to (Enter), fly to as a bird (Shift+Enter; Space lands) or jump to (Ctrl+Enter);
+    F picks a section to walk to (Enter), fly to (Shift+Enter: as a bird or on the magic carpet, Tab switches;
+    Space lands) or jump to (Ctrl+Enter);
     `ag walk` sets off to one from the start.
 
     Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --at random   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter
