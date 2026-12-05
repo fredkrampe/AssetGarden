@@ -37,6 +37,7 @@ terrain:
     - { name: lantern_moss, at: [2, -11], level: 0.6 }
     - { name: withy_pool, at: [5, -12], level: -0.6 }
     - { name: ducking_pond, at: [-1, -13], level: -1.7 }
+    - { name: crannog_loch, at: [6, 0], level: 6.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -73,7 +74,7 @@ terrain:
     - [-1, 4, 5, 1.5]   # shrine_crossroads
     - [2, 4, 9, 2.5]    # dolmen_moor
     - [4, 0, 0, 0.3]    # corrie_lake: a bowl under the mountain
-    - [5, 0, 12, 3]     # closes the bowl on the east
+    - [5, 0, 12, 1.5]   # lifting_stones: the pass between the corrie and the loch (still closes Corrie Lake)
     # north-east, below the scar: a knoll, a reedy lough where the scree beck ends, a common, a manor and its park
     - [3, 3, 8, 1.5]    # fairy_knoll
     - [4, 3, -2, 0.4]   # reed_lough: a hollow holding a lough
@@ -169,11 +170,11 @@ terrain:
     - [0, 6, 9, 1.5]    # primrose_row
     # hills on the horizon: each spread over a few cells, so it rises over a few hundred metres, not one tile
     - [4, -1, 24, 4]    # mountain_foot
-    - [5, -1, 26, 4]
+    - [5, -1, 22, 1.5]  # kingshouse: the drove road's high moor, where the lonely inn stands
     - [4, -2, 18, 4]    # bee_meadow
     - [5, -2, 20, 4]    # windy_knoll
-    - [5, 1, 20, 4]
-    - [6, 1, 24, 4]
+    - [5, 1, 18, 1.5]   # shieling: the summer pasture high above the loch
+    - [6, 1, 20, 1.5]   # broch_knowe: a knoll above the loch crowned by the broch
     - [-4, 2, 16, 3]
     - [-5, 2, 20, 2.5]  # eagle_crag: the summit above bell_knoll (relief was 3)
     - [-5, 3, 18, 3]
@@ -362,6 +363,12 @@ terrain:
     # west of the windmill and below the south edge: oast_farm, seven_yews, maypole_green, ducking_pond, dame_school, brickfield; east of the mill pond: topiary_cottage, lavender_still
     - [-1, -14, 1.0, 0.5] # the ducking pond's south rim (no section yet)
     - [-2, -13, 1.0, 0.5] # the ducking pond's west rim (no section yet)
+    # the high glen east of the mountain: shieling, kingshouse, lifting_stones, crannog_loch, broch_knowe, smugglers_bothy, mares_tail, peat_banks
+    - [6, 0, 4, 0.5]    # crannog_loch: the hollow of the glen holding the loch
+    - [6, -1, 15, 1.5]  # smugglers_bothy: a hidden fold in the hill above the loch
+    - [7, 0, 15, 2]     # mares_tail: the falls coming down off the mountain into the glen
+    - [7, -1, 20, 1.5]  # peat_banks: a shelf of moss under the mountain where the peats are cut
+    - [7, -2, 16, 1.5]  # the moor above the peat banks (no section yet)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -613,3 +620,11 @@ sections:
   - { name: brickfield, grid: [1, -13], description: "The brickfield on the clay flats where the coach road goes west: a bottle kiln, stacks of bricks drying in hacks, the clay pit and the brickmaker's cottage; at night the kiln glows" }
   - { name: topiary_cottage, grid: [6, -12], description: "A cottage east of the mill pond whose garden is all clipped yew: peacocks, balls and cones of topiary, box edging, a sundial and beehives" }
   - { name: lavender_still, grid: [6, -13], description: "Rows of lavender on a gentle slope below the topiary cottage and the still house where it is distilled; in high summer the field is cut and the bundles stacked" }
+  - { name: shieling, grid: [5, 1], description: "The summer shieling on the high pasture: a cluster of little turf-roofed stone huts where the herd folk live with the cattle through the summer, churns and peat stacks at their doors" }
+  - { name: kingshouse, grid: [5, -1], description: "A lonely inn on the drove road over the high moor, the Kingshouse, with a walled stance where the drovers pen their cattle for the night" }
+  - { name: lifting_stones, grid: [5, 0], description: "The pass between the corrie and the glen, where a row of great round stones lies on a stone dais; any lad who could lift the biggest onto the plinth was counted a man" }
+  - { name: crannog_loch, grid: [6, 0], description: "A loch in the floor of the glen with an ancient crannog standing out in the water on its timber piles, reached by a causeway of stepping stones" }
+  - { name: broch_knowe, grid: [6, 1], description: "A knoll above the loch crowned by the broken drum of an old broch, its stones tumbled round it; at Samhain they light a fire on top" }
+  - { name: smugglers_bothy, grid: [6, -1], description: "A hidden fold in the hill above the loch where a bothy hides an illicit still by its burn; on some nights its smoke rises in the dark" }
+  - { name: mares_tail, grid: [7, 0], description: "The Grey Mare's Tail: a burn falling white off the mountain between two crags into the glen, rowans and birches clinging round the falls" }
+  - { name: peat_banks, grid: [7, -1], description: "A shelf of moss under the mountain where the peats are cut in long dark banks, stacks of them drying and a peat barrow left on the bank" }

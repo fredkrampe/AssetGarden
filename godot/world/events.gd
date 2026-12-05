@@ -40,9 +40,15 @@ extends Node3D
 ## - The lavender harvest at the Lavender Still at midsummer, by day when it is dry: the cutters bent along the rows.
 ## - Midsummer Eve at the Seven Yews, late at night: pale lights going in and out among the yews.
 ## - Hop picking at Oast Farm at summer's end, by day when it is dry: the pickers at the bins among the poles.
+## - The flitting to the shieling at Beltane, by day when it is dry: the cattle driven up past the summer huts.
+## - Cutting the peats at the Peat Banks in spring, by day when it is dry: the cutters bent along the banks.
+## - Trying the lifting stones at the summer's end gathering, by day when it is dry: the lads heaving at the stones.
+## - Drovers at the Kingshouse on autumn evenings: their supper laid out before the inn, lanterns and a fire.
+## - The Samhain fire before the broch on Broch Knowe at the end of autumn, after dark, seen right down the glen.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
-## up from the neck; break time at the Dame School, the children running about the yard.
+## up from the neck; break time at the Dame School, the children running about the yard; the still in the
+## Smugglers' Bothy run every other night, a glow and a thread of smoke in the hidden fold.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -68,7 +74,8 @@ const NOTE_S := 5.0
 ## they come round again, 30). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
 ## A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
 ## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
-## their "spots", [x, z] off the middle) or "play" (running about within `size` metres).
+## their "spots", [x, z] off the middle) or "play" (running about within `size` metres). "drove" takes "count" cattle
+## and two drovers along its "path" (section frame), "gap" metres apart at "speed", "pause" metres between droves.
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
 		"hours": ["set+0.8", 1.5], "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
@@ -178,9 +185,34 @@ const EVENTS := [
 		"hours": ["rise+3.2", "rise+3.7"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.6, "see": 50.0,
 		"count": 8, "scale": 0.68, "mode": "play",
 		"hint": "Of a dry morning, for half an hour: the children let out into the yard of the little school by the pond."},
+	{"id": "flitting", "name": "The flitting to the shieling", "at": [["shieling", -10.0, 0.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "drove", "size": 1.0, "see": 80.0,
+		"season": Vector2(0.66, 0.82), "count": 6, "gap": 3.2, "speed": 0.8, "pause": 30.0,
+		"path": [[-23.5, 0.4], [-12, -0.6], [-2, -1.8], [6, -5], [10, -16], [6, -21]],
+		"hint": "At Beltane, as spring turns to summer, by day when it is dry: the cattle driven up to the summer huts above the loch."},
+	{"id": "drovers_tryst", "name": "Drovers at the Kingshouse", "at": [["kingshouse", -12.0, 0.0]],
+		"hours": ["set-1", "set+3"], "weather": "dry", "every": 1, "kind": "supper", "size": 6.0, "see": 60.0,
+		"season": Vector2(2.0, 2.3), "hint": "In autumn, of an evening when it is dry: the drovers at their supper before the lonely inn on the high road."},
+	{"id": "still_running", "name": "The still running", "at": [["smugglers_bothy", -7.2, -0.6]],
+		"hours": ["set+1", 3.5], "weather": "", "every": 2, "kind": "forge", "size": 0.5, "see": 60.0,
+		"hint": "Every other night, after dark: a fire in the hidden fold above the loch, where the bothy is."},
+	{"id": "peat_cutting", "name": "Cutting the peats", "at": [["peat_banks", 12.0, -2.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(0.35, 0.62), "count": 6, "scale": 1.0, "mode": "work",
+		"spots": [[-2.6, -12.0], [-2.2, -2.0], [-2.6, 8.0], [4.4, -9.0], [4.6, 2.0], [-2.4, 13.0]],
+		"hint": "In spring, by day when it is dry: the peats cut on the moss under the mountain, beyond the falls."},
+	{"id": "stone_lifting", "name": "Trying the lifting stones", "at": [["lifting_stones", -9.0, 0.0]],
+		"hours": ["rise+3", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.7, 1.88), "count": 6, "scale": 1.0, "mode": "work",
+		"spots": [[1.6, -5.0], [1.4, -2.6], [1.2, 0.0], [1.4, 2.8], [1.8, 5.8], [-2.2, 0.4]],
+		"hint": "At the summer's end gathering, by day when it is dry: the lads trying the stones on the pass between the corrie and the loch."},
+	{"id": "samhain_fire", "name": "The Samhain fire at the broch", "at": [["broch_knowe", -1.9, -0.05]],
+		"hours": ["set+0.3", 23.5], "weather": "dry", "every": 1, "kind": "fire", "size": 1.8, "see": 300.0,
+		"season": Vector2(2.36, 2.48), "hint": "At Samhain, as autumn ends, after dark when it is dry: the fire before the old broch on its knoll above the loch."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
+const COW_SCENE := "res://assets/cow_01.glb"
 const SOUNDS := preload("res://world/sounds.gd")
 const SEASONS := preload("res://world/seasons.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
@@ -480,6 +512,8 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 			_build_maypole(p, e)
 		"folk":
 			_build_folk(p, e)
+		"drove":
+			_build_drove(p, e)
 	return p
 
 
@@ -921,6 +955,65 @@ func _folk(p: Dictionary, e: Dictionary) -> void:
 			f.rotation.y = atan2(ahead.x, ahead.y)
 
 
+## A drove: "count" cattle walking the "path" (section frame) nose to tail, a drover before them and one behind
+## with a stick, then nothing for "pause" metres before they come round again (the flitting to the shieling).
+func _build_drove(p: Dictionary, e: Dictionary) -> void:
+	var pts := []
+	for q in e["path"]:
+		pts.append(Vector2(q[0], q[1]))
+	p["pts"] = pts
+	p["length"] = _length2(pts)
+	var stick := CylinderMesh.new()
+	stick.top_radius = 0.015
+	stick.bottom_radius = 0.025
+	stick.height = 1.6
+	var wood := _material(Color(0.45, 0.34, 0.22))
+	var n := int(e.get("count", 6))
+	var gap := float(e.get("gap", 3.0))
+	for i in n + 2:
+		var thing: Node3D
+		if i == 0 or i == n + 1:
+			thing = _figure(p["node"], Vector3.ZERO, Color(0.3, 0.26, 0.2) if i == 0 else Color(0.42, 0.2, 0.15))
+			var w := _mesh(thing, stick, wood, Vector3(0.3, 0.95, 0.15))
+			w.rotation.x = -0.3
+		else:
+			thing = Node3D.new()
+			p["node"].add_child(thing)
+			if ResourceLoader.exists(COW_SCENE):
+				var model := (load(COW_SCENE) as PackedScene).instantiate() as Node3D
+				for c in model.find_children("*", "CollisionObject3D", true, false):
+					c.queue_free()
+				model.scale = Vector3.ONE * (0.95 + 0.04 * (i % 3))
+				thing.add_child(model)
+			else:
+				var hide := BoxMesh.new()
+				hide.size = Vector3(0.7, 0.8, 1.7)
+				_mesh(thing, hide, _material(Color(0.45, 0.27, 0.16)), Vector3(0, 0.9, 0))
+		# the drovers walk a little apart from the beasts
+		p["things"].append({"node": thing, "back": i * gap + (1.5 if i == n + 1 else 0.0), "phase": i * 1.3,
+				"cow": i > 0 and i <= n})
+
+
+func _drove(p: Dictionary, e: Dictionary) -> void:
+	var pause: float = e.get("pause", 25.0)
+	var total: float = p["length"] + pause
+	for th in p["things"]:
+		var d: float = fposmod(_t * float(e.get("speed", 0.8)) - th["back"], total) - pause / 2.0
+		var node: Node3D = th["node"]
+		var inside: bool = d >= 0.0 and d <= p["length"]
+		node.visible = inside
+		if not inside:
+			continue
+		var l := _along2(p["pts"], d)
+		var ahead := _along2(p["pts"], minf(d + 0.8, p["length"])) - l
+		var sway := 0.25 * sin(th["phase"] * 2.0) if th["cow"] else 0.0  # a beast or two off the line
+		var side := Vector2(-ahead.y, ahead.x).normalized() * sway if ahead.length() > 0.01 else Vector2.ZERO
+		node.global_position = _sec_ground(p, l.x + side.x, l.y + side.y)
+		if ahead.length() > 0.01:
+			node.rotation.y = atan2(ahead.x, ahead.y)
+		node.rotation.z = (0.03 if th["cow"] else 0.05) * sin(_t * 3.0 + th["phase"])
+
+
 ## Each frame, while under way: flickering fires, the pulsing star, the dancers and the procession moving.
 func _animate(b: Dictionary, _delta: float) -> void:
 	var e: Dictionary = b["event"]
@@ -1030,6 +1123,8 @@ func _animate(b: Dictionary, _delta: float) -> void:
 				_maypole(p, e)
 			"folk":
 				_folk(p, e)
+			"drove":
+				_drove(p, e)
 			"fair":
 				for th in p["things"]:  # skating round, leaning into the turn
 					var a: float = _t * th["speed"] + th["phase"]

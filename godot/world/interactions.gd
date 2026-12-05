@@ -3,7 +3,9 @@ extends Node
 ## part of the day, read a signpost, ring a bell, drink from a pump or a well, light or put out a lantern, pat
 ## the sheep and cows, read a gravestone, peer into a crypt (by night it answers back), wish at the moon well, look over a
 ## market stall, watch the deer or a windmill's sails, lay a hand on a stone stag, look at the ducking stool, the
-## maypole, the topiary peacocks, the bottle kiln and the oast house, pick a sprig of lavender, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## maypole, the topiary peacocks, the bottle kiln and the oast house, pick a sprig of lavender, look out to the
+## crannog and into the broch, look over the bothy still, take a peat, try a lifting stone (the bigger, the less
+## it gives), talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -42,9 +44,11 @@ const KINDS := {
 	"statue_stag": "stag",
 	"ducking_stool": "stool", "maypole": "maypole", "topiary_peacock": "topiary", "kiln_bottle": "kiln",
 	"oast_house": "oast", "lavender_bush": "lavender",
+	"crannog": "crannog", "broch": "broch", "pot_still": "still", "peat_stack": "peat", "lifting_stone": "lift",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
-		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0}
+		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
+		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -185,6 +189,30 @@ const LINES := {
 		"Bees are working every flower spike, too busy to mind you. You take one sprig and leave them the rest.",
 		"A sprig of lavender goes in your buttonhole. You smell like a linen press all the way down the lane.",
 		"Grey-green leaves and violet spikes, humming with bees. The air is so sweet it is almost too much.",
+	],
+	"crannog": [
+		"Out on the water the old roundhouse stands on its piles, its thatch dark with damp. Smoke has not gone up from it in a long while.",
+		"They built out into the loch so nobody could come at them unseen. You count the stepping stones: one is missing, on purpose.",
+		"A heron stands on the crannog's gangway, as still as one of the piles. When it finally flies, it does not hurry.",
+		"The thatch whispers in the wind off the loch. Under the platform the water is black and very deep, or looks it.",
+	],
+	"broch": [
+		"You duck through the low door into the hollow of the broch. The wall is so thick it is a passage, and a stair climbs inside it.",
+		"Dry stone, no mortar, and it has stood two thousand years. The stones are fitted so close you cannot get a knife between them.",
+		"From the doorway the whole glen is laid out: the loch, the crannog, the falls. Whoever built it wanted to see you coming.",
+		"Inside, a ring of sky and the wind going round. Rooks nest in the gaps in the wall and do not like you being here.",
+	],
+	"still": [
+		"Hammered copper, green at the seams, and a worm of pipe coiling down into the tub. The hearth under it is still warm.",
+		"A smell of malt and peat smoke. Whoever runs it is not far off, and would rather you had not found it.",
+		"The copper is polished where hands go and black where the fire goes. A cask beside it has no excise mark at all.",
+		"You hear the burn and nothing else. Then, somewhere up the fold, a whistle, and then nothing again.",
+	],
+	"peat": [
+		"You take a dry peat off the stack. It is light as cork and smells of the moss it was cut from.",
+		"The stack is built like a little house, the turfs leaned so the rain runs off. You take one and close the gap.",
+		"A peat for somebody's fire. On a cold night up here, one of these is worth more than money.",
+		"The cut peat is black and fibrous; you can see the old roots of heather in it, a thousand years of them.",
 	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
@@ -328,6 +356,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look in at the oast"
 		"lavender":
 			return "Q  Pick a sprig of lavender"
+		"crannog":
+			return "Q  Look out at the crannog"
+		"broch":
+			return "Q  Look into the broch"
+		"still":
+			return "Q  Look over the still"
+		"peat":
+			return "Q  Take a peat for the fire"
+		"lift":
+			return "Q  Try to lift the stone"
 	return ""
 
 
@@ -408,10 +446,31 @@ P walks on."
 			var heads := {"stool": "THE DUCKING STOOL", "maypole": "THE MAYPOLE", "topiary": "THE TOPIARY",
 					"kiln": "THE BOTTLE KILN", "oast": "THE OAST HOUSE", "lavender": "LAVENDER"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"crannog", "broch", "still", "peat":
+			var heads := {"crannog": "THE CRANNOG", "broch": "THE BROCH", "still": "THE STILL", "peat": "A PEAT"}
+			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"lift":
+			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}
 	return {}
+
+
+## Trying a lifting stone: the small ones go up, the middle ones nearly, the big ones not at all (by its scale).
+func _lift_line(prop: Node3D) -> String:
+	var s: float = prop.scale.x
+	if s < 1.15:
+		return ["You get your arms round it and heave, and up it comes, onto your knee and onto the plinth. The smallest one, but still.",
+			"It comes up easily enough. Any boy of twelve can lift this one, they say, and every boy of twelve has."].pick_random()
+	if s < 1.4:
+		return ["You heave until your ears sing. It rocks, lifts a hand's breadth, and settles back in its hollow.",
+			"Up to your knee, and there it stays, and then it is back on the ground and you are sitting next to it."].pick_random()
+	if s < 1.85:
+		return ["You strain at it. Nothing. It might as well be part of the mountain.",
+			"Your hands slide off the smooth stone. It has been polished by a thousand men failing to lift it."].pick_random()
+	return ["The great stone. You lay a hand on it and decide, wisely, not to. Only one man ever put it on the plinth, they say, and he was half giant.",
+		"You heave at the biggest stone and it does not notice. Somewhere a crow laughs at you, quite distinctly."].pick_random()
 
 
 ## In rain, sheltered, standing (shelter.gd): you could wait it out here.

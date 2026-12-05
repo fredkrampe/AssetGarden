@@ -112,10 +112,18 @@ const SHOTS := [
 	["yew_lights", 5, "Lights in the yews", "event:yew_lights", 40.0, 1, Vector2.ZERO, "", "At the Seven Yews, on Midsummer Eve."],
 	["hop_picking", 5, "Hop picking", "event:hop_picking", 50.0, 1, Vector2.ZERO, "", "At Oast Farm, at summer's end."],
 	["kiln_firing", 2, "The kiln fired", "event:kiln_firing", 80.0, 1, Vector2.ZERO, "", "At the Brickfield, every third night."],
+	["flitting", 5, "The flitting to the shieling", "event:flitting", 60.0, 1, Vector2.ZERO, "", "At the Shieling, at Beltane."],
+	["peat_cutting", 5, "Cutting the peats", "event:peat_cutting", 50.0, 1, Vector2.ZERO, "", "At the Peat Banks, in spring."],
+	["stone_lifting", 5, "The lifting stones tried", "event:stone_lifting", 40.0, 1, Vector2.ZERO, "", "At the Lifting Stones, at the summer's end gathering."],
+	["drovers_tryst", 5, "Drovers at the inn", "event:drovers_tryst", 45.0, 1, Vector2.ZERO, "", "Before the Kingshouse, on autumn evenings."],
+	["samhain_fire", 5, "The Samhain fire", "event:samhain_fire", 200.0, 1, Vector2.ZERO, "", "At the broch above the loch, at Samhain."],
+	["still_running", 2, "The still running", "event:still_running", 40.0, 1, Vector2.ZERO, "", "In the Smugglers' Bothy, every other night."],
+	["crannog_mist", 3, "The crannog in the mist", "prop:crannog", 60.0, 1, Vector2.ZERO, "fog", "Out on the loch, on a foggy day."],
+	["broch_dusk", 3, "The broch against the evening", "prop:broch", 80.0, 1, Vector2(19.0, 21.0), "", "On its knoll above the loch, as the light goes."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
-		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5}
+		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

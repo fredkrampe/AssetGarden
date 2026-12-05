@@ -102,6 +102,12 @@ const EVENT_TALK := {
 	"yew_lights": "It's Midsummer Eve. Don't go up to the Seven Yews tonight, late. Or do, and tell me what you see. I never have the nerve.",
 	"hop_picking": "The hops are in at Oast Farm. Half the parish is up there picking; the pay's poor but the cider's free.",
 	"kiln_firing": "They're firing the kiln at the brickfield tonight. You'll see it glow from the coach road, and the smoke off the neck.",
+	"flitting": "It's Beltane, and they're taking the cattle up to the shieling above the loch. They'll not be down again till the harvest.",
+	"peat_cutting": "They're cutting the peats on the moss under the mountain. Back-breaking work, but it's a warm winter that's cut in spring.",
+	"stone_lifting": "It's the gathering! The lads are up at the lifting stones on the pass, trying the big one. Nobody's lifted it in my lifetime.",
+	"drovers_tryst": "The drovers are in at the Kingshouse with their beasts. Rough company, but they've news from every market in the country.",
+	"samhain_fire": "It's Samhain. They've lit the fire at the old broch above the loch. Keep to the paths tonight; they say the door's open both ways.",
+	"still_running": "If you see smoke in the fold above the loch tonight, you never saw it. Understood? Good.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -141,6 +147,11 @@ const COMING_TALK := {
 	"lavender_harvest": "They'll be cutting the lavender %s, down by the still. Smells like heaven for a week.",
 	"yew_lights": "Midsummer Eve's %s. You know what they say about the Seven Yews on Midsummer Eve.",
 	"hop_picking": "Hop picking's %s at Oast Farm. They'll want every pair of hands.",
+	"flitting": "The flitting's %s. The cattle go up to the shieling for the summer, and half the young folk with them.",
+	"peat_cutting": "We'll be cutting the peats %s, up past the falls. Bring a strong back.",
+	"stone_lifting": "The gathering's %s. My brother swears he'll lift the big stone at the pass this year.",
+	"drovers_tryst": "The drovers will come through %s, bound for the trysts. The Kingshouse will be full to the rafters.",
+	"samhain_fire": "Samhain's %s. There'll be a fire at the broch, and nobody out on the loch after dark.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
