@@ -12,14 +12,16 @@ assets:
         { name: top, kind: mesh, category: prop_large, size_m: 2.8, tri_budget: 14000, offset: [0, 0, 2.55],
           prompt: "ancient stone arch span: a semicircular arch with a carved keystone beneath a flat weathered stone lintel slab, wide and shallow, only the arch and lintel with no columns and no pillars below it" } ] }
   - { id: bridge_stone, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy" }
-  # Trial: the arch and deck, and each side parapet wall, as separate meshes with their own textures.
+  # Trial: the arch and deck, and each side parapet wall, as separate meshes with their own textures. The walls have
+  # `collide: false`: in the one convex hull they lifted the walkable top to their copings, a step the walker could not
+  # climb at either end; the hull is now the arch alone.
   - { id: bridge_stone_walled, category: prop_large, size_m: 4, status: approved, tags: [trial], prompt: "small arched stone footbridge with low side walls, weathered and mossy",
       parts: [
         { name: body, kind: mesh, category: prop_large, size_m: 4.0, tri_budget: 14000, rotate: [0, 0, 90],
           prompt: "small arched stone footbridge: a single stone arch with a flat paved walkway on top and a few stone steps at each end, bare open edges with no railings and no side walls, weathered and mossy" },
-        { name: walll, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, scale: [1, 0.75, 1], offset: [0, -0.58, 0.3],
+        { name: walll, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, scale: [1, 0.75, 1], offset: [0, -0.58, 0.3], collide: false,
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" },
-        { name: wallr, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, rotate: [0, 0, 180], scale: [1, 0.75, 1], offset: [0, 0.58, 0.3],
+        { name: wallr, kind: mesh, category: prop_medium, size_m: 4.0, tri_budget: 8000, rotate: [0, 0, 180], scale: [1, 0.75, 1], offset: [0, 0.58, 0.3], collide: false,
           prompt: "a long low weathered mossy stone parapet wall with a rounded stone coping and a square stone post at each end, a single wall on its own" } ] }
   # Built to carry a walk path over a stream unsunk: a dead-flat plank deck (its convex hull is the walkable top) that
   # spans a stream's cut with its banks, and two handrails with `collide: false`, so they never lift the hull or block

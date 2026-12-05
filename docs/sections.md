@@ -419,7 +419,9 @@ streams:
   and give it a `y` from the bed under its middle. Its collision is a hump the walker climbs (up to about 25
   degrees). Seat it by the LOWER bank: the end on that side must stand no more than about 0.3 m above the
   ground or the walker cannot step onto it, which sinks its arch into the banks. With the bed cut 0.8 m, banks
-  0.3 m apart and scale 1.3 that is `y` = lower bank - bed - 0.85. Archways are solid to walk into (their
+  0.3 m apart and scale 1.3 that is `y` = lower bank - bed - 0.85. The walled one's parapets have no collision
+  (`collide: false` in assets/landmarks.yaml): in its one convex hull they made a flat block at the height of their
+  copings, 0.7 m over the banks at both ends, and the walker stuck at the foot of it. Archways are solid to walk into (their
   collision is a convex block), so never stand one across a path.
 - **Across sections**: a stream that ends on the tile edge runs on into a stream that starts at the same point
   in the next section (within 0.5 m); `ag world` treats the two as one stream, so the bed and water meet at the
