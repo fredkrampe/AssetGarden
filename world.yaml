@@ -578,7 +578,7 @@ sections:
   - { name: windle_hill, grid: [-1, -11], description: "A bare hill west of the crossroads where the windmill turns, the miller's cart and sacks at its foot and the whole south spread below" }
   - { name: ladywell, grid: [0, -12], description: "A quiet dell round a holy spring, its moon well hung with ribbons and posies; in early summer the well is dressed with flowers and candles" }
   - { name: hoarstone_down, grid: [1, -12], description: "Open down with an old dolmen on its brow, sheep and cowslips; on midsummer morning the sun comes up through the stones" }
-  - { name: deer_park, grid: [2, -12], description: "Old parkland of great oaks inside a park pale, fallow deer under the trees and a stone stag on its plinth by the keeper's gate" }
+  - { name: deer_park, grid: [2, -12], description: "Old parkland of great oaks inside a park pale, fallow deer under the trees and a stone stag by the keeper's gate" }
   - { name: reynard_gorse, grid: [3, -12], description: "A gorse covert below the knap, foxes' earths in the bank, rabbits on the warren and a gamekeeper's gibbet fence" }
   - { name: nether_cross, grid: [4, -12], description: "A small hamlet where two lanes cross: a few cottages, the smithy, an alehouse with its sign, a well and a pound" }
   - { name: withy_mill, grid: [5, -12], description: "A mill pond among willows and withy beds, the watermill on its bank, a footbridge, ducks and an angler's spot" }

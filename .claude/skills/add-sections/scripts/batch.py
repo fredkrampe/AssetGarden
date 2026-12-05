@@ -115,7 +115,7 @@ def main():
         text = p.stdout + p.stderr
         # the check prints a long wrapped list of sections it built; keep only the lines that say something
         keep = [ln for ln in text.splitlines()
-                if any(w in ln.lower() for w in ('warn', 'error', 'spill', 'dry', 'join', 'unknown', 'fit',
+                if any(w in ln.lower() for w in ('warn', 'error', 'spill', 'dry', 'join', 'unknown', 'fit', 'in the air',
                                                  'traceback', 'mismatch', 'fail'))]
         print('\n'.join('  ' + ln for ln in keep) if keep else '  clean')
         if p.returncode:

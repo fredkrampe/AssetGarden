@@ -35,7 +35,7 @@ buildings:
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
-- [statue_stag, -12, 2.2, 0, 0.3]
+- [statue_stag, -12, 1.2, 0, 0.3]
 - [tree_oak_ancient, 6, -12, 40, 1.15]
 - [tree_oak_01, -12.61, -13.78, -179.1, 1.31]
 - [tree_oak_01, -4.53, -7.58, 16.8, 1.26]

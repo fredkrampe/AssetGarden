@@ -52,6 +52,8 @@ const ALERT_M := 13.0
 const FLEE_M := 7.5
 const HOP := [0.32, 0.75, 0.12]  # a grazing hop: seconds, metres, how high
 const BOLT := [0.27, 1.5, 0.3]  # a fleeing one
+const HOP_RISE := 0.75  # a hop may climb or drop this much per metre of it (about 37 degrees); steeper, it turns along the slope
+const RABBIT_STEEP := 0.62  # no rabbit comes out where the ground rises more than this per metre (about 32 degrees)
 const COVER := ["bush", "shrub", "hedge", "log_fallen", "fern", "tree_"]  # where a rabbit runs to
 const COVER_M := 22.0
 
@@ -652,7 +654,7 @@ func _spawn_rabbit(r: Dictionary, cam: Vector3) -> void:
 		if sec == null or not String(sec.theme).contains("countryside"):
 			continue
 		var p := _floor_at(s.x, s.y, cam.y)
-		if p == Vector3.INF:
+		if p == Vector3.INF or _steep_at(p, RABBIT_STEEP):
 			continue
 		r.merge({"out": true, "at": p, "to": p, "from": p, "t": 0.0, "state": "graze", "hops": 0,
 				"wait": _rng.randf_range(1.0, 6.0), "yaw": _rng.randf() * TAU, "nibble": _rng.randf() * TAU,
@@ -661,21 +663,37 @@ func _spawn_rabbit(r: Dictionary, cam: Vector3) -> void:
 		return
 
 
-## Sets off on the next hop `hop` ([seconds, metres, height]) the way it faces; turns aside if that is blocked.
-func _next_hop(r: Dictionary, hop: Array) -> void:
+## Sets off on the next hop `hop` ([seconds, metres, height]) the way it faces; if that is blocked or too steep
+## (HOP_RISE), the nearest way to it that is not, swinging out to either side in turn: on a steep hillside that
+## is along the slope. Returns false, standing still, if it is boxed in all round.
+func _next_hop(r: Dictionary, hop: Array) -> bool:
 	var at: Vector3 = r["at"]
-	for k in 5:
-		var yaw: float = r["yaw"] + (0.0 if k == 0 else _rng.randf_range(-1.6, 1.6))
+	var side := 1.0 if _rng.randf() < 0.5 else -1.0
+	for k in 13:
+		var off := 0.0 if k == 0 else side * (1.0 if k % 2 else -1.0) * ceilf(k / 2.0) * (PI / 6.0)
+		var yaw: float = r["yaw"] + off
 		var to := _floor_at(at.x - sin(yaw) * hop[1], at.z - cos(yaw) * hop[1], at.y)
-		if to != Vector3.INF and absf(to.y - at.y) < 0.6:
+		if to != Vector3.INF and absf(to.y - at.y) <= hop[1] * HOP_RISE:
 			r["yaw"] = yaw
 			r["from"] = at
 			r["to"] = to
 			r["t"] = 0.0
-			return
-	r["from"] = at  # boxed in: hop on the spot
+			return true
+	r["from"] = at
 	r["to"] = at
-	r["t"] = 0.0
+	r["t"] = 1.0  # no hop: it lands at once and stops (see the callers)
+	r["hops"] = 0
+	return false
+
+
+## Does the ground round `p` rise more than `rise` per metre?
+func _steep_at(p: Vector3, rise: float) -> bool:
+	for d in [Vector2(1, 0), Vector2(0, 1)]:
+		var a := _floor_at(p.x + d.x, p.z + d.y, p.y)
+		var b := _floor_at(p.x - d.x, p.z - d.y, p.y)
+		if a == Vector3.INF or b == Vector3.INF or absf(a.y - b.y) / 2.0 > rise:
+			return true
+	return false
 
 
 func _bolt(r: Dictionary, cam: Vector3) -> void:
