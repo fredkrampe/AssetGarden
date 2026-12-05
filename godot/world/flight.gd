@@ -10,6 +10,10 @@ extends Node3D
 ##   striped envelope high over your head. The burner roars as it climbs and in blasts now and then after,
 ##   lighting the envelope from within (it glows at night); it is the slowest and the highest, turns lazily,
 ##   and the basket sways under it. At take-off you look up into the envelope as the burner fires.
+## - "broom": you ride astride a knobbly ash broomstick, its handle running ahead of you with a lantern
+##   swinging from its tip (lit at night). The fastest and most nimble: it skims just over the treetops,
+##   swooping from side to side on its way, rolling hard into the turns and diving as it comes down, and rises
+##   and lands in a whirl of autumn leaves.
 ## Either way you go straight to the section above the trees and come down onto its path where a jump would
 ## put you (world.gd _middle_of), on your own two feet again. The way keeps CLEAR_M over the highest ground
 ## near it (so it lifts over the
@@ -49,7 +53,7 @@ const BIRDS := {
 		"top": Color(0.78, 0.6, 0.36), "under": Color(0.96, 0.93, 0.86), "tips": Color(0.62, 0.5, 0.36),
 		"rough": 0.85, "feathers": Color(0.93, 0.88, 0.78), "pale": 0.5},
 }
-const WAYS := ["bird", "carpet", "balloon"]  # Tab in the picker goes round them
+const WAYS := ["bird", "carpet", "balloon", "broom"]  # Tab in the picker goes round them
 const CARPET := {"name": "the magic carpet", "speed": 11.0, "clear": 24.0, "eye": 0.95, "look_down": -0.36,
 	"bank": 1.4, "bob_m": 0.12, "bob_hz": 0.45, "wind": 0.6}
 const CARPET_M := Vector2(1.3, 2.2)  # the woven part, across and along
@@ -57,6 +61,14 @@ const FRINGE_M := 0.12  # the tassels at each end
 const CARPET_Z := -0.55  # the carpet's middle is this far ahead of where you sit
 const BALLOON := {"name": "the balloon", "speed": 7.0, "clear": 40.0, "climb_k": 0.45, "look_down": -0.3,
 	"bank": 0.0, "turn": 0.5, "wind": 0.35}
+const BROOM := {"name": "the broomstick", "speed": 21.0, "clear": 27.0, "eye": 1.45, "look_down": -0.2,
+	"bank": 1.8, "roll_max": 0.75, "turn": 2.6, "wind": 1.3, "weave": 9.0, "feathers": Color(0.66, 0.38, 0.13)}
+## The broom's handle, from the end of its bristles' binding to its tip, as points below and round your eye
+## (x right, y up, -z ahead), with its radius at each.
+const HANDLE := [Vector4(0.0, -0.56, 0.95, 0.03), Vector4(0.0, -0.53, 0.45, 0.032), Vector4(0.0, -0.5, 0.0, 0.031),
+	Vector4(0.0, -0.45, -0.6, 0.028), Vector4(0.01, -0.38, -1.15, 0.025), Vector4(0.0, -0.31, -1.6, 0.022)]
+const GRIP_Z := Vector2(-0.5, -0.9)  # the cord grip along the handle, where your hands hold it
+const LANTERN_K := 1.6  # the lantern's size
 const BASKET_M := Vector3(1.3, 1.05, 1.3)  # across, high, deep
 const BASKET_Z := -0.1  # the basket's middle is this far ahead of where you stand
 const BURNER_Y := 2.65  # the burner, over your head
@@ -89,6 +101,12 @@ var _burner_light: OmniLight3D
 var _burner: AudioStreamPlayer
 var _fire := 0.0  # the burner: 0 off, 1 blasting
 var _fire_s := 0.0  # cruising: a blast every so often
+var _broom: Node3D  # the broom's pivot, at the eye (it banks and pitches with you), the handle below it
+var _lantern: Node3D  # hanging from the broom's tip, swinging
+var _swing := Vector2.ZERO  # the lantern's swing (x forward and back, y side to side) and how fast it swings
+var _swing_v := Vector2.ZERO
+var _pitch := 0.0  # the broom's nose: down as it dives, up as it climbs
+var _v_was := 0.0
 var _carpet: Node3D  # the carpet's pivot, at the eye (it banks with the view), the cloth below it
 var _carpet_mat: ShaderMaterial
 var _sparkle_mat: StandardMaterial3D
@@ -169,7 +187,7 @@ func _ready() -> void:
 
 ## The way it will fly next, said for the picker: "as a bird" / "on the magic carpet".
 func way_name() -> String:
-	return {"carpet": "on the magic carpet", "balloon": "in the balloon"}.get(way, "as a bird")
+	return {"carpet": "on the magic carpet", "balloon": "in the balloon", "broom": "on the broomstick"}.get(way, "as a bird")
 
 
 func next_way() -> void:
@@ -188,8 +206,9 @@ func fly_to(to: String) -> String:
 	if here == sec:
 		return "Here already: %s" % to.capitalize()
 	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
-	_bird = {"carpet": CARPET, "balloon": BALLOON}.get(way, BIRDS["rook"] if day else BIRDS["owl"])
-	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M), _bird.get("climb_k", 1.0))
+	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM}.get(way, BIRDS["rook"] if day else BIRDS["owl"])
+	_plan(walker.global_position, world._middle_of(sec), _bird.get("clear", CLEAR_M), _bird.get("climb_k", 1.0),
+			_bird.get("weave", 0.0))
 	_to = to
 	_s = 0.0
 	_v = 0.0
@@ -214,6 +233,14 @@ func fly_to(to: String) -> String:
 		_build_balloon(not day)
 		_burner.play()
 		return "The burner roars and the balloon lifts you away to %s" % to.capitalize()
+	if _bird == BROOM:
+		_pitch = 0.0
+		_v_was = 0.0
+		_swing = Vector2.ZERO
+		_swing_v = Vector2.ZERO
+		_build_broom(not day)
+		_feathers(walker.global_position + Vector3.UP * 0.6)  # a whirl of leaves
+		return "You kick off on the broomstick for %s" % to.capitalize()
 	if _bird == CARPET:
 		_build_carpet(0.0 if day else 0.55)
 		_sparkle_at(walker.global_position + Vector3.UP * 0.4)
@@ -257,7 +284,8 @@ func _process(delta: float) -> void:
 	var turning := angle_difference(_yaw_was, walker.rotation.y) / maxf(delta, 0.001)
 	_yaw_was = walker.rotation.y
 	var bank: float = _bird.get("bank", BANK)
-	camera.rotation.z = lerpf(camera.rotation.z, clampf(turning * bank, -0.5, 0.5), 1.0 - exp(-3.0 * delta))
+	var roll_max: float = _bird.get("roll_max", 0.5)
+	camera.rotation.z = lerpf(camera.rotation.z, clampf(turning * bank, -roll_max, roll_max), 1.0 - exp(-3.0 * delta))
 	walker._idle_look += delta
 	if walker._idle_look > IDLE_S:
 		camera.rotation.y = lerp_angle(camera.rotation.y, 0.0, 1.0 - exp(-1.2 * delta))
@@ -265,6 +293,8 @@ func _process(delta: float) -> void:
 	var speed_k := clampf(_v / cruise, 0.0, 1.0)
 	if _bird == BALLOON:
 		_balloon(delta, ahead, left)
+	elif _bird == BROOM:
+		_ride(delta, ahead, turning)
 	elif carpet:
 		camera.position.y = _bird["eye"]
 		_carpet.rotation.z = camera.rotation.z  # the carpet leans into the turn with you
@@ -324,12 +354,15 @@ func _land() -> void:
 	if _rig != null:
 		_rig.queue_free()
 		_rig = null
+	if _broom != null:
+		_broom.queue_free()
+		_broom = null
 	_burner.stop()
 	world.jump_to(to)  # onto its path near the middle, strolling on
 	if _bird == CARPET:
 		_sparkle_at(walker.global_position + Vector3.UP * 0.3)
 	elif _bird != BALLOON:
-		_feathers(walker.global_position + Vector3.UP * 1.0)
+		_feathers(walker.global_position + Vector3.UP * 1.0)  # feathers, or the broom's whirl of leaves
 	print("flight: landed in %s" % to)
 	if shots_dir != "":
 		_after_landing.call_deferred()
@@ -351,16 +384,25 @@ func _shoot(name: String) -> void:
 
 ## The way: a straight line to the landing point, CLEAR_M over the highest ground near it, climbing from where
 ## you stand and gliding down to where you land.
-func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0) -> void:
+func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0, weave_m := 0.0) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z)
 	var d := flat.length()
 	var n := maxi(int(d / SAMPLE_M), 2)
 	var step := d / n
+	# where each point of the way is over the ground: on the straight line, or swooping from side to side of it
+	# (`weave_m` at most, nothing at either end, a swoop every 90 m or so)
+	var across := flat.normalized().orthogonal() if d > 0.01 else Vector2.ZERO
+	var swoops := clampi(roundi(d / 90.0), 1, 8)
+	var amp := weave_m * minf(1.0, d / 150.0)
+	var xz: Array[Vector2] = []
+	for i in n + 1:
+		var t := float(i) / n
+		xz.append(Vector2(a.x, a.z).lerp(Vector2(b.x, b.z), t) + across * amp * sin(PI * t * swoops) * sin(PI * t))
 	var side := flat.normalized().orthogonal() * AROUND_M if d > 0.01 else Vector2.ZERO
 	var along := flat.normalized() * AROUND_M if d > 0.01 else Vector2.ZERO
 	var high: Array[float] = []
 	for i in n + 1:
-		var c := Vector2(a.x, a.z).lerp(Vector2(b.x, b.z), float(i) / n)
+		var c := xz[i]
 		var g := -INF
 		for o in [Vector2.ZERO, side, -side, along, -along]:
 			g = maxf(g, world.ground_at(c.x + o.x, c.y + o.y))
@@ -393,7 +435,7 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0) -> void:
 	var o := flat.normalized().orthogonal() * 2.0 if d > 0.01 else Vector2.ZERO
 	var lowest: Array[float] = []
 	for i in n + 1:
-		var c := Vector2(a.x, a.z).lerp(Vector2(b.x, b.z), float(i) / n)
+		var c := xz[i]
 		var f := -INF
 		for q in [Vector2.ZERO, o, -o]:
 			f = maxf(f, _solid_top(c.x + q.x, c.y + q.y) + 0.6)
@@ -408,8 +450,8 @@ func _plan(a: Vector3, b: Vector3, clear_m: float, climb_k := 1.0) -> void:
 		var s := d * t
 		var up := smoothstep(0.0, climb, s)
 		var down := smoothstep(0.0, climb * 0.6, d - s)  # it comes down more steeply than it went up
-		var x := lerpf(a.x, b.x, t)
-		var z := lerpf(a.z, b.z, t)
+		var x := xz[i].x
+		var z := xz[i].y
 		var y := lerpf(lerpf(a.y, b.y, t), cruise[i], minf(up, down))
 		if i > 0 and i < n:
 			y = maxf(y, lowest[i])
@@ -556,6 +598,219 @@ func _tri(st: SurfaceTool, p: Array, cols: Array, under: Color) -> void:
 	for i in [0, 2, 1]:
 		st.set_color(under.lerp(cols[i], 0.25))
 		st.add_vertex(p[i] - lift)
+
+
+## The broomstick in flight: it rolls with the view, its nose dips as it dives and lifts as it climbs (and the
+## view with it, while the mouse is left alone), the lantern at its tip swinging out on the turns and back and
+## forth as it speeds up and slows.
+func _ride(delta: float, ahead: Vector3, turning: float) -> void:
+	var camera: Camera3D = walker._camera
+	camera.position.y = _bird["eye"]
+	var flat := maxf(Vector2(ahead.x, ahead.z).length(), 1.0)
+	_pitch = lerpf(_pitch, clampf(atan(ahead.y / flat) * 0.9, -0.45, 0.4), 1.0 - exp(-2.5 * delta))
+	if walker._idle_look > IDLE_S:
+		camera.rotation.x = lerpf(camera.rotation.x, _bird["look_down"] + _pitch * 0.8, 1.0 - exp(-2.0 * delta))
+	# rolled about the view's own axis (as the camera is), so it stays put in the view as you roll, only its
+	# nose rising and dipping against it
+	var look := camera.rotation.x
+	_broom.basis = Basis(Vector3.RIGHT, look) * Basis(Vector3.BACK, camera.rotation.z) * Basis(Vector3.RIGHT, _pitch - look)
+	var accel := (_v - _v_was) / maxf(delta, 0.001)
+	_v_was = _v
+	var want := Vector2(clampf(accel * 0.04, -0.6, 0.6), clampf(turning * _v * 0.03, -0.9, 0.9))
+	want += Vector2(0.05 * sin(_t * 2.1), 0.06 * sin(_t * 1.7))  # it never quite hangs still
+	_swing_v += ((want - _swing) * 30.0 - _swing_v * 3.0) * delta
+	_swing += _swing_v * delta
+	_lantern.rotation = Vector3(_swing.x, 0.0, _swing.y)
+
+
+## The broomstick, under and ahead of you: a pivot at the eye, so it banks and pitches about where you are; the
+## handle (a knobbly ash shaft along HANDLE with a cord grip ahead of your hands), the bristles bound at its
+## back end, the lantern hanging from a hook at its tip. `night`: the lantern is lit.
+func _build_broom(night: bool) -> void:
+	_broom = Node3D.new()
+	_broom.position = Vector3(0.0, _bird["eye"], 0.0)
+	walker.add_child(_broom)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ash := Color(0.34, 0.23, 0.13)
+	var grip := Color(0.2, 0.14, 0.09)
+	var rings := 64
+	var sides := 10
+	var pts: Array[Vector3] = []
+	var rad: Array[float] = []
+	for i in rings + 1:  # sampled along HANDLE, knots here and there
+		var t := float(i) / rings * (HANDLE.size() - 1)
+		var k := mini(int(t), HANDLE.size() - 2)
+		var h: Vector4 = (HANDLE[k] as Vector4).lerp(HANDLE[k + 1], t - k)
+		pts.append(Vector3(h.x, h.y, h.z))
+		var knot := 0.006 * maxf(0.0, sin(i * 2.7) * sin(i * 0.9)) ** 4.0 * 3.0
+		rad.append(h.w + knot)
+	var cols: Array[Color] = []
+	for i in rings + 1:
+		var z := pts[i].z
+		var c := ash.darkened(0.12 * (0.5 + 0.5 * sin(i * 1.9)))  # the grain darker and lighter along it
+		if z < GRIP_Z.x and z > GRIP_Z.y:  # the cord grip, wound round and round
+			c = grip.lightened(0.15 if i % 2 == 0 else 0.0)
+		cols.append(c)
+	for i in rings:
+		var dir := (pts[i + 1] - pts[i]).normalized()
+		var u := dir.cross(Vector3.UP).normalized()
+		var v := u.cross(dir)
+		for j in sides:
+			var q := []
+			for di in [0, 1]:
+				for dj in [0, 1]:
+					var ang := TAU * float(j + dj) / sides
+					q.append(pts[i + di] + (u * cos(ang) + v * sin(ang)) * rad[i + di])
+			for idx in [0, 1, 3, 0, 3, 2]:
+				st.set_color(cols[i + (1 if idx >= 2 else 0)])
+				st.add_vertex(q[idx])
+	# the bristles: a sheaf of straws bound to its back end, spreading out behind
+	var back: Vector4 = HANDLE[0]
+	var root := Vector3(back.x, back.y, back.z)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 90:
+		var ang := rng.randf() * TAU
+		var r0 := rng.randf_range(0.0, 0.04)
+		var spread := rng.randf_range(0.08, 0.2)
+		var a := root + Vector3(cos(ang) * r0, sin(ang) * r0, -0.05)
+		var b := root + Vector3(cos(ang) * spread, sin(ang) * spread * 0.8 - 0.03, rng.randf_range(0.65, 0.85))
+		var w := (b - a).cross(Vector3(cos(ang), sin(ang), 0.0)).normalized() * 0.008
+		var straw := Color(0.72, 0.6, 0.33).darkened(rng.randf_range(0.0, 0.3))
+		for p in [a - w, a + w, b + w, a - w, b + w, b - w]:
+			st.set_color(straw)
+			st.add_vertex(p)
+	for z in [0.98, 1.08]:  # the cord binding them
+		for j in sides:
+			var a0 := TAU * j / sides
+			var a1 := TAU * (j + 1) / sides
+			var r := 0.052
+			var p0 := root + Vector3(cos(a0) * r, sin(a0) * r, z - back.z)
+			var p1 := root + Vector3(cos(a1) * r, sin(a1) * r, z - back.z)
+			for p in [p0, p1, p1 + Vector3(0, 0, 0.035), p0, p1 + Vector3(0, 0, 0.035), p0 + Vector3(0, 0, 0.035)]:
+				st.set_color(grip)
+				st.add_vertex(p)
+	st.generate_normals()
+	var shaft := MeshInstance3D.new()
+	shaft.mesh = st.commit()
+	var wood := StandardMaterial3D.new()
+	wood.vertex_color_use_as_albedo = true
+	wood.vertex_color_is_srgb = true
+	wood.roughness = 0.8
+	wood.cull_mode = BaseMaterial3D.CULL_DISABLED
+	shaft.material_override = wood
+	_broom.add_child(shaft)
+	_build_arms()
+	# the lantern, hung from a hook at the tip
+	var tip: Vector4 = HANDLE[-1]
+	_lantern = Node3D.new()
+	_lantern.position = Vector3(tip.x, tip.y - 0.02, tip.z + 0.06)
+	_broom.add_child(_lantern)
+	var iron := _plain(Color(0.12, 0.11, 0.1), 0.5, 0.7)
+	var ring := MeshInstance3D.new()
+	var bail := TorusMesh.new()
+	bail.inner_radius = 0.018
+	bail.outer_radius = 0.026
+	ring.mesh = bail
+	ring.rotation.z = PI * 0.5
+	ring.position.y = -0.03
+	ring.material_override = iron
+	_lantern.add_child(ring)
+	_lantern.scale = Vector3.ONE * LANTERN_K
+	var body := Node3D.new()
+	body.position.y = -0.14
+	_lantern.add_child(body)
+	for part in [[Vector3(0.085, 0.012, 0.085), 0.055], [Vector3(0.085, 0.012, 0.085), -0.055]]:
+		var plate := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = part[0]
+		plate.mesh = bm
+		plate.position.y = part[1]
+		plate.material_override = iron
+		body.add_child(plate)
+	var cap := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.008
+	cone.bottom_radius = 0.05
+	cone.height = 0.05
+	cap.mesh = cone
+	cap.position.y = 0.085
+	cap.material_override = iron
+	body.add_child(cap)
+	for c in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+		var post := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.008, 0.11, 0.008)
+		post.mesh = pm
+		post.position = Vector3(c.x * 0.038, 0.0, c.y * 0.038)
+		post.material_override = iron
+		body.add_child(post)
+	var glass := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(0.07, 0.1, 0.07)
+	glass.mesh = gm
+	var gmat := StandardMaterial3D.new()
+	gmat.albedo_color = Color(1.0, 0.85, 0.55, 0.55)
+	gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gmat.roughness = 0.15
+	if night:
+		gmat.emission_enabled = true
+		gmat.emission = Color(1.0, 0.7, 0.35)
+		gmat.emission_energy_multiplier = 2.5
+	glass.material_override = gmat
+	body.add_child(glass)
+	if night:
+		var light := OmniLight3D.new()
+		light.omni_range = 4.5
+		light.light_energy = 0.9
+		light.light_color = Color(1.0, 0.72, 0.4)
+		light.shadow_enabled = false
+		body.add_child(light)
+
+
+## Your arms reaching forward to the grip in gloved hands, the left ahead of the right: sleeves of green wool
+## from below your shoulders, a fist of brown leather round the handle with the thumb over it.
+func _build_arms() -> void:
+	var wool := _plain(Color(0.16, 0.24, 0.17), 0.95)
+	var glove := _plain(Color(0.3, 0.18, 0.1), 0.6)
+	for hand in [[-1.0, GRIP_Z.y + 0.1], [1.0, GRIP_Z.x - 0.08]]:
+		var side: float = hand[0]
+		var z: float = hand[1]
+		var k := clampf((z - HANDLE[2].z) / (HANDLE[-1].z - HANDLE[2].z), 0.0, 1.0)
+		var on: Vector4 = (HANDLE[2] as Vector4).lerp(HANDLE[-1], k)
+		var at := Vector3(on.x + side * 0.012, on.y + 0.02, z)
+		var fist := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.5
+		ball.height = 1.0
+		fist.mesh = ball
+		fist.scale = Vector3(0.1, 0.085, 0.12)
+		fist.position = at
+		fist.material_override = glove
+		_broom.add_child(fist)
+		var thumb := MeshInstance3D.new()
+		var cap := CapsuleMesh.new()
+		cap.radius = 0.014
+		cap.height = 0.07
+		thumb.mesh = cap
+		thumb.rotation.x = PI * 0.5
+		thumb.position = at + Vector3(-side * 0.01, 0.038, -0.03)
+		thumb.material_override = glove
+		_broom.add_child(thumb)
+		var shoulder := Vector3(side * 0.26, -0.42, 0.02)
+		var wrist := at + Vector3(side * 0.03, 0.01, 0.07)
+		var sleeve := MeshInstance3D.new()
+		var arm := CylinderMesh.new()
+		arm.top_radius = 0.034
+		arm.bottom_radius = 0.042
+		arm.height = shoulder.distance_to(wrist)
+		sleeve.mesh = arm
+		sleeve.material_override = wool
+		var up := (shoulder - wrist).normalized()
+		var x := up.cross(Vector3.UP).normalized()
+		sleeve.transform = Transform3D(Basis(x, up, x.cross(up)).orthonormalized(), (shoulder + wrist) * 0.5)
+		_broom.add_child(sleeve)
 
 
 ## The balloon in flight: the basket swaying a little under the envelope, the burner blasting as it climbs and
