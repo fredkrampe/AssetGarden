@@ -120,10 +120,18 @@ const SHOTS := [
 	["still_running", 2, "The still running", "event:still_running", 40.0, 1, Vector2.ZERO, "", "In the Smugglers' Bothy, every other night."],
 	["crannog_mist", 3, "The crannog in the mist", "prop:crannog", 60.0, 1, Vector2.ZERO, "fog", "Out on the loch, on a foggy day."],
 	["broch_dusk", 3, "The broch against the evening", "prop:broch", 80.0, 1, Vector2(19.0, 21.0), "", "On its knoll above the loch, as the light goes."],
+	["travellers_fire", 5, "The travellers' fire", "event:travellers_fire", 45.0, 1, Vector2.ZERO, "", "At the Travellers' Camp, on evenings from spring to autumn."],
+	["shearing", 5, "Shearing at the fold", "event:shearing", 45.0, 1, Vector2.ZERO, "", "At the Shearing Fold, in early summer."],
+	["baking_day", 2, "Baking day", "event:baking_day", 40.0, 1, Vector2.ZERO, "", "At the Bakehouse, one morning a week."],
+	["gleaning", 5, "The gleaners", "event:gleaning", 50.0, 1, Vector2.ZERO, "", "In the Gleaners' Field, at harvest."],
+	["glow_worms", 5, "Glow-worms in the lane", "event:glow_worms", 30.0, 1, Vector2.ZERO, "", "In Glow-worm Lane, on summer nights."],
+	["painted_wagons", 3, "The painted wagons", "prop:vardo", 30.0, 1, Vector2.ZERO, "", "On the common above the hop garden."],
+	["hag_stone_moon", 3, "The hag stone by night", "prop:holed_stone", 25.0, 1, Vector2(22.0, 3.0), "", "On its knoll west of the cooper's yard, at night."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
-		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0}
+		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0,
+		"vardo": 2.0, "holed_stone": 1.2}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

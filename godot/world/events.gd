@@ -45,10 +45,15 @@ extends Node3D
 ## - Trying the lifting stones at the summer's end gathering, by day when it is dry: the lads heaving at the stones.
 ## - Drovers at the Kingshouse on autumn evenings: their supper laid out before the inn, lanterns and a fire.
 ## - The Samhain fire before the broch on Broch Knowe at the end of autumn, after dark, seen right down the glen.
+## - The travellers' fire at the camp on the common, of an evening from spring to autumn when it is dry.
+## - Shearing at the Shearing Fold in early summer, by day when it is dry: the shearers bent over the sheep in the pens.
+## - Gleaning in the Gleaners' Field at harvest, by day when it is dry: the gleaners bent among the stooks.
+## - The glow-worms in Glow-worm Lane on summer nights: little green lights low along the banks of the sunken lane.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
-## Smugglers' Bothy run every other night, a glow and a thread of smoke in the hidden fold.
+## Smugglers' Bothy run every other night, a glow and a thread of smoke in the hidden fold; baking day at the
+## Bakehouse once a week, of a morning, the great oven fired and smoke going up.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -209,6 +214,26 @@ const EVENTS := [
 	{"id": "samhain_fire", "name": "The Samhain fire at the broch", "at": [["broch_knowe", -1.9, -0.05]],
 		"hours": ["set+0.3", 23.5], "weather": "dry", "every": 1, "kind": "fire", "size": 1.8, "see": 300.0,
 		"season": Vector2(2.36, 2.48), "hint": "At Samhain, as autumn ends, after dark when it is dry: the fire before the old broch on its knoll above the loch."},
+	{"id": "travellers_fire", "name": "The travellers' fire", "at": [["travellers_camp", 6.0, -12.0]],
+		"hours": ["set-0.5", 23.5], "weather": "dry", "every": 1, "kind": "fire", "size": 1.1, "see": 90.0,
+		"season": Vector2(0.6, 2.4), "hint": "From spring to autumn, of an evening when it is dry: the fire among the painted wagons on the common above the hop garden."},
+	{"id": "shearing", "name": "Shearing at the fold", "at": [["shearing_fold", 14.0, 1.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.0, 1.25), "count": 6, "scale": 1.0, "mode": "work",
+		"spots": [[-3.5, -5.0], [-3.0, 2.0], [-4.5, 6.0], [3.0, -4.0], [3.5, 3.0], [4.5, 7.0]],
+		"hint": "In early summer, by day when it is dry: the flocks shorn in the hurdle pens west of the oast farm."},
+	{"id": "baking_day", "name": "Baking day", "at": [["bakehouse", 6.5, 7.0]],
+		"hours": ["rise+0.5", "rise+5"], "weather": "", "every": 7, "kind": "forge", "size": 0.6, "see": 60.0,
+		"smoke": [0.0, 2.3, 0.0],
+		"hint": "Once a week, of a morning: the great oven fired at the bakehouse at the lane end west of the yews."},
+	{"id": "gleaning", "name": "Gleaning", "at": [["gleaners_field", -8.0, 0.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.9, 2.1), "count": 7, "scale": 1.0, "mode": "work",
+		"spots": [[-1.5, 0.0], [-4.5, -4.0], [1.5, 4.0], [-7.5, 8.0], [4.5, -8.0], [-1.5, -12.0], [-7.5, -4.0]],
+		"hint": "At harvest, by day when it is dry: the gleaners among the stooks in the cornfield south of the cooper's yard."},
+	{"id": "glow_worms", "name": "Glow-worms in the lane", "at": [["glowworm_lane", 0.0, 0.0]],
+		"hours": ["set+1", 1.0], "weather": "", "every": 1, "kind": "wisps", "size": 10.0, "see": 50.0,
+		"season": Vector2(1.2, 1.7), "hint": "On summer nights: little lights along the banks of the sunken lane under the ducking pond."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

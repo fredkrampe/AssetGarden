@@ -361,14 +361,21 @@ terrain:
     - [1, -13, 0.6, 0.5] # brickfield: the clay flats where the coach road runs west
     - [6, -13, 2.0, 0.5] # lavender_still: a gentle slope of lavender below the cottage
     # west of the windmill and below the south edge: oast_farm, seven_yews, maypole_green, ducking_pond, dame_school, brickfield; east of the mill pond: topiary_cottage, lavender_still
-    - [-1, -14, 1.0, 0.5] # the ducking pond's south rim (no section yet)
-    - [-2, -13, 1.0, 0.5] # the ducking pond's west rim (no section yet)
+    - [-1, -14, 1.0, 0.5] # glowworm_lane: the ducking pond's south rim, still holding it
+    - [-2, -13, 1.0, 0.4] # coopers_yard: the ducking pond's west rim, still holding it
     # the high glen east of the mountain: shieling, kingshouse, lifting_stones, crannog_loch, broch_knowe, smugglers_bothy, mares_tail, peat_banks
     - [6, 0, 4, 0.5]    # crannog_loch: the hollow of the glen holding the loch
     - [6, -1, 15, 1.5]  # smugglers_bothy: a hidden fold in the hill above the loch
     - [7, 0, 15, 2]     # mares_tail: the falls coming down off the mountain into the glen
     - [7, -1, 20, 1.5]  # peat_banks: a shelf of moss under the mountain where the peats are cut
     - [7, -2, 16, 1.5]  # the moor above the peat banks (no section yet)
+    # the south-west margins, west of the oast farm, the yews and the ducking pond: travellers_camp, tenter_field, shearing_fold, bakehouse, hag_stone, coopers_yard, gleaners_field, glowworm_lane
+    - [-2, -10, 1.0, 0.4] # travellers_camp: a common north of the hop garden
+    - [-3, -10, 0.8, 0.3] # tenter_field: a flat meadow where the cloth is stretched
+    - [-3, -11, 2.0, 0.6] # shearing_fold: gentle pasture west of the oast farm
+    - [-3, -12, 2.5, 0.4] # bakehouse: a level lane end west of the yews
+    - [-3, -13, 5.0, 1.0] # hag_stone: a little knoll with the holed stone
+    - [-2, -14, 2.0, 0.5] # gleaners_field: a cornfield sloping south
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -628,3 +635,11 @@ sections:
   - { name: smugglers_bothy, grid: [6, -1], description: "A hidden fold in the hill above the loch where a bothy hides an illicit still by its burn; on some nights its smoke rises in the dark" }
   - { name: mares_tail, grid: [7, 0], description: "The Grey Mare's Tail: a burn falling white off the mountain between two crags into the glen, rowans and birches clinging round the falls" }
   - { name: peat_banks, grid: [7, -1], description: "A shelf of moss under the mountain where the peats are cut in long dark banks, stacks of them drying and a peat barrow left on the bank" }
+  - { name: travellers_camp, grid: [-2, -10], description: "A common north of the hop garden where the travellers stop each summer: painted wagons round a fire, their horses' tack hung up, washing on the gorse" }
+  - { name: tenter_field, grid: [-3, -10], description: "A flat meadow of tenter frames, where the fulled cloth is stretched out on its hooks to dry in long white rows" }
+  - { name: shearing_fold, grid: [-3, -11], description: "Hurdled pens on the pasture west of the oast farm where the flocks are brought for shearing in early summer, the fleeces rolled and stacked" }
+  - { name: bakehouse, grid: [-3, -12], description: "The common bakehouse at the end of the lane, where the hamlet brings its loaves to the great domed oven on baking day" }
+  - { name: hag_stone, grid: [-3, -13], description: "A little knoll ringed with thorns where an ancient stone stands with a hole right through it; look through it, they say, and you may see the fair folk" }
+  - { name: coopers_yard, grid: [-2, -13], description: "The cooper's yard on the west rim of the ducking pond, casks stacked high, staves seasoning and the fire where the hoops are driven on" }
+  - { name: gleaners_field, grid: [-2, -14], description: "A cornfield sloping south, cut and stooked at harvest; after the carts have gone the gleaners come for the fallen ears" }
+  - { name: glowworm_lane, grid: [-1, -14], description: "A sunken lane under the pond's south rim, its high banks thick with hazel and fern; on summer nights the glow-worms light it" }

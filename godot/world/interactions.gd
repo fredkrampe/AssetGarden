@@ -5,7 +5,8 @@ extends Node
 ## market stall, watch the deer or a windmill's sails, lay a hand on a stone stag, look at the ducking stool, the
 ## maypole, the topiary peacocks, the bottle kiln and the oast house, pick a sprig of lavender, look out to the
 ## crannog and into the broch, look over the bothy still, take a peat, try a lifting stone (the bigger, the less
-## it gives), talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## it gives), admire a painted wagon, look at the cloth on the tenters, warm your hands at the bread oven, look
+## through the hag stone (by night you see more than you should), pull an ear from a stook, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -45,10 +46,12 @@ const KINDS := {
 	"ducking_stool": "stool", "maypole": "maypole", "topiary_peacock": "topiary", "kiln_bottle": "kiln",
 	"oast_house": "oast", "lavender_bush": "lavender",
 	"crannog": "crannog", "broch": "broch", "pot_still": "still", "peat_stack": "peat", "lifting_stone": "lift",
+	"vardo": "vardo", "tenter_frame": "tenter", "bread_oven": "oven", "holed_stone": "hagstone", "corn_stook": "stook",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
-		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2}
+		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
+		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -214,6 +217,42 @@ const LINES := {
 		"A peat for somebody's fire. On a cold night up here, one of these is worth more than money.",
 		"The cut peat is black and fibrous; you can see the old roots of heather in it, a thousand years of them.",
 	],
+	"vardo": [
+		"Every inch of the wagon is painted: scrolls and horseshoes and roses, gold leaf on green. The little door at the back is open a crack.",
+		"A curl of smoke from the stovepipe in the bow-top roof. Inside, someone is singing under their breath, and stops when you come near.",
+		"The wheels are taller than you, red with yellow lining. A lurcher under the wagon opens one eye at you and closes it again.",
+		"Brass lamps either side of the door, polished bright. They have been everywhere, these wagons, and will be gone by the next moon.",
+	],
+	"tenter": [
+		"The wet cloth is stretched taut on the frame, hooked along both rails so it dries square. You are on tenterhooks, you think, and smile.",
+		"Russet and blue and undyed cream, row on row of it, steaming faintly in the sun. The whole field smells of wool and fuller's earth.",
+		"You run a thumb along the hooks. One sharp tug and the cloth would tear; the fuller would know who it was by nightfall.",
+		"The wind fills the long lengths like sails. Somewhere a fuller is counting them, and counting you.",
+	],
+	"oven": [
+		"You hold your hands to the oven's flank. The clay is warm right through, though it was fired at dawn.",
+		"A smell of new bread comes out of the oven mouth. The baker raked the embers out at first light and put the loaves in on a long peel.",
+		"The dome is patched and blackened round the mouth. Half the lane brings its dough here on baking day, each loaf marked with a slash of its own.",
+		"Ashes in the bed of the oven, a peel and a rake leaning by it. It will be a week before it is fired again.",
+	],
+	"hagstone": [
+		"You stoop and look through the hole in the stone. The knoll, the thorns, the lane, all as they were, and somehow farther off.",
+		"Children are passed through the hole for luck, and the sick to be cured. The edge of it is worn smooth as soap.",
+		"You put your eye to the hole. A sheep on the far slope turns and looks straight back at you.",
+		"Through the hag stone, they say, you see the other folk as they are. In daylight you see only the cooper's roof.",
+	],
+	"hagstone_night": [
+		"You look through the hole. Down by the thorns, where there was nothing, there is a little light, and then there is not.",
+		"Through the stone the ring of thorns is full of shapes, standing quite still. You take your eye away. Nothing. You do not look again.",
+		"You look through the stone, and something on the far side looks back through it at you.",
+		"The night through the hag stone is not the same night. The stars are wrong, and someone is dancing on the knoll.",
+	],
+	"stook": [
+		"You pull an ear from the stook and rub it in your palms. Blow the chaff off and the grains are hard and gold.",
+		"Sheaves leaned together in eights, heads up, to dry in the sun and wind. Three Sundays in the field, and then they go in.",
+		"A harvest mouse goes up the stook and over the top. You are left holding one ear of corn and feeling large.",
+		"The stubble pricks your ankles. The gleaners will be in after the carts, picking up what you are holding.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -366,6 +405,16 @@ func prompt(near: Array) -> String:
 			return "Q  Take a peat for the fire"
 		"lift":
 			return "Q  Try to lift the stone"
+		"vardo":
+			return "Q  Admire the painted wagon"
+		"tenter":
+			return "Q  Look at the cloth"
+		"oven":
+			return "Q  Warm your hands at the oven"
+		"hagstone":
+			return "Q  Look through the hag stone"
+		"stook":
+			return "Q  Pull an ear of corn"
 	return ""
 
 
@@ -451,6 +500,15 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
+		"vardo", "tenter", "oven", "stook":
+			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
+					"stook": "THE STOOKS"}
+			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+		"hagstone":
+			var h: float = world.hour
+			var night: bool = h < DAYLIGHT.rise_h - 0.5 or h > DAYLIGHT.set_h + 0.75
+			return {"head": "THE HAG STONE", "title": _section_of(prop).capitalize(),
+				"text": _line("hagstone_night" if night else "hagstone")}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
 			return {"head": "A FRIENDLY PAT", "title": "The " + kind, "text": _line(kind)}

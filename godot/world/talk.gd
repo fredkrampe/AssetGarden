@@ -108,6 +108,11 @@ const EVENT_TALK := {
 	"drovers_tryst": "The drovers are in at the Kingshouse with their beasts. Rough company, but they've news from every market in the country.",
 	"samhain_fire": "It's Samhain. They've lit the fire at the old broch above the loch. Keep to the paths tonight; they say the door's open both ways.",
 	"still_running": "If you see smoke in the fold above the loch tonight, you never saw it. Understood? Good.",
+	"travellers_fire": "The travellers are on the common again. There'll be fiddling round their fire tonight, and a horse or two changing hands.",
+	"shearing": "They're shearing at the fold west of the oast. The shearers come round every year, and they don't half eat.",
+	"baking_day": "It's baking day! The oven's been fired at the bakehouse since dawn. Take your loaf up before the heat goes.",
+	"gleaning": "The carts are in, so the gleaning's open in the cornfield by the cooper's. Every ear you pick up is bread at Christmas.",
+	"glow_worms": "Go down the sunken lane under the ducking pond tonight. The glow-worms are out, all along the banks.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -152,6 +157,10 @@ const COMING_TALK := {
 	"stone_lifting": "The gathering's %s. My brother swears he'll lift the big stone at the pass this year.",
 	"drovers_tryst": "The drovers will come through %s, bound for the trysts. The Kingshouse will be full to the rafters.",
 	"samhain_fire": "Samhain's %s. There'll be a fire at the broch, and nobody out on the loch after dark.",
+	"travellers_fire": "The travellers will be back on the common %s. My mother says lock the hens up; my father says go and hear the fiddle.",
+	"shearing": "The shearers come %s. Every sheep in the parish goes through the fold west of the oast.",
+	"gleaning": "Gleaning's %s, once the corn's carted. I've a sack ready.",
+	"glow_worms": "The glow-worms come out %s, down in the sunken lane. Little green lamps in the grass.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
