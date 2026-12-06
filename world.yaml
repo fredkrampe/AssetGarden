@@ -40,6 +40,8 @@ terrain:
     - { name: crannog_loch, at: [6, 0], level: 6.0 }
     - { name: ferry_pool, at: [0, -15], level: -1.65 }
     - { name: hollin_tarn, at: [-5, 5], level: 8.6 }
+    - { name: hanging_tarn, at: [9, 2], level: 14 }
+    - { name: beaver_mere, at: [9, 4], level: 7.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -238,7 +240,7 @@ terrain:
     # the wild country east of the falls: owl_wood, raven_gill, blind_tarn, deer_fell, moss_oaks, hob_crags, drowned_wood, corpse_road
     - [8, 6, -1, 0.3]   # blind_tarn: a hollow under the gill, with no outflow
     - [9, 7, 8, 1.5]    # ...its rim to the north-east
-    - [9, 5, 6, 1.5]    # ...and south-east
+    - [9, 5, 11, 1.5]   # clint_scar: a limestone pavement where the beck sinks
     - [9, 6, 12, 3]     # deer_fell: open fell east of the tarn
     - [8, 5, 7, 2.5]    # moss_oaks: stunted oaks among mossy boulders
     - [8, 4, 10, 3]     # hob_crags: a tumble of crags
@@ -402,6 +404,25 @@ terrain:
     - [-6, 7, 26, 3]    # the western fells
     - [-5, 7, 26, 3]    # the fells north of the hind fell
     - [-4, 7, 24, 3]    # the fells north of the long cairn
+    # the wild dale under the mountain's north face, east of Deer Fell, where nobody lives: hanging_tarn, high_force, beaver_mere, clint_scar, frost_hollow, peel_ruin, hazel_ghyll, raven_rigg; the mountain's north face above them and the eastern fells along the world's edge hold them in
+    - [9, 2, 13, 0.5]   # hanging_tarn: a hollow under the north face holding the tarn
+    - [9, 3, 18, 2]     # high_force: the rock step where the beck falls
+    - [9, 4, 6, 0.3]    # beaver_mere: the beck dammed into a mere
+    - [10, 3, 14, 1]    # frost_hollow: a hollow where the cold air pools
+    - [10, 4, 13, 1.5]  # peel_ruin: the knoll with the ruined pele tower
+    - [10, 5, 11, 2]    # hazel_ghyll: a hazel and ash wood in a ghyll
+    - [10, 6, 17, 3]    # raven_rigg: a rocky ridge east of Deer Fell
+    - [9, 1, 48, 3]     # the mountain's north face: no sections
+    - [10, 1, 60, 3]    # the mountain's north face
+    - [11, 1, 50, 3]    # the mountain's north-east shoulder
+    - [10, 2, 34, 3]    # the mountain's north foot, above the frost hollow
+    - [11, 2, 36, 3]    # the eastern fells: no sections, the world's edge rising
+    - [11, 3, 30, 3]    # the eastern fells
+    - [11, 4, 28, 3]    # the eastern fells
+    - [11, 5, 26, 3]    # the eastern fells
+    - [11, 6, 26, 3]    # the eastern fells
+    - [11, 7, 24, 3]    # the eastern fells
+    - [10, 7, 18, 3]    # the fell north of Raven Rigg
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -685,3 +706,11 @@ sections:
   - { name: windthrow_wood, grid: [-4, 5], description: "A wild pinewood of old Scots pines, many blown down in the great gales and left to lie, deer moving through it" }
   - { name: hind_fell, grid: [-5, 6], description: "High open fell strewn with boulders and junipers where the red hinds graze, the wind never still" }
   - { name: long_cairn, grid: [-4, 6], description: "A great chambered cairn of grey stones along the ridge, older than anyone knows; at midwinter the sunrise looks into its passage" }
+  - { name: hanging_tarn, grid: [9, 2], description: "A cold tarn hanging in a corrie under the mountain's north face, scree running down into it and snow lying late in the gullies" }
+  - { name: high_force, grid: [9, 3], description: "Where the beck from the tarn leaps a rock step in a white fall, spray hanging in the air and ferns dripping on the walls" }
+  - { name: beaver_mere, grid: [9, 4], description: "The beck held back by a beavers' dam into a still mere of drowned trees, their lodge out in the water and gnawed stumps on the shore" }
+  - { name: clint_scar, grid: [9, 5], description: "A pale limestone pavement of clints and grikes, ferns deep in the cracks, where the beck runs out of the mere and sinks into the ground" }
+  - { name: frost_hollow, grid: [10, 3], description: "A hollow at the mountain's foot where the cold air pools on still nights, rimed thorns and dead birches standing white" }
+  - { name: peel_ruin, grid: [10, 4], description: "A ruined pele tower on its knoll, roofless for centuries, ravens in its broken top and nettles where the hall stood" }
+  - { name: hazel_ghyll, grid: [10, 5], description: "A steep ghyll of old hazels and ash trees, mossy and dim, a little beck at the bottom and bluebells in spring" }
+  - { name: raven_rigg, grid: [10, 6], description: "A rocky ridge east of Deer Fell, crags along its crest where the ravens nest and the whole dale spread below" }

@@ -8,7 +8,8 @@ extends Node
 ## it gives), admire a painted wagon, look at the cloth on the tenters, warm your hands at the bread oven, look
 ## through the hag stone (by night you see more than you should), pull an ear from a stook, lift an eel trap,
 ## pick an apple, look over the cider press, watch the doves at the dovecote, look at a charcoal clamp, add a stone
-## to a cairn on the fells, lay a hand on an old Scots pine, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## to a cairn on the fells, lay a hand on an old Scots pine, look down into the grikes of a limestone pavement,
+## watch the beavers' lodge, look up at the ruined pele tower, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -51,13 +52,14 @@ const KINDS := {
 	"vardo": "vardo", "tenter_frame": "tenter", "bread_oven": "oven", "holed_stone": "hagstone", "corn_stook": "stook",
 	"eel_trap": "eel", "tree_apple": "apple", "cider_press": "press", "dovecote": "doves", "charcoal_clamp": "clamp",
 	"cairn_01": "cairn", "tree_pine_scots": "pine",
+	"limestone_pavement": "clints", "beaver_lodge": "lodge", "peel_ruin": "peel",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
 		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0,
 		"eel": 2.2, "apple": 3.0, "press": 3.0, "doves": 6.0, "clamp": 4.5,
-		"cairn": 2.8, "pine": 2.6}
+		"cairn": 2.8, "pine": 2.6, "clints": 3.0, "lodge": 10.0, "peel": 9.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -301,6 +303,24 @@ const LINES := {
 		"Its neighbours lie where the gale threw them, roots in the air. This one held. You can feel how deep it goes.",
 		"Pine needles, years deep, soft underfoot. Somewhere among the trees a deer moves off, unhurried.",
 	],
+	"clints": [
+		"You crouch at a grike, a crack a hand wide and deeper than your arm. Down in the cool dark, ferns grow that the sheep can never reach.",
+		"The grey stone is full of little shells and stalks, sea creatures from a sea that was here before the hills. Rain has worn every block round.",
+		"A gust whistles across the pavement. Down in the grike there is no wind at all; hart's-tongue ferns and a herb Robert, perfectly still.",
+		"Somewhere under your feet the becks are running. You can hear them, faintly, a long way down in the rock.",
+	],
+	"lodge": [
+		"A heap of gnawed sticks out in the water, pale chewed ends showing. Nothing moves. Then a ring spreads on the still water, and is gone.",
+		"A brown head cuts a silver V across the mere, towing a leafy branch. It reaches the lodge, and dives with a slap of its flat tail.",
+		"The lodge is caked with mud, packed by small hands. Somewhere inside, warm and dry above the water, the family sleeps the day away.",
+		"Every birch by the shore is gnawed to a point. The beavers have dammed the beck and drowned the wood, and made the whole mere.",
+	],
+	"peel": [
+		"The walls are thick as a man is tall. They built it to hold off the raiders who came over the fells for the cattle, long ago.",
+		"Looking up through the roofless tower: grey stone, a square of sky, the stubs of the floor beams. A raven croaks from the broken top.",
+		"Nettles and elder where the hall stood. A carved stone over the doorway, worn almost smooth: a shield, and letters no one can read now.",
+		"The wind moans in the slit windows. Nobody has lived here for three hundred years, and the dale is quieter for it.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -477,6 +497,12 @@ func prompt(near: Array) -> String:
 			return "Q  Add a stone to the cairn"
 		"pine":
 			return "Q  Lay a hand on the old pine"
+		"clints":
+			return "Q  Look down into the grikes"
+		"lodge":
+			return "Q  Watch the beavers' lodge"
+		"peel":
+			return "Q  Look up at the tower"
 	return ""
 
 
@@ -562,11 +588,12 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
-					"pine": "THE OLD PINE"}
+					"pine": "THE OLD PINE", "clints": "THE CLINTS", "lodge": "THE BEAVERS' LODGE",
+					"peel": "THE PELE TOWER"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

@@ -141,12 +141,19 @@ const SHOTS := [
 	["white_hind", 5, "The white hind", "event:white_hind", 60.0, 1, Vector2.ZERO, "", "On the Hind Fell, on a clear night now and then."],
 	["fell_cairn", 3, "A cairn on the fell", "prop:cairn_01", 30.0, 1, Vector2.ZERO, "", "On the moors north of Eagle Crag."],
 	["old_pine", 3, "An old Scots pine", "prop:tree_pine_scots", 40.0, 1, Vector2.ZERO, "", "In Windthrow Wood, above the tarn."],
+	["moonbow", 5, "The moonbow", "event:moonbow", 60.0, 1, Vector2.ZERO, "", "At High Force, on a clear night round midnight."],
+	["grey_lady", 5, "The grey lady", "event:grey_lady", 70.0, 1, Vector2.ZERO, "", "On the Peel Ruin, near midnight, some nights."],
+	["frost_dawn", 5, "Hoar frost at sunrise", "event:frost_dawn", 50.0, 1, Vector2.ZERO, "", "In the Frost Hollow, on a clear winter morning."],
+	["peel_tower", 3, "The pele tower", "prop:peel_ruin", 60.0, 1, Vector2.ZERO, "", "On the slope east of Beaver Mere."],
+	["beaver_lodge", 3, "The beavers' lodge", "prop:beaver_lodge", 30.0, 1, Vector2.ZERO, "", "On Beaver Mere, below High Force."],
+	["clints", 3, "Limestone pavement", "prop:limestone_pavement", 25.0, 1, Vector2.ZERO, "", "On the Clint Scar, north of the mere."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
 		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0,
 		"vardo": 2.0, "holed_stone": 1.2, "dovecote": 3.5,
-		"cairn_01": 0.8, "tree_pine_scots": 8.0}
+		"cairn_01": 0.8, "tree_pine_scots": 8.0,
+		"peel_ruin": 5.0, "beaver_lodge": 0.6}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

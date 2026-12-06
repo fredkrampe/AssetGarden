@@ -58,6 +58,7 @@ extends Node3D
 ## - The midwinter dawn at the Long Cairn on the wild fells, on a clear morning: the first sun looking down the
 ##   passage, the forecourt stones lit gold.
 ## - The bog lights on Cotton Moss on autumn nights: pale lights wandering over the black pools below the fells.
+## - Hoar frost in the Frost Hollow on clear winter mornings: the first sun lighting the rimed thorns gold.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -65,7 +66,9 @@ extends Node3D
 ## Bakehouse once a week, of a morning, the great oven fired and smoke going up; the vats fired at the Dyers'
 ## Yard every third day; washing day at the Washing Place on the Lode once a week, of a morning; and the charcoal
 ## clamp at Charcoal Wood burning every third night, a glow and smoke in the clearing; and the white hind on the
-## Hind Fell, seen on clear nights now and then, a pale glow moving among the boulders where no one lives.
+## Hind Fell, seen on clear nights now and then, a pale glow moving among the boulders where no one lives; the
+## moonbow at High Force, on clear nights round midnight, a pale glow in the spray of the fall; and the grey lady
+## on the Peel Ruin, now and then near midnight, one pale light going slowly round the broken top of the tower.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -292,6 +295,18 @@ const EVENTS := [
 	{"id": "white_hind", "name": "The white hind", "at": [["hind_fell", -4.0, 8.0]],
 		"hours": [23.0, 2.0], "weather": "clear", "every": 7, "kind": "pulse", "size": 1.2, "see": 120.0,
 		"hint": "On a clear night, once in a while, near midnight: a pale light among the boulders of the Hind Fell."},
+	{"id": "moonbow", "name": "The moonbow at High Force", "at": [["high_force", 2.0, -14.0]],
+		"hours": [22.5, 1.5], "weather": "clear", "every": 4, "kind": "pulse", "size": 2.5, "see": 80.0,
+		"hint": "On a clear night now and then, round midnight: in the spray of the waterfall under the mountain's north face."},
+	{"id": "grey_lady", "name": "The grey lady", "at": [["peel_ruin", 7.0, -2.0]],
+		"hours": [23.0, 1.5], "weather": "", "every": 5, "kind": "procession", "size": 1.0, "see": 90.0,
+		"count": 1, "speed": 0.35, "lift": 11.0, "pause": 0.0,
+		"path": [[12.1, -2.0], [10.6, 1.6], [7.0, 3.1], [3.4, 1.6], [1.9, -2.0], [3.4, -5.6], [7.0, -7.1], [10.6, -5.6], [12.1, -2.0]],
+		"hint": "Some nights, near midnight: on the broken top of the ruined pele tower east of Beaver Mere."},
+	{"id": "frost_dawn", "name": "Hoar frost at sunrise", "at": [["frost_hollow", -8.0, -10.0]],
+		"hours": ["rise-0.2", "rise+1.2"], "weather": "clear", "every": 2, "kind": "dawn", "size": 9.0, "see": 70.0,
+		"season": Vector2(2.9, 3.95),
+		"hint": "On a clear winter morning, at sunrise: down in the Frost Hollow at the mountain's foot."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
