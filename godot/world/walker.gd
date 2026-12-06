@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## the nearest path. It walks the walk paths in pieces (section.gd walk_pieces); at the end of a piece it
 ## carries on along the next, into the connected section or, at a junction, the way it has walked least lately
 ## (asked of `world`, see world.gd continue_from); where the way really ends it turns round and walks back.
+## It chooses the way on a few metres before the end (NEXT_AHEAD_M), so it looks on across the junction, and walks
+## a curve through the corner (CORNER_M either side of it) instead of the pieces' sharp turn.
 ## Footsteps (footsteps.gd) fall at the bottom of each head bob, and a heavier one on landing.
 ##
 ## Steps: walking into something low (a stepping stone, a kerb, a doorstep) it steps up onto it, up to
@@ -35,6 +37,8 @@ const MOUSE_SENSITIVITY := 0.0025
 const EYE_HEIGHT := 1.7
 const SIT_EYE := 1.1  # the eye on a bench
 const LOOK_AHEAD_M := 3.0     # aim the body at the path this far ahead: smooths the corners
+const CORNER_M := 2.0  # strolling onto the next piece: a curve from this far before the junction to this far after
+const NEXT_AHEAD_M := LOOK_AHEAD_M + CORNER_M  # ...and the way on is chosen this far before the end
 const TURN_RATE := 2.5        # how fast the body swings to the path direction (1/s)
 const RECENTRE_AFTER_S := 2.5  # auto mode: idle mouse time before the view drifts back ahead
 const END_PAUSE_S := 1.5
@@ -74,6 +78,10 @@ var _hops := 0  # strolling: hops in a row while held up
 var _anchor := Vector3.ZERO  # strolling: where it was when the no-headway clock last started
 var _no_headway_s := 0.0
 var _last_h_ms := -100000  # when H was last pressed
+var _next := {}  # the way on from the end it is walking towards, once chosen ({} there: turn round)
+var _next_known := false
+var _next_key := []  # [path, dir] it was chosen for
+var _corner := {}  # walking out of a corner onto the next piece: {path, from, r, p0, p1, p2}
 
 
 func _ready() -> void:
@@ -160,7 +168,7 @@ func _stroll(delta: float) -> void:
 	if _pause > 0.0:
 		_pause -= delta
 		speed = 0.0
-	var behind := _path_point(_offset) - global_position
+	var behind := _target(length) - global_position
 	if Vector2(behind.x, behind.z).length() > LEAD_M:  # held up: the path waits
 		speed = 0.0
 	_offset += _dir * speed * delta
@@ -175,18 +183,25 @@ func _stroll(delta: float) -> void:
 	if (_dir > 0.0 and _offset >= length) or (_dir < 0.0 and _offset <= 0.0):
 		var overshoot := (_offset - length) if _offset >= length else -_offset
 		_offset = clampf(_offset, 0.0, length)
-		var next: Dictionary = world.continue_from(path, _path_point(_offset)) if world != null else {}
+		var next := _upcoming(length, true)
+		_forget_next()
 		if next.is_empty():  # the road ends here: turn round
 			_dir = -_dir
 			_pause = END_PAUSE_S
-		else:  # walk on: into the connected section, or the way it chose at a junction
+		else:  # walk on: into the connected section, or the way it chose at a junction, round the corner
+			var r := _corner_r(length, next)
+			var p0 := _path_point(clampf(_offset - _dir * r, 0.0, length))
+			var p1 := _path_point(_offset)
 			path = next["path"]
 			world.walked(path)
 			_dir = next["dir"]
 			length = path.curve.get_baked_length()
-			_offset = clampf(next["offset"] + _dir * overshoot, 0.0, length)
+			var start: float = next["offset"]
+			_offset = clampf(start + _dir * overshoot, 0.0, length)
+			_corner = {"path": path, "from": start, "r": r, "p0": p0, "p1": p1,
+					"p2": _path_point(clampf(start + _dir * r, 0.0, length))}
 
-	var target := _path_point(_offset)
+	var target := _target(length)
 	var to_target := target - global_position
 	to_target.y = 0.0
 	velocity.x = to_target.x / delta
@@ -206,6 +221,8 @@ func _stroll(delta: float) -> void:
 			if _hops > GIVE_UP_HOPS:  # blocked: go back the way it came
 				_hops = 0
 				_dir = -_dir
+				_forget_next()
+				_corner = {}
 				_offset = clampf(path.curve.get_closest_offset(path.to_local(global_position)), 0.0, length)
 				_pause = END_PAUSE_S
 			else:
@@ -236,7 +253,7 @@ func _stroll(delta: float) -> void:
 			return
 		length = path.curve.get_baked_length()
 
-	var ahead := _path_point(clampf(_offset + _dir * LOOK_AHEAD_M, 0.0, length))
+	var ahead := _ahead(length)
 	if ahead.distance_to(global_position) > 0.2:
 		rotation.y = lerp_angle(rotation.y, _yaw_towards(ahead), 1.0 - exp(-TURN_RATE * delta))
 
@@ -320,6 +337,8 @@ func put_on_path(on: float) -> void:
 		path = world.nearest_path(global_position, path)
 	var length := path.curve.get_baked_length()
 	_offset = clampf(path.curve.get_closest_offset(path.to_local(global_position)) + _dir * on, 0.0, length)
+	_forget_next()
+	_corner = {}
 	global_position = _path_point(_offset) + Vector3.UP * 0.2
 	velocity = Vector3.ZERO
 	seated = false
@@ -370,6 +389,8 @@ func _go_auto() -> void:
 		path = world.nearest_path(global_position, path)
 	var local := path.to_local(global_position)
 	_offset = path.curve.get_closest_offset(local)
+	_forget_next()
+	_corner = {}
 	auto = true
 	_idle_look = 0.0
 	if world != null and world.has_method("resumed"):
@@ -399,6 +420,71 @@ func _wasd_pressed() -> bool:
 
 func _path_point(offset: float) -> Vector3:
 	return path.to_global(path.curve.sample_baked(offset))
+
+
+## The way on from the end it is walking towards (world.gd continue_from), chosen once it is within NEXT_AHEAD_M
+## of it, or at the end itself (`now`); {} before then, or where it will turn round.
+func _upcoming(length: float, now := false) -> Dictionary:
+	if _next_known and _next_key == [path, _dir]:
+		return _next
+	var left := (length - _offset) if _dir > 0.0 else _offset
+	if world == null or (left > NEXT_AHEAD_M and not now):
+		return {}
+	_next = world.continue_from(path, _path_point(length if _dir > 0.0 else 0.0))
+	_next_known = true
+	_next_key = [path, _dir]
+	return _next
+
+
+func _forget_next() -> void:
+	_next = {}
+	_next_known = false
+	_next_key = []
+
+
+## How far either side of the junction the corner's curve runs: CORNER_M, or less on a short piece.
+func _corner_r(length: float, next: Dictionary) -> float:
+	var other: Path3D = next["path"]
+	return minf(CORNER_M, minf(length, other.curve.get_baked_length()) * 0.5)
+
+
+func _next_point(next: Dictionary, along: float) -> Vector3:
+	var other: Path3D = next["path"]
+	var at := clampf(next["offset"] + next["dir"] * along, 0.0, other.curve.get_baked_length())
+	return other.to_global(other.curve.sample_baked(at))
+
+
+## Where strolling walks to now: the path, or the curve through a corner near a junction.
+func _target(length: float) -> Vector3:
+	if not _corner.is_empty():  # just round the corner, walking out of it
+		var gone := (_offset - float(_corner["from"])) * _dir
+		var r: float = _corner["r"]
+		if _corner["path"] == path and gone >= 0.0 and gone < r:
+			return _bezier(_corner["p0"], _corner["p1"], _corner["p2"], 0.5 + 0.5 * gone / r)
+		_corner = {}
+	var next := _upcoming(length)
+	if not next.is_empty():  # coming up to the junction, walking into the corner
+		var r := _corner_r(length, next)
+		var end := length if _dir > 0.0 else 0.0
+		var left := absf(end - _offset)
+		if left < r:
+			return _bezier(_path_point(end - _dir * r), _path_point(end), _next_point(next, r), 0.5 - 0.5 * left / r)
+	return _path_point(_offset)
+
+
+## The point LOOK_AHEAD_M on along the way, carrying on onto the next piece once it is chosen.
+func _ahead(length: float) -> Vector3:
+	var on := _offset + _dir * LOOK_AHEAD_M
+	if on > length or on < 0.0:
+		var next := _upcoming(length)
+		if not next.is_empty():
+			return _next_point(next, (on - length) if on > length else -on)
+	return _path_point(clampf(on, 0.0, length))
+
+
+func _bezier(p0: Vector3, p1: Vector3, p2: Vector3, f: float) -> Vector3:
+	var g := 1.0 - f
+	return p0 * (g * g) + p1 * (2.0 * g * f) + p2 * (f * f)
 
 
 func _yaw_towards(point: Vector3) -> float:
