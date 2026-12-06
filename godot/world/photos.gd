@@ -170,6 +170,15 @@ const SHOTS := [
 	["ruined_arch", 3, "The ruined arch", "prop:arch_ruin", 50.0, 1, Vector2.ZERO, "", "On the pass north of Heron Tarn."],
 	["aqueduct", 3, "The aqueduct", "prop:aqueduct_ruin", 60.0, 1, Vector2.ZERO, "", "Striding across the glen beyond the delvers' camp."],
 	["drowned_colossus", 3, "The drowned hand", "prop:statue_hand_giant", 50.0, 1, Vector2.ZERO, "", "Rising from Hand Mere."],
+	["kings_vigil", 5, "The kings' vigil", "event:kings_vigil", 60.0, 1, Vector2.ZERO, "", "Among the tombs at the Kings' Rest, near midnight."],
+	["star_motes", 5, "The star motes", "event:star_motes", 60.0, 1, Vector2.ZERO, "", "On the Star Court, a clear night."],
+	["mourners_candles", 5, "The mourners' candles", "event:mourners_candles", 50.0, 1, Vector2.ZERO, "", "On the Mourners' Fell, one evening in seven."],
+	["colossus_dawn", 5, "Midsummer dawn at the colossus", "event:colossus_dawn", 60.0, 1, Vector2.ZERO, "", "At the broken colossus, a clear midsummer sunrise."],
+	["lions_eyes", 5, "The lions' eyes", "event:lions_eyes", 60.0, 1, Vector2.ZERO, "", "At Lions Tarn, a clear night now and then."],
+	["kings_tomb", 3, "A king's tomb", "prop:sarcophagus_stone", 25.0, 1, Vector2.ZERO, "", "At the Kings' Rest in the high fells."],
+	["armillary", 3, "The bronze sphere", "prop:armillary_ruin", 30.0, 1, Vector2.ZERO, "", "On the Star Court."],
+	["stone_mourner", 3, "A stone mourner", "prop:statue_mourner", 25.0, 1, Vector2.ZERO, "", "Kneeling on the Mourners' Fell."],
+	["broken_colossus", 3, "The broken colossus", "prop:statue_legs_colossal", 50.0, 1, Vector2.ZERO, "", "Above Rime Gill."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -179,7 +188,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"peel_ruin": 5.0, "beaver_lodge": 0.6, "engine_house_ruin": 6.0, "cottage_ruin": 2.5, "bridge_broken": 1.5,
 		"church_tower_ruin": 7.0, "statue_fallen_king": 1.2, "statue_head_giant": 1.5, "column_broken": 2.2,
 		"statue_angel_weathered": 1.4, "tent_canvas": 1.0, "statue_guardian": 3.0, "arch_ruin": 4.0, "aqueduct_ruin": 4.0,
-		"statue_hand_giant": 1.5}
+		"statue_hand_giant": 1.5, "sarcophagus_stone": 0.5, "armillary_ruin": 1.6, "statue_mourner": 0.8,
+		"statue_legs_colossal": 3.5}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

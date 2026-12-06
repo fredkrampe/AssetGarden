@@ -137,6 +137,11 @@ const EVENT_TALK := {
 	"delvers_fire": "Those delvers up on the plateau sit round their fire of an evening, telling each other what they've found. Go up and sit with them, they won't mind.",
 	"night_watch": "Up on the ridge past the gate there's stone guardians stood in a line. Shepherds say some nights there's lights going along them, slow, like the watch changing.",
 	"drowned_hand": "There's a mere up in the fells with a stone hand coming out of it, big as a tree. On a clear night, they say, a light comes into its palm, like it's holding a star.",
+	"kings_vigil": "The old kings are buried high up, past the aqueduct, in stone boxes in rows. Every third night or so a light walks between them, slow, like someone keeping watch.",
+	"star_motes": "Up on the Star Court, on a clear night, little lights come up off the ground and drift round the stones. The old folk said the realm read the stars there.",
+	"mourners_candles": "There's stone figures kneeling round a dolmen up on the fell past the beacon. Some evenings there's candles burning at their knees. Nobody owns to lighting them.",
+	"colossus_dawn": "There's a giant's legs stood on the fell above the gill, nothing above the knee. At midsummer the sun comes up right between them, they say.",
+	"lions_eyes": "Two stone lions sit by a tarn right up under the edge of the world. On a clear night, now and then, their eyes light up. I wouldn't go up there alone.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -194,6 +199,7 @@ const COMING_TALK := {
 	"moss_lights": "The bog lights'll be out on Cotton Moss %s, when the nights draw in. Look, but stay on the planks.",
 	"frost_dawn": "The hard frosts'll come %s. Then the Frost Hollow under the mountain goes white of a morning.",
 	"temple_dawn": "Midsummer's %s. Get yourself up Temple Hill before sunrise, if it's clear, and watch the sun come down the columns.",
+	"colossus_dawn": "Midsummer's %s. If it's clear, the sun comes up between the colossus's legs, up past Rime Gill. Go up the night before.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

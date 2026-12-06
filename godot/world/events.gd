@@ -60,6 +60,7 @@ extends Node3D
 ## - The bog lights on Cotton Moss on autumn nights: pale lights wandering over the black pools below the fells.
 ## - Hoar frost in the Frost Hollow on clear winter mornings: the first sun lighting the rimed thorns gold.
 ## - The midsummer dawn on Temple Hill, on a clear morning: the first sun shining down the broken colonnade.
+## - The colossus's dawn, on a clear midsummer morning: the first sun shining between the broken colossus's legs.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -79,7 +80,11 @@ extends Node3D
 ## of it, the delvers at work in their dig by day when it is dry, and their fire lit in the camp of an evening;
 ## the night watch, every fourth night in the small hours, three lights going slowly along the line of stone
 ## guardians on the Watchers Ridge; and the drowned hand, on a clear night now and then, a pale light gathering
-## in the palm of the giant stone hand that rises from Hand Mere.
+## in the palm of the giant stone hand that rises from Hand Mere; in the high fells beyond, the kings' vigil, every
+## third night near midnight, a pale light going slowly along the rows of tombs at the Kings' Rest; the star
+## motes, small lights rising and drifting among the standing stones of the Star Court on clear nights; the
+## mourners' candles, every seventh evening, candles burning at the knees of the stone mourners on their fell; and
+## the lions' eyes, on a clear night now and then, a light waking in the eyes of the two stone lions at Lions Tarn.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -354,6 +359,24 @@ const EVENTS := [
 	{"id": "drowned_hand", "name": "The drowned hand", "at": [["hand_mere", -2.0, 2.0]],
 		"hours": [22.5, 2.0], "weather": "clear", "every": 5, "kind": "pulse", "size": 1.5, "see": 120.0, "lift": 2.6,
 		"hint": "On a clear night now and then: in the palm of the giant stone hand rising from Hand Mere, under the Beacon Scar."},
+	{"id": "kings_vigil", "name": "The kings' vigil", "at": [["kings_rest", 12.0, 10.0]],
+		"hours": [23.0, 2.5], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 90.0,
+		"count": 1, "speed": 0.4, "gap": 4.0, "lift": 1.2, "pause": 20.0,
+		"path": [[4.5, 10.0], [19.5, 10.0], [19.5, 10.6], [4.5, 10.6], [4.5, 10.0]],
+		"hint": "Every third night, near midnight: between the rows of stone tombs at the Kings' Rest, above the aqueduct glen."},
+	{"id": "star_motes", "name": "The star motes", "at": [["star_court", 1.0, 5.0]],
+		"hours": ["set+1.5", 3.0], "weather": "clear", "every": 2, "kind": "wisps", "size": 10.0, "see": 90.0,
+		"hint": "On clear nights, every other one: among the standing stones round the bronze sphere on the Star Court."},
+	{"id": "mourners_candles", "name": "The mourners' candles", "at": [["mourners_fell", 6.0, -4.0]],
+		"hours": ["set-0.3", "set+4"], "weather": "", "every": 7, "kind": "candles", "size": 6.5, "see": 60.0,
+		"hint": "One evening in seven: at the knees of the stone mourners kneeling round the dolmen on the Mourners' Fell."},
+	{"id": "colossus_dawn", "name": "Midsummer dawn at the colossus", "at": [["broken_colossus", -5.0, -5.0]],
+		"hours": ["rise-0.2", "rise+1.2"], "weather": "clear", "every": 1, "kind": "dawn", "size": 9.0, "see": 90.0,
+		"season": Vector2(1.4, 1.6),
+		"hint": "On a clear midsummer morning, at sunrise: between the legs of the broken colossus, above Rime Gill."},
+	{"id": "lions_eyes", "name": "The lions' eyes", "at": [["lions_tarn", -4.5, -11.5], ["lions_tarn", 4.5, -11.5]],
+		"hours": [22.5, 2.0], "weather": "clear", "every": 6, "kind": "pulse", "size": 0.6, "see": 90.0, "lift": 1.2,
+		"hint": "On a clear night now and then: in the eyes of the two stone lions keeping the shore of Lions Tarn."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

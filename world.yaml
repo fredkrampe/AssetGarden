@@ -45,6 +45,7 @@ terrain:
     - { name: drowned_hamlet, at: [9, 9], level: 2.5 }
     - { name: heron_tarn, at: [9, 12], level: 12.5 }
     - { name: hand_mere, at: [10, 13], level: 15.5 }
+    - { name: lions_tarn, at: [9, 16], level: 28.5 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -465,12 +466,25 @@ terrain:
     - [6, 14, 26, 3]    # the north-western fells: no sections
     - [11, 13, 24, 3]   # the north-eastern fells: no sections
     - [11, 14, 28, 3]   # the north-eastern fells
-    - [6, 15, 30, 3]    # the far northern fells: no sections
-    - [7, 15, 30, 3]    # the far northern fells
-    - [8, 15, 30, 3]    # the far northern fells
-    - [9, 15, 30, 3]    # the far northern fells
-    - [10, 15, 30, 3]   # the far northern fells
-    - [11, 15, 30, 3]   # the far northern fells
+    - [6, 15, 32, 3]    # the far north-western fells: no sections
+    - [7, 15, 27, 2]    # rime_gill: a gill cut into the fell above the camp, a beck down it
+    - [8, 15, 31, 1.5]  # kings_rest: a shelf where the realm's kings lie in their stone tombs
+    - [9, 15, 34, 1]    # star_court: a high flat court where the realm watched the stars
+    - [10, 15, 32, 2]   # mourners_fell: a fell where stone mourners kneel round an old dolmen
+    - [11, 15, 34, 3]   # the far north-eastern fells: no sections
+    # the high fells north of the plateau, the last of the lost realm: a tarn kept by stone lions, the kings' tombs, the star court, the mourners, a broken colossus, a gill, a moor of cairns and a lost chapel: lions_tarn, kings_rest, star_court, mourners_fell, broken_colossus, rime_gill, cairn_moor, chapel_rigg; the world's northern edge rises beyond
+    - [7, 16, 32, 1.5]  # broken_colossus: a shoulder of the fell where a colossus stood
+    - [8, 16, 35, 2]    # cairn_moor: the high moor of cairns
+    - [9, 16, 27, 0.4]  # lions_tarn: a high hollow holding a tarn, two stone lions keeping its shore
+    - [10, 16, 35, 1.5] # chapel_rigg: a rigg where a lost chapel's tower stands in the birches
+    - [6, 16, 36, 3]    # the far north-western fells
+    - [11, 16, 38, 3]   # the far north-eastern fells
+    - [6, 17, 42, 3]    # the world's northern edge: no sections
+    - [7, 17, 40, 3]    # the world's northern edge
+    - [8, 17, 42, 3]    # the world's northern edge
+    - [9, 17, 44, 3]    # the world's northern edge
+    - [10, 17, 42, 3]   # the world's northern edge
+    - [11, 17, 42, 3]   # the world's northern edge
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -786,3 +800,11 @@ sections:
   - { name: aqueduct_glen, grid: [8, 14], description: "A green glen crossed by the broken arches of an old aqueduct, a beck running under them" }
   - { name: sentinel_wood, grid: [9, 14], description: "A shelf of old Scots pines where a weathered shrine and a toppled guardian lie among the needles" }
   - { name: beacon_scar, grid: [10, 14], description: "A rocky scar above the mere where the old realm's beacon tower stands broken against the sky" }
+  - { name: kings_rest, grid: [8, 15], description: "A shelf of the fells where the realm's kings lie in their stone tombs among old yews, the walls of their burial ground fallen" }
+  - { name: star_court, grid: [9, 15], description: "A high flat court where the old realm watched the stars, a broken bronze sphere on its pedestal among a ring of standing stones" }
+  - { name: mourners_fell, grid: [10, 15], description: "A bleak fell where hooded stone mourners kneel in a ring round an ancient dolmen, forever grieving" }
+  - { name: broken_colossus, grid: [7, 16], description: "A shoulder of the fell where only the legs of a colossus still stand on their plinth, its great head lying in the heather below" }
+  - { name: chapel_rigg, grid: [10, 16], description: "A rigg where the tower of a lost chapel stands alone in the birches, its graves gone under the bracken" }
+  - { name: lions_tarn, grid: [9, 16], description: "A cold tarn in a hollow of the fells, two worn stone lions keeping its shore where the old road came down to the water" }
+  - { name: rime_gill, grid: [7, 15], description: "A steep gill cut into the fell, a cold beck tumbling down it between rowans and mossy boulders" }
+  - { name: cairn_moor, grid: [8, 16], description: "The high bare moor of cairns, where the realm's dead were remembered with heaped stones and a carved runestone" }
