@@ -147,13 +147,21 @@ const SHOTS := [
 	["peel_tower", 3, "The pele tower", "prop:peel_ruin", 60.0, 1, Vector2.ZERO, "", "On the slope east of Beaver Mere."],
 	["beaver_lodge", 3, "The beavers' lodge", "prop:beaver_lodge", 30.0, 1, Vector2.ZERO, "", "On Beaver Mere, below High Force."],
 	["clints", 3, "Limestone pavement", "prop:limestone_pavement", 25.0, 1, Vector2.ZERO, "", "On the Clint Scar, north of the mere."],
+	["knockers", 5, "The knockers", "event:knockers", 50.0, 1, Vector2.ZERO, "", "By the old engine house, after dark, every few nights."],
+	["drowned_bell", 5, "The drowned bell", "event:drowned_bell", 90.0, 1, Vector2.ZERO, "", "On the drowned mere, a still night near midnight."],
+	["hermit_fire", 5, "The hermit's fire", "event:hermit_fire", 40.0, 1, Vector2.ZERO, "", "In Wildcat Wood, some dry evenings."],
+	["engine_house", 3, "The old engine house", "prop:engine_house_ruin", 60.0, 1, Vector2.ZERO, "", "On the fellside north of Raven Rigg."],
+	["empty_cottage", 3, "An empty cottage", "prop:cottage_ruin", 30.0, 1, Vector2.ZERO, "", "In the forsaken valley: at Nettle Garth, or by the drowned mere."],
+	["broken_bridge", 3, "The broken bridge", "prop:bridge_broken", 35.0, 1, Vector2.ZERO, "", "In the gorge below the eastern fells."],
+	["drowned_church", 3, "The drowned church", "prop:church_tower_ruin", 70.0, 1, Vector2.ZERO, "", "Standing out in the mere north of the alder carr."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
 		"tree_oak_01": 4.0, "tree_oak_02": 4.0, "tree_birch_01": 3.5, "tree_birch_02": 3.5, "crannog": 3.0, "broch": 5.0,
 		"vardo": 2.0, "holed_stone": 1.2, "dovecote": 3.5,
 		"cairn_01": 0.8, "tree_pine_scots": 8.0,
-		"peel_ruin": 5.0, "beaver_lodge": 0.6}
+		"peel_ruin": 5.0, "beaver_lodge": 0.6, "engine_house_ruin": 6.0, "cottage_ruin": 2.5, "bridge_broken": 1.5,
+		"church_tower_ruin": 7.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

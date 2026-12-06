@@ -42,6 +42,7 @@ terrain:
     - { name: hollin_tarn, at: [-5, 5], level: 8.6 }
     - { name: hanging_tarn, at: [9, 2], level: 14 }
     - { name: beaver_mere, at: [9, 4], level: 7.0 }
+    - { name: drowned_hamlet, at: [9, 9], level: 2.5 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -234,12 +235,12 @@ terrain:
     - [7, 8, -2.5, 0.3] # linn_pool: the pool under the falls
     - [8, 8, 6, 1.5]    # owl_wood: a dark wood on the rim east of the pool
     - [7, 9, 6, 1.0]    # ...and north
-    - [8, 9, 6, 1.0]    # ...and north-east
+    - [8, 9, 8, 1.0]    # wildcat_wood: an ancient wood north of Owl Wood
     - [6, 9, 4, 1.0]    # ...and north-west
     - [8, 7, 10, 3]     # raven_gill: a crag-walled gill falling south
     # the wild country east of the falls: owl_wood, raven_gill, blind_tarn, deer_fell, moss_oaks, hob_crags, drowned_wood, corpse_road
     - [8, 6, -1, 0.3]   # blind_tarn: a hollow under the gill, with no outflow
-    - [9, 7, 8, 1.5]    # ...its rim to the north-east
+    - [9, 7, 8, 1.0]    # nettle_garth: a sheltered shelf with an abandoned cottage (and blind_tarn's north-east rim)
     - [9, 5, 11, 1.5]   # clint_scar: a limestone pavement where the beck sinks
     - [9, 6, 12, 3]     # deer_fell: open fell east of the tarn
     - [8, 5, 7, 2.5]    # moss_oaks: stunted oaks among mossy boulders
@@ -422,7 +423,21 @@ terrain:
     - [11, 5, 26, 3]    # the eastern fells
     - [11, 6, 26, 3]    # the eastern fells
     - [11, 7, 24, 3]    # the eastern fells
-    - [10, 7, 18, 3]    # the fell north of Raven Rigg
+    - [10, 7, 17, 2]    # engine_house: the fellside with the old mine's engine house
+    # the forsaken valley north of Raven Rigg and Owl Wood, long left to nature: engine_house, nettle_garth, broken_bridge, alder_carr, drowned_hamlet, osprey_crag, wildcat_wood, fallen_fold; the eastern fells and a northern rim hold it in
+    - [10, 8, 14, 2.5]  # broken_bridge: a gorge where the beck cuts down off the fells
+    - [9, 8, 8, 0.5]    # alder_carr: wet alder woods where the beck spreads out
+    - [9, 9, 0, 0.3]    # drowned_hamlet: a hollow holding the mere that rose over the hamlet
+    - [9, 10, 12, 3]    # osprey_crag: a crag over the mere's north shore
+    - [10, 9, 14, 2]    # fallen_fold: the high fellside with the fallen bothy
+    - [11, 8, 24, 3]    # the eastern fells: no sections
+    - [11, 9, 22, 3]    # the eastern fells
+    - [11, 10, 20, 3]   # the eastern fells
+    - [10, 10, 18, 3]   # the northern rim: no sections
+    - [8, 10, 13, 2]    # the northern rim, west of the crag
+    - [9, 11, 16, 3]    # the northern rim
+    - [8, 11, 12, 3]    # the northern rim
+    - [10, 11, 20, 3]   # the northern rim
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -714,3 +729,11 @@ sections:
   - { name: peel_ruin, grid: [10, 4], description: "A ruined pele tower on its knoll, roofless for centuries, ravens in its broken top and nettles where the hall stood" }
   - { name: hazel_ghyll, grid: [10, 5], description: "A steep ghyll of old hazels and ash trees, mossy and dim, a little beck at the bottom and bluebells in spring" }
   - { name: raven_rigg, grid: [10, 6], description: "A rocky ridge east of Deer Fell, crags along its crest where the ravens nest and the whole dale spread below" }
+  - { name: engine_house, grid: [10, 7], description: "The roofless engine house of a mine worked out long ago, its tall chimney standing over spoil heaps that the birches are taking back" }
+  - { name: nettle_garth, grid: [9, 7], description: "An abandoned cottage open to the sky, its garden gone to nettles and briar and its apple trees grown wild" }
+  - { name: broken_bridge, grid: [10, 8], description: "A rocky gorge where the beck tumbles off the fells under the two broken ends of an old packhorse bridge" }
+  - { name: alder_carr, grid: [9, 8], description: "A wet wood of alders where the beck spreads into many channels, moss on every root and an otter's slide on the bank" }
+  - { name: drowned_hamlet, grid: [9, 9], description: "A still mere that rose over a hamlet, its church tower standing alone out in the water and the stubs of cottage walls along the shallows" }
+  - { name: osprey_crag, grid: [9, 10], description: "A crag on the mere's north shore, a dead pine on its top where the ospreys nest, looking down over the drowned church" }
+  - { name: wildcat_wood, grid: [8, 9], description: "A deep old wood north of Owl Wood, great fallen oaks rotting where they lay and the ruined cell of a hermit in a clearing" }
+  - { name: fallen_fold, grid: [10, 9], description: "A high fellside where a shepherd's bothy has fallen in and its sheepfold is a ring of tumbled stones in the bracken" }

@@ -127,6 +127,9 @@ const EVENT_TALK := {
 	"moonbow": "Have you seen the moonbow at High Force? A clear night and a big moon, and there's a bow in the spray like a rainbow gone pale. Under the mountain, past Deer Fell.",
 	"grey_lady": "Nobody goes near the old peel after dark. There's a light goes round the top of it, slow, like someone walking the walls with a candle. The grey lady, they call her.",
 	"frost_dawn": "Go down to the Frost Hollow on a clear winter morning. Every thorn white as a ghost, and when the sun comes over, the whole hollow goes gold.",
+	"knockers": "The old mine past Raven Rigg's been dead a hundred years. But go up of a night and there's little lights round the shaft. The knockers, my gran said. Still working.",
+	"drowned_bell": "There was a village where the mere is now, church and all. The tower's still standing out in the water. Some still nights there's a light in the belfry, swinging, like someone's ringing a bell you can't hear.",
+	"hermit_fire": "A holy man lived out in Wildcat Wood once, all alone in a stone cell. That was hundreds of years back. But some evenings you'll see his fire through the trees.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.

@@ -9,7 +9,8 @@ extends Node
 ## through the hag stone (by night you see more than you should), pull an ear from a stook, lift an eel trap,
 ## pick an apple, look over the cider press, watch the doves at the dovecote, look at a charcoal clamp, add a stone
 ## to a cairn on the fells, lay a hand on an old Scots pine, look down into the grikes of a limestone pavement,
-## watch the beavers' lodge, look up at the ruined pele tower, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## watch the beavers' lodge, look up at the ruined pele tower, look into the old engine house, look in at an
+## empty cottage, look at the broken bridge, listen for the drowned bell from the mere's shore, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -53,13 +54,16 @@ const KINDS := {
 	"eel_trap": "eel", "tree_apple": "apple", "cider_press": "press", "dovecote": "doves", "charcoal_clamp": "clamp",
 	"cairn_01": "cairn", "tree_pine_scots": "pine",
 	"limestone_pavement": "clints", "beaver_lodge": "lodge", "peel_ruin": "peel",
+	"engine_house_ruin": "engine", "cottage_ruin": "cottage", "bridge_broken": "brokenbridge",
+	"church_tower_ruin": "drowned",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
 		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0,
 		"eel": 2.2, "apple": 3.0, "press": 3.0, "doves": 6.0, "clamp": 4.5,
-		"cairn": 2.8, "pine": 2.6, "clints": 3.0, "lodge": 10.0, "peel": 9.0}
+		"cairn": 2.8, "pine": 2.6, "clints": 3.0, "lodge": 10.0, "peel": 9.0,
+		"engine": 9.0, "cottage": 6.0, "brokenbridge": 7.0, "drowned": 24.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -321,6 +325,30 @@ const LINES := {
 		"Nettles and elder where the hall stood. A carved stone over the doorway, worn almost smooth: a shield, and letters no one can read now.",
 		"The wind moans in the slit windows. Nobody has lived here for three hundred years, and the dale is quieter for it.",
 	],
+	"engine": [
+		"You look up through the great arch where the beam engine once rocked. Nothing in there now but nettles, and a square of sky.",
+		"The chimney goes up and up, its top broken off. Swifts scream round it. Once it smoked day and night, and the whole fell shook with the engine.",
+		"A rusted bolt as thick as your wrist still sticks out of the wall. Below it, the stone is worn smooth where something heavy moved for years.",
+		"Down the old shaft the stones have fallen in, but you can still hear water dripping somewhere far below, in the dark where the men worked.",
+	],
+	"cottage": [
+		"You look in through the empty window. Nettles fill the room. A fireplace in the gable end, with a hook still in it for the kettle.",
+		"The roof timbers lie where they fell, soft with moss. Somebody's whole life happened in this one room, and nobody remembers their name.",
+		"A rose has gone wild over the doorway, still flowering for no one. Somebody planted it to be pretty, once.",
+		"The wind comes through the window holes and out of the door. Ivy has the chimney. In a hundred years it will be a heap of stones.",
+	],
+	"brokenbridge": [
+		"The two halves of the arch reach out over the beck and stop, a stride short of each other. The keystone lies down in the water.",
+		"The packhorses came this way once, strings of them with lead from the mine. When the bridge fell, nobody built it up again.",
+		"The parapet stones are worn hollow where the horses' loads rubbed. Ferns grow in every crack of the broken arch.",
+		"The beck roars in the gorge below. You could almost jump the gap. Almost.",
+	],
+	"drowned": [
+		"The tower stands out in the still water, its foot stained dark. Swallows go in and out of the belfry where the bell hung.",
+		"Under the clear water near the shore you can see a wall running out into the mere, and a doorstep, worn in the middle.",
+		"They say on still nights you can hear the bell, a long way down, as if it were ringing under the water.",
+		"A fish rises by the tower and the rings spread across to the shore. The church's whole village is down there, under the mud.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -503,6 +531,14 @@ func prompt(near: Array) -> String:
 			return "Q  Watch the beavers' lodge"
 		"peel":
 			return "Q  Look up at the tower"
+		"engine":
+			return "Q  Look into the engine house"
+		"cottage":
+			return "Q  Look in at the empty cottage"
+		"brokenbridge":
+			return "Q  Look at the broken bridge"
+		"drowned":
+			return "Q  Listen for the drowned bell"
 	return ""
 
 
@@ -588,12 +624,13 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
 					"pine": "THE OLD PINE", "clints": "THE CLINTS", "lodge": "THE BEAVERS' LODGE",
-					"peel": "THE PELE TOWER"}
+					"peel": "THE PELE TOWER", "engine": "THE ENGINE HOUSE", "cottage": "THE EMPTY COTTAGE",
+					"brokenbridge": "THE BROKEN BRIDGE", "drowned": "THE DROWNED CHURCH"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

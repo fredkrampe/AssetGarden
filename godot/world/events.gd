@@ -68,7 +68,11 @@ extends Node3D
 ## clamp at Charcoal Wood burning every third night, a glow and smoke in the clearing; and the white hind on the
 ## Hind Fell, seen on clear nights now and then, a pale glow moving among the boulders where no one lives; the
 ## moonbow at High Force, on clear nights round midnight, a pale glow in the spray of the fall; and the grey lady
-## on the Peel Ruin, now and then near midnight, one pale light going slowly round the broken top of the tower.
+## on the Peel Ruin, now and then near midnight, one pale light going slowly round the broken top of the tower;
+## in the forsaken valley north of Raven Rigg, the knockers at the old Engine House every third night, small lights
+## moving about the fallen-in shaft; the drowned bell, now and then on a still night near midnight, a light swinging
+## in the belfry of the church tower out in the mere; and the hermit's fire glowing in the ruined cell in Wildcat
+## Wood of an evening, every fourth day when it is dry.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -307,6 +311,17 @@ const EVENTS := [
 		"hours": ["rise-0.2", "rise+1.2"], "weather": "clear", "every": 2, "kind": "dawn", "size": 9.0, "see": 70.0,
 		"season": Vector2(2.9, 3.95),
 		"hint": "On a clear winter morning, at sunrise: down in the Frost Hollow at the mountain's foot."},
+	{"id": "knockers", "name": "The knockers", "at": [["engine_house", 2.5, 4.5]],
+		"hours": ["set+1.5", 2.0], "weather": "", "every": 3, "kind": "wisps", "size": 3.5, "see": 60.0,
+		"hint": "Every few nights, after dark: round the old shaft by the ruined engine house north of Raven Rigg."},
+	{"id": "drowned_bell", "name": "The drowned bell", "at": [["drowned_hamlet", -4.0, 4.0]],
+		"hours": [23.0, 2.0], "weather": "dry", "every": 6, "kind": "procession", "size": 1.0, "see": 120.0,
+		"count": 1, "speed": 0.3, "lift": 11.0, "pause": 0.0,
+		"path": [[-0.6, 4.0], [-1.6, 6.4], [-4.0, 7.4], [-6.4, 6.4], [-7.4, 4.0], [-6.4, 1.6], [-4.0, 0.6], [-1.6, 1.6], [-0.6, 4.0]],
+		"hint": "Now and then on a still night, near midnight: in the church tower standing out in the drowned mere."},
+	{"id": "hermit_fire", "name": "The hermit's fire", "at": [["wildcat_wood", -15.0, -6.0]],
+		"hours": ["set-0.3", 23.5], "weather": "dry", "every": 4, "kind": "fire", "size": 0.6, "see": 60.0,
+		"hint": "Some evenings when it is dry: in the ruined hermit's cell, deep in Wildcat Wood north of Owl Wood."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
