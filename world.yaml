@@ -44,6 +44,7 @@ terrain:
     - { name: beaver_mere, at: [9, 4], level: 7.0 }
     - { name: drowned_hamlet, at: [9, 9], level: 2.5 }
     - { name: heron_tarn, at: [9, 12], level: 12.5 }
+    - { name: hand_mere, at: [10, 13], level: 15.5 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -446,16 +447,30 @@ terrain:
     - [8, 12, 24, 2.5]  # godstone_fell: the summit with the forgotten god
     - [9, 12, 10, 0.3]  # heron_tarn: a hollow holding the tarn
     - [10, 12, 24, 3]   # the north-eastern fells: no sections
-    - [9, 13, 28, 3]    # the northern fells: no sections
-    - [8, 13, 29, 3]    # the northern fells
-    - [10, 13, 28, 3]   # the northern fells
-    - [7, 13, 26, 3]    # the northern fells
+    - [9, 13, 22, 1.5]  # arch_pass: the pass north of the tarn, a ruined arch across the way
+    - [8, 13, 28, 2.5]  # watchers_ridge: a high ridge where stone guardians stand watch
+    - [10, 13, 13, 0.3] # hand_mere: a hollow holding a mere, a giant stone hand rising from it
+    - [7, 13, 20, 2]    # warden_gate: a saddle above the yew hollow where a gate of the old realm stood
     - [6, 13, 22, 3]    # the northern fells
     - [6, 12, 18, 3]    # the western fells: no sections
     - [6, 11, 15, 3]    # the western fells
     - [6, 10, 12, 2]    # the western fells
     - [11, 11, 22, 3]   # the eastern fells
     - [11, 12, 24, 3]   # the eastern fells
+    # the high plateau north of the lost realm, its guardians, gate, arch and aqueduct left to the wild, and a small camp: warden_gate, watchers_ridge, arch_pass, hand_mere, delvers_camp, aqueduct_glen, sentinel_wood, beacon_scar; higher fells hold it in on the north, east and west
+    - [7, 14, 22, 1]    # delvers_camp: a sheltered dell where the delvers have their camp
+    - [8, 14, 18, 2]    # aqueduct_glen: a glen crossed by a ruined aqueduct
+    - [9, 14, 24, 1.5]  # sentinel_wood: a shelf of old pines
+    - [10, 14, 28, 3]   # beacon_scar: a scar above the mere, its beacon tower ruined
+    - [6, 14, 26, 3]    # the north-western fells: no sections
+    - [11, 13, 24, 3]   # the north-eastern fells: no sections
+    - [11, 14, 28, 3]   # the north-eastern fells
+    - [6, 15, 30, 3]    # the far northern fells: no sections
+    - [7, 15, 30, 3]    # the far northern fells
+    - [8, 15, 30, 3]    # the far northern fells
+    - [9, 15, 30, 3]    # the far northern fells
+    - [10, 15, 30, 3]   # the far northern fells
+    - [11, 15, 30, 3]   # the far northern fells
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -763,3 +778,11 @@ sections:
   - { name: yew_hollow, grid: [7, 12], description: "A dim hollow of ancient yews hiding a forgotten tomb, its door fallen in and the urns before it broken" }
   - { name: godstone_fell, grid: [8, 12], description: "A bare high summit where a forgotten god sits on his throne facing the wind, the offerings at his feet long gone to stones" }
   - { name: heron_tarn, grid: [9, 12], description: "A still tarn under the fells, a heron standing in the shallows and a toppled obelisk lying half in the water" }
+  - { name: warden_gate, grid: [7, 13], description: "A saddle above the yew hollow where the gate of the old realm stood, its towers fallen and two stone guardians still flanking the gap" }
+  - { name: watchers_ridge, grid: [8, 13], description: "A high windswept ridge where tall stone guardians stand in a line with their spears, watching over the lost realm" }
+  - { name: arch_pass, grid: [9, 13], description: "The pass north of the tarn, where a ruined triumphal arch still stands across the old road, grass growing on its top" }
+  - { name: hand_mere, grid: [10, 13], description: "A dark mere in the fells, a giant stone hand rising from the water with its fingers reaching for the sky" }
+  - { name: delvers_camp, grid: [7, 14], description: "A sheltered dell where a few delvers into the old realm have pitched their tents, a fire ring and their finds in crates" }
+  - { name: aqueduct_glen, grid: [8, 14], description: "A green glen crossed by the broken arches of an old aqueduct, a beck running under them" }
+  - { name: sentinel_wood, grid: [9, 14], description: "A shelf of old Scots pines where a weathered shrine and a toppled guardian lie among the needles" }
+  - { name: beacon_scar, grid: [10, 14], description: "A rocky scar above the mere where the old realm's beacon tower stands broken against the sky" }

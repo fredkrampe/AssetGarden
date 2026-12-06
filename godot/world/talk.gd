@@ -133,6 +133,10 @@ const EVENT_TALK := {
 	"kings_watch": "There's a stone king lying on his back past Wildcat Wood, big as a barn. Some clear nights a light comes up on his brow, slow, like he's thinking. Keeping watch, they say, till he gets up again.",
 	"angel_lights": "There was a great house up past the wood once. All gone but the garden walls, and the angels. Some nights little lights go about among them, like someone's looking for something they lost.",
 	"temple_dawn": "Up on Temple Hill, at midsummer, the sun comes up right down between the columns. Whoever built it knew what they were about.",
+	"delvers_dig": "There's folk camped up past the yew hollow, digging for the old realm. Go up on a dry day and you'll see them in their trench, scraping away with little trowels.",
+	"delvers_fire": "Those delvers up on the plateau sit round their fire of an evening, telling each other what they've found. Go up and sit with them, they won't mind.",
+	"night_watch": "Up on the ridge past the gate there's stone guardians stood in a line. Shepherds say some nights there's lights going along them, slow, like the watch changing.",
+	"drowned_hand": "There's a mere up in the fells with a stone hand coming out of it, big as a tree. On a clear night, they say, a light comes into its palm, like it's holding a star.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.

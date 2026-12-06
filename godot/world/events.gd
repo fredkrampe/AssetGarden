@@ -75,7 +75,11 @@ extends Node3D
 ## in the belfry of the church tower out in the mere; and the hermit's fire glowing in the ruined cell in Wildcat
 ## Wood of an evening, every fourth day when it is dry; in the lost realm beyond, the king's watch, on a clear
 ## night now and then, a slow light waking on the fallen stone king's brow; and the angel lights in the Weeping
-## Garden every third dry night, small pale lights drifting among the weathered angels.
+## Garden every third dry night, small pale lights drifting among the weathered angels; on the high plateau north
+## of it, the delvers at work in their dig by day when it is dry, and their fire lit in the camp of an evening;
+## the night watch, every fourth night in the small hours, three lights going slowly along the line of stone
+## guardians on the Watchers Ridge; and the drowned hand, on a clear night now and then, a pale light gathering
+## in the palm of the giant stone hand that rises from Hand Mere.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -99,7 +103,7 @@ const NOTE_S := 5.0
 ## while still water is frozen hard). A procession may set "count" (lanterns, 7), "speed" (m/s, 0.9), "gap"
 ## (metres between them, 3.2), "lift" (how high they are carried, 1.15) and "pause" (metres of nothing before
 ## they come round again, 30). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
-## A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
+## A "pulse" may set "lift" (metres up: over water, where the ground is the lake's bed). A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
 ## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
 ## their "spots", [x, z] off the middle) or "play" (running about within `size` metres). "drove" takes "count" cattle
 ## and two drovers along its "path" (section frame), "gap" metres apart at "speed", "pause" metres between droves.
@@ -335,6 +339,21 @@ const EVENTS := [
 		"hours": ["rise-0.2", "rise+1.2"], "weather": "clear", "every": 1, "kind": "dawn", "size": 10.0, "see": 90.0,
 		"season": Vector2(1.4, 1.6),
 		"hint": "On a clear midsummer morning, at sunrise: among the broken columns on Temple Hill."},
+	{"id": "delvers_dig", "name": "The delvers at their dig", "at": [["delvers_camp", -13.0, -6.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 4, "scale": 1.0, "mode": "work", "spots": [[-2.6, 0.4], [2.2, -1.6], [0.6, 2.6], [3.0, 1.6]],
+		"hint": "By day when it is dry: in the trench up the slope from the delvers' camp, on the plateau north of the yew hollow."},
+	{"id": "delvers_fire", "name": "The delvers' fire", "at": [["delvers_camp", -3.0, 9.0]],
+		"hours": ["set-0.5", 23.0], "weather": "dry", "every": 1, "kind": "fire", "size": 0.9, "see": 80.0,
+		"hint": "Of an evening when it is dry: among the tents of the delvers' camp under the northern fells."},
+	{"id": "night_watch", "name": "The night watch", "at": [["watchers_ridge", 0.0, -1.0]],
+		"hours": [23.5, 3.0], "weather": "", "every": 4, "kind": "procession", "size": 1.0, "see": 120.0,
+		"count": 3, "speed": 0.5, "gap": 5.0, "lift": 1.4, "pause": 12.0,
+		"path": [[-18.0, -1.0], [18.0, -1.0], [18.0, -2.0], [-18.0, -2.0], [-18.0, -1.0]],
+		"hint": "Every few nights, in the small hours: along the line of stone guardians on the Watchers Ridge."},
+	{"id": "drowned_hand", "name": "The drowned hand", "at": [["hand_mere", -2.0, 2.0]],
+		"hours": [22.5, 2.0], "weather": "clear", "every": 5, "kind": "pulse", "size": 1.5, "see": 120.0, "lift": 2.6,
+		"hint": "On a clear night now and then: in the palm of the giant stone hand rising from Hand Mere, under the Beacon Scar."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
@@ -587,8 +606,9 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 			p["parts"].append(_smoke(node, at + up, s * (1.6 if e["kind"] == "forge" else 1.0)))
 			p["lights"].append([_light(node, at + Vector3.UP * (0.8 * s + 0.4), FIRE, 8.0 * s + 4.0), 1.6 + s])
 		"pulse":
-			p["lights"].append([_light(node, at + Vector3.UP * 2.0, STAR, 28.0), 6.0])
-			p["parts"].append(_motes(node, at + Vector3.UP * 0.8, 2.5, STAR, 80, 1.0))
+			var lift := Vector3.UP * float(e.get("lift", 0.0))
+			p["lights"].append([_light(node, at + lift + Vector3.UP * 2.0, STAR, 28.0), 6.0])
+			p["parts"].append(_motes(node, at + lift + Vector3.UP * 0.8, 2.5, STAR, 80, 1.0))
 		"dance":
 			for i in 12:
 				var c: Color = FAIRY[i % FAIRY.size()]
