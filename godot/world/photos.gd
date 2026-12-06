@@ -179,6 +179,14 @@ const SHOTS := [
 	["armillary", 3, "The bronze sphere", "prop:armillary_ruin", 30.0, 1, Vector2.ZERO, "", "On the Star Court."],
 	["stone_mourner", 3, "A stone mourner", "prop:statue_mourner", 25.0, 1, Vector2.ZERO, "", "Kneeling on the Mourners' Fell."],
 	["broken_colossus", 3, "The broken colossus", "prop:statue_legs_colossal", 50.0, 1, Vector2.ZERO, "", "Above Rime Gill."],
+	["watchmans_round", 5, "The watchman's round", "event:watchmans_round", 60.0, 1, Vector2.ZERO, "", "In God's Acre, late, every other night."],
+	["masons_work", 5, "The masons at work", "event:masons_work", 50.0, 1, Vector2.ZERO, "", "In the Masons' Yard, by day."],
+	["temple_lanterns", 5, "The temple lanterns", "event:temple_lanterns", 70.0, 1, Vector2.ZERO, "", "On Temple Mere, a midsummer evening."],
+	["gibbet_light", 5, "The gibbet light", "event:gibbet_light", 50.0, 1, Vector2.ZERO, "", "On Gallows Heath, in the small hours."],
+	["mausoleum", 3, "The mausoleum", "prop:mausoleum_domed", 40.0, 1, Vector2.ZERO, "", "On the crown of God's Acre."],
+	["rotunda", 3, "The temple on the mere", "prop:rotunda_ruin", 50.0, 1, Vector2.ZERO, "", "On the shore of Temple Mere."],
+	["orangery", 3, "The old orangery", "prop:orangery_ruin", 50.0, 1, Vector2.ZERO, "", "Above Temple Mere."],
+	["gibbet", 3, "The gibbet", "prop:gibbet", 35.0, 1, Vector2.ZERO, "", "At the crossways on Gallows Heath."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -189,7 +197,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"church_tower_ruin": 7.0, "statue_fallen_king": 1.2, "statue_head_giant": 1.5, "column_broken": 2.2,
 		"statue_angel_weathered": 1.4, "tent_canvas": 1.0, "statue_guardian": 3.0, "arch_ruin": 4.0, "aqueduct_ruin": 4.0,
 		"statue_hand_giant": 1.5, "sarcophagus_stone": 0.5, "armillary_ruin": 1.6, "statue_mourner": 0.8,
-		"statue_legs_colossal": 3.5}
+		"statue_legs_colossal": 3.5, "mausoleum_domed": 3.0, "rotunda_ruin": 3.0, "orangery_ruin": 2.5, "gibbet": 2.2}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

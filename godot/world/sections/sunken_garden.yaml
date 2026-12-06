@@ -19,6 +19,11 @@ surfaces:
   width: 2
   ruts: false
   points: [[-7.4, 3], [11.4, 3]]
+- name: acre_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[-14, -2], [-13, 8], [-10.5, 16], [-8, 24]]
 
 boundaries:
 - name: garden_wall
@@ -114,7 +119,6 @@ props:
 - [tree_fir_02, 16.64, 19.29, -148.1, 0.63]
 - [tree_oak_02, 19.51, 6.92, 91.7, 1.18]
 - [tree_oak_ancient, -21.17, 15.7, 171.2, 1.39]
-- [tree_oak_ancient, -15.81, 3.64, 102.8, 1.07]
 - [tree_oak_ancient, -21.2, -13.07, 9.4, 1.15]
 - [tree_oak_02, -19.59, -19.12, -25.9, 1.2]
 - [tree_oak_02, 13.01, -13.18, 177.4, 1.02]
@@ -156,7 +160,6 @@ props:
 - [flowers_meadow_01, -20.61, 5.62, -94.3, 0.77]
 - [flowers_meadow_01, 15.25, 20.41, -102.5, 0.9]
 - [flowers_meadow_01, 10.28, -16.5, -30.4, 0.67]
-- [flowers_wild_01, -8.34, 21.35, -19.8, 0.54]
 - [grass_tuft_02, -18.96, -21.7, 38.4, 0.86]
 - [grass_tuft_02, -19.38, -6.22, -11.7, 0.93]
 - [grass_tuft_02, 17.8, 8.64, 126.8, 0.9]
@@ -201,5 +204,8 @@ props:
 connectors:
 - {name: West, at: [-24, 0], width: 2, kind: path}
 - {name: North, at: [16, -24], width: 2, kind: path}
+- {name: South, at: [-8, 24], width: 2, kind: path}
 
 walk: [[-24, 0], [-14, -2], [-13, -12], [0, -13], [16, -16], [16, -24]]
+walks:
+- [[-14, -2], [-13, 8], [-10.5, 16], [-8, 24]]

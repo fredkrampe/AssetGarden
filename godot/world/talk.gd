@@ -142,6 +142,10 @@ const EVENT_TALK := {
 	"mourners_candles": "There's stone figures kneeling round a dolmen up on the fell past the beacon. Some evenings there's candles burning at their knees. Nobody owns to lighting them.",
 	"colossus_dawn": "There's a giant's legs stood on the fell above the gill, nothing above the knee. At midsummer the sun comes up right between them, they say.",
 	"lions_eyes": "Two stone lions sit by a tarn right up under the edge of the world. On a clear night, now and then, their eyes light up. I wouldn't go up there alone.",
+	"watchmans_round": "Down in God's Acre, below the old mansion, they still keep a watchman, against the body-snatchers. Every other night you'll see his lantern going round the graves.",
+	"masons_work": "The masons in the yard on the old drive cut every headstone in God's Acre. Go by on a dry day and you'll hear the chisels before you see them.",
+	"temple_lanterns": "At midsummer the young folk carry lanterns round the mansion's old mere, past the little temple, and out on the landing. Pretty, if it's dry.",
+	"gibbet_light": "There's a gibbet still stood on the heath past the owlet wood. Empty, mind, these hundred years. But some nights, late, there's lights round it. I go the long way.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -200,6 +204,7 @@ const COMING_TALK := {
 	"frost_dawn": "The hard frosts'll come %s. Then the Frost Hollow under the mountain goes white of a morning.",
 	"temple_dawn": "Midsummer's %s. Get yourself up Temple Hill before sunrise, if it's clear, and watch the sun come down the columns.",
 	"colossus_dawn": "Midsummer's %s. If it's clear, the sun comes up between the colossus's legs, up past Rime Gill. Go up the night before.",
+	"temple_lanterns": "Midsummer's %s. They'll be carrying lanterns round Temple Mere of an evening, if it keeps dry.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

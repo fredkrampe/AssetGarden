@@ -61,6 +61,8 @@ extends Node3D
 ## - Hoar frost in the Frost Hollow on clear winter mornings: the first sun lighting the rimed thorns gold.
 ## - The midsummer dawn on Temple Hill, on a clear morning: the first sun shining down the broken colonnade.
 ## - The colossus's dawn, on a clear midsummer morning: the first sun shining between the broken colossus's legs.
+## - The temple lanterns on Temple Mere on midsummer evenings when it is dry: a line of lanterns going round the
+##   east shore past the ruined temple and out along the old landing.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -84,7 +86,11 @@ extends Node3D
 ## third night near midnight, a pale light going slowly along the rows of tombs at the Kings' Rest; the star
 ## motes, small lights rising and drifting among the standing stones of the Star Court on clear nights; the
 ## mourners' candles, every seventh evening, candles burning at the knees of the stone mourners on their fell; and
-## the lions' eyes, on a clear night now and then, a light waking in the eyes of the two stone lions at Lions Tarn.
+## the lions' eyes, on a clear night now and then, a light waking in the eyes of the two stone lions at Lions Tarn;
+## and in the lost mansion's park on the south-east edge, the watchman's round, every other night, one lantern going
+## slowly round the paths of God's Acre among the graves; the masons at work in the Masons' Yard by day when it is
+## dry; and the gibbet light, now and then in the small hours, pale lights drifting round the old gibbet on Gallows
+## Heath.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -377,6 +383,24 @@ const EVENTS := [
 	{"id": "lions_eyes", "name": "The lions' eyes", "at": [["lions_tarn", -4.5, -11.5], ["lions_tarn", 4.5, -11.5]],
 		"hours": [22.5, 2.0], "weather": "clear", "every": 6, "kind": "pulse", "size": 0.6, "see": 90.0, "lift": 1.2,
 		"hint": "On a clear night now and then: in the eyes of the two stone lions keeping the shore of Lions Tarn."},
+	{"id": "watchmans_round", "name": "The watchman's round", "at": [["gods_acre", -1.0, 0.0]],
+		"hours": [22.0, 4.0], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"count": 1, "speed": 0.5, "gap": 4.0, "lift": 1.1, "pause": 25.0,
+		"path": [[-10.6, -9.6], [-8, -13], [-3, -6], [-2.5, -3], [8, -6], [16, -5], [16, 14], [2, 14], [-1, 6],
+			[-3, -6], [-8, -13], [-10.6, -9.6]],
+		"hint": "Every other night, late: a lantern going round among the graves of God's Acre, below the sunken garden."},
+	{"id": "masons_work", "name": "The masons at work", "at": [["masons_yard", 2.0, 12.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 3, "scale": 1.0, "mode": "work", "spots": [[2.0, -1.4], [-3.0, 1.6], [6.5, 2.6]],
+		"hint": "By day when it is dry: cutting headstones in the Masons' Yard by the old drive, east of the topiary cottage."},
+	{"id": "temple_lanterns", "name": "The temple lanterns", "at": [["temple_mere", 15.0, 0.0]],
+		"hours": ["set-0.2", "set+3"], "weather": "dry", "every": 1, "kind": "procession", "size": 1.0, "see": 80.0,
+		"season": Vector2(1.4, 1.6), "count": 9, "speed": 0.5, "gap": 3.0, "lift": 1.2, "pause": 24.0,
+		"path": [[14, 23], [16, 14], [18.5, 3], [14.6, 2.3], [18.5, 3], [16.4, -4.5], [9.4, -4.5], [4.6, -4.5]],
+		"hint": "On midsummer evenings when it is dry: lanterns round the shore of Temple Mere and out along the landing."},
+	{"id": "gibbet_light", "name": "The gibbet light", "at": [["gallows_heath", 5.5, 6.5]],
+		"hours": [0.5, 3.5], "weather": "", "every": 5, "kind": "wisps", "size": 3.0, "see": 70.0,
+		"hint": "Now and then in the small hours: round the old gibbet at the crossways on Gallows Heath."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

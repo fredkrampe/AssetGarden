@@ -46,6 +46,7 @@ terrain:
     - { name: heron_tarn, at: [9, 12], level: 12.5 }
     - { name: hand_mere, at: [10, 13], level: 15.5 }
     - { name: lions_tarn, at: [9, 16], level: 28.5 }
+    - { name: temple_mere, at: [10, -10], level: -0.7 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -332,7 +333,7 @@ terrain:
     # east and south of the down: bandits_hold, tan_yard, starfall, dew_pond, sunken_garden, harvest_field, cow_common, owl_barn
     - [10, -7, 8, 1]    # tan_yard: the slope falling south from the shoulder
     - [10, -8, 6, 0.6]  # starfall: a broad level field east of the down
-    - [10, -9, 3, 0.8]  # the dew pond's east rim (no section yet)
+    - [10, -9, 5, 0.8]  # deer_lawn: the dew pond's east rim, a lawn of old oaks where the deer graze
     - [9, -9, -0.6, 0.3] # dew_pond: a hollow between the down and the avenue
     - [9, -10, 2.5, 0.3] # sunken_garden: level ground east of the lost avenue
     - [8, -11, 3, 0.6]  # harvest_field: gentle ground south of the avenue
@@ -485,6 +486,23 @@ terrain:
     - [9, 17, 44, 3]    # the world's northern edge
     - [10, 17, 42, 3]   # the world's northern edge
     - [11, 17, 42, 3]   # the world's northern edge
+    # the lost mansion's park on the south-east edge, gone wild: its lodge, the masons' yard, the great graveyard, the owlet wood, the gibbet heath, the old orangery, the temple mere and the deer lawn: park_lodge, masons_yard, gods_acre, owlet_wood, gallows_heath, old_orangery, temple_mere, deer_lawn; low wooded rises along the world's edge hold them in
+    - [10, -10, -1.4, 0.3] # temple_mere: a hollow holding the mansion's ornamental mere
+    - [10, -11, 2.5, 0.5] # old_orangery: the slope above the mere where the orangery stands
+    - [9, -11, 4.5, 0.6] # gods_acre: a low knoll where the great graveyard lies
+    - [10, -12, 7, 1.2] # gallows_heath: a heathy rise in the corner where the gibbet stands
+    - [9, -12, 3, 1]    # owlet_wood: a dark wood below the graveyard
+    - [8, -12, 2, 0.5]  # masons_yard: level ground where the monumental masons work
+    - [7, -12, 2, 0.4]  # park_lodge: the old drive's gate into the park
+    - [11, -8, 7, 2]    # the wooded rises along the world's eastern edge: no sections
+    - [11, -9, 6, 2]    # the wooded rises along the world's edge
+    - [11, -10, 5, 2]   # the wooded rises along the world's edge
+    - [11, -11, 7, 2]   # the wooded rises along the world's edge
+    - [11, -12, 10, 2]  # the wooded rises along the world's edge
+    - [11, -13, 12, 2]  # the wooded rises along the world's edge
+    - [10, -13, 9, 2]   # the rise south of the heath: no sections yet
+    - [9, -13, 5, 1.5]  # the land south of the owlet wood: no sections yet
+    - [8, -13, 3, 1]    # the land south of the masons' yard: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -808,3 +826,11 @@ sections:
   - { name: lions_tarn, grid: [9, 16], description: "A cold tarn in a hollow of the fells, two worn stone lions keeping its shore where the old road came down to the water" }
   - { name: rime_gill, grid: [7, 15], description: "A steep gill cut into the fell, a cold beck tumbling down it between rowans and mossy boulders" }
   - { name: cairn_moor, grid: [8, 16], description: "The high bare moor of cairns, where the realm's dead were remembered with heaped stones and a carved runestone" }
+  - { name: park_lodge, grid: [7, -12], description: "The old drive's way into the mansion's park: the lodge by the broken gate piers, the drive running on east under limes gone wild" }
+  - { name: masons_yard, grid: [8, -12], description: "A monumental masons' yard where the headstones for the great graveyard were cut: blocks, half-carved stones, the masons' shed and their tools" }
+  - { name: gods_acre, grid: [9, -11], description: "The great graveyard on its knoll below the lost mansion: rows of old headstones among yews, railed plots, weeping angels, the vaults of the old families and the domed mausoleum of the mansion's lords" }
+  - { name: owlet_wood, grid: [9, -12], description: "A dark wood of yews and old oaks below the graveyard, where owls call at dusk and pale toadstools glow" }
+  - { name: gallows_heath, grid: [10, -12], description: "A bleak heathy rise in the corner of the park where the old gibbet still stands at the crossways, its chain hanging empty" }
+  - { name: old_orangery, grid: [10, -11], description: "The empty orangery of the lost mansion on the slope above the mere, its glass roof clouded and cracked, a spring rising by it and running down to the water" }
+  - { name: temple_mere, grid: [10, -10], description: "The mansion's ornamental mere gone to reeds, a ruined round temple on its shore and a rowing boat at the old landing" }
+  - { name: deer_lawn, grid: [10, -9], description: "An open lawn of the old deer park under ancient oaks, where the deer still graze below the field of the fallen star" }
