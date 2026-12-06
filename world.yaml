@@ -43,6 +43,7 @@ terrain:
     - { name: hanging_tarn, at: [9, 2], level: 14 }
     - { name: beaver_mere, at: [9, 4], level: 7.0 }
     - { name: drowned_hamlet, at: [9, 9], level: 2.5 }
+    - { name: heron_tarn, at: [9, 12], level: 12.5 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -434,10 +435,27 @@ terrain:
     - [11, 9, 22, 3]    # the eastern fells
     - [11, 10, 20, 3]   # the eastern fells
     - [10, 10, 18, 3]   # the northern rim: no sections
-    - [8, 10, 13, 2]    # the northern rim, west of the crag
-    - [9, 11, 16, 3]    # the northern rim
-    - [8, 11, 12, 3]    # the northern rim
+    - [8, 10, 13, 2]    # fallen_king: a bracken glade where a colossal statue lies toppled
+    - [9, 11, 18, 0.5]  # sunken_head: a high bog shelf
+    - [8, 11, 20, 3]    # temple_hill: a knoll with a ruined colonnade
     - [10, 11, 20, 3]   # the northern rim
+    # the lost realm north of the forsaken valley, its statues and monuments left to the wild: fallen_king, weeping_garden, saints_ghyll, temple_hill, sunken_head, yew_hollow, godstone_fell, heron_tarn; high fells hold it in on the north, east and west
+    - [7, 10, 9, 1]     # weeping_garden: a sheltered hollow with an abandoned walled garden
+    - [7, 11, 11, 2.5]  # saints_ghyll: a wooded ravine
+    - [7, 12, 14, 1.5]  # yew_hollow: a hollow of old yews
+    - [8, 12, 24, 2.5]  # godstone_fell: the summit with the forgotten god
+    - [9, 12, 10, 0.3]  # heron_tarn: a hollow holding the tarn
+    - [10, 12, 24, 3]   # the north-eastern fells: no sections
+    - [9, 13, 28, 3]    # the northern fells: no sections
+    - [8, 13, 29, 3]    # the northern fells
+    - [10, 13, 28, 3]   # the northern fells
+    - [7, 13, 26, 3]    # the northern fells
+    - [6, 13, 22, 3]    # the northern fells
+    - [6, 12, 18, 3]    # the western fells: no sections
+    - [6, 11, 15, 3]    # the western fells
+    - [6, 10, 12, 2]    # the western fells
+    - [11, 11, 22, 3]   # the eastern fells
+    - [11, 12, 24, 3]   # the eastern fells
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -737,3 +755,11 @@ sections:
   - { name: osprey_crag, grid: [9, 10], description: "A crag on the mere's north shore, a dead pine on its top where the ospreys nest, looking down over the drowned church" }
   - { name: wildcat_wood, grid: [8, 9], description: "A deep old wood north of Owl Wood, great fallen oaks rotting where they lay and the ruined cell of a hermit in a clearing" }
   - { name: fallen_fold, grid: [10, 9], description: "A high fellside where a shepherd's bothy has fallen in and its sheepfold is a ring of tumbled stones in the bracken" }
+  - { name: fallen_king, grid: [8, 10], description: "A glade of bracken where a colossal stone king lies toppled on his back, his crown green with moss and his sword still on his chest" }
+  - { name: weeping_garden, grid: [7, 10], description: "An abandoned walled garden gone wild, weathered stone angels standing among the brambles and a dry fountain choked with leaves" }
+  - { name: saints_ghyll, grid: [7, 11], description: "A wooded ravine where a little beck falls between mossy rocks, a forgotten saint standing on a ledge above the water" }
+  - { name: temple_hill, grid: [8, 11], description: "A knoll crowned by the broken columns of a temple, its gods fallen in the grass and birches growing where the floor was" }
+  - { name: sunken_head, grid: [9, 11], description: "A high bog where a giant stone head sinks slowly into the moss, its calm eyes closed, cotton grass nodding round it" }
+  - { name: yew_hollow, grid: [7, 12], description: "A dim hollow of ancient yews hiding a forgotten tomb, its door fallen in and the urns before it broken" }
+  - { name: godstone_fell, grid: [8, 12], description: "A bare high summit where a forgotten god sits on his throne facing the wind, the offerings at his feet long gone to stones" }
+  - { name: heron_tarn, grid: [9, 12], description: "A still tarn under the fells, a heron standing in the shallows and a toppled obelisk lying half in the water" }

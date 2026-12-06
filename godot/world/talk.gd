@@ -130,6 +130,9 @@ const EVENT_TALK := {
 	"knockers": "The old mine past Raven Rigg's been dead a hundred years. But go up of a night and there's little lights round the shaft. The knockers, my gran said. Still working.",
 	"drowned_bell": "There was a village where the mere is now, church and all. The tower's still standing out in the water. Some still nights there's a light in the belfry, swinging, like someone's ringing a bell you can't hear.",
 	"hermit_fire": "A holy man lived out in Wildcat Wood once, all alone in a stone cell. That was hundreds of years back. But some evenings you'll see his fire through the trees.",
+	"kings_watch": "There's a stone king lying on his back past Wildcat Wood, big as a barn. Some clear nights a light comes up on his brow, slow, like he's thinking. Keeping watch, they say, till he gets up again.",
+	"angel_lights": "There was a great house up past the wood once. All gone but the garden walls, and the angels. Some nights little lights go about among them, like someone's looking for something they lost.",
+	"temple_dawn": "Up on Temple Hill, at midsummer, the sun comes up right down between the columns. Whoever built it knew what they were about.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -186,6 +189,7 @@ const COMING_TALK := {
 	"cairn_dawn": "Midwinter's %s. If you've a clear morning, go up to the Long Cairn on the fells and watch the sun come up into it.",
 	"moss_lights": "The bog lights'll be out on Cotton Moss %s, when the nights draw in. Look, but stay on the planks.",
 	"frost_dawn": "The hard frosts'll come %s. Then the Frost Hollow under the mountain goes white of a morning.",
+	"temple_dawn": "Midsummer's %s. Get yourself up Temple Hill before sunrise, if it's clear, and watch the sun come down the columns.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

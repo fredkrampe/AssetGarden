@@ -154,6 +154,13 @@ const SHOTS := [
 	["empty_cottage", 3, "An empty cottage", "prop:cottage_ruin", 30.0, 1, Vector2.ZERO, "", "In the forsaken valley: at Nettle Garth, or by the drowned mere."],
 	["broken_bridge", 3, "The broken bridge", "prop:bridge_broken", 35.0, 1, Vector2.ZERO, "", "In the gorge below the eastern fells."],
 	["drowned_church", 3, "The drowned church", "prop:church_tower_ruin", 70.0, 1, Vector2.ZERO, "", "Standing out in the mere north of the alder carr."],
+	["kings_watch", 5, "The king's watch", "event:kings_watch", 90.0, 1, Vector2.ZERO, "", "On the fallen king, a clear night now and then."],
+	["angel_lights", 5, "The angel lights", "event:angel_lights", 50.0, 1, Vector2.ZERO, "", "In the Weeping Garden, some dry nights."],
+	["temple_dawn", 5, "Midsummer dawn at the temple", "event:temple_dawn", 70.0, 1, Vector2.ZERO, "", "On Temple Hill, a clear midsummer sunrise."],
+	["fallen_king", 3, "The fallen king", "prop:statue_fallen_king", 50.0, 1, Vector2.ZERO, "", "Lying in the bracken north of Wildcat Wood."],
+	["sunken_head", 3, "The sunken head", "prop:statue_head_giant", 35.0, 1, Vector2.ZERO, "", "Sinking into the bog north of Osprey Crag."],
+	["broken_column", 3, "A broken column", "prop:column_broken", 35.0, 1, Vector2.ZERO, "", "Among the ruins on Temple Hill."],
+	["stone_angel", 3, "A weathered angel", "prop:statue_angel_weathered", 25.0, 1, Vector2.ZERO, "", "In the Weeping Garden."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -161,7 +168,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"vardo": 2.0, "holed_stone": 1.2, "dovecote": 3.5,
 		"cairn_01": 0.8, "tree_pine_scots": 8.0,
 		"peel_ruin": 5.0, "beaver_lodge": 0.6, "engine_house_ruin": 6.0, "cottage_ruin": 2.5, "bridge_broken": 1.5,
-		"church_tower_ruin": 7.0}
+		"church_tower_ruin": 7.0, "statue_fallen_king": 1.2, "statue_head_giant": 1.5, "column_broken": 2.2,
+		"statue_angel_weathered": 1.4}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

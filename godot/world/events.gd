@@ -59,6 +59,7 @@ extends Node3D
 ##   passage, the forecourt stones lit gold.
 ## - The bog lights on Cotton Moss on autumn nights: pale lights wandering over the black pools below the fells.
 ## - Hoar frost in the Frost Hollow on clear winter mornings: the first sun lighting the rimed thorns gold.
+## - The midsummer dawn on Temple Hill, on a clear morning: the first sun shining down the broken colonnade.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -72,7 +73,9 @@ extends Node3D
 ## in the forsaken valley north of Raven Rigg, the knockers at the old Engine House every third night, small lights
 ## moving about the fallen-in shaft; the drowned bell, now and then on a still night near midnight, a light swinging
 ## in the belfry of the church tower out in the mere; and the hermit's fire glowing in the ruined cell in Wildcat
-## Wood of an evening, every fourth day when it is dry.
+## Wood of an evening, every fourth day when it is dry; in the lost realm beyond, the king's watch, on a clear
+## night now and then, a slow light waking on the fallen stone king's brow; and the angel lights in the Weeping
+## Garden every third dry night, small pale lights drifting among the weathered angels.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -322,6 +325,16 @@ const EVENTS := [
 	{"id": "hermit_fire", "name": "The hermit's fire", "at": [["wildcat_wood", -15.0, -6.0]],
 		"hours": ["set-0.3", 23.5], "weather": "dry", "every": 4, "kind": "fire", "size": 0.6, "see": 60.0,
 		"hint": "Some evenings when it is dry: in the ruined hermit's cell, deep in Wildcat Wood north of Owl Wood."},
+	{"id": "kings_watch", "name": "The king's watch", "at": [["fallen_king", 7.0, -2.0]],
+		"hours": [22.0, 2.0], "weather": "clear", "every": 5, "kind": "pulse", "size": 2.5, "see": 120.0,
+		"hint": "On a clear night now and then: on the fallen stone king in the lost realm north of Wildcat Wood."},
+	{"id": "angel_lights", "name": "The angel lights", "at": [["weeping_garden", -6.0, 2.0]],
+		"hours": ["set+1.0", 1.5], "weather": "dry", "every": 3, "kind": "wisps", "size": 9.0, "see": 60.0,
+		"hint": "Every few dry nights: among the stone angels in the Weeping Garden, the walled garden gone wild."},
+	{"id": "temple_dawn", "name": "Midsummer dawn at the temple", "at": [["temple_hill", 2.0, -2.0]],
+		"hours": ["rise-0.2", "rise+1.2"], "weather": "clear", "every": 1, "kind": "dawn", "size": 10.0, "see": 90.0,
+		"season": Vector2(1.4, 1.6),
+		"hint": "On a clear midsummer morning, at sunrise: among the broken columns on Temple Hill."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
