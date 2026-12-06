@@ -648,7 +648,8 @@ and the day's sunrise and sunset.
   `leaf_litter` globals): coming as the trees drop them, browning through the winter and gone by late spring.
   In spring daffodils come up in clumps in the meadow grass and bluebells in drifts on the woods floor.
 - **Snow on things** (`season_life.gd`, `snow_pass.gdshader`): while snow lies, every opaque material of the
-  sections' props, buildings and boundaries (not the rigged animals and villagers) draws a second pass, a little
+  sections' props, buildings and boundaries (not the rigged animals and villagers, nor the wildlife models in
+  `season_life.gd` `NO_SNOW`, which the running critters and beasts share materials with) draws a second pass, a little
   proud of the surface, kept only on its upturned faces: roofs, fence rails, benches, carts, the tops of walls
   turn white. The materials are gathered the first time snow lies and the pass is taken off when it has gone, so
   it costs nothing the rest of the year (in snow it draws those props twice). Rocks, boulders and stone walls

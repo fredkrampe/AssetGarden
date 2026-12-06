@@ -2,8 +2,10 @@ extends Node3D
 ## The seasons where they need the sections (seasons.gd; made with the sections' other life, world.gd _add_life,
 ## so it is made again when one is swapped in):
 ## - Snow on props and buildings (snow_pass.gdshader): while snow lies, the opaque materials of everything in the
-##   sections' Props, Buildings and Boundaries (but the moving, rigged ones) draw it as their next pass. They are
-##   gathered the first time snow lies (one prop of each kind is enough: its copies share its materials).
+##   sections' Props, Buildings and Boundaries (but the moving, rigged ones and the wildlife, NO_SNOW) draw it as
+##   their next pass. They are gathered the first time snow lies (one prop of each kind is enough: its copies share
+##   its materials, and so do the moving critters and beasts made from the same model, which is why the wildlife
+##   placed as props must be left out).
 ## - A map of the broadleaf trees and bushes (LITTER): where fallen leaves drift on the grass under them in autumn
 ##   and winter (the leaf_litter shader globals, ground.gdshader), and how many leaves come down round you
 ##   (world.gd _leaves: only near trees, more in a wood).
@@ -17,6 +19,9 @@ const LITTER := {"tree_oak_01": [1.0, 6.0], "tree_oak_02": [1.0, 6.0], "tree_oak
 const LITTER_M := 2.0  # metres per pixel of the litter map
 const NEAR_TREES_M := 12.0  # leaves come down if there are trees this near...
 const FULL_FALL := 2.5  # ...all of them at this much litter on average round you (a wood)
+## Wildlife models: never snowed on. They are unrigged, so the skin check misses them, and the creatures that run
+## about (critters.gd, beasts.gd) share their materials. A new animal model goes here too.
+const NO_SNOW := ["rabbit_01", "squirrel_01", "deer_01", "fox_01", "owl_01", "duck_01", "frog_01"]
 const SNOW_ON := 0.02  # snow_cover at which the props' snow goes on (and off below)
 const BREATH_COLD := 0.3  # how cold (seasons.gd cold, or the frost now) before your breath shows
 const BREATH_S := Vector2(3.0, 4.5)  # seconds between breaths
@@ -93,6 +98,8 @@ func _gather() -> void:
 				if seen.has(key):
 					continue
 				seen[key] = true
+				if node.scene_file_path.get_file().get_basename() in NO_SNOW:
+					continue
 				_gather_from(node)
 
 
