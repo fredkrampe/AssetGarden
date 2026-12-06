@@ -23,7 +23,8 @@ const TITLE := Color(0.97, 0.94, 0.86)
 const SUBTLE := Color(0.72, 0.74, 0.70)
 const GOLD := Color(0.86, 0.74, 0.48)
 const SEA := Color(0.10, 0.12, 0.11)  # the dark round what is known
-const GROUND := {"woods": Color(0.27, 0.37, 0.22), "street": Color(0.60, 0.57, 0.50), "countryside": Color(0.52, 0.62, 0.36)}
+const GROUND := {"woods": Color(0.27, 0.37, 0.22), "street": Color(0.60, 0.57, 0.50), "countryside": Color(0.52, 0.62, 0.36),
+		"moor": Color(0.50, 0.46, 0.34)}
 const MYSTIC := Color(0.50, 0.42, 0.66)
 const UNKNOWN := Color(0.24, 0.26, 0.23)
 const WATER := Color(0.30, 0.48, 0.62)

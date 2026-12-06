@@ -84,6 +84,16 @@ assets:
           lobes: [[0, 0, 0.78, 0.44, 0.44, 0.2, 1.0], [0.34, 0.12, 0.68, 0.26, 0.26, 0.16, 0.7], [-0.32, -0.1, 0.7, 0.26, 0.26, 0.16, 0.7],
                   [0.08, 0.34, 0.66, 0.24, 0.24, 0.16, 0.6], [-0.06, -0.34, 0.68, 0.24, 0.24, 0.16, 0.6]],
           prompt: "apple tree branch sprig with green oval leaves and two small round red apples" } ] }
+  - { id: tree_pine_scots, category: prop_large, size_m: 14, status: pending,
+      prompt: "old wild Scots pine, a tall bare orange-red trunk with a flat-topped irregular crown of dark blue-green needles high up",
+      # a tall clean bole, then a few broad flat lobes of needles high up and off to one side, like a wind-shaped granny pine
+      parts: [
+        { name: trunk, kind: mesh, category: prop_large, size_m: 14, tri_budget: 12000,
+          prompt: "tall old Scots pine tree trunk, straight and bare for most of its height with flaking orange-red bark above and grey plated bark at the foot, near the top a few long crooked horizontal limbs spreading out, bare, no needles, plain background" },
+        { name: needles, kind: foliage, cards: 3600, card_size_m: 0.55, rng_seed: 62,
+          lobes: [[0, 0, 0.86, 0.3, 0.3, 0.08, 1.0], [0.26, 0.1, 0.8, 0.2, 0.2, 0.07, 0.75], [-0.22, -0.12, 0.76, 0.2, 0.2, 0.07, 0.7],
+                  [0.1, -0.28, 0.7, 0.16, 0.16, 0.06, 0.5]],
+          prompt: "Scots pine branch tip with clusters of short paired blue-green needles, natural dark pine green" } ] }
   # --------------------------------------------------------------------------------------- undergrowth
   - { id: bush_01, category: prop_large, size_m: 2.2, prompt: "wild hazel bush, a loose clump of leafy upright stems",
       parts: [
@@ -112,6 +122,8 @@ assets:
   - { id: boulder_03, category: prop_large, size_m: 2.0, status: pending,
       prompt: "cluster of three rough natural grey granite rocks of different sizes resting together, angular weathered faces, patches of moss, no holes, no craters" }
   - { id: crag_face_01, category: landmark, size_m: 8, status: pending, prompt: "wide low weathered grey granite rock outcrop, much wider than it is tall, a long ridge of stacked blocky slabs with one steep cliff face of jagged ledges and cracks, moss and heather in the crevices, flat base, plain background" }
+  - { id: cairn_01, category: prop_medium, size_m: 1.8, status: pending, tri_budget: 6000,
+      prompt: "a hill cairn: a rough conical pile of grey fell stones of many sizes heaped up by walkers, wider at the base, lichen on the stones, standing on its own, plain background" }
   - { id: stones_01, category: prop_small, size_m: 1.0, prompt: "loose scatter of a dozen small mossy grey stones on the ground" }
   - { id: log_fallen, category: prop_large, size_m: 4.5, prompt: "long fallen tree trunk lying on the ground, rotting bark with moss and a broken jagged end" }
   - { id: mushrooms_01, category: prop_small, size_m: 0.4, prompt: "small cluster of brown woodland toadstool mushrooms on a bit of moss" }
@@ -139,6 +151,21 @@ assets:
         { name: flowers, kind: foliage, cards: 60, card_size_m: 0.12, rng_seed: 33, lobe_units: m,
           lobes: [[0, 0, 0.16, 0.1, 0.1, 0.12, 1.0]],
           prompt: "single bluebell stem with a row of nodding violet-blue bell flowers and a narrow green leaf, seen from the side" } ] }
+  # the moor's cover (cover.py "moor")
+  - { id: heather_01, category: prop_small, size_m: 0.6, status: pending, prompt: "low clump of wild heather in flower",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.4, tri_budget: 600,
+          prompt: "a low dense mound of wiry dark woody heather stems on peaty soil, no flowers, plain background" },
+        { name: flowers, kind: foliage, cards: 180, card_size_m: 0.16, rng_seed: 63, lobe_units: m,
+          lobes: [[0, 0, 0.22, 0.3, 0.3, 0.1, 1.0]],
+          prompt: "a single upright sprig of ling heather, tiny dark green scale leaves and many tiny pale purple-pink flowers along it, seen from the side" } ] }
+  - { id: cotton_grass_01, category: prop_small, size_m: 0.45, status: pending, prompt: "clump of bog cotton grass with white fluffy heads",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small flat clump of wet dark peat with sedge roots, no leaves, plain background" },
+        { name: heads, kind: foliage, cards: 70, card_size_m: 0.15, rng_seed: 64, lobe_units: m,
+          lobes: [[0, 0, 0.26, 0.1, 0.1, 0.14, 1.0]],
+          prompt: "a single thin green sedge stem with a round fluffy white cotton tuft at its tip, seen from the side" } ] }
   # along the track through the woods (the "verge" spread in cover.py)
   - { id: flowers_foxglove_01, category: prop_small, size_m: 0.9, prompt: "clump of foxgloves in flower",
       parts: [

@@ -7,7 +7,8 @@ extends Node
 ## crannog and into the broch, look over the bothy still, take a peat, try a lifting stone (the bigger, the less
 ## it gives), admire a painted wagon, look at the cloth on the tenters, warm your hands at the bread oven, look
 ## through the hag stone (by night you see more than you should), pull an ear from a stook, lift an eel trap,
-## pick an apple, look over the cider press, watch the doves at the dovecote, look at a charcoal clamp, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
+## pick an apple, look over the cider press, watch the doves at the dovecote, look at a charcoal clamp, add a stone
+## to a cairn on the fells, lay a hand on an old Scots pine, talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
 ##
@@ -49,12 +50,14 @@ const KINDS := {
 	"crannog": "crannog", "broch": "broch", "pot_still": "still", "peat_stack": "peat", "lifting_stone": "lift",
 	"vardo": "vardo", "tenter_frame": "tenter", "bread_oven": "oven", "holed_stone": "hagstone", "corn_stook": "stook",
 	"eel_trap": "eel", "tree_apple": "apple", "cider_press": "press", "dovecote": "doves", "charcoal_clamp": "clamp",
+	"cairn_01": "cairn", "tree_pine_scots": "pine",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
 		"vardo": 5.0, "tenter": 4.0, "oven": 3.5, "hagstone": 3.2, "stook": 2.0,
-		"eel": 2.2, "apple": 3.0, "press": 3.0, "doves": 6.0, "clamp": 4.5}
+		"eel": 2.2, "apple": 3.0, "press": 3.0, "doves": 6.0, "clamp": 4.5,
+		"cairn": 2.8, "pine": 2.6}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -286,6 +289,18 @@ const LINES := {
 		"Blue smoke seeps out of the turf and hangs between the trees. Everything here, the leaves, the logs, the collier, smells of it.",
 		"A blackened ring in the clearing where the last clamp was opened. A few lumps of charcoal glitter in the ash, light as cork.",
 	],
+	"cairn": [
+		"You find a stone that fits and set it on the top. The wind takes the breath out of you. Somebody will put one on yours one day.",
+		"Every walker who comes this way adds a stone, so the cairn grows a little each year. Yours sits on top, newest of all.",
+		"The stones are cold and spotted with lichen, grey and orange. Far below the moor runs away to the hamlets, the smoke of their chimneys very small.",
+		"You add your stone. A wheatear bobs on a rock nearby, watching, then flits off along the fell.",
+	],
+	"pine": [
+		"The bark is warm in the sun, in flaking plates of orange and red. It smells of resin. This tree was old when the oldest villager was born.",
+		"High up, the crown sways and creaks in a wind you can hardly feel down here. A red squirrel scolds you from a branch.",
+		"Its neighbours lie where the gale threw them, roots in the air. This one held. You can feel how deep it goes.",
+		"Pine needles, years deep, soft underfoot. Somewhere among the trees a deer moves off, unhurried.",
+	],
 	"cow": [
 		"The cow breathes warm grassy breath at you and lets you rub its broad forehead.",
 		"Its hide is warm in the sun. It swishes its tail and goes on chewing.",
@@ -458,6 +473,10 @@ func prompt(near: Array) -> String:
 			return "Q  Watch the doves"
 		"clamp":
 			return "Q  Look at the clamp"
+		"cairn":
+			return "Q  Add a stone to the cairn"
+		"pine":
+			return "Q  Lay a hand on the old pine"
 	return ""
 
 
@@ -543,10 +562,11 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
-					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP"}
+					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
+					"pine": "THE OLD PINE"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

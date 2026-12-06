@@ -39,6 +39,7 @@ terrain:
     - { name: ducking_pond, at: [-1, -13], level: -1.7 }
     - { name: crannog_loch, at: [6, 0], level: 6.0 }
     - { name: ferry_pool, at: [0, -15], level: -1.65 }
+    - { name: hollin_tarn, at: [-5, 5], level: 8.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -178,7 +179,7 @@ terrain:
     - [6, 1, 20, 1.5]   # broch_knowe: a knoll above the loch crowned by the broch
     - [-4, 2, 16, 3]
     - [-5, 2, 20, 2.5]  # eagle_crag: the summit above bell_knoll (relief was 3)
-    - [-5, 3, 18, 3]
+    - [-5, 3, 19, 3]    # buzzard_scar: the crags on the north brow of Eagle Crag
     - [-5, -2, 15, 1.5] # sky_temple: a rounded summit
     - [-6, -2, 18, 3]   # kestrel_edge: a gritstone edge
     - [-2, -6, 16, 1.5] # long_barrow: a high down west of the hill fort (was 18, relief 3)
@@ -386,6 +387,21 @@ terrain:
     - [1, -15, 0.2, 0.2] # washing_place: the Lode's flat lower reach
     - [2, -15, 0.6, 0.2] # eel_weir: the Lode's middle reach
     - [3, -15, 1.2, 0.3] # tannery: the spring where the Lode rises
+    # the wild fells north of Eagle Crag, with no one living there: buzzard_scar, grouse_moor, cotton_moss, spout_gill, hollin_tarn, windthrow_wood, hind_fell, long_cairn; the fells along the world's west edge hold them in
+    - [-4, 3, 15, 1.5]  # grouse_moor: an open heather moor
+    - [-5, 4, 15, 0.5]  # cotton_moss: a level blanket bog
+    - [-4, 4, 17, 2.5]  # spout_gill: a rocky gill falling west to the moss
+    - [-5, 5, 7, 0.4]   # hollin_tarn: a hollow holding the tarn
+    - [-4, 5, 18, 2]    # windthrow_wood: a wild pinewood on the slope above the tarn
+    - [-5, 6, 20, 2]    # hind_fell: high boulder-strewn fell where the hinds graze
+    - [-4, 6, 22, 1.5]  # long_cairn: the ridge with the long cairn
+    - [-6, 3, 26, 3]    # the western fells: no sections, the world's edge rising
+    - [-6, 4, 28, 3]    # the western fells
+    - [-6, 5, 28, 3]    # the western fells
+    - [-6, 6, 28, 3]    # the western fells
+    - [-6, 7, 26, 3]    # the western fells
+    - [-5, 7, 26, 3]    # the fells north of the hind fell
+    - [-4, 7, 24, 3]    # the fells north of the long cairn
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -661,3 +677,11 @@ sections:
   - { name: washing_place, grid: [1, -15], description: "The washing place on the Lode, where the women beat the linen on the stones and spread it to dry on the frames and the bushes" }
   - { name: eel_weir, grid: [2, -15], description: "The Lode's middle reach, where the eel-man sets his woven willow traps along a wattle weir, osiers along the banks" }
   - { name: tannery, grid: [3, -15], description: "The tan yard by the spring where the Lode rises: pits of oak-bark liquor, hides hung to dry, stacks of bark; you smell it before you see it" }
+  - { name: buzzard_scar, grid: [-5, 3], description: "Grey crags and scree on the north brow of Eagle Crag, where the buzzards wheel and nothing else stirs but the wind" }
+  - { name: grouse_moor, grid: [-4, 3], description: "Open heather moor, purple in late summer, a walkers' cairn on its crown and the grouse going up from under your feet" }
+  - { name: cotton_moss, grid: [-5, 4], description: "A level blanket bog of black pools and white bog cotton, the gill winding slowly through it; at night the bog lights go walking" }
+  - { name: spout_gill, grid: [-4, 4], description: "A rocky gill where a beck falls in white spouts between mossy boulders, rowans and birches clinging to its sides" }
+  - { name: hollin_tarn, grid: [-5, 5], description: "A cold tarn in a hollow under the fells, a few hollies and a ruined holly-wood on its shore, no path but the deer's" }
+  - { name: windthrow_wood, grid: [-4, 5], description: "A wild pinewood of old Scots pines, many blown down in the great gales and left to lie, deer moving through it" }
+  - { name: hind_fell, grid: [-5, 6], description: "High open fell strewn with boulders and junipers where the red hinds graze, the wind never still" }
+  - { name: long_cairn, grid: [-4, 6], description: "A great chambered cairn of grey stones along the ridge, older than anyone knows; at midwinter the sunrise looks into its passage" }

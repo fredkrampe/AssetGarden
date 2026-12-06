@@ -121,6 +121,9 @@ const EVENT_TALK := {
 	"washing_day": "It's washing day. Every woman in the hamlet is down at the stones on the Lode, and woe betide you if you muddy the water.",
 	"wassail": "It's Twelfth Night! They're wassailing the apple trees in the cider orchard, toast in the branches and a shotgun for the bad spirits.",
 	"charcoal_burning": "The colliers have a clamp burning in Charcoal Wood. They'll not sleep a wink till it's done.",
+	"cairn_dawn": "It's midwinter. If the morning's clear, be up at the Long Cairn on the fells for sunrise. They say the sun goes right in, down the passage, to whoever's lying there.",
+	"moss_lights": "There's lights out on Cotton Moss these nights, up past Eagle Crag. Bog lights, my father called them. Don't follow them; the moss has no bottom.",
+	"white_hind": "My grandad saw the white hind once, up on the Hind Fell, shining like the moon among the stones. Nobody hunts up there. Nobody would dare.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -174,6 +177,8 @@ const COMING_TALK := {
 	"hurdle_making": "The hurdle makers will be in the copse %s, when the sap's down.",
 	"eel_lanterns": "The eels run %s, on the dark nights. Watch for the lanterns along the Lode.",
 	"wassail": "Twelfth Night's %s. We'll wassail the orchard; the trees won't bear if we don't.",
+	"cairn_dawn": "Midwinter's %s. If you've a clear morning, go up to the Long Cairn on the fells and watch the sun come up into it.",
+	"moss_lights": "The bog lights'll be out on Cotton Moss %s, when the nights draw in. Look, but stay on the planks.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

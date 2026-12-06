@@ -48,6 +48,13 @@ MIXES: dict[str, list[tuple[str, float, str]]] = {
         ("flowers_poppy_01", 0.05, "drifts"),
         ("flowers_parsley_01", 0.12, "verge"),
     ],
+    "moor": [  # listed first ("moor, countryside"): open wild hill, no meadow flowers
+        ("grass_tuft_02", 0.4, "open"),
+        ("grass_tuft_01", 0.12, "open"),
+        ("heather_01", 0.16, "drifts"),
+        ("fern_01", 0.05, "drifts"),
+        ("cotton_grass_01", 0.05, "drifts"),
+    ],
 }
 # by water depth (metres below the surface; negative = above it), in any section a lake reaches into:
 #   "shore": the shallows and the wet margin; "water": floating on deeper water

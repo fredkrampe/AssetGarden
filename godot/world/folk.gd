@@ -13,6 +13,8 @@ extends Node3D
 ##   meet stop and talk; passing a free bench one may sit a while; and one about to walk into you stops, turns to you
 ##   and waits till you have moved on. Out of sight beyond LOST_M they go.
 ##   Those at the gathering on Fair Green of an evening (gathering.gd present()) are not out on the paths.
+##   Nobody walks in the wild sections (a theme with WILD_THEME, the moors and fells): they never come into being
+##   on those paths and turn back rather than go on into one.
 ## - The villagers' own day (TRADES, by day: WORK_H, a midsummer's hours laid over today's as above): passing near
 ##   the things of their trade, each may leave the path and work there a while (WORK_S) before walking on. The
 ##   farmwife minds a market stall from behind its counter (calling her wares when you come near), and draws
@@ -31,6 +33,7 @@ const SURFACE_PATCH := preload("res://world/surface_patch.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
 const PEOPLE := ["villager_shepherd", "villager_farmwife", "villager_farmer", "villager_traveller"]
 const VILLAGERS := 5
+const WILD_THEME := "moor"  # sections whose theme includes this are left to the wind and the deer
 const PEOPLE_H := Vector2(6.5, 20.5)  # out from early morning till dusk, on a midsummer's day (shorter days: solar)
 const RAMP_H := 0.6
 const RECOUNT_S := 0.5
@@ -106,7 +109,8 @@ var _recount := 0.0
 var _people_n := 0
 var _people := []  # one dictionary per villager (_make_person)
 var _away := {}  # model id -> true: at the gathering (gathering.gd), so not out on the paths
-var _pieces: Array[Path3D] = []  # every walk piece
+var _pieces: Array[Path3D] = []  # every walk piece villagers use (none in the wild sections)
+var _walkable := {}  # walk piece -> true, for _pieces
 var _near: Array[Path3D] = []  # the pieces with somewhere COME_M from you (_recount_now)
 var _benches := []  # [prop, seat point, facing yaw, taken by]
 var _herd := []  # one dictionary per animal (_find_herd)
@@ -123,7 +127,11 @@ func _ready() -> void:
 	else:
 		_rng.seed = 23
 	for sec in world._sections.values():
+		if String(sec.theme).contains(WILD_THEME):
+			continue
 		_pieces.append_array(sec.walk_pieces())
+	for piece in _pieces:
+		_walkable[piece] = true
 	_find_props()
 	var models := []
 	for id in PEOPLE:
@@ -400,7 +408,7 @@ func _walk_on(p: Dictionary, delta: float) -> void:
 	p["offset"] += p["dir"] * p["speed"] * delta
 	if p["offset"] < 0.0 or p["offset"] > length:
 		var end_point: Vector3 = p["path"].to_global(p["path"].curve.sample_baked(clampf(p["offset"], 0.0, length)))
-		var ways: Array = world._ways_from(end_point, p["path"])
+		var ways: Array = world._ways_from(end_point, p["path"]).filter(func(w): return _walkable.has(w["path"]))
 		if ways.is_empty():
 			p["dir"] = -p["dir"]
 			p["offset"] = clampf(p["offset"], 0.0, length)

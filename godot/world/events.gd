@@ -55,13 +55,17 @@ extends Node3D
 ## - The eel men's lanterns on the Lode on dark autumn nights: lights going slowly along the bank by the weir.
 ## - Wassailing the apple trees at the Cider Orchard at Twelfth Night, of an evening when it is dry: a line of
 ##   lanterns going up and down the rows.
+## - The midwinter dawn at the Long Cairn on the wild fells, on a clear morning: the first sun looking down the
+##   passage, the forecourt stones lit gold.
+## - The bog lights on Cotton Moss on autumn nights: pale lights wandering over the black pools below the fells.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
 ## Smugglers' Bothy run every other night, a glow and a thread of smoke in the hidden fold; baking day at the
 ## Bakehouse once a week, of a morning, the great oven fired and smoke going up; the vats fired at the Dyers'
 ## Yard every third day; washing day at the Washing Place on the Lode once a week, of a morning; and the charcoal
-## clamp at Charcoal Wood burning every third night, a glow and smoke in the clearing.
+## clamp at Charcoal Wood burning every third night, a glow and smoke in the clearing; and the white hind on the
+## Hind Fell, seen on clear nights now and then, a pale glow moving among the boulders where no one lives.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -277,6 +281,17 @@ const EVENTS := [
 		"hours": ["set-1", "rise+1"], "weather": "", "every": 3, "kind": "forge", "size": 0.6, "see": 70.0,
 		"smoke": [0.0, 1.8, 0.0],
 		"hint": "Every third night: the charcoal clamp smouldering in the burners' clearing in Charcoal Wood."},
+	{"id": "cairn_dawn", "name": "Midwinter dawn at the Long Cairn", "at": [["long_cairn", 7.4, -0.4]],
+		"hours": ["rise-0.2", "rise+1.3"], "weather": "clear", "every": 1, "kind": "dawn", "size": 5.0, "see": 80.0,
+		"season": Vector2(3.42, 3.58),
+		"hint": "At midwinter, at sunrise on a clear morning: the long cairn on the ridge of the wild fells north of Eagle Crag."},
+	{"id": "moss_lights", "name": "The bog lights on Cotton Moss", "at": [["cotton_moss", -2.0, 4.0]],
+		"hours": ["set+1.5", 2.0], "weather": "", "every": 1, "kind": "wisps", "size": 9.0, "see": 60.0,
+		"season": Vector2(2.0, 2.9),
+		"hint": "On autumn nights: out over the black pools of the bog below the fells, north of Buzzard Scar."},
+	{"id": "white_hind", "name": "The white hind", "at": [["hind_fell", -4.0, 8.0]],
+		"hours": [23.0, 2.0], "weather": "clear", "every": 7, "kind": "pulse", "size": 1.2, "see": 120.0,
+		"hint": "On a clear night, once in a while, near midnight: a pale light among the boulders of the Hind Fell."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
