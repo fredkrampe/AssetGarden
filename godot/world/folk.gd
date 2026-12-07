@@ -2,7 +2,7 @@ extends Node3D
 ## People and livestock (the rigged assets, `ag rig`, docs/rigging.md), kept round the camera as you walk:
 ##
 ## - Livestock: the animals placed in the sections whose model can graze (an AnimationPlayer with "Graze": sheep_01
-##   and any rigged quadruped) come alive within HERD_M of you. Each grazes a while, then turns and walks a few
+##   and any rigged quadruped but the wild ones in NOT_HERD) come alive within HERD_M of you. Each grazes a while, then turns and walks a few
 ##   steps to another spot within WANDER_M of where it was placed (on open ground: nothing in the way, not
 ##   into water, not up a steep bank), and grazes again. Further off they stand still.
 ## - Villagers: people (PEOPLE, rigged humanoids) out on the walk paths by day (PEOPLE_H), fewer in poor weather,
@@ -93,6 +93,7 @@ const DOOR_M := 0.8  # where they stand at a door: this far out from the wall
 const JOG := 1.9  # in the rain they hurry home this much faster
 
 const HERD_M := 70.0
+const NOT_HERD := ["fox_01"]  # rigged, but a fox placed in a section does not graze and amble about (beasts.gd runs the live one)
 const WANDER_M := 3.5
 const GRAZE_S := Vector2(5.0, 16.0)
 const STEP_M := Vector2(0.8, 2.5)
@@ -828,7 +829,7 @@ func _find_props() -> void:
 				continue
 			if not grazes.has(path):
 				var aps: Array = prop.find_children("*", "AnimationPlayer", true, false)
-				grazes[path] = not aps.is_empty() and aps[0].has_animation("Graze")
+				grazes[path] = not aps.is_empty() and aps[0].has_animation("Graze") and not id in NOT_HERD
 			if grazes[path]:
 				_herd.append(_make_beast(prop))
 

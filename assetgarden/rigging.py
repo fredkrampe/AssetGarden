@@ -218,7 +218,15 @@ def label_quadruped(joints, parents, skin, vertices) -> tuple[dict, list[str]]:
     neck = beyond[:-1] if len(beyond) > 1 else []
     dip = _graze_dip(joints, neck[0] if neck else head, tip, ax, f)
 
+    behind = [j for j in rest_leaves if (joints[j][ax] - (pair_lo if front_hi else pair_hi)) * f[ax] < 0]
+    tail = min(behind, key=lambda j: joints[j][ax] * f[ax]) if behind else None
+    # The body: the way to the head, the way to the tail, and any bone two legs hang from (fox_01's hips grew off
+    # its neck, the tail and both hind legs below them: swinging that as a leg tipped the whole fox nose down).
     on_spine = set(path)
+    if tail is not None:
+        on_spine |= set(_path_up(tail, parents))
+    ups = [set(_path_up(leaf, parents)) for leaf in legs_set]
+    on_spine |= {j for j in set().union(*ups) if sum(j in u for u in ups) >= 2}
     roles_legs, names = [], {}
     for pair, phase_left, knee, tag in ((front, 0.0, 1, "f"), (hind, 0.5, -1, "h")):
         for leaf in pair:
@@ -236,8 +244,6 @@ def label_quadruped(joints, parents, skin, vertices) -> tuple[dict, list[str]]:
             roles_legs.append([int(upper), int(lower), phase, knee])
             s = "l" if is_left else "r"
             names[int(upper)], names[int(lower)] = f"leg_{tag}{s}_upper", f"leg_{tag}{s}_lower"
-    behind = [j for j in rest_leaves if (joints[j][ax] - (pair_lo if front_hi else pair_hi)) * f[ax] < 0]
-    tail = min(behind, key=lambda j: joints[j][ax] * f[ax]) if behind else None
     root = int(next(i for i, p in enumerate(parents) if p < 0))
     names.update({root: "hips", int(head): "head"})
     for k, j in enumerate(neck):

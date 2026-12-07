@@ -155,6 +155,24 @@ class Quadruped(unittest.TestCase):
         roles, _ = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
         self.assertEqual(roles["graze_dip"], rigging.GRAZE_DIP_MAX)
 
+    def test_hips_off_the_neck_are_not_a_leg(self):
+        # fox_01: the rig's root is at the shoulders, the hips hang off it with the tail and both hind legs below,
+        # and the hind legs start close in (not sideways enough to tell): the hips must not be taken as a leg
+        fox = dict(SHEEP)
+        fox["chest"] = (None, 0.4, 0, 0.32)
+        fox["spine"] = ("chest", 0, 0, 0.32)
+        fox["hips"] = ("spine", -0.4, 0, 0.3)
+        for s, y in (("l", 0.01), ("r", -0.01)):
+            fox[f"leg_h{s}_upper"] = ("hips", -0.4, y, 0.25)
+            fox[f"leg_h{s}_lower"] = (f"leg_h{s}_upper", -0.4, y, 0.0)
+            fox[f"hoof_h{s}"] = (f"leg_h{s}_lower", -0.4, y, -0.25)
+        rig, order = build(fox)
+        roles, problems = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertEqual(problems, [])
+        i = {n: k for k, n in enumerate(order)}
+        uppers = {leg[0] for leg in roles["legs"]}
+        self.assertEqual(uppers, {i[f"leg_{e}_upper"] for e in ("fl", "fr", "hl", "hr")})
+
     def test_three_legs_is_a_problem(self):
         rig, _ = build(SHEEP, drop=("leg_fr_upper", "leg_fr_lower", "hoof_fr"))
         roles, problems = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])

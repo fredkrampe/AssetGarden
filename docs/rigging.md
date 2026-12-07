@@ -8,8 +8,8 @@ passes straight through. The import stage then copies the animated GLB into Godo
 - { id: sheep_01, category: prop_medium, size_m: 1.3, rig: { kind: quadruped, samples: 6 }, prompt: "..." }
 ```
 
-- `kind`: `humanoid` (people: the library animations below) or `quadruped` (four-legged animals: a walk and a
-  graze made in code).
+- `kind`: `humanoid` (people: the library animations below) or `quadruped` (four-legged animals: a walk, a run
+  and a graze made in code).
 - `animations`: humanoids only, the library animations to keep (default: `rig.animations` in config.yaml, or
   `HUMANOID_ANIMATIONS` in manifest.py: Idle, Walk, Jog_Fwd, Idle_Talking, Sitting_Idle, Interact, Farm_Harvest,
   Walk_Carry).
@@ -41,13 +41,23 @@ square on four legs, side view.
      joints (cow_01): the head's joint is then at the neck's base, and the joint behind it carries the front legs,
      so it is left alone. A graze (`graze_dip`) dips a head held up far enough to point it 45 degrees down from the
      neck's base, 20 to 55 degrees (cow_01: 55); an animal modelled grazing, head down (sheep_01), lifts its
-     head 20 degrees and lowers it again.
+     head 20 degrees and lowers it again. A leg starts below the body: the way to the head, the way to the tail
+     and any bone two legs hang from (fox_01's hips hang off its neck with the tail and both hind legs below;
+     taken as a leg, they swung the whole fox nose down).
 3. **Blender** (`blender/rig_asset.py`) binds the rig to the textured asset (each vertex takes the weights of the
-   nearest rigged vertices, four bones at most; the collision hull stays as it is) and animates it:
+   nearest rigged vertices that carry weight, four bones at most, as SkinTokens can leave some nearly unweighted
+   (deer_01's hooves); a quadruped's vertex keeps one leg's weights at most, the leg it leans on most, as SkinTokens
+   can also weight a hoof to two legs, and below the knee a vertex SkinTokens puts on a leg follows the nearest leg's
+   two nearest bones instead, as it can weight part of one leg to the leg beside it (deer_01's front legs); the collision hull stays as it is) and animates it:
    - humanoid: the library animations are retargeted bone by bone in world space, corrected for the difference
      between the two rest poses (the A-pose takes T-pose animation); the hips' movement is scaled by hip height.
    - quadruped: `Walk` (diagonal pairs of legs together, the lower leg folding as it swings forward, the body
-     bobbing) and `Graze` (the head dips along the neck by `graze_dip` and lifts, the tail flicks).
+     bobbing), `Run` (a gallop: the front legs together a beat apart and the hind legs half a stride later, a
+     30-degree stride, the lower legs folding 40 degrees, the body rocking and rising in the leap, the tail lifted) and
+     `Graze` (the head dips along the neck by `graze_dip` and lifts, the tail flicks). The rigged wild animals
+     (`deer_01`, `fox_01`) play them in beasts.gd at their pace (`ANIM_RATE`: the deer's walk keeps a planted hoof still, its run is one
+     stride a bound, and the fox trots and runs at a fox's stride rate, its short legs slipping a little); folk.gd herds placed quadrupeds but
+     those in its `NOT_HERD` (the fox).
    It measures how far mesh edges stretch and squash in each animation, renders a check sheet and exports
    `rig/<id>.glb` with every animation as its own action.
 

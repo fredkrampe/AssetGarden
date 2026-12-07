@@ -6,7 +6,8 @@ Job: {"id", "in_glb", "npz", "out_glb", "renders_dir", "metrics", "kind": "human
       "retarget": {target bone: [source bone names]}, "sources": [library GLBs], "animations": [names]}
 
 1. Bind: an armature from the rig's joints (in SkinTokens' frame, mapped back onto the asset by bounding box),
-   each asset vertex taking the skin weights of the nearest rigged vertices (four bones at most). The collision
+   each asset vertex taking the skin weights of the nearest rigged vertices that carry weight (four bones at most;
+   a quadruped's, one leg's at most). The collision
    hull is kept as it is.
 2. Animate. Humanoid: the library's animations are retargeted: each named bone takes its source bone's rotation in
    world space, corrected so the two rest poses line up bone direction by bone direction (an A-pose takes a T-pose
@@ -83,20 +84,94 @@ for i in range(J):
         arm_data.edit_bones[bone_names[i]].parent = arm_data.edit_bones[bone_names[parents[i]]]
 bpy.ops.object.mode_set(mode="OBJECT")
 
-tree = kdtree.KDTree(len(nv))
-for k, p in enumerate(nv):
-    tree.insert(to_world(p), k)
+# A quadruped's legs. Below the knee (the leg's second joint) a vertex is weighted by where it is, not by SkinTokens:
+# to the nearest leg's two nearest bones (each bone the stretch from its joint to the next; the last one runs on down
+# past the hoof joint), so a stretch of one leg weighted to the leg beside it (deer_01's close-set front legs came
+# out so, and tore off as a flat slab when the legs swung apart) follows its own leg. Over the knee, a band
+# (LEG_BLEND of the body's height) blends into SkinTokens' weights, which keep one leg's at most (the one the vertex
+# leans on most: deer_01's right hooves were weighted to the front and the hind leg both). Only vertices SkinTokens
+# puts mostly on a leg are moved over (LEG_MIN), so a tail hanging down by the hocks stays the tail's.
+LEG_BLEND = 0.06
+LEG_MIN = 0.3  # only a vertex SkinTokens gives at least this much leg weight: a tail hanging by the hocks keeps its own
+leg_of = np.full(J, -1)
+legs = []  # per leg: {"segs": [(bone, a, b)], "knee_z": z}
+if job["kind"] == "quadruped":
+    for n_leg, (upper, *_rest) in enumerate(job["roles"]["legs"]):
+        chain = [int(upper)]
+        while kids[chain[-1]]:
+            chain.append(min(kids[chain[-1]], key=lambda c: heads[c].z))  # down towards the hoof
+        for b in chain:
+            leg_of[b] = n_leg
+        todo = list(kids[chain[0]])
+        while todo:  # any side branches go with the leg too
+            b = todo.pop()
+            leg_of[b] = n_leg
+            todo += kids[b]
+        segs = [(chain[i], heads[chain[i]], heads[chain[i + 1]]) for i in range(len(chain) - 1)]
+        last = heads[chain[-1]]
+        down = (last - heads[chain[-2]]).normalized() if len(chain) > 1 else Vector((0, 0, -1))
+        segs.append((chain[-1], last, last + down * size * 0.15))
+        legs.append({"segs": segs, "knee_z": heads[chain[1]].z if len(chain) > 2 else heads[chain[0]].z})
+legs_n = len(legs)
+
+
+def _seg_d(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.dot(ab), 1e-12)))
+    return (p - (a + ab * t)).length
+
+
+def leg_weights(p):
+    """(weights, how far below the knee band's top: 0 none .. 1 fully) for a vertex at p."""
+    best = min(range(legs_n), key=lambda n: min(_seg_d(p, a, b) for _, a, b in legs[n]["segs"]))
+    leg = legs[best]
+    under = (leg["knee_z"] + LEG_BLEND * size - p.z) / (LEG_BLEND * size)
+    if under <= 0.0:
+        return None, 0.0
+    ds = sorted((_seg_d(p, a, b), bone) for bone, a, b in leg["segs"])[:2]
+    w = np.zeros(J)
+    for d, bone in ds:
+        w[bone] += 1.0 / (d + size * 0.005) ** 4
+    return w / w.sum(), min(1.0, under)
+
+
+def one_leg(w):
+    if legs_n <= 0:
+        return w
+    per = np.array([w[leg_of == n].sum() for n in range(legs_n)])
+    if per.max() <= 0:
+        return w
+    keep = int(per.argmax())
+    w = w.copy()
+    w[(leg_of >= 0) & (leg_of != keep)] = 0.0
+    return w
+
+
+# Only rigged vertices that carry weight are bound from, each row scaled to sum to 1: SkinTokens can leave a few
+# hundred with almost none (deer_01's hooves: rows summing to 0.001, which then stayed behind as the legs lifted,
+# drawn out into long slivers) and give others about double.
+tot_w = skin.sum(1)
+good = np.where(tot_w >= 0.5)[0]
+skin = skin / np.maximum(tot_w, 1e-6)[:, None]
+tree = kdtree.KDTree(len(good))
+for k in good:
+    tree.insert(to_world(nv[k]), int(k))
 tree.balance()
 for o in meshes:
     groups = [o.vertex_groups.new(name=n) for n in bone_names]
     for v in o.data.vertices:
         w = np.zeros(J)
         tot = 0.0
-        for co, k, dist in tree.find_n(o.matrix_world @ v.co, 3):
+        pw = o.matrix_world @ v.co
+        for co, k, dist in tree.find_n(pw, 3):
             f = 1.0 / (dist + 1e-4)
             w += skin[k] * f
             tot += f
-        w /= tot
+        w = one_leg(w / tot)
+        if legs_n and w[leg_of >= 0].sum() >= LEG_MIN:  # SkinTokens has it on a leg (not fox_01's hanging tail)
+            lw, t = leg_weights(pw)
+            if lw is not None:
+                w = w * (1.0 - t) + lw * t
         top = np.argsort(w)[-4:]
         s = w[top].sum()
         for b in top:
@@ -262,6 +337,35 @@ def quadruped():
             bone(j).rotation_quaternion = turn(bone(j), left, 2.5 * math.sin(4 * math.pi * t + k))
         key_all(f)
     finish("Walk_Loop", n, act)
+
+    # Run: a gallop, the front legs together a beat apart and the hind legs together half a stride later, a long
+    # stride, the lower legs folding as they swing (40 degrees: 60 tore deer_01's hooves off), the body rocking
+    # over them and rising in the leap; the neck and head nod against the rock and the tail lifts. (Walk's phases: front left 0, front right 0.5, hind
+    # left 0.5, hind right 0: which side a leg is on follows from its Walk phase and front or hind.)
+    n_run, stride_run = 16, job.get("run_stride_deg", 30)
+    act = bpy.data.actions.new("Run_Loop")
+    arm.animation_data.action = act
+    for f in range(n_run + 1):
+        t = f / n_run
+        reset_pose()
+        for upper, lower, phase, knee in roles["legs"]:
+            front = knee > 0
+            on_left = (phase < 0.25) if front else (phase > 0.25)
+            ph = (0.0 if on_left else 0.1) if front else (0.55 if on_left else 0.45)
+            a = math.sin(2 * math.pi * (t + ph))
+            bone(upper).rotation_quaternion = turn(bone(upper), left, -stride_run * a)
+            lift = max(0.0, math.cos(2 * math.pi * (t + ph)))
+            bone(lower).rotation_quaternion = turn(bone(lower), left, knee * 40 * lift)
+        hips = bone(roles["hips"])
+        rock = math.sin(2 * math.pi * (t + 0.25))
+        hips.rotation_quaternion = turn(hips, left, 3.0 * rock)
+        hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, size * 0.02 * max(0.0, math.sin(2 * math.pi * t))))
+        for k, j in enumerate(roles["neck"] + [roles["head"]]):
+            bone(j).rotation_quaternion = turn(bone(j), left, -4.0 * rock / max(1, len(roles["neck"]) + 1))
+        if roles.get("tail") is not None:
+            bone(roles["tail"]).rotation_quaternion = turn(bone(roles["tail"]), left, -15.0 - 5.0 * rock)
+        key_all(f)
+    finish("Run_Loop", n_run, act)
 
     m = 96
     act = bpy.data.actions.new("Graze_Loop")

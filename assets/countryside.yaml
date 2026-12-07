@@ -92,7 +92,7 @@ assets:
   - { id: sheep_01, category: prop_medium, size_m: 1.3, status: pending, rig: { kind: quadruped, samples: 6 }, prompt: "white woolly sheep standing on four legs grazing with its head down, side view, plain background" }
   - { id: sheep_02, category: prop_medium, size_m: 1.2, status: pending, prompt: "white woolly sheep lying down resting on the grass with its legs tucked under, head up, side view, plain background" }
   - { id: rabbit_01, category: prop_small, size_m: 0.38, status: approved, prompt: "wild brown rabbit crouching alert on all fours, long upright ears, fluffy white tail, side view, plain background" }
-  - { id: fox_01, category: prop_medium, size_m: 0.95, status: approved, prompt: "red fox trotting on all fours, long bushy tail with a white tip held out behind, black legs, side view, plain background" }
+  - { id: fox_01, category: prop_medium, size_m: 0.95, status: approved, rig: { kind: quadruped, samples: 6 }, prompt: "red fox trotting on all fours, long bushy tail with a white tip held out behind, black legs, side view, plain background" }
   - { id: duck_01, category: prop_small, size_m: 0.5, status: approved, prompt: "mallard drake duck sitting low as when swimming, glossy green head, white neck ring, grey body, curled black tail feathers, plain background" }
   - { id: frog_01, category: prop_small, size_m: 0.12, status: approved, prompt: "green common frog sitting crouched, big eyes, mottled brown and green skin, side view, plain background" }
   - { id: cow_01, category: prop_large, size_m: 2.4, status: pending, rig: { kind: quadruped, samples: 6 }, prompt: "brown and white dairy cow standing on four legs, side view, plain background" }

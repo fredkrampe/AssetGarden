@@ -978,8 +978,8 @@ in `user://field_guide.json`; delete it to start again. A new kind needs a `sigh
 `godot/world/folk.gd` (`world.gd` makes one after the critters, in screenshots too) brings the rigged assets to
 life (`ag rig`, docs/rigging.md):
 
-- **Livestock.** Every placed prop whose model has a `Graze` animation (`sheep_01`, `cow_01`, and any other asset rigged as
-  a quadruped) comes alive within `HERD_M` (70 m) of you: it grazes 5-16 s, then turns and walks 0.8-2.5 m to
+- **Livestock.** Every placed prop whose model has a `Graze` animation (`sheep_01`, `cow_01`, `deer_01`, and any other asset rigged as
+  a quadruped but those in `NOT_HERD`: `fox_01`, whose live one is beasts.gd's) comes alive within `HERD_M` (70 m) of you: it grazes 5-16 s, then turns and walks 0.8-2.5 m to
   another spot within `WANDER_M` (3.5 m) of where the section placed it, and grazes again. A spot must be open
   floor (not steep, not under a lake) no more than 0.6 m up or down, and the way there clear of anything solid
   at 0.45 m (a fence, a wall, a trough) a little beyond it. It keeps its height above the ground from where it was
