@@ -23,6 +23,9 @@ scratchpad, where the batch's own files go):
 | `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
 | `fill.py NAME ... [--cell 8]` | tall/low props per 8 m square; flags bare squares (open land with nothing on it) before you render |
+| `counts.py NAME ... [--check]` | props per family with scale ranges, for the docs row; `--check` compares the row with the section |
+| `facing.py ASSET ...` | the four sides of an asset as a picture (`<data_root>/qa/facing/`), a guess at its front and the turn for it |
+| `wait_run.py LOG [ID ...]` | waits on an `ag run` log: exits 0 when all are imported, 1 on a failure, 2/3 on timeout or a stalled log |
 | `match.py [new ...]` | connector check on its own (batch.py runs it) |
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
@@ -62,15 +65,21 @@ background while you shape the land and lay out.
 2. Write the prompt as one object on a plain background, saying what it is made of and how it lies, and saying
    what must not be there. The world adds smoke, fire and light itself (events.gd), so leave them out:
    `charcoal_clamp` with smoke in its prompt broke the clean stage.
-3. `uv run ag run --only A --only B ...` in the background. Don't wait on the `ag.exe` process (an `ag edit`
-   server is one too): wait for `D:/AssetGarden/qa/index.html` to be newer than a marker file. Its log ends with
-   one `[clean]` and one `[qa]` line per asset.
+3. `uv run ag run --only A --only B ... > $SCRATCH/bNN/run.log 2>&1` in the background, then
+   `uv run python $K/wait_run.py $SCRATCH/bNN/run.log A B` in the background too: it exits (and you are told)
+   when every asset has its `[import] ID: ok` line, or on `... failed for:`, and prints the `[clean]`, `[qa]` and
+   `[import]` lines. A mesh-worker traceback followed by "fell back to 512" is not a failure. Don't wait on the
+   `ag.exe` process (an `ag edit` server is one too).
 4. If QA fails (`qa failed for: X`), nothing is imported. Look at `D:/AssetGarden/qa/index.html`. If the failure is
    only a budget or texel-density number and the asset looks right, import it anyway with
    `uv run ag import --only X`. If clean fails, read `D:/AssetGarden/assets/X/clean/clean.log`. Then change the
    prompt and run again, or use `uv run ag reroll ASSET PART` for one part of a multi-part asset.
 5. Read the imported size (the `[clean]` line gives it) before placing the asset. `gen.py`'s `radius()` reads the
    GLB, so `put` needs `r=` for an asset that is not imported yet; take it out once it is.
+   For anything with a front (a building's door, a portico, a bench, a shrine), `uv run python $K/facing.py A`
+   and read `<data_root>/qa/facing/A_sides.png`: generated meshes often face +x or -z, not +z. If the front is on
+   side A (+z 0, +x 90, -z 180, -x -90), place it with `turn = face(frm, to) - A`. The mausoleum faced the wrong
+   way until a render showed it.
 6. A new asset can also upgrade existing sections: replace a stand-in (small oaks used as apple trees, a
    `Building` used as a dovecote, a stone hearth used as a clamp) by editing their YAML as text with a Python
    script that asserts each match, so the rest of the layout is kept. Regenerate nothing for those; just render
@@ -241,8 +250,11 @@ Every batch gives its new places something to happen and something to do. Wire e
    places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, list it
    under `lakes:` too with its full new comment (docs.py replaces the entry and rewraps it); an existing section
    whose connectors moved goes under `rows:` with its whole description, and so does one a new asset upgraded.
-   Take counts and prop names from the generated YAML, not from memory: count each section's props by id
-   (`grep -oE "^- \[[a-z_0-9]+" godot/world/sections/NAME.yaml | sort | uniq -c`) before writing its row.
+   Take counts and prop names from the generated YAML, not from memory: `uv run python $K/counts.py NAME ...`
+   prints each section's props by family ("oaks (37)" is `tree_oak_01` and `_02` together) with scale ranges.
+   After docs.py, `counts.py NAME ... --check` compares each row with its section: `!!` is a count that matches
+   nothing or an `asset` id not placed (fix it); `??` names a tree or beast not placed (drift, or a stand-in or a
+   place name, which is fine); "not checked" words ("thorn scrub (43)") need a look by eye.
 2. Update the rest of `docs/sections.md` with a Python script that asserts each replacement matches once:
    - the `events.gd` row in the table of pieces (near the top): add the new events
    - the `interactions.gd` row: add the new things to do
