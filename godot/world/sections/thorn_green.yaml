@@ -252,6 +252,13 @@ props:
 - [moss_01, 22.97, 11.98, 30.3, 0.97]
 - [stones_01, 23.41, -15.03, 99.4, 0.9]
 - [stones_01, -18.49, 20.47, -178.9, 0.95]
+- [sign_tavern, 4.6, 11, 0]
+- [barrel_01, 5, 18.8, 30]
+- [barrel_01, 5, 19.6, -50]
+- [lamp_lantern, -3.83, 7.13, 0]
+- [lamp_lantern, 4.2, -4, 180]
+- [lamp_lantern, -3.6, -10, 0]
+- [lamp_lantern, 3.6, 9, 180]
 
 connectors:
 - {name: South, at: [0, 24], width: 6, kind: road}
