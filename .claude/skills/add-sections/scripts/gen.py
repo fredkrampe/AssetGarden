@@ -14,6 +14,13 @@ sys.path.insert(0, '.')
 from assetgarden import world as W, sections as S, terrain as T, footprint as F
 
 SINK = {'boulder_01': 0.48, 'boulder_03': 0.44, 'boulder_02': 0.21, 'stones_01': 0.15}
+# Small ground cover. A bigger prop (tree, bush, rock, bench) ignores these when it looks for room, so grass and
+# flowers scattered first don't use up the space; cover still keeps its own spacing from other cover.
+COVER = ('grass', 'flower', 'moss', 'fern', 'mushroom', 'heather', 'reeds', 'cotton_grass', 'clover')
+
+
+def is_cover(a):
+    return a.startswith(COVER)
 _base = {}
 
 
@@ -37,7 +44,7 @@ class Layout:
                              boundaries=list(boundaries), props=[])
         self.lake = lake  # water level, or None
         self.rng = random.Random(seed)
-        self.placed = []  # (x, z, r)
+        self.placed = []  # (x, z, r, is cover)
         self.props = []
         self.path = W.section_file(name)
 
@@ -52,7 +59,9 @@ class Layout:
     def h(self, x, z):
         return self.g.height(self.ox + x, self.oz + z)
 
-    def clear(self, x, z, r, walk_m=1.2, edge=23.6, wet=False, lake_margin=0.12, others=True, gap=0.0):
+    def clear(self, x, z, r, walk_m=1.2, edge=23.6, wet=False, lake_margin=0.12, others=True, gap=0.0, cover=False):
+        """Whether a prop of radius r fits at (x, z). `cover`: the prop is small ground cover (see COVER); a prop that
+        is not ignores the cover already placed."""
         if abs(x) > edge - r or abs(z) > edge - r:
             return False
         for ln in [self.sec.walk] + self.sec.walks:
@@ -78,7 +87,9 @@ class Layout:
         if self.lake is not None and not wet and self.h(x, z) < self.lake + lake_margin:
             return False
         if others:
-            for px, pz, pr in self.placed:
+            for px, pz, pr, pc in self.placed:
+                if pc and not cover:
+                    continue
                 if math.dist((x, z), (px, pz)) < max(gap, r + pr):
                     return False
         return True
@@ -87,10 +98,12 @@ class Layout:
         if y is None:
             y = -SINK.get(a, 0) * scale
         self.props.append([a, round(x, 2), round(z, 2), round(turn, 1), round(scale, 2), round(y, 2)])
-        self.placed.append((x, z, (radius(a) if r is None else r) * scale))
+        self.placed.append((x, z, (radius(a) if r is None else r) * scale, is_cover(a)))
 
     def scatter(self, ids, n, area=None, scale=(0.8, 1.2), gap=1.0, tries=60, **kw):
-        """n props from `ids` (list or {id: weight}) at random spots in `area` (x0, z0, x1, z1) or a predicate."""
+        """n props from `ids` (list or {id: weight}) at random spots in `area` (x0, z0, x1, z1) or a predicate.
+        Prints a `scatter:` warning when it places under 60% of n (batch.py shows it): the area is too full, the gap
+        too wide for it, or the predicate too narrow."""
         if isinstance(ids, dict):
             pool = [a for a, w in ids.items() for _ in range(w)]
         else:
@@ -107,10 +120,13 @@ class Layout:
                 else:
                     x, z = self.rng.uniform(area[0], area[2]), self.rng.uniform(area[1], area[3])
                 s = self.rng.uniform(*scale)
-                if self.clear(x, z, radius(a) * s, gap=gap, **kw):
+                if self.clear(x, z, radius(a) * s, gap=gap, cover=is_cover(a), **kw):
                     self.put(a, x, z, self.rng.uniform(-180, 180), s)
                     done += 1
                     break
+        if n >= 3 and done < 0.6 * n:
+            names = ', '.join(sorted(set(pool)))
+            print(f'  scatter: placed {done} of {n} {names} (gap {gap:g}): too full, gap too wide or area too narrow')
         return done
 
     def cluster(self, ids, n, cx, cz, spread, **kw):

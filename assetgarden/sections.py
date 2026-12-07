@@ -192,6 +192,28 @@ class Section(BaseModel):
             for g in b.gates:
                 if not GATE_M / 2 <= g <= b.length() - GATE_M / 2:
                     out.append(f"boundary {b.name}: gate at {g:g} m does not fit on its {b.length():.1f} m line")
+        out += self.blocked_walks()
+        return out
+
+    def blocked_walks(self) -> list[str]:
+        """Walk paths that cross a hedge, wall or fence. The boundary is solid all along, gates included (a gate is
+        closed: docs/sections.md "Gates"), so the walker cannot get through: leave a gap in the line instead (end
+        one boundary and start another past the path)."""
+        out = []
+        lines = [self.walk] + self.walks
+        for b in self.boundaries:
+            for k, w in enumerate(lines):
+                for a, c in zip(w, w[1:]):
+                    for p, q in zip(b.points, b.points[1:]):
+                        hit = _crossing(a, c, p, q)
+                        if not hit:
+                            continue
+                        x, z = p[0] + (q[0] - p[0]) * hit[1], p[1] + (q[1] - p[1]) * hit[1]
+                        along = _along(b.points, (x, z))
+                        gate = next((g for g in b.gates if abs(g - along) <= GATE_M / 2 + 0.3), None)
+                        what = f"its closed gate at {gate:g} m" if gate is not None else "it"
+                        out.append(f"walk {k + 1} crosses boundary {b.name} at [{x:.1f}, {z:.1f}] through {what}: "
+                                   "the walker cannot pass (leave a gap in the boundary instead)")
         return out
 
     def asset_ids(self) -> set[str]:
@@ -213,6 +235,12 @@ def _line_dist(p: Point, line: list[Point]) -> tuple[float, int, float]:
         if d < best[0]:
             best = (d, i, t)
     return best
+
+
+def _along(line: list[Point], p: Point) -> float:
+    """How far along the polyline (metres from its first point) its nearest point to `p` lies."""
+    _, i, t = _line_dist(p, line)
+    return sum(math.dist(a, b) for a, b in zip(line[:i], line[1:i + 1])) + t * math.dist(line[i], line[i + 1])
 
 
 def _crossing(a: Point, b: Point, c: Point, d: Point) -> tuple[float, float] | None:

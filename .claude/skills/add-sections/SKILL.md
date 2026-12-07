@@ -22,6 +22,7 @@ scratchpad, where the batch's own files go):
 | `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
 | `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
+| `fill.py NAME ... [--cell 8]` | tall/low props per 8 m square; flags bare squares (open land with nothing on it) before you render |
 | `match.py [new ...]` | connector check on its own (batch.py runs it) |
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
@@ -105,7 +106,8 @@ background while you shape the land and lay out.
    - `surfaces` (paths: dirt, width 1.6-1.8, `ruts=False`; roads 4-6 m with ruts), `connectors`, `walk`
      (connector to connector), `walks` (each starts and ends on a connector or another walk, within 1.5 m: no
      dead-end spurs; a jetty or yard can have a surface with no walk), `streams`, `buildings`, `boundaries`,
-     `lake` level.
+     `lake` level. Where a walk meets a hedge, wall or fence, end that boundary and start another past the path
+     (a gap of 2.5 m or so): a gate is closed and solid, and `ag world --check` flags a walk through one.
    - `L.ground()` saves the skeleton and loads the ground **with this section's levelling**, so heights for
      jetties, boats and bridges are right. Then `put` the set pieces by hand and `scatter`/`cluster` the
      filler (`scatter` keeps clear of walks, surfaces, streams, buildings, boundaries, water and other props).
@@ -140,16 +142,22 @@ background while you shape the land and lay out.
 - Stacking: `y` = height of what it rests on (`crate_01` is 0.34 m tall; measure others with
   `footprint.points`). Stack exactly over the lower prop, or it floats.
 - Hovering props (`lantern_mote`) take a `y` of 1-1.5 m.
-- Archways are solid: never across a walk. Gates: `gates` on a boundary, never across a walk.
+- Archways are solid: never across a walk. Gates: `gates` on a boundary, never across a walk (leave a gap in the
+  boundary for the walk; the world check warns "walk N crosses boundary ...").
+- `scatter` prints `scatter: placed 3 of 18 ...` when it places under 60% of what you asked (batch.py shows these
+  under the section's line): the area is too full, the `gap` too wide, or the predicate too narrow. Small ground
+  cover (grass, flowers, moss, ferns, mushrooms, heather, reeds) doesn't block bigger props, so it can go first;
+  a big `gap` (4-6 m) still counts every tree, rock and bush already placed, so keep tree gaps at 1.5-2.5 m.
 - Wall gate distances are metres along the boundary line from its first point to the gate's middle.
 
 ## 4. Generate and check
 
 1. `uv run python $K/batch.py $SCRATCH NAME1 NAME2 ...` (upstream sections first). It runs every `s_NAME.py`,
    then:
+   - generate: each section's prop count, and any `scatter:` shortfall under it;
    - connectors: must print `connectors ok`; lists the open connectors;
-   - `ag world --check`: `clean`, or its warnings (walks that don't join, gates that don't fit, unknown assets,
-     dry or spilling lakes);
+   - `ag world --check`: `clean`, or its warnings (walks that don't join, walks through a boundary or gate, gates
+     that don't fit, unknown assets, dry or spilling lakes);
    - slopes vs `$SCRATCH/base.json`: existing sections must not get meaningfully steeper, lakes keep their size;
    - the steepest walk points of each named section (slope over 2 m, like slopes.py), one per stretch, flagging
      over 30 degrees, points by an edge connector (see 2.4) and stream crossings (a ford reads steep where the bed
@@ -157,12 +165,15 @@ background while you shape the land and lay out.
    Name existing sections you regenerated too (an edited neighbour): their slope change still shows against the
    base. `--no-gen` re-checks without regenerating, `--no-check` skips the slow world build; a quick loop while
    moving paths is `batch.py $SCRATCH NAME --no-check`.
-2. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
-3. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check that the user is not
+2. `uv run python $K/fill.py NAME ...` for the bare patches the renders would show: fill each `!` square (and
+   `.` squares in a wood) with trees, scrub or a set piece, regenerate, and run it again. Open heath, lawns and
+   yards may stay thin on purpose.
+3. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
+4. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check that the user is not
    playing, copy `C:/Users/user/AppData/Roaming/Godot/app_userdata/AssetGarden Zoo/*.json` to `$SCRATCH/bNN/saves`
    with an `md5sum` list, and at the end run `md5sum -c` and restore only what your runs changed. A render that
    meets a new asset rewrites `bird_perches.json`, the birds' perch-spot cache.
-4. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
+5. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
    `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
    `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,
    props in paths, odd turns, crags hidden by trees, big boulders looming over a path (keep a crag's centre a few
@@ -177,10 +188,10 @@ background while you shape the land and lay out.
      scatter trees before bushes, or the bushes take the trees' room.
    - **Small plants missing from the overview.** Flowers and grass are not drawn that far off, so judge them
      from the walk shots.
-5. For a night or seasonal event, render a section at its time too:
+6. For a night or seasonal event, render a section at its time too:
    `uv run ag world NAME --shots --hour H --season S` (season a number, as in events.gd) writes to
    `D:/AssetGarden/qa/world/NAME_<H>h_<S>/`. Check that the lamps, fires and lit windows show.
-6. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
+7. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
    `uv run python -m unittest discover -s tests`.
 
 ## 5. Events and interactions

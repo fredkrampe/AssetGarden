@@ -187,7 +187,8 @@ looking (H in the editor goes back to it). There is no Walk it button here, beca
 - **Walk paths**: the main one (`walk`, built as the `Path3D` `WalkPath`) runs from one connector to another;
   `walks` adds more, such as a footpath that crosses the road or branches off it. Each starts and ends on a
   connector or on another walk path (within 1.5 m, `JOIN_M`; `ag world` warns otherwise). Keep them clear of
-  props, and never put a gate, wall or anything solid across one.
+  props, and never put a gate, wall or anything solid across one (`ag world --check` warns of a walk that crosses
+  a hedge, wall or fence, gate or not: leave a gap in the boundary for it).
   - **Pieces and junctions**: when the scene is built, every walk path is cut where another ends on it or
     crosses it (`sections.py` `walk_pieces`), and the pieces go under `Walks`. So every junction is where
     pieces end, and so is every shared connector between two sections.

@@ -72,6 +72,26 @@ class BoundaryLayoutTest(unittest.TestCase):
         self.assertTrue(any("gate" in p for p in sec.problems()))
         self.assertFalse(any("gate" in p for p in field().problems()))
 
+    def test_walk_through_a_boundary_is_a_problem(self):
+        wall = Boundary(name="w", kind="wall", points=[(0, -10), (0, 10)])
+        probs = [p for p in field(boundaries=[wall]).problems() if "crosses boundary" in p]
+        self.assertEqual(len(probs), 1)
+        self.assertIn("[0.0, 0.0]", probs[0])
+
+    def test_walk_through_a_gate_is_a_problem(self):
+        # gates are closed and solid: the walker cannot go through one either
+        wall = Boundary(name="w", kind="wall", points=[(0, -10), (0, 10)], gates=[10])
+        probs = [p for p in field(boundaries=[wall]).problems() if "crosses boundary" in p]
+        self.assertEqual(len(probs), 1)
+        self.assertIn("closed gate at 10 m", probs[0])
+
+    def test_walk_through_a_gap_is_fine(self):
+        walls = [Boundary(name="n", kind="wall", points=[(0, -10), (0, -1.3)]),
+                 Boundary(name="s", kind="wall", points=[(0, 1.3), (0, 10)])]
+        extra = field(boundaries=walls, walks=[[(-5, -20), (-5, 20)]])
+        self.assertFalse(any("crosses boundary" in p for p in extra.problems()))
+        self.assertFalse(any("crosses boundary" in p for p in field().problems()))
+
 
 class BoundaryFileAndSceneTest(unittest.TestCase):
     def test_yaml_round_trip(self):

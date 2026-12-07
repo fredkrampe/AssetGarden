@@ -103,7 +103,11 @@ def main():
             p = run([py, str(sd / f's_{n}.py')], env, quiet=True)
             if p.returncode:
                 sys.exit(f'{n}: script failed')
-            print('  ' + (p.stdout.strip().splitlines() or [n])[-1])
+            lines = p.stdout.strip().splitlines() or [n]
+            print('  ' + lines[-1])
+            for ln in lines[:-1]:
+                if ln.strip().startswith('scatter:'):
+                    print('    ' + ln.strip())
 
     print('== connectors')
     run([py, str(HERE / 'match.py')] + a.names)
