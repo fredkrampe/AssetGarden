@@ -173,6 +173,26 @@ class Quadruped(unittest.TestCase):
         uppers = {leg[0] for leg in roles["legs"]}
         self.assertEqual(uppers, {i[f"leg_{e}_upper"] for e in ("fl", "fr", "hl", "hr")})
 
+    def test_upright_neck_behind_the_shoulders(self):
+        # deer_01: the neck rises from a joint just behind the front legs, so no neck joint is ahead of them; the
+        # neck is still the spine between the joint the front legs hang from and the head, so the graze bends it
+        deer = {n: v for n, v in SHEEP.items() if n not in ("neck_1", "neck_2", "head", "nose")}
+        deer["neck"] = ("chest", 0.36, 0, 0.4)
+        deer["head"] = ("neck", 0.6, 0, 0.8)
+        deer["nose"] = ("head", 0.8, 0, 0.75)
+        rig, order = build(deer)
+        roles, problems = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertEqual(problems, [])
+        self.assertEqual(roles["head"], order.index("head"))
+        self.assertEqual(roles["neck"], [order.index("neck")])
+        # and a head joint sitting on the front legs' joint (cow_01) still has no neck
+        cow = {n: v for n, v in SHEEP.items() if n not in ("neck_1", "neck_2", "head", "nose")}
+        cow["head"] = ("chest", 0.7, 0, 0.45)
+        cow["nose"] = ("head", 1.0, 0, 0.4)
+        rig, order = build(cow)
+        roles, _ = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])
+        self.assertEqual((roles["neck"], roles["head"]), ([], order.index("head")))
+
     def test_three_legs_is_a_problem(self):
         rig, _ = build(SHEEP, drop=("leg_fr_upper", "leg_fr_lower", "hoof_fr"))
         roles, problems = rigging.label_quadruped(rig["joints"], rig["parents"], rig["skin"], rig["vertices"])

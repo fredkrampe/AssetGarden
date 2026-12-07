@@ -37,10 +37,11 @@ square on four legs, side view.
      path from the root to the head, the hands the outermost other leaves. Which way it faces comes from the toes,
      so left and right are right. Bones take the animation library's names.
    - quadruped: the legs are the four leaf joints on the ground that make the best rectangle; the front is the end
-     that overhangs its legs more (neck and head); the neck runs from the shoulders to the head. It may have no
-     joints (cow_01): the head's joint is then at the neck's base, and the joint behind it carries the front legs,
-     so it is left alone. A graze (`graze_dip`) dips a head held up far enough to point it 45 degrees down from the
-     neck's base, 20 to 55 degrees (cow_01: 55); an animal modelled grazing, head down (sheep_01), lifts its
+     that overhangs its legs more (neck and head); the neck runs from the shoulders to the head. An upright neck
+     that rises from behind the front legs (deer_01) is the spine between the joint the front legs hang from and the
+     head. It may have no joints (cow_01): the head's joint is then at the neck's base, and the joint behind it
+     carries the front legs, so it is left alone. A graze (`graze_dip`) dips a head held up far enough to point it
+     45 degrees down from the neck's base, 20 to 90 degrees (cow_01: about 60; deer_01: 85-90); an animal modelled grazing, head down (sheep_01), lifts its
      head 20 degrees and lowers it again. A leg starts below the body: the way to the head, the way to the tail
      and any bone two legs hang from (fox_01's hips hang off its neck with the tail and both hind legs below;
      taken as a leg, they swung the whole fox nose down).

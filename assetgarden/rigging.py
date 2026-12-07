@@ -11,8 +11,10 @@ side from -1 to 1, Blender axes: z up). These functions find the parts from the 
   animation library's rig (HUMANOID: Quaternius' Unreal-style names), so its animations can be retargeted.
 - quadruped: the four legs are the leaf joints at the ground that make the best rectangle (front pair and hind
   pair, a left and a right in each); the front is the end with the longer overhang beyond its legs (the neck and
-  head); the neck runs from the front legs to the head (it may be empty: then the head's joint sits at the neck's
-  base, as cow_01's, and the head and neck dip from there; the joint behind it carries the front legs). A graze
+  head); the neck runs from the front legs to the head (an upright neck rising from behind the front legs, as
+  deer_01's, is the spine between the joint the front legs hang from and the head; it may be empty: then the head's
+  joint sits at the neck's base, as cow_01's, and the head and neck dip from there; the joint behind it carries the
+  front legs). A graze
   (graze_dip, degrees, + down) dips a head held up far enough to point it GRAZE_HEAD_DOWN below level, from the
   neck's base to the head's end, between GRAZE_DIP_DEG and GRAZE_DIP_MAX (cow_01); an animal modelled grazing,
   head down already (sheep_01), lifts it GRAZE_DIP_DEG instead and lowers it again.
@@ -29,7 +31,7 @@ import numpy as np
 GROUND = 0.15  # a foot or hoof joint this near the lowest point of the mesh (SkinTokens units) is on the ground
 SIDEWAYS = 0.06  # a joint this far off the middle line is on one side
 GRAZE_DIP_DEG = 20.0  # the least a graze dips the head, in all (spread over the neck)
-GRAZE_DIP_MAX = 55.0
+GRAZE_DIP_MAX = 90.0  # an upright neck (deer_01) starts ~40 degrees above level at its base and needs ~85
 GRAZE_HEAD_DOWN = 45.0  # degrees below level the head points at the bottom of a graze
 
 # Library bone names (Quaternius Universal Animation Library 2, Unreal style) and the same bone in the first
@@ -216,6 +218,13 @@ def label_quadruped(joints, parents, skin, vertices) -> tuple[dict, list[str]]:
     beyond = [j for j in path[:-1] if (joints[j][ax] - shoulder) * f[ax] > 0]
     head = beyond[-1] if beyond else int(parents[tip])
     neck = beyond[:-1] if len(beyond) > 1 else []
+    if not neck:
+        # An upright neck (deer_01) rises from a joint level with or behind the front legs, so none of it is "ahead":
+        # take the spine joints after the one the front legs hang from, up to the head. A cow's head joint sits on
+        # that branch joint, so it still gets none.
+        legs_up = set().union(*(set(_path_up(leaf, parents)) for leaf in front))
+        branch = max((k for k, j in enumerate(path) if j in legs_up), default=-1)
+        neck = [j for j in path[branch + 1:path.index(head)]] if head in path else []
     dip = _graze_dip(joints, neck[0] if neck else head, tip, ax, f)
 
     behind = [j for j in rest_leaves if (joints[j][ax] - (pair_lo if front_hi else pair_hi)) * f[ax] < 0]
