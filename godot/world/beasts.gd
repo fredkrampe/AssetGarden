@@ -24,7 +24,7 @@ extends "res://world/critters.gd"
 ##
 ## Ducks, frogs, deer, the fox and the owl are models (duck_01, frog_01, deer_01, fox_01, owl_01 in assets/);
 ## until one is built a rough stand-in takes its place. The deer and the fox are rigged (`ag rig`, quadruped): they play
-## Graze, Walk and Run (ANIM_RATE sets how fast, to match their pace), stand with the head up while they watch you,
+## Graze, Walk and Run (critters.gd ANIM_RATE sets how fast, to match their pace), stand with the head up while they watch you,
 ## and their AnimationPlayer is paused while they are not out. Unrigged, the code bobs and rocks them instead.
 
 const BIRD_SHADER := preload("res://world/birds.gdshader")
@@ -64,10 +64,6 @@ const BEE_NEAR_M := 22.0
 const BEE_SPEED := 3.0
 const BEE_COLOUR := Color(0.85, 0.62, 0.12)
 
-# Playback speeds. The deer's walk keeps a planted hoof still at DEER_WALK; its run is one gallop stride per bound
-# (DEER_BOUND[0]). The fox's short legs would need 5 and 14 strides a second to keep its feet still at FOX_TROT and
-# FOX_RUN, so it takes a fox's own pace (about 3 a second trotting, 4 running) and its feet slip a little.
-const ANIM_RATE := {"deer": {"Graze": 1.0, "Walk": 1.1, "Run": 1.2}, "fox": {"Walk": 4.0, "Run": 2.6}}
 
 const DEER := 3
 const DEER_H := [Vector2(4.5, 9.5), Vector2(16.0, 21.5)]
@@ -988,9 +984,6 @@ func _creature(scene_path: String, kind: String) -> Node3D:
 		return root
 	var model := root.get_child(0) as Node3D
 	model.rotation.y -= FACING.get(kind, 0.0)
-	var aps := model.find_children("*", "AnimationPlayer", true, false)
-	if not aps.is_empty() and ANIM_RATE.has(kind):
-		root.set_meta("ap", aps[0])
 	model.scale *= SIZE.get(kind, 1.0)
 	for m in model.find_children("*", "MeshInstance3D", true, false):  # none of them glows (duck_01's head came out so)
 		var mesh: Mesh = m.mesh
@@ -1001,31 +994,6 @@ func _creature(scene_path: String, kind: String) -> Node3D:
 				mat.emission_enabled = false
 				m.set_surface_override_material(k, mat)
 	return root
-
-
-## Plays `anim` on a rigged creature (`node` from _creature) at its ANIM_RATE; "" stands it still, head up (Graze's
-## first frame, before the head dips). Returns false for one with no rig, for the code to move it instead.
-func _pose(node: Node3D, kind: String, anim: String) -> bool:
-	var ap: AnimationPlayer = node.get_meta("ap", null)
-	if ap == null:
-		return false
-	var want := anim if anim != "" else "Graze"
-	if not ap.has_animation(want):
-		return false
-	if ap.assigned_animation != want or (anim == "" and ap.is_playing()) or (anim != "" and not ap.is_playing()):
-		ap.play(want)
-		if anim == "":
-			ap.seek(0.0, true)
-			ap.pause()
-	ap.speed_scale = ANIM_RATE[kind].get(want, 1.0)
-	return true
-
-
-## Pauses a rigged creature's animation while it is not out.
-func _rest(node: Node3D) -> void:
-	var ap: AnimationPlayer = node.get_meta("ap", null)
-	if ap != null and ap.is_playing():
-		ap.pause()
 
 
 ## One bird-like silhouette (birds.gdshader: custom data x the wingbeat's phase, y how hard it beats, z how

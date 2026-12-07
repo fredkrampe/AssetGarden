@@ -53,11 +53,15 @@ square on four legs, side view.
      between the two rest poses (the A-pose takes T-pose animation); the hips' movement is scaled by hip height.
    - quadruped: `Walk` (diagonal pairs of legs together, the lower leg folding as it swings forward, the body
      bobbing), `Run` (a gallop: the front legs together a beat apart and the hind legs half a stride later, a
-     30-degree stride, the lower legs folding 40 degrees, the body rocking and rising in the leap, the tail lifted) and
-     `Graze` (the head dips along the neck by `graze_dip` and lifts, the tail flicks). The rigged wild animals
-     (`deer_01`, `fox_01`) play them in beasts.gd at their pace (`ANIM_RATE`: the deer's walk keeps a planted hoof still, its run is one
-     stride a bound, and the fox trots and runs at a fox's stride rate, its short legs slipping a little); folk.gd herds placed quadrupeds but
-     those in its `NOT_HERD` (the fox).
+     30-degree stride, the lower legs folding 40 degrees, the body rocking and rising in the leap, the tail lifted),
+     `Hop` (a half-bound for the rabbit and squirrel: the front feet together, then the hind feet together half a
+     stride on, a 32-degree stride and a harder rock) and `Graze` (the head dips along the neck by `graze_dip` and
+     lifts, the tail flicks). The rigged wild animals (`deer_01`, `fox_01` in beasts.gd, `rabbit_01`,
+     `squirrel_01` in critters.gd) play them through critters.gd's `_pose` at their pace (`ANIM_RATE`: the deer's
+     walk keeps a planted hoof still, its run is one stride a bound, and the fox trots and runs at a fox's stride
+     rate, its short legs slipping a little), or once a hop by the code's beat (a rabbit's hop, a squirrel's
+     bound, `SQ_BOUND_S`); folk.gd herds placed quadrupeds but
+     those in its `NOT_HERD` (the fox, rabbit and squirrel).
    It measures how far mesh edges stretch and squash in each animation, renders a check sheet and exports
    `rig/<id>.glb` with every animation as its own action.
 

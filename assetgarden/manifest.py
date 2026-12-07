@@ -101,6 +101,15 @@ class DespeckleRule(BaseModel):
     min_gap_pct: float = Field(default=1.0, gt=0, le=20)
 
 
+class ColorMatchRule(BaseModel):
+    """Shift the baked texture's colour towards the concept image it was meshed from (blender/color_match.py).
+    Image-to-3D returns textures paler than the concept (about half the saturation, and lighter); this restores
+    the colour and overall lightness, keeping the texture's own pattern. Opt-in per asset: `color_match: {}`.
+    strength: 0 = leave it, 1 = match the concept fully."""
+    model_config = ConfigDict(extra="forbid")
+    strength: float = Field(default=1.0, ge=0, le=1)
+
+
 class Placement(BaseModel):
     """Place a mesh part relative to parts listed before it, instead of by absolute metres.
 
@@ -235,6 +244,7 @@ class Asset(BaseModel):
     emissive: list[EmissiveRule] | None = None
     decal: DecalRule | None = None
     despeckle: DespeckleRule | None = None
+    color_match: ColorMatchRule | None = None
     # Split-and-recompose: build the asset from parts instead of one image-to-3D run (e.g. a tree =
     # trunk mesh + leaf cards). The asset's own `prompt` is then only a description.
     parts: list[Part] | None = None

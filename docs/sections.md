@@ -923,7 +923,9 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   where it leaves the water and where it goes back in (`critter_ripple.gdshader`).
 - **Models**: rabbits and squirrels are the `rabbit_01` and `squirrel_01` assets, turned by `MODEL_TURN` to face
   the way they go (`MODEL_FACING` corrects a model whose nose isn't on +z: the rabbit's is on +x); with the model
-  missing a stand-in made of spheres takes its place. Their collision shapes are removed. Butterflies, fairies,
+  missing a stand-in made of spheres takes its place. Both are rigged (docs/rigging.md): a rabbit plays `Hop` once
+  each hop and `Graze` while it grazes, a squirrel `Hop` once each bound dashing, racing and climbing
+  (`SQ_BOUND_S`), and each holds its head up while it sits up or pauses; the code then only lifts and tips them. Their collision shapes are removed. Butterflies, fairies,
   fish and the lights are made in code.
 - **Ducks** (six, `duck_01`) on the lakes by day (05:00 to 21:00, rain or shine), out on open water at least
   0.25 m deep, a few together: they paddle about slowly (0.3 m/s), turn idly, now and then upend to dabble, and
@@ -979,7 +981,8 @@ in `user://field_guide.json`; delete it to start again. A new kind needs a `sigh
 life (`ag rig`, docs/rigging.md):
 
 - **Livestock.** Every placed prop whose model has a `Graze` animation (`sheep_01`, `cow_01`, `deer_01`, and any other asset rigged as
-  a quadruped but those in `NOT_HERD`: `fox_01`, whose live one is beasts.gd's) comes alive within `HERD_M` (70 m) of you: it grazes 5-16 s, then turns and walks 0.8-2.5 m to
+  a quadruped but those in `NOT_HERD`: `fox_01`, `rabbit_01` and `squirrel_01`, whose live ones are beasts.gd's and
+  critters.gd's) comes alive within `HERD_M` (70 m) of you: it grazes 5-16 s, then turns and walks 0.8-2.5 m to
   another spot within `WANDER_M` (3.5 m) of where the section placed it, and grazes again. A spot must be open
   floor (not steep, not under a lake) no more than 0.6 m up or down, and the way there clear of anything solid
   at 0.45 m (a fence, a wall, a trough) a little beyond it. It keeps its height above the ground from where it was

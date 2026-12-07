@@ -93,7 +93,9 @@ const DOOR_M := 0.8  # where they stand at a door: this far out from the wall
 const JOG := 1.9  # in the rain they hurry home this much faster
 
 const HERD_M := 70.0
-const NOT_HERD := ["fox_01"]  # rigged, but a fox placed in a section does not graze and amble about (beasts.gd runs the live one)
+# Rigged, but placed in a section they do not graze and amble about like livestock (critters.gd and beasts.gd run
+# the live ones).
+const NOT_HERD := ["fox_01", "rabbit_01", "squirrel_01"]
 const WANDER_M := 3.5
 const GRAZE_S := Vector2(5.0, 16.0)
 const STEP_M := Vector2(0.8, 2.5)

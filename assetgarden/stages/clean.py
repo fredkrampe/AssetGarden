@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 from ..jobcap import run_capped
@@ -39,6 +40,18 @@ def render_decal_mask(rule, path: Path) -> None:
 
 MEMORY_GB = 24      # Blender needs far less than the mesh worker; a runaway bake fails instead of thrashing
 TIMEOUT_MIN = 20
+
+
+def concept_colour(image: Path) -> dict:
+    """Lab colour statistics of a cut concept image's foreground (alpha over half), for color_match."""
+    import numpy as np
+    from PIL import Image
+    sys.path.insert(0, str(ROOT / "blender"))
+    import color_match
+    if not image.exists():
+        raise FileNotFoundError(f"color_match needs the concept image the mesh was made from ({image} missing)")
+    px = np.asarray(Image.open(image).convert("RGBA"), dtype=np.float64).reshape(-1, 4) / 255
+    return color_match.lab_stats(px[px[:, 3] > 0.5])
 
 
 def mesh_parts_with_budget(project, parent) -> list:
@@ -96,11 +109,16 @@ def run(project, state, assets) -> None:
             render_decal_mask(a.decal, mask)
             decal = {"mask": str(mask), "color": a.decal.color, "sides": a.decal.sides,
                      "scale": a.decal.scale, "offset": list(a.decal.offset)}
+        color_match = None
+        if a.color_match:
+            color_match = {"strength": a.color_match.strength,
+                           "target": concept_colour(state.asset_dir(a.id) / "concept"
+                                                    / f"seed_{state.chosen_seed(a.id)}_cut.png")}
         job_file = Path(cfg.data_root) / "jobs" / f"clean_{a.id}.json"
         job_file.parent.mkdir(parents=True, exist_ok=True)
         job_file.write_text(json.dumps({
             "id": a.id, "in_glb": str(raw), "out_glb": str(out), "out_dir": str(out_dir),
-            "size_m": a.size_m, "decal": decal,
+            "size_m": a.size_m, "decal": decal, "color_match": color_match,
             "despeckle": a.despeckle.model_dump() if a.despeckle else None, "tri_budget": a.tri_budget or cat.tri_budget, "texture": cat.texture,
             "emissive": ([r.model_dump() for r in a.emissive] if a.emissive is not None
                          else [{"match": c, "tolerance": 0.06, "emit": None, "strength": 2.0}

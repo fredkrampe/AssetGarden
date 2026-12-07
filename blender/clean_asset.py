@@ -13,6 +13,8 @@ Emissive accents: job["emissive"] is a list of colour-match rules ({"match", "to
 "strength"}); matching parts of the baked albedo become an emissive texture.
 Decal: job["decal"] ({"mask","color","sides","scale","offset"}) paints pre-rendered text onto the
 largest flat vertical face (and optionally the opposite one) of the baked albedo.
+Colour match (opt-in, job["color_match"] = {"strength", "target"}): move the baked albedo's colour towards
+the concept image's Lab statistics (blender/color_match.py); image-to-3D textures come out pale.
 Despeckle (opt-in, job["despeckle"] = {"max_area_pct", "min_gap_pct"}): after decimation, delete connected
 pieces that are both tiny and floating (see remove_stray_islands); never the largest piece.
 Not done here yet: CoACD multi-hull collision.
@@ -387,6 +389,21 @@ orm_px = np.ones((SIZE * SIZE, 4), dtype=np.float32)
 orm_px[:, 1] = pixels(rough)[:, 0]
 orm_px[:, 2] = pixels(metal)[:, 0]
 orm, orm_node = new_image("orm", False)
+color_match_info = None
+if job.get("color_match"):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import color_match as cm  # blender/color_match.py, unit-tested outside Blender
+    before = pixels(albedo)
+    used = cm.used_texels(before)
+    after = cm.match(before, job["color_match"]["target"], job["color_match"]["strength"], used)
+    albedo.pixels.foreach_set(after.ravel())
+    albedo.update()
+    s0, s1 = cm.lab_stats(before[used]), cm.lab_stats(after[used])
+    chroma = lambda st: float(np.hypot(st["mean"][1], st["mean"][2]))
+    color_match_info = {"L": [round(s0["mean"][0], 1), round(s1["mean"][0], 1)],
+                        "chroma": [round(chroma(s0), 1), round(chroma(s1), 1)]}
+    print(f"[clean] colour match: lightness {color_match_info['L'][0]} -> {color_match_info['L'][1]}, "
+          f"chroma {color_match_info['chroma'][0]} -> {color_match_info['chroma'][1]}", flush=True)
 orm.pixels.foreach_set(orm_px.ravel())
 orm.update()
 for extra_node, extra_img in ((rough_node, rough), (metal_node, metal)):
@@ -682,6 +699,7 @@ metrics = {
     "emissive_coverage": round(float(emissive_coverage), 4), "emissive_strength": emissive_strength,
     "decal": decal_info,
     "despeckled": despeckle_info,
+    "color_match": color_match_info,
     "glb_mb": round(Path(job["out_glb"]).stat().st_size / 1e6, 2),
 }
 (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), "utf-8")

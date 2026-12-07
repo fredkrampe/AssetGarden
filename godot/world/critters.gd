@@ -26,7 +26,8 @@ extends Node3D
 ## today's sunrise and sunset (daylight.gd solar). While snow lies the rabbits and squirrels leave their prints
 ## (tracks.gd, world.tracks).
 ##
-## Rabbits and squirrels are models (rabbit_01, squirrel_01 in assets/); until they are built a rough stand-in
+## Rabbits and squirrels are models (rabbit_01, squirrel_01 in assets/), rigged (`ag rig`, quadruped: they Hop,
+## one Hop a hop or bound, and Graze; _pose); until they are built a rough stand-in
 ## made of spheres takes their place (the hedgehog, hedgehog_01, has only its stand-in so far). Butterflies are wing cards (critter_wings.gdshader), the lights are
 ## glow quads (critter_glow.gdshader). How many are out follows the hour and the weather (weather.gd "birds" by
 ## day, "crickets" by night): none in rain. With the clock stopped (screenshots, benches) they are seeded.
@@ -40,6 +41,13 @@ const HEDGEHOG_SCENE := "res://assets/hedgehog_01.glb"
 const DAYLIGHT := preload("res://world/daylight.gd")
 const MODEL_TURN := PI  # the models face +z (gen.py face()); the critters here go towards -z
 const MODEL_FACING := {"rabbit": PI / 2}  # how far a model's nose is turned off +z (rabbit_01 faces +x)
+# Playback speeds. The deer's walk keeps a planted hoof still at DEER_WALK; its run is one gallop stride per bound
+# (DEER_BOUND[0]). The fox's short legs would need 5 and 14 strides a second to keep its feet still at FOX_TROT and
+# FOX_RUN, so it takes a fox's own pace (about 3 a second trotting, 4 running) and its feet slip a little. The
+# rabbits and squirrels hop by the code's beat instead (_pose's cycle: one Hop a hop, SQ_BOUND_S a bound).
+const ANIM_RATE := {"deer": {"Graze": 1.0, "Walk": 1.1, "Run": 1.2}, "fox": {"Walk": 4.0, "Run": 2.6},
+		"rabbit": {"Graze": 1.0}, "squirrel": {"Graze": 1.0}}
+const SQ_BOUND_S := Vector2(0.22, 0.16)  # a squirrel's bound, dashing and racing (and climbing)
 const RAMP_H := 0.4
 const RECOUNT_S := 0.5
 
@@ -600,6 +608,7 @@ func _update_rabbit(r: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 	var node: Node3D = r["node"]
 	if not r["out"]:
 		node.visible = false
+		_rest(node)
 		r["wait"] -= delta
 		if wanted and r["wait"] <= 0.0:
 			r["wait"] = 1.5
@@ -719,19 +728,25 @@ func _pose_rabbit(r: Dictionary) -> void:
 	var p: Vector3
 	var squash := 1.0
 	var pitch := 0.0
-	if r["state"] == "hop" or r["state"] == "bolt":
-		var hop: Array = HOP if r["state"] == "hop" else BOLT
+	var hopping: bool = r["state"] == "hop" or r["state"] == "bolt"
+	var hop: Array = HOP if r["state"] == "hop" else BOLT
+	# rigged: a Hop each hop, Graze grazing, the head up sat up; the code only lifts and tips it
+	var rigged := _pose(node, "rabbit", "Hop" if hopping else ("Graze" if r["state"] == "graze" else ""),
+			hop[0] if hopping else 0.0)
+	if hopping:
 		var t: float = clampf(r["t"], 0.0, 1.0)
 		p = r["from"].lerp(r["to"], t) + Vector3.UP * sin(PI * t) * hop[2]
-		squash = 1.0 + 0.18 * sin(PI * t) - 0.12 * maxf(0.0, 1.0 - t * 6.0)
-		pitch = -0.35 * cos(PI * t)  # nose up taking off, down landing
+		pitch = -0.35 * cos(PI * t) * (0.4 if rigged else 1.0)  # nose up taking off, down landing
+		if not rigged:
+			squash = 1.0 + 0.18 * sin(PI * t) - 0.12 * maxf(0.0, 1.0 - t * 6.0)
 	else:
 		p = r["at"]
 		if r["state"] == "alert":
 			pitch = -0.45  # sat up on its haunches
 			p += Vector3.UP * 0.05
-			squash = 1.12
-		else:  # grazing: the nose goes down now and then
+			if not rigged:
+				squash = 1.12
+		elif not rigged:  # grazing: the nose goes down now and then
 			r["nibble"] += get_process_delta_time()
 			pitch = 0.25 * maxf(0.0, sin(r["nibble"] * 1.3))
 	node.global_position = p
@@ -746,6 +761,7 @@ func _update_squirrel(s: Dictionary, wanted: bool, cam: Vector3, delta: float) -
 	var node: Node3D = s["node"]
 	if not s["out"]:
 		node.visible = false
+		_rest(node)
 		s["wait"] -= delta
 		if wanted and s["wait"] <= 0.0:
 			s["wait"] = 1.5
@@ -843,6 +859,11 @@ func _run_to(s: Dictionary, goal: Vector3, speed: float, delta: float) -> bool:
 
 func _pose_squirrel(s: Dictionary, delta: float) -> void:
 	var node: Node3D = s["node"]
+	var bound_s: float = {"dash": SQ_BOUND_S.x, "race": SQ_BOUND_S.y, "climb": SQ_BOUND_S.x}.get(s["state"], 0.0)
+	var climbing: bool = s["state"] == "climb" and float(s["up"]) < float(s["tree"][4]["top"]) * \
+			(s["tree"][3] as Transform3D).basis.get_scale().y
+	var rigged := _pose(node, "squirrel", "Hop" if bound_s > 0.0 and (s["state"] != "climb" or climbing) else "",
+			bound_s)
 	if s["state"] == "climb":
 		# round the bark as it is this far up (trunks taper, lean and fork), in the tree's frame
 		var xf: Transform3D = s["tree"][3]
@@ -862,7 +883,7 @@ func _pose_squirrel(s: Dictionary, delta: float) -> void:
 		return
 	var p: Vector3 = s["at"]
 	var moving: bool = s["state"] == "dash" or s["state"] == "race"
-	if moving:
+	if moving and not rigged:
 		p += Vector3.UP * absf(sin(s["bob"])) * 0.05
 	node.global_position = p
 	node.rotation = Vector3(-0.2 if not moving else 0.0, s["yaw"], 0.0)  # sat up a little while it pauses
@@ -1193,6 +1214,33 @@ func _splash(k: int, at: Vector3) -> void:
 
 # -- making them --------------------------------------------------------------------------------------------
 
+## Plays `anim` on a rigged creature (`node` from _creature) at its ANIM_RATE, or once every `cycle_s` seconds
+## if that is given; "" stands it still, head up (Graze's first frame, before the head dips). Returns false for
+## one with no rig, for the code to move it instead.
+func _pose(node: Node3D, kind: String, anim: String, cycle_s := 0.0) -> bool:
+	var ap: AnimationPlayer = node.get_meta("ap", null)
+	if ap == null:
+		return false
+	var want := anim if anim != "" else "Graze"
+	if not ap.has_animation(want):
+		return false
+	if ap.assigned_animation != want or (anim == "" and ap.is_playing()) or (anim != "" and not ap.is_playing()):
+		ap.play(want)
+		if anim == "":
+			ap.seek(0.0, true)
+			ap.pause()
+	ap.speed_scale = ap.get_animation(want).length / cycle_s if cycle_s > 0.0 and anim != "" \
+			else ANIM_RATE[kind].get(want, 1.0)
+	return true
+
+
+## Pauses a rigged creature's animation while it is not out.
+func _rest(node: Node3D) -> void:
+	var ap: AnimationPlayer = node.get_meta("ap", null)
+	if ap != null and ap.is_playing():
+		ap.pause()
+
+
 ## A rabbit or squirrel: the model if it has been built, otherwise a rough stand-in.
 func _creature(scene_path: String, kind: String) -> Node3D:
 	var root := Node3D.new()
@@ -1205,6 +1253,9 @@ func _creature(scene_path: String, kind: String) -> Node3D:
 			c.queue_free()  # no collision: it must not trip the walker or catch rays
 		root.add_child(model)
 		_no_shadows(model)
+		var aps := model.find_children("*", "AnimationPlayer", true, false)
+		if not aps.is_empty() and ANIM_RATE.has(kind):
+			root.set_meta("ap", aps[0])  # rigged (`ag rig`): _pose plays it
 		return root
 	var fur := StandardMaterial3D.new()
 	fur.albedo_color = {"rabbit": Color(0.48, 0.38, 0.28), "hedgehog": Color(0.3, 0.24, 0.18)}.get(kind, Color(0.62, 0.3, 0.14))

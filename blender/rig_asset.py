@@ -12,8 +12,9 @@ Job: {"id", "in_glb", "npz", "out_glb", "renders_dir", "metrics", "kind": "human
 2. Animate. Humanoid: the library's animations are retargeted: each named bone takes its source bone's rotation in
    world space, corrected so the two rest poses line up bone direction by bone direction (an A-pose takes a T-pose
    library), and the hips take the source's movement scaled by hip height. Quadruped: a walk (diagonal pairs of
-   legs swing together, the lower leg folds as it comes forward, the body bobs) and a graze (the head dips and
-   lifts, the tail flicks), made here. Every animation is a loop unless its name says otherwise; names ending in
+   legs swing together, the lower leg folds as it comes forward, the body bobs), a run (a gallop), a hop (a
+   half-bound: front feet together, then hind feet together) and a graze (the head dips and lifts, the tail
+   flicks), made here. Every animation is a loop unless its name says otherwise; names ending in
    _Loop import looping in Godot.
 3. Check: for a few frames of each animation, how far the mesh's edges stretch and squash against the rest pose.
 4. Render the skeleton over the see-through mesh, and three frames of each animation; export.
@@ -342,30 +343,37 @@ def quadruped():
     # stride, the lower legs folding as they swing (40 degrees: 60 tore deer_01's hooves off), the body rocking
     # over them and rising in the leap; the neck and head nod against the rock and the tail lifts. (Walk's phases: front left 0, front right 0.5, hind
     # left 0.5, hind right 0: which side a leg is on follows from its Walk phase and front or hind.)
-    n_run, stride_run = 16, job.get("run_stride_deg", 30)
-    act = bpy.data.actions.new("Run_Loop")
-    arm.animation_data.action = act
-    for f in range(n_run + 1):
-        t = f / n_run
-        reset_pose()
-        for upper, lower, phase, knee in roles["legs"]:
-            front = knee > 0
-            on_left = (phase < 0.25) if front else (phase > 0.25)
-            ph = (0.0 if on_left else 0.1) if front else (0.55 if on_left else 0.45)
-            a = math.sin(2 * math.pi * (t + ph))
-            bone(upper).rotation_quaternion = turn(bone(upper), left, -stride_run * a)
-            lift = max(0.0, math.cos(2 * math.pi * (t + ph)))
-            bone(lower).rotation_quaternion = turn(bone(lower), left, knee * 40 * lift)
-        hips = bone(roles["hips"])
-        rock = math.sin(2 * math.pi * (t + 0.25))
-        hips.rotation_quaternion = turn(hips, left, 3.0 * rock)
-        hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, size * 0.02 * max(0.0, math.sin(2 * math.pi * t))))
-        for k, j in enumerate(roles["neck"] + [roles["head"]]):
-            bone(j).rotation_quaternion = turn(bone(j), left, -4.0 * rock / max(1, len(roles["neck"]) + 1))
-        if roles.get("tail") is not None:
-            bone(roles["tail"]).rotation_quaternion = turn(bone(roles["tail"]), left, -15.0 - 5.0 * rock)
-        key_all(f)
-    finish("Run_Loop", n_run, act)
+    def bound(name, phases, stride_deg, rock_deg, bob, nod_deg):
+        """A bounding gait over 16 frames: `phases` (front left, front right, hind left, hind right) set when each
+        leg swings."""
+        act = bpy.data.actions.new(name)
+        arm.animation_data.action = act
+        for f in range(16 + 1):
+            t = f / 16
+            reset_pose()
+            for upper, lower, phase, knee in roles["legs"]:
+                front = knee > 0
+                on_left = (phase < 0.25) if front else (phase > 0.25)
+                ph = phases[(0 if on_left else 1) if front else (2 if on_left else 3)]
+                a = math.sin(2 * math.pi * (t + ph))
+                bone(upper).rotation_quaternion = turn(bone(upper), left, -stride_deg * a)
+                lift = max(0.0, math.cos(2 * math.pi * (t + ph)))
+                bone(lower).rotation_quaternion = turn(bone(lower), left, knee * 40 * lift)
+            hips = bone(roles["hips"])
+            rock = math.sin(2 * math.pi * (t + 0.25))
+            hips.rotation_quaternion = turn(hips, left, rock_deg * rock)
+            hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, size * bob * max(0.0, math.sin(2 * math.pi * t))))
+            for k, j in enumerate(roles["neck"] + [roles["head"]]):
+                bone(j).rotation_quaternion = turn(bone(j), left, -nod_deg * rock / max(1, len(roles["neck"]) + 1))
+            if roles.get("tail") is not None:
+                bone(roles["tail"]).rotation_quaternion = turn(bone(roles["tail"]), left, -15.0 - 5.0 * rock)
+            key_all(f)
+        finish(name, 16, act)
+
+    bound("Run_Loop", (0.0, 0.1, 0.55, 0.45), job.get("run_stride_deg", 30), 3.0, 0.02, 4.0)
+    # Hop: a half-bound (rabbit_01, squirrel_01): the front feet land together, then the hind feet together half a
+    # stride on, the body rocking harder over them.
+    bound("Hop_Loop", (0.0, 0.03, 0.5, 0.47), job.get("hop_stride_deg", 32), 6.0, 0.03, 6.0)
 
     m = 96
     act = bpy.data.actions.new("Graze_Loop")

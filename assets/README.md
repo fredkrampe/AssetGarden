@@ -56,7 +56,10 @@ entry's first line (`ag review`, `ag rename` and the reject reset edit that line
   landmarks.yaml and docs/split-and-recompose.md.
 - `decal: { text, color, font, sides, scale, offset }` paints lettering on the largest flat vertical face
   (prompt for a blank board; image models cannot spell).
+- `color_match: { strength }` (strength 0-1, default 1) shifts the baked texture's colour back towards the
+  concept image. Image-to-3D textures come out paler than the concept (about half the saturation, and
+  lighter): use it when a strongly coloured asset looks washed out (squirrel_01). It reruns clean onward only.
 - `rig: { kind: humanoid | quadruped, animations, samples }` auto-rigs and animates the asset after clean
   (people walk, idle, sit, talk...; animals walk and graze); see docs/rigging.md. Prompt people in an A-pose.
-- Editing prompt, category, size_m, emissive, decal or rig on a built asset marks it stale in `ag status`;
+- Editing prompt, category, size_m, emissive, decal, color_match or rig on a built asset marks it stale in `ag status`;
   the next `ag run` rebuilds only the affected stages.
