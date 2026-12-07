@@ -63,6 +63,8 @@ extends Node3D
 ## - The colossus's dawn, on a clear midsummer morning: the first sun shining between the broken colossus's legs.
 ## - The temple lanterns on Temple Mere on midsummer evenings when it is dry: a line of lanterns going round the
 ##   east shore past the ruined temple and out along the old landing.
+## - The shepherds' watch in the Shepherds' Bield at lambing time, late winter into spring, of a night when it is
+##   dry: their fire burning in the lee of the bield on the high pasture, seen from right down the valley.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -90,7 +92,8 @@ extends Node3D
 ## and in the lost mansion's park on the south-east edge, the watchman's round, every other night, one lantern going
 ## slowly round the paths of God's Acre among the graves; the masons at work in the Masons' Yard by day when it is
 ## dry; and the gibbet light, now and then in the small hours, pale lights drifting round the old gibbet on Gallows
-## Heath.
+## Heath; and in the wild valley south of the park, the sawyers at the saw pit in Sawyers' Dell by day when it is
+## dry.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -401,6 +404,14 @@ const EVENTS := [
 	{"id": "gibbet_light", "name": "The gibbet light", "at": [["gallows_heath", 5.5, 6.5]],
 		"hours": [0.5, 3.5], "weather": "", "every": 5, "kind": "wisps", "size": 3.0, "see": 70.0,
 		"hint": "Now and then in the small hours: round the old gibbet at the crossways on Gallows Heath."},
+	{"id": "sawyers_work", "name": "The sawyers at the pit", "at": [["sawyers_dell", -3.0, -13.5]],
+		"hours": ["rise+1.5", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 2, "scale": 1.0, "mode": "work", "spots": [[-1.6, 1.4], [1.8, -1.3]],
+		"hint": "By day when it is dry: sawing planks at the saw pit in Sawyers' Dell, in the oakwood south of the masons' yard."},
+	{"id": "shepherds_watch", "name": "The shepherds' watch", "at": [["shepherds_bield", 11.0, -5.5]],
+		"hours": ["set+0.5", 1.0], "weather": "dry", "every": 1, "kind": "fire", "size": 0.9, "see": 160.0,
+		"season": Vector2(3.8, 0.6),
+		"hint": "At lambing time, late winter into spring, of a dry night: the shepherds' fire in the bield on the high pasture."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

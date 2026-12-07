@@ -146,6 +146,8 @@ const EVENT_TALK := {
 	"masons_work": "The masons in the yard on the old drive cut every headstone in God's Acre. Go by on a dry day and you'll hear the chisels before you see them.",
 	"temple_lanterns": "At midsummer the young folk carry lanterns round the mansion's old mere, past the little temple, and out on the landing. Pretty, if it's dry.",
 	"gibbet_light": "There's a gibbet still stood on the heath past the owlet wood. Empty, mind, these hundred years. But some nights, late, there's lights round it. I go the long way.",
+	"sawyers_work": "There's a pair of sawyers down in the dell below the masons' yard. One stands up on the log, one down under it, and the saw goes all day. You'll hear it a mile off.",
+	"shepherds_watch": "When the lambs come the shepherds sit up all night in the bield on the high pasture, past the gibbet. You can see their fire from the valley.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -205,6 +207,7 @@ const COMING_TALK := {
 	"temple_dawn": "Midsummer's %s. Get yourself up Temple Hill before sunrise, if it's clear, and watch the sun come down the columns.",
 	"colossus_dawn": "Midsummer's %s. If it's clear, the sun comes up between the colossus's legs, up past Rime Gill. Go up the night before.",
 	"temple_lanterns": "Midsummer's %s. They'll be carrying lanterns round Temple Mere of an evening, if it keeps dry.",
+	"shepherds_watch": "Lambing starts %s up on the high pasture. The shepherds'll have their fire going in the bield of a night.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

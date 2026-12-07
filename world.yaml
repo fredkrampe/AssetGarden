@@ -47,6 +47,7 @@ terrain:
     - { name: hand_mere, at: [10, 13], level: 15.5 }
     - { name: lions_tarn, at: [9, 16], level: 28.5 }
     - { name: temple_mere, at: [10, -10], level: -0.7 }
+    - { name: kingfisher_pool, at: [7, -14], level: -1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -498,11 +499,26 @@ terrain:
     - [11, -9, 6, 2]    # the wooded rises along the world's edge
     - [11, -10, 5, 2]   # the wooded rises along the world's edge
     - [11, -11, 7, 2]   # the wooded rises along the world's edge
-    - [11, -12, 10, 2]  # the wooded rises along the world's edge
-    - [11, -13, 12, 2]  # the wooded rises along the world's edge
-    - [10, -13, 9, 2]   # the rise south of the heath: no sections yet
-    - [9, -13, 5, 1.5]  # the land south of the owlet wood: no sections yet
-    - [8, -13, 3, 1]    # the land south of the masons' yard: no sections yet
+    - [11, -12, 10, 1.2] # shepherds_bield: the high pasture with the shepherds' shelter
+    - [11, -13, 12, 2.5] # corbie_crags: the crags in the world's corner
+    - [10, -13, 8.5, 1.6] # springhead: the hillside where the beck rises
+    - [9, -13, 5, 1.4]  # hazel_gill: a hazel wood in the beck's gill
+    - [8, -13, 2.6, 0.8] # sawyers_dell: a dell in the oakwood where the sawyers work
+    # the wild valley south of the park, where the beck rises under the corbie crags and runs down past the sawyers' dell to the kingfisher pool, with the shepherds' bield on the high pasture: gorse_common, sawyers_dell, hazel_gill, springhead, corbie_crags, shepherds_bield, bramble_dene, kingfisher_pool
+    - [7, -13, 2.2, 0.7] # gorse_common: a gentle common of gorse and broom below the lodge
+    - [8, -14, 1.2, 0.8] # bramble_dene: the beck's lower valley, bramble and thorn
+    - [7, -14, -1.5, 0.3] # kingfisher_pool: a hollow holding the pool where the beck ends
+    - [9, -14, 3, 1.5]  # the wooded slopes south of the gill: no sections yet
+    - [10, -14, 6, 2]   # the wooded slopes below the springhead: no sections yet
+    - [11, -14, 9, 2]   # the rises along the world's edge: no sections
+    - [12, -12, 10, 2]  # the rises along the world's edge: no sections
+    - [12, -13, 11, 2]  # the rises along the world's edge: no sections
+    - [12, -14, 9, 2]   # the rises along the world's edge: no sections
+    # the wild valley south of the park, where the beck rises under the corbie crags and runs down past the sawyers' dell to the kingfisher pool, with the shepherds' bield on the high pasture: gorse_common, sawyers_dell, hazel_gill, springhead, corbie_crags, shepherds_bield, bramble_dene, kingfisher_pool
+    - [6, -14, 1.8, 0.6] # the pool's west rim: no sections yet
+    - [6, -15, 1.5, 0.6] # the pool's south-west rim: no sections yet
+    - [7, -15, 1.8, 0.6] # the pool's south rim: no sections yet
+    - [8, -15, 2, 0.8]  # the dene's south slope: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -834,3 +850,11 @@ sections:
   - { name: old_orangery, grid: [10, -11], description: "The empty orangery of the lost mansion on the slope above the mere, its glass roof clouded and cracked, a spring rising by it and running down to the water" }
   - { name: temple_mere, grid: [10, -10], description: "The mansion's ornamental mere gone to reeds, a ruined round temple on its shore and a rowing boat at the old landing" }
   - { name: deer_lawn, grid: [10, -9], description: "An open lawn of the old deer park under ancient oaks, where the deer still graze below the field of the fallen star" }
+  - { name: gorse_common, grid: [7, -13], description: "A gentle common of gorse and broom below the park lodge, rabbits in the warren banks and a lone thorn" }
+  - { name: sawyers_dell, grid: [8, -13], description: "A dell in the oakwood where the sawyers work a saw pit over a felled trunk, their hut, the stacked planks and the log piles" }
+  - { name: hazel_gill, grid: [9, -13], description: "A hazel wood in the gill of the beck, mossy stones and ferns, a plank bridge over the water" }
+  - { name: springhead, grid: [10, -13], description: "The hillside where the beck rises among mossy rocks from a spring under a rowan, the path down from the heath crossing it on stones" }
+  - { name: corbie_crags, grid: [11, -13], description: "Great crags in the world's corner where the ravens nest, scree, stunted thorns and a cairn with the long view" }
+  - { name: shepherds_bield, grid: [11, -12], description: "The high pasture where the shepherds keep a stone bield against the weather, lambing pens of wattle hurdles, their hut and the flock" }
+  - { name: bramble_dene, grid: [8, -14], description: "The beck's lower valley, thick with bramble and thorn, alders along the water and a fallen oak across it" }
+  - { name: kingfisher_pool, grid: [7, -14], description: "A still pool where the beck ends among willows and reeds, lilies on the water, the kingfisher's bank and a fallen willow" }

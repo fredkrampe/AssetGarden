@@ -15,6 +15,7 @@ extends Node
 ## at a stone guardian, the ruined arch, the aqueduct and the drowned hand on the plateau beyond it, look at a king's
 ## tomb, the bronze armillary sphere, a stone mourner and the broken colossus in the high fells, look at the
 ## mausoleum in God's Acre, the temple on the mere, the old orangery and the gibbet in the lost mansion's park,
+## look at the saw pit in the sawyers' dell and the shepherds' wattle hurdles on the high pasture,
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -68,6 +69,7 @@ const KINDS := {
 	"sarcophagus_stone": "sarcophagus", "armillary_ruin": "sphere", "statue_mourner": "mourner",
 	"statue_legs_colossal": "colossus",
 	"mausoleum_domed": "mausoleum", "rotunda_ruin": "rotunda", "orangery_ruin": "orangery", "gibbet": "gibbet",
+	"saw_trestle": "sawpit", "hurdle_wattle": "hurdle",
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -79,7 +81,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"king": 8.0, "head": 5.0, "column": 3.5, "angel": 3.5,
 		"tent": 3.5, "guardian": 4.0, "arch": 7.0, "aqueduct": 10.0, "hand": 20.0,
 		"sarcophagus": 3.5, "sphere": 4.0, "mourner": 3.5, "colossus": 8.0,
-		"mausoleum": 6.0, "rotunda": 6.0, "orangery": 9.0, "gibbet": 3.5}
+		"mausoleum": 6.0, "rotunda": 6.0, "orangery": 9.0, "gibbet": 3.5,
+		"sawpit": 3.5, "hurdle": 2.4}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -461,6 +464,18 @@ const LINES := {
 		"A fig still grows against the warm stone of the back wall, wild now, leaves as big as plates.",
 		"Through the empty arches the whole mere lies below, and the temple at its edge. They built it for the view as much as for the oranges.",
 	],
+	"sawpit": [
+		"The trunk lies along the trestle, half sawn into planks, the long saw still standing in the cut. One man works it from on top, one from underneath, in the sawdust.",
+		"The man underneath is the bottom sawyer, and he gets the dust in his eyes all day. The top sawyer gets the better money. They do not swap.",
+		"The sawdust lies ankle deep round the trestle, pale and sweet-smelling. Oak, by the colour of it, for the planks of someone's floor.",
+		"Marks along the trunk in chalk show where each cut is to go, straight as a ruler down its length.",
+	],
+	"hurdle": [
+		"A panel of hazel rods woven tight between stakes, light enough for one man to carry two. Ten of them make a pen for a ewe and her lambs.",
+		"The weave is close and even, the rods split and bent round the end stakes without a crack. Somebody knows their trade.",
+		"The hurdles keep the wind off the lambs as well as keeping them in. Inside, it is quiet and smells of straw.",
+		"There is a twist of wool caught in the weave, and a little hoof mark in the mud at the foot.",
+	],
 	"gibbet": [
 		"The post is grey and split with age, the chain on the arm rusted into one piece. It creaks a little in the wind.",
 		"Nobody has hung here for a hundred years and more. They left it standing as a warning, and then forgot what it was warning of.",
@@ -691,6 +706,10 @@ func prompt(near: Array) -> String:
 			return "Q  Look into the orangery"
 		"gibbet":
 			return "Q  Look at the gibbet"
+		"sawpit":
+			return "Q  Look at the saw pit"
+		"hurdle":
+			return "Q  Look at the hurdles"
 	return ""
 
 
@@ -776,7 +795,7 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -788,7 +807,8 @@ P walks on."
 					"arch": "THE RUINED ARCH", "aqueduct": "THE AQUEDUCT", "hand": "THE DROWNED HAND",
 					"sarcophagus": "THE KINGS' REST", "sphere": "THE STAR COURT", "mourner": "THE STONE MOURNER",
 					"colossus": "THE BROKEN COLOSSUS", "mausoleum": "GOD'S ACRE", "rotunda": "THE TEMPLE ON THE MERE",
-					"orangery": "THE OLD ORANGERY", "gibbet": "GALLOWS HEATH"}
+					"orangery": "THE OLD ORANGERY", "gibbet": "GALLOWS HEATH",
+					"sawpit": "THE SAW PIT", "hurdle": "THE LAMBING PENS"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
