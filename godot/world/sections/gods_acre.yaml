@@ -44,7 +44,7 @@ buildings:
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
-- [mausoleum_domed, 7.6, 5, 180]
+- [mausoleum_domed, 7.6, 5, -180]
 - [statue_angel_weathered, 3.2, 2.6, -90, 1.05]
 - [statue_angel_weathered, 3.2, 7.4, -90, 1.05]
 - [urn_clay, 3.6, 3.7, 0, 1.3]
@@ -70,15 +70,15 @@ props:
 - [fence_iron_01, 8.4, -10.5, 90, 1.1]
 - [fence_iron_01, 10.6, -10.5, 90, 1.1]
 - [statue_mourner, 9.5, -10.5, -45]
-- [fence_iron_01, -4.5, -12.6, 0, 1.1]
-- [fence_iron_01, -4.5, -10.4, 0, 1.1]
-- [fence_iron_01, -5.6, -11.5, 90, 1.1]
-- [fence_iron_01, -3.4, -11.5, 90, 1.1]
-- [gravestone_04, -4.5, -11.5, 90, 0.9]
+- [fence_iron_01, -2.45, -12.35, 0, 1.1]
+- [fence_iron_01, -2.4, -10.2, 0, 1.1]
+- [fence_iron_01, -3.55, -11.25, 90, 1.1]
+- [fence_iron_01, -1.25, -11.3, 90, 1.1]
+- [gravestone_04, -2.3, -11.3, 90, 0.75]
 - [statue_angel_weathered, -14.5, -6, 60, 0.99]
 - [statue_angel_weathered, 14.8, 4.2, -100, 1.08]
-- [statue_angel_weathered, -2.5, 14, 180, 1.07]
-- [statue_angel_weathered, 10, 13.6, 200, 0.93]
+- [statue_angel_weathered, -2.5, 14, -180, 1.07]
+- [statue_angel_weathered, 10, 13.6, -160, 0.93]
 - [statue_mourner, -13, 13, 140, 0.9]
 - [statue_mourner, 6.2, -12.8, -20, 0.9]
 - [gravestone_01, -15.65, -5.13, 82.2, 0.95]
@@ -344,7 +344,7 @@ props:
 - [mushrooms_01, -0.24, -15, 109.7, 0.87]
 - [mushrooms_01, -8.3, 1.55, -116.8, 0.94]
 - [mushrooms_01, -12.19, -2.82, 13.6, 0.79]
-- [mushrooms_01, -2.7, -12.24, -99, 0.78]
+- [mushrooms_01, 1.05, -11.55, -99, 0.78]
 
 connectors:
 - {name: North, at: [-8, -24], width: 2, kind: path}
