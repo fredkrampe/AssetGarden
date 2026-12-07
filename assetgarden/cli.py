@@ -308,6 +308,8 @@ def world(
     weather: Annotated[Optional[str], typer.Option("--weather", help="Fix the weather: fair, overcast, rain or fog (default: it changes on its own). R changes it while walking.")] = None,
     season: Annotated[Optional[str], typer.Option("--season", help="The time of year: spring, summer, autumn or winter (or 0-4). Default: a walk goes on from the last one's day, screenshots are at midsummer. Y changes it while walking.")] = None,
     glow: Annotated[bool, typer.Option("--glow", help="Screenshots with the walker's glow lit (L while walking).")] = False,
+    day: Annotated[Optional[int], typer.Option("--day", min=1, help="Start on this day of the walk (default 1): events that come every few nights show on the days they are due.")] = None,
+    look: Annotated[Optional[str], typer.Option("--look", help="With --shots: two more pictures looking at X,Z in the section's frame (an event's spot, a new prop).")] = None,
 ):
     """Walk the world in first person: the sections in world.yaml, placed on their grid of 48 m tiles.
 
@@ -326,7 +328,7 @@ def world(
     Space lands) or jump to (Ctrl+Enter);
     `ag walk` sets off to one from the start.
 
-    Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --at random   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter
+    Examples:  ag world   |   ag world market_lane   |   ag world --at alder_wood   |   ag world --at random   |   ag world --check   |   ag world --hour 5.5 --weather rain   |   ag world --season winter   |   ag world gods_acre --shots --hour 23 --day 2 --look 4,-6
     """
     import subprocess
     from pathlib import Path
@@ -341,14 +343,22 @@ def world(
     _build_world(project, [s for s in (section, at) if s])
     if check:
         return
-    args = ([f"--section={section}"] if section else []) + ([f"--from={at}"] if at else []) + _time_args(hour, weather, season)
+    if look is not None:
+        if not shots or not section:
+            raise typer.BadParameter("--look goes with a section and --shots", param_hint="--look")
+        try:
+            lx, lz = (float(v) for v in look.split(","))
+        except ValueError:
+            raise typer.BadParameter("X,Z in the section's frame, e.g. 4,-12.5", param_hint="--look")
+    args = (([f"--section={section}"] if section else []) + ([f"--from={at}"] if at else []) + _time_args(hour, weather, season)
+            + ([f"--day={day}"] if day is not None else []))
     cfg = project.config
     if shots:
         out = Path(cfg.data_root) / "qa" / "world" / ((section or "all") + (f"_{hour:g}h" if hour is not None else "")
                                                       + (f"_{weather}" if weather else "") + (f"_{season}" if season else "")
-                                                      + ("_glow" if glow else ""))
+                                                      + (f"_d{day}" if day is not None else "") + ("_glow" if glow else ""))
         res = run_godot(cfg, ["res://world/world.tscn", "--", *args, *(["--glow"] if glow else []),
-                              f"--shots={out.as_posix()}"],
+                              *([f"--look={lx:g},{lz:g}"] if look is not None else []), f"--shots={out.as_posix()}"],
                         Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)

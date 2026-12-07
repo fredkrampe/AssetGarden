@@ -29,7 +29,7 @@ Run everything from the repo root. `ag` is not on PATH: use `uv run ag ...`.
 | `uv run ag run --only ID` | all pipeline stages for an asset (a long GPU job: run it in the background) |
 | `uv run ag import --only ID` | copy a built GLB into Godot and import it (use it after a QA failure you accept) |
 | `uv run ag status` | which assets are built, pending or stale |
-| `uv run ag world NAME --shots [--hour H] [--season S]` | render screenshots of a section to `D:/AssetGarden/qa/world/NAME[_<H>h_<S>]/` |
+| `uv run ag world NAME --shots [--hour H] [--season S] [--day D] [--look X,Z]` | render screenshots of a section to `D:/AssetGarden/qa/world/NAME[_<H>h_<S>][_d<D>]/`; `--look` adds two pictures of that spot |
 | `uv run ag world --check` | build every section and check the world (no window) |
 | `uv run ag edit NAME` | top-view section editor in the browser (127.0.0.1:8765) |
 | `uv run ag bench NAME [--world]` | render cost of a section |
@@ -46,9 +46,11 @@ is the `godot:` path in `config.yaml`.
   `C:/Users/user/AppData/Roaming/Godot/app_userdata/AssetGarden Zoo/*.json` (field_guide, map, finds,
   events, talk, progress, photos, bird_perches...). Before a batch of Godot runs:
   1. Check that the user is not playing (`tasklist | grep -i godot`, and their terminal).
-  2. Copy every `*.json` there to a scratch folder, with an `md5sum` list.
-  3. Afterwards, `md5sum -c` the list, and restore only the files your own runs changed. The user often
-     plays while you work, and a blind restore once wiped their progress.
+  2. Copy every `*.json` there to a scratch folder, with an `md5sum` list
+     (`.claude/skills/add-sections/scripts/saves.py backup DIR` does both and refuses while Godot runs).
+  3. Afterwards, `md5sum -c` the list (`saves.py check DIR`), and restore only the files your own runs changed
+     (`saves.py restore DIR --only NAME --yes`). The user often plays while you work, and a blind restore once
+     wiped their progress.
 - **The section YAML is the source.** The `.tscn` files are built from it and gitignored: never hand-edit them.
 - **Commit Godot `.uid` files** with their `.gd`/`.gdshader`. Move or delete them together. A new script gets
   its `.uid` once Godot scans the project (`"$G" --headless --path godot --import`).

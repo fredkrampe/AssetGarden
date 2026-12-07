@@ -16,6 +16,10 @@ extends Node3D
 ##                     --season=NAME   the time of year (seasons.gd: spring, summer, autumn, winter, or the year's
 ##                                     position 0-4); without it a walk goes on from the last walk's day
 ##                                     (user://calendar.json) and screenshots are taken at midsummer
+##                     --day=N         start on day N of the walk (default 1): an event that comes every few nights
+##                                     shows on the days it is due (events.gd)
+##                     --look=X,Z      with --shots: two more pictures looking at (X, Z) in the section's frame,
+##                                     one from eye height by the nearest walk path, one from higher up
 ##                     --from=NAME     the whole world, the walker starting on that section's walk path
 ##                     --to=NAME,...   the walker walks to that section by the shortest way along the walk paths
 ##                                     (plan_route), then to the next one listed, and then strolls on as it likes;
@@ -180,6 +184,7 @@ var _sections := {}  # Vector2i grid -> section node
 var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
 var lakes := []  # world.json's lakes (rect, level, name)
 var shots_glow := false  # --glow: screenshots with the walker's glow lit (glow.gd)
+var shots_look := Vector2.INF  # --look: a spot in the section's frame the screenshots also look at
 var _far := {}  # world.json's far_terrain (critters.gd wanders out into it)
 var _life := []  # the nodes that read the sections when made (_add_life): made again when one is swapped in
 var tracks: Node3D  # tracks.gd: prints in the snow (the wildlife and your footsteps lay them)
@@ -199,6 +204,9 @@ func _ready() -> void:
 	var fly := ""
 	var fly_shots := ""
 	var fly_way := ""
+	for arg in OS.get_cmdline_user_args():  # the day first: --season counts from it
+		if arg.begins_with("--day="):
+			day = maxi(1, arg.substr(6).to_int())
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--section="):
 			only = arg.substr(10)
@@ -215,6 +223,10 @@ func _ready() -> void:
 			shots_glow = true
 		elif arg.begins_with("--shots="):
 			shots_dir = arg.substr(8)
+		elif arg.begins_with("--look="):
+			var xz := arg.substr(7).split(",")
+			if xz.size() == 2:
+				shots_look = Vector2(xz[0].to_float(), xz[1].to_float())
 		elif arg.begins_with("--scene="):
 			scene = arg.substr(8)
 		elif arg.begins_with("--bench="):
@@ -235,7 +247,7 @@ func _ready() -> void:
 			if p < 0.0:
 				push_error("world: no season %s (%s, or 0-4)" % [arg.substr(9), ", ".join(SEASONS.NAMES)])
 			else:
-				season_offset = p - SEASONS.position(1, hour)
+				season_offset = p - SEASONS.position(day, hour)
 				_season_fixed = true
 		elif arg.begins_with("--weather="):
 			weather = arg.substr(10)
@@ -250,7 +262,7 @@ func _ready() -> void:
 	_wx_rng.randomize()
 	_wx_left_h = WEATHER.spell_h(weather, hour, _wx_rng)
 	if not _season_fixed and not clock_runs:  # screenshots and benches: midsummer, as they always were
-		season_offset = SEASONS.MIDSUMMER - SEASONS.position(1, hour)
+		season_offset = SEASONS.MIDSUMMER - SEASONS.position(day, hour)
 		_season_fixed = true
 	elif not _season_fixed:
 		_load_calendar()
@@ -1197,7 +1209,32 @@ func _take_shots(section: Node3D, dir: String) -> void:
 		camera.look_at(ahead + Vector3(0, 1.5, 0))
 		await _frames(40)
 		await _save(dir, "%02d_walk_%d" % [i + 1, int(stops[i] * 100)])
+	if shots_look != Vector2.INF:
+		await _look_shots(section, path, camera, dir)
 	get_tree().quit()
+
+
+## --look: the spot from eye height on the way to it from the nearest walk path point (6-14 m off), and from
+## higher and further back, so an event or a prop placed there is seen as a walker and as a passer-by would.
+func _look_shots(section: Node3D, path: Path3D, camera: Camera3D, dir: String) -> void:
+	var x := shots_look.x
+	var z := shots_look.y
+	var target: Vector3 = section.to_global(Vector3(x, section.height_at(x, z), z))
+	var near: Vector3 = path.to_global(path.curve.get_closest_point(path.to_local(target)))
+	var flat := Vector3(near.x - target.x, 0.0, near.z - target.z)
+	if flat.length() < 1.0:
+		flat = Vector3(0, 0, 1)
+	var dist := clampf(flat.length(), 6.0, 14.0)
+	var ways := [[dist, 1.7, "08_look"], [dist + 16.0, 16.0, "09_look_high"]]  # the high one over the treetops
+	for w in ways:
+		var at: Vector3 = target + flat.normalized() * float(w[0])
+		var lx := at.x - section.global_position.x
+		var lz := at.z - section.global_position.z
+		at.y = section.to_global(Vector3(lx, section.height_at(lx, lz), lz)).y + float(w[1])
+		camera.position = at
+		camera.look_at(target + Vector3(0, 1.2, 0))
+		await _frames(90)  # fires, smoke and motes get going
+		await _save(dir, String(w[2]))
 
 
 ## Walk a camera along the path at a brisk pace (vsync off) and record, per frame: frame time, the CPU

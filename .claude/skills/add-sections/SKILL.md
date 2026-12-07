@@ -26,6 +26,9 @@ scratchpad, where the batch's own files go):
 | `counts.py NAME ... [--check]` | props per family with scale ranges, for the docs row; `--check` compares the row with the section |
 | `facing.py ASSET ...` | the four sides of an asset as a picture (`<data_root>/qa/facing/`), a guess at its front and the turn for it |
 | `wait_run.py LOG [ID ...]` | waits on an `ag run` log: exits 0 when all are imported, 1 on a failure, 2/3 on timeout or a stalled log |
+| `saves.py backup\|check\|restore DIR` | the player's saves around Godot runs: back up (refuses while Godot runs), list what changed, put back only what you name |
+| `addpath.py SECTION --points X,Z ...` | adds a footpath to an existing section: surface, walk, edge connector; drops props in its way, keeps the rest |
+| `event_shots.py EVENT ...` | renders an event's section at a time it is on (season, hour, weather, day from events.gd) with two pictures looking at it; `--list` |
 | `match.py [new ...]` | connector check on its own (batch.py runs it) |
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
@@ -108,6 +111,12 @@ background while you shape the land and lay out.
 5. Lowering a cell steepens its neighbours' walks toward it (Linn Pool's hollow made Blackfir Wood's east path 29
    degrees until its connector moved). A connector of an existing section that only faces an empty cell can be
    moved: edit that section's script, regenerate it with the batch, and docs.py relinks it.
+6. To run a path from a new section into an existing one that has no connector on that edge, add the path to
+   the existing section with `uv run python $K/addpath.py SECTION --points X,Z ... --name NAME`: one end on the
+   tile edge (it gets the connector), the other within 1.5 m of one of its walks. It keeps the layout, drops the
+   props in the way (and lists them) and warns of a walk through a boundary. `--from-head` redoes it from the
+   committed file while you move the path; `--dry-run` shows what it would do. Then name that section in
+   batch.py's list (`--no-gen`, so its YAML isn't regenerated) and give it a row change in docs.yaml.
 
 ## 3. Lay out
 
@@ -178,10 +187,11 @@ background while you shape the land and lay out.
    `.` squares in a wood) with trees, scrub or a set piece, regenerate, and run it again. Open heath, lawns and
    yards may stay thin on purpose.
 3. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
-4. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check that the user is not
-   playing, copy `C:/Users/user/AppData/Roaming/Godot/app_userdata/AssetGarden Zoo/*.json` to `$SCRATCH/bNN/saves`
-   with an `md5sum` list, and at the end run `md5sum -c` and restore only what your runs changed. A render that
-   meets a new asset rewrites `bird_perches.json`, the birds' perch-spot cache.
+4. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check the user's terminal
+   that they are not playing, then `uv run python $K/saves.py backup $SCRATCH/bNN/saves` (it refuses while Godot
+   runs). At the end `saves.py check $SCRATCH/bNN/saves` lists what changed, with times; restore only what your
+   runs changed: `saves.py restore $SCRATCH/bNN/saves --only bird_perches.json --yes`. A render that meets a new
+   asset rewrites `bird_perches.json`, the birds' perch-spot cache.
 5. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
    `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
    `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,
@@ -197,9 +207,12 @@ background while you shape the land and lay out.
      scatter trees before bushes, or the bushes take the trees' room.
    - **Small plants missing from the overview.** Flowers and grass are not drawn that far off, so judge them
      from the walk shots.
-6. For a night or seasonal event, render a section at its time too:
-   `uv run ag world NAME --shots --hour H --season S` (season a number, as in events.gd) writes to
-   `D:/AssetGarden/qa/world/NAME_<H>h_<S>/`. Check that the lamps, fires and lit windows show.
+6. Render each new event at its time: `uv run python $K/event_shots.py EVENT_ID ...` reads its hours, season,
+   weather and every-how-many-nights from events.gd, runs `ag world SECTION --shots` with the `--hour`,
+   `--season`, `--weather fair`, `--day` and `--look X,Z` that put it under way in view, and prints the command
+   and the folder (`D:/AssetGarden/qa/world/SECTION_<H>h[_fair]_<S>[_d<D>]/`). `08_look` and `09_look_high`
+   look at the event (a small figure may stand half behind a prop: look closely); it prints the `sheet.py` line. Check that the fires, lamps, lanterns and
+   lit windows show. `--at 0.2` renders earlier in its hours, `--list SECTION` lists a section's events.
 7. If no Python in `assetgarden/` changed, the unit tests are optional; otherwise
    `uv run python -m unittest discover -s tests`.
 
