@@ -54,6 +54,12 @@ def concept_colour(image: Path) -> dict:
     return color_match.lab_stats(px[px[:, 3] > 0.5])
 
 
+def surface_rule(a) -> str:
+    """How the asset's roughness and metallic were baked (blender/surface.py), kept in its clean record so a part
+    cleaned under an older rule is cleaned again when its asset is."""
+    return "metal" if a.metal else "matte"
+
+
 def mesh_parts_with_budget(project, parent) -> list:
     """The parent's mesh parts as internal assets, each with its effective triangle budget. A part with no
     explicit tri_budget gets an equal share of the parent category's budget after reserving 2 triangles per
@@ -80,7 +86,8 @@ def run(project, state, assets) -> None:
         def cleaned(p) -> bool:
             c = state.get(p.id).get("clean", {})
             same_budget = c.get("tri_budget") in (None, p.tri_budget)
-            return c.get("ok", False) and same_budget and c.get("despeckle") == (p.despeckle.model_dump() if p.despeckle else None)
+            return (c.get("ok", False) and same_budget and c.get("surface") == surface_rule(p)
+                    and c.get("despeckle") == (p.despeckle.model_dump() if p.despeckle else None))
         todo = [p for a in parents for p in mesh_parts_with_budget(project, a) if not cleaned(p)]
         todo += [a for a in assets if not a.parts]
         if todo:
@@ -118,7 +125,7 @@ def run(project, state, assets) -> None:
         job_file.parent.mkdir(parents=True, exist_ok=True)
         job_file.write_text(json.dumps({
             "id": a.id, "in_glb": str(raw), "out_glb": str(out), "out_dir": str(out_dir),
-            "size_m": a.size_m, "decal": decal, "color_match": color_match,
+            "size_m": a.size_m, "decal": decal, "color_match": color_match, "metal": a.metal,
             "despeckle": a.despeckle.model_dump() if a.despeckle else None, "tri_budget": a.tri_budget or cat.tri_budget, "texture": cat.texture,
             "emissive": ([r.model_dump() for r in a.emissive] if a.emissive is not None
                          else [{"match": c, "tolerance": 0.06, "emit": None, "strength": 2.0}
@@ -151,6 +158,6 @@ def run(project, state, assets) -> None:
             print(f"[clean] {a.id}: despeckle removed {ds['islands']} floating piece(s), {ds['tris']:,} tris "
                   f"({ds['area_pct']}% of surface)", flush=True)
         state.mark(a.id, "clean", True, tris=m["tris"], over_budget=bool(m.get("over_budget")), dims_m=d, glb=str(out), tri_budget=m["tri_budget"],
-                   despeckle=a.despeckle.model_dump() if a.despeckle else None)
+                   despeckle=a.despeckle.model_dump() if a.despeckle else None, surface=surface_rule(a))
     if failed:
         raise SystemExit(f"clean failed for: {', '.join(failed)}")

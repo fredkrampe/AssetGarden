@@ -15,7 +15,7 @@ assets:
   - { id: sign_tavern, category: prop_medium, size_m: 2.2, status: approved, prompt: "wooden tavern sign board, completely blank with no writing or symbols, hanging from a freestanding iron post with a curled bracket",
       decal: { text: "Tavern", color: "#e8d8b0", sides: 2, scale: 0.7 } }   # lettering is painted on in Blender; image models can't spell
   - { id: chest_treasure, category: prop_small, size_m: 0.8, status: approved, prompt: "old wooden treasure chest with iron bands and a rounded lid" }
-  - { id: anvil, category: prop_small, size_m: 0.8, status: approved, prompt: "blacksmith iron anvil resting on a thick log stump" }
+  - { id: anvil, category: prop_small, size_m: 0.8, status: approved, metal: true, prompt: "blacksmith iron anvil resting on a thick log stump" }
   - { id: rack_wine, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops" }
   - { id: rack_wine_split, category: prop_medium, size_m: 1.8, status: approved, tags: [trial], prompt: "wooden rack holding three stacked wine barrels with iron hoops",
       parts: [
@@ -24,4 +24,4 @@ assets:
         { name: barrels, kind: mesh, category: prop_medium, size_m: 1.7, tri_budget: 12000, mesh_resolution: "512",
           place: { on_top_of: [rack], sink: 0.02 },
           prompt: "a pyramid of three oak wine barrels lying on their sides, two on the bottom and one on top, dark iron hoops, bare barrels only with no wooden cradle, no wedges, no base and no rack under them" } ] }
-  - { id: scale_balance, category: prop_small, size_m: 0.7, status: approved, prompt: "brass balance scale with two hanging pans on a wooden base" }
+  - { id: scale_balance, category: prop_small, size_m: 0.7, status: approved, metal: true, prompt: "brass balance scale with two hanging pans on a wooden base" }

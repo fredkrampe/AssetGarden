@@ -13,6 +13,7 @@ Emissive accents: job["emissive"] is a list of colour-match rules ({"match", "to
 "strength"}); matching parts of the baked albedo become an emissive texture.
 Decal: job["decal"] ({"mask","color","sides","scale","offset"}) paints pre-rendered text onto the
 largest flat vertical face (and optionally the opposite one) of the baked albedo.
+Surface: matte (metallic 0, roughness at least surface.MIN_ROUGHNESS) unless job["metal"]; see blender/surface.py.
 Colour match (opt-in, job["color_match"] = {"strength", "target"}): move the baked albedo's colour towards
 the concept image's Lab statistics (blender/color_match.py); image-to-3D textures come out pale.
 Despeckle (opt-in, job["despeckle"] = {"max_area_pct", "min_gap_pct"}): after decimation, delete connected
@@ -386,8 +387,9 @@ def pixels(img) -> np.ndarray:
 
 # glTF ORM packing: R = occlusion (none baked, so 1), G = roughness, B = metallic
 orm_px = np.ones((SIZE * SIZE, 4), dtype=np.float32)
-orm_px[:, 1] = pixels(rough)[:, 0]
-orm_px[:, 2] = pixels(metal)[:, 0]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import surface  # blender/surface.py: matte unless the asset is metal (image-to-3D's metallic maps are unreliable)
+orm_px[:, 1], orm_px[:, 2] = surface.surface(pixels(rough)[:, 0], pixels(metal)[:, 0], bool(job.get("metal")))
 orm, orm_node = new_image("orm", False)
 color_match_info = None
 if job.get("color_match"):

@@ -245,6 +245,9 @@ class Asset(BaseModel):
     decal: DecalRule | None = None
     despeckle: DespeckleRule | None = None
     color_match: ColorMatchRule | None = None
+    # true: keep the model's metallic and roughness maps (iron, tin, brass). Otherwise the clean stage makes the
+    # asset matte, since image-to-3D calls fur, grass and wood metal (blender/surface.py).
+    metal: bool = False
     # Split-and-recompose: build the asset from parts instead of one image-to-3D run (e.g. a tree =
     # trunk mesh + leaf cards). The asset's own `prompt` is then only a description.
     parts: list[Part] | None = None
@@ -287,7 +290,7 @@ class Asset(BaseModel):
                 continue
             out.append(Asset(id=f"{self.id}__{p.name}", category=p.category or self.category, prompt=p.prompt,
                              size_m=p.size_m or 1.0, status=self.status, tri_budget=p.tri_budget,
-                             despeckle=p.despeckle, mesh_resolution=p.mesh_resolution))
+                             despeckle=p.despeckle, mesh_resolution=p.mesh_resolution, metal=self.metal))
         return out
 
 

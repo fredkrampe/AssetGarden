@@ -1,7 +1,7 @@
 # Group: countryside. Farms and countryside: carts, hay, wells, fences, campfires.
 # Field reference and how groups work: assets/README.md.
 assets:
-  - { id: fence_iron_01, category: prop_medium, size_m: 2.0,  status: approved, prompt: "wrought iron fence section with brick pillar" }
+  - { id: fence_iron_01, category: prop_medium, size_m: 2.0,  status: approved, metal: true, prompt: "wrought iron fence section with brick pillar" }
   - { id: rock_crystal_01,          category: prop_medium, size_m: 1.2,  status: approved, prompt: "mossy boulder with veins of faint violet glowing crystal",
       emissive: [{ match: "#8f7bff", tolerance: 0.10 }] }   # veins came out blue-violet; wider hue match
   - { id: well_stone, category: prop_large, size_m: 2.2, status: approved, tags: [trial], prompt: "old stone wishing well with a wooden roof and a bucket, faint bioluminescent moss" }
@@ -17,14 +17,14 @@ assets:
   - { id: table_picnic, category: prop_medium, size_m: 1.8, status: approved, prompt: "wooden picnic table with attached benches, weathered planks" }
   - { id: cart_hand, category: prop_medium, size_m: 1.8, status: approved, prompt: "old two-wheeled wooden hand cart with long handles" }
   - { id: hay_bale_01, category: prop_small, size_m: 1.3, status: approved, prompt: "rectangular hay bale tied with twine" }
-  - { id: pump_water, category: prop_small, size_m: 1.1, status: approved, prompt: "old cast iron village water pump with a curved spout and lever handle" }
+  - { id: pump_water, category: prop_small, size_m: 1.1, status: approved, metal: true, prompt: "old cast iron village water pump with a curved spout and lever handle" }
   - { id: trough_water, category: prop_medium, size_m: 1.8, status: approved, prompt: "long wooden horse water trough with iron bands, filled with water" }
   - { id: stump_01, category: prop_medium, size_m: 0.9, status: approved, prompt: "cut tree stump with exposed roots and patches of moss" }
   - { id: scarecrow, category: prop_medium, size_m: 1.8, status: approved, prompt: "wooden scarecrow with a straw hat and patched burlap shirt on a single post" }
   - { id: boat_row, category: prop_large, size_m: 3, status: approved, prompt: "small wooden rowboat resting on the ground, weathered planks and a curved bow" }
   - { id: beehive_skep, category: prop_small, size_m: 0.6, status: approved, prompt: "traditional woven straw beehive skep on a small wooden stand" }
   - { id: wheelbarrow, category: prop_medium, size_m: 1.5, status: approved, prompt: "old wooden wheelbarrow with a single iron-rimmed wheel and worn handles" }
-  - { id: churn_milk, category: prop_small, size_m: 0.7, status: approved, prompt: "dented metal milk churn with a lid and two handles" }
+  - { id: churn_milk, category: prop_small, size_m: 0.7, status: approved, metal: true, prompt: "dented metal milk churn with a lid and two handles" }
   - { id: ladder_step, category: prop_medium, size_m: 2.5, status: approved, prompt: "tall wooden A-frame step ladder with worn rungs, free-standing" }
   - { id: log_pile_01, category: prop_medium, size_m: 1.3, status: approved, prompt: "neat stack of split firewood logs between two wooden posts" }
   - { id: signpost_crossroads, category: prop_large, size_m: 2.6, status: approved, prompt: "wooden crossroads signpost with three blank arrow-shaped boards on one post" }
@@ -109,7 +109,7 @@ assets:
   # The high glen batch: the crannog in the loch, the broch above it, the bothy still, the peat banks and the lifting stones.
   - { id: crannog, category: landmark, size_m: 9, status: pending, tri_budget: 30000, prompt: "an ancient lake dwelling crannog: a round hut with low woven wattle walls and a tall steep conical thatched roof, standing in the middle of a round flat platform of laid logs, the platform raised on many upright timber piles, a short narrow log gangway leading off one side, plain background" }
   - { id: broch, category: landmark, size_m: 12, status: pending, tri_budget: 30000, prompt: "a ruined iron age broch: a tall round dry-stone tower like a thick-walled hollow drum, the wall tapering inward slightly as it rises, rough grey unmortared stones, its top broken and uneven, one side partly fallen to a lower height, a small low dark doorway at its foot, plain background" }
-  - { id: pot_still, category: prop_large, size_m: 2.2, status: pending, tri_budget: 8000, prompt: "an old hidden highland whisky still: a round hammered copper pot with a domed lid and a long thin copper pipe curving down from the top into a wooden tub barrel beside it, the copper pot sitting on a small round hearth of rough stones, plain background" }
+  - { id: pot_still, category: prop_large, size_m: 2.2, status: pending, metal: true, tri_budget: 8000, prompt: "an old hidden highland whisky still: a round hammered copper pot with a domed lid and a long thin copper pipe curving down from the top into a wooden tub barrel beside it, the copper pot sitting on a small round hearth of rough stones, plain background" }
   - { id: peat_stack, category: prop_medium, size_m: 1.6, status: pending, tri_budget: 4000, prompt: "a small rounded heap of cut peat drying on a moor: many very dark chocolate-brown, almost black, crumbly fibrous slabs of wet peat soil leaned together on end into a neat domed pile, earthy and rough, not bricks, plain background" }
   - { id: lifting_stone, category: prop_small, size_m: 0.7, status: pending, tri_budget: 2000, prompt: "a single big rounded boulder of dark weathered grey granite, roughly egg shaped and slightly flattened, worn smooth by hands, patches of yellow and grey lichen and a little moss, lying on the ground on its own, plain background" }
   # The south-west margins batch: the travellers' camp, the tenter field, the bakehouse, the hag stone and the gleaners.
@@ -144,7 +144,7 @@ assets:
   - { id: statue_guardian, category: prop_large, size_m: 6, status: pending, tri_budget: 12000, prompt: "a tall weathered stone statue of an ancient armoured guardian standing upright on a square plinth, a long spear held upright in one hand and a round shield in the other, a crested helmet, the face worn smooth, cracks and moss and lichen, grey stone, plain background" }
   # The high fells north of the plateau: the kings' tombs, the star court, the mourners and the broken colossus.
   - { id: sarcophagus_stone, category: prop_medium, size_m: 2.6, status: pending, tri_budget: 8000, prompt: "an ancient stone sarcophagus tomb lying on the ground: a long heavy rectangular chest of weathered grey stone with worn carved panels on its sides, its heavy lid carved with the lying figure of a crowned king with folded hands, the lid cracked and pushed slightly askew, moss and lichen, plain background" }
-  - { id: armillary_ruin, category: prop_large, size_m: 3.5, status: pending, tri_budget: 10000, prompt: "an old weathered bronze armillary sphere on a tall stone pedestal: a large open globe made of several crossed bronze rings around a central rod, green with verdigris, one ring broken and hanging loose, standing on a square carved stone pillar with a stepped base, plain background" }
+  - { id: armillary_ruin, category: prop_large, size_m: 3.5, status: pending, metal: true, tri_budget: 10000, prompt: "an old weathered bronze armillary sphere on a tall stone pedestal: a large open globe made of several crossed bronze rings around a central rod, green with verdigris, one ring broken and hanging loose, standing on a square carved stone pillar with a stepped base, plain background" }
   - { id: statue_mourner, category: prop_medium, size_m: 2.0, status: pending, tri_budget: 8000, prompt: "a weathered stone statue of a hooded mourner kneeling on a low square plinth, head bowed under the hood, hands clasped to the chest, long robes falling around the knees, grey stone streaked dark with age, moss and lichen, plain background" }
   - { id: statue_legs_colossal, category: landmark, size_m: 8, status: pending, tri_budget: 15000, prompt: "the ruined lower half of a colossal stone statue: two giant legs in sandals standing on a huge square stone plinth, broken off jaggedly above the knees, the upper body gone, folds of a robe hem at the shins, cracked weathered grey stone with moss and lichen, plain background" }
   # The lost mansion's park on the south-east edge: the gibbet on the heath.

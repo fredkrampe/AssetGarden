@@ -3,7 +3,7 @@
 Each asset's build inputs are hashed per tier and stored in state.json under "inputs":
   concept -> the composed concept prompt   (change => regenerate everything)
   mesh    -> category                      (change => redo mesh onward; texture size differs)
-  clean   -> size_m + emissive rules + decal + color_match   (change => redo clean onward)
+  clean   -> size_m + emissive rules + decal + color_match + metal   (change => redo clean onward)
   rig     -> the `rig` spec, only for assets that have one (change => redo rig onward)
 The first time an asset is seen its current values are adopted as the baseline, so assets built
 before this existed are not reported stale.
@@ -61,6 +61,7 @@ def _base_hashes(project: Project, a: Asset) -> dict[str, str]:
                     + ([a.decal.model_dump()] if a.decal else [])
                     + ([{"despeckle": a.despeckle.model_dump()}] if a.despeckle else [])
                     + ([{"color_match": a.color_match.model_dump()}] if a.color_match else [])
+                    + ([{"metal": True}] if a.metal else [])
                     + ([{"part_despeckle": [p.despeckle.model_dump() if p.despeckle else None for p in a.parts]}]
                        if any(p.despeckle for p in a.parts or []) else [])
                     + ([_parts(a, "foliage", FOLIAGE_PART_FIELDS)] if a.parts else [])

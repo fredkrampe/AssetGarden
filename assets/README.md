@@ -59,7 +59,11 @@ entry's first line (`ag review`, `ag rename` and the reject reset edit that line
 - `color_match: { strength }` (strength 0-1, default 1) shifts the baked texture's colour back towards the
   concept image. Image-to-3D textures come out paler than the concept (about half the saturation, and
   lighter): use it when a strongly coloured asset looks washed out (squirrel_01). It reruns clean onward only.
+- `metal: true` keeps the model's own metallic and roughness maps. Leave it out for anything not mostly metal:
+  the clean stage otherwise makes the surface matte (metallic 0, roughness at least 0.45), because image-to-3D
+  calls fur, grass and wood metal and those go black against the sun (blender/surface.py). Set on iron, tin,
+  steel, copper and brass things (fence_iron_01, cauldron, trash_can); wood or stone with metal fittings stays matte.
 - `rig: { kind: humanoid | quadruped, animations, samples }` auto-rigs and animates the asset after clean
   (people walk, idle, sit, talk...; animals walk and graze); see docs/rigging.md. Prompt people in an A-pose.
-- Editing prompt, category, size_m, emissive, decal, color_match or rig on a built asset marks it stale in `ag status`;
+- Editing prompt, category, size_m, emissive, decal, color_match, metal or rig on a built asset marks it stale in `ag status`;
   the next `ag run` rebuilds only the affected stages.
