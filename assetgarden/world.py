@@ -24,6 +24,7 @@ HOVERING_FILE = ".hovering.json"  # props left in the air after seating, by sect
 class SectionEntry(BaseModel):
     name: str = Field(pattern=NAME_RE)
     grid: tuple[int, int]
+    title: str = ""  # the name as written, where capitalising the id gets it wrong ("God's Acre")
     description: str = ""
 
 
@@ -257,7 +258,8 @@ def far_terrain(world: World, ground: terrain.World) -> dict:
 def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_dir: Path = SECTIONS_DIR) -> None:
     ground = terrain_world(world, load_sections(world, sections_dir))
     data = {"tile_m": world.tile_m,
-            "sections": [{"name": s.name, "grid": list(s.grid), "description": s.description} for s in world.sections],
+            "sections": [{"name": s.name, "grid": list(s.grid), "title": s.title, "description": s.description}
+                         for s in world.sections],
             "far_terrain": far_terrain(world, ground),
             "lakes": [{"name": lk.name, "level": lk.level, "rect": list(lk.rect), "wade_depth": terrain.WADE_DEPTH_M}
                       for lk in lake_areas(world, ground)]}
@@ -324,5 +326,6 @@ def add_to_world_yaml(entry: SectionEntry, root: Path = ROOT) -> None:
     path = root / "world.yaml"
     text = path.read_text("utf-8")
     desc = entry.description.replace('"', "'")
-    line = f'  - {{ name: {entry.name}, grid: [{entry.grid[0]}, {entry.grid[1]}], description: "{desc}" }}\n'
+    title = f'title: "{entry.title}", ' if entry.title else ""
+    line = f'  - {{ name: {entry.name}, grid: [{entry.grid[0]}, {entry.grid[1]}], {title}description: "{desc}" }}\n'
     path.write_text(text + ("" if text.endswith("\n") else "\n") + line, "utf-8", newline="\n")

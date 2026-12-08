@@ -593,8 +593,8 @@ sections:
   - { name: bridge_brook, grid: [-5, -1], description: "A brook rising at a spring under the hills, crossed on a plank footbridge; alders along it, meadow either side" }
   - { name: windy_knoll, grid: [5, -2], description: "A bare, windy knoll under the mountain with a capped windmill on its crown and sheep grazing" }
   - { name: hill_fort, grid: [-1, -6], description: "An old hill fort west of the glen: the path climbs through a ring of tumbled walls to a beacon hearth on the top" }
-  - { name: shepherds_common, grid: [-1, 2], description: "A rough common west of the heath, gorse and birches among outcrops, where a shepherd keeps a wheeled hut beside a fold of sheep" }
-  - { name: woodcutters_clearing, grid: [-1, 3], description: "A woodcutter's timber cottage in a clearing deep in oak and fir woods, with log piles, a chopping stump and a cart" }
+  - { name: shepherds_common, grid: [-1, 2], title: "Shepherds' Common", description: "A rough common west of the heath, gorse and birches among outcrops, where a shepherd keeps a wheeled hut beside a fold of sheep" }
+  - { name: woodcutters_clearing, grid: [-1, 3], title: "Woodcutters' Clearing", description: "A woodcutter's timber cottage in a clearing deep in oak and fir woods, with log piles, a chopping stump and a cart" }
   - { name: shrine_crossroads, grid: [-1, 4], description: "Two field paths cross between hedged pastures at an old wayside shrine under an oak" }
   - { name: mill_leat, grid: [-1, -7], description: "A beck from a spring under the hill fort turns an old watermill and runs east into the fen; the path fords it below the mill" }
   - { name: dolmen_moor, grid: [2, 4], description: "High heather moor where an ancient dolmen stands in a ring of small stones; crags, a cairn and wide views" }
@@ -607,12 +607,12 @@ sections:
   - { name: orchard_farm, grid: [1, 5], description: "A farmhouse and barn round a yard, an orchard with hives, and cows in a paddock on low ground north of the abbey" }
   - { name: fairy_ring, grid: [3, 3], description: "A birch-dotted slope below Crystal Scar where a ring of glowing mushrooms grows round an old thorn, and spirit lanterns hang by the path" }
   - { name: reed_lough, grid: [4, 3], description: "A reedy lough in a hollow where the scree beck ends: a jetty and a boat, a fisherman's hut, and a walled footbridge over the brook from the alder wood" }
-  - { name: tinkers_common, grid: [3, 4], description: "An open common of gorse and birch where tinkers camp: two wheeled huts, a fire with a cauldron, an anvil and a cart, by a signpost where four paths cross" }
+  - { name: tinkers_common, grid: [3, 4], title: "Tinkers' Common", description: "An open common of gorse and birch where tinkers camp: two wheeled huts, a fire with a cauldron, an anvil and a cart, by a signpost where four paths cross" }
   - { name: alder_wood, grid: [4, 4], description: "Low wet woodland north of the lough: a brook rises at a mossy spring among boulders and runs south to the water" }
   - { name: manor_garden, grid: [2, 5], description: "An old stone manor house with a formal garden: a fountain, clipped yews, lions by the door, a sundial and iron railings; the drive leaves north" }
   - { name: folly_park, grid: [3, 5], description: "Parkland east of the manor: an avenue of trees, great oaks, sheep, a folly tower on the rise and a sham ruin" }
   - { name: fair_green, grid: [-2, 0], description: "A fair on a green east of Duck Mere: market stalls in a ring, scales, wine racks and barrels, a roasting hearth, and pens of sheep and cows" }
-  - { name: ladys_well, grid: [-2, 1], description: "A holy well in a quiet dell: a gabled well-head with a robed statue behind it, offerings and benches, under yews and oaks" }
+  - { name: ladys_well, grid: [-2, 1], title: "Lady's Well", description: "A holy well in a quiet dell: a gabled well-head with a robed statue behind it, offerings and benches, under yews and oaks" }
   - { name: hollow_lane, grid: [-2, 2], description: "An old sunken lane between high hedgebanks with oaks along them; a branch turns east to the shepherds' common" }
   - { name: windmill_rise, grid: [-3, 1], description: "A post windmill on a gentle rise north of Duck Mere, with sacks, a cart and a hedged hay field" }
   - { name: forge_lane, grid: [-4, 0], description: "A lane north from the hay meadows past a smithy with its anvil and hearth, the smith's cottage and a walled pound of cows and sheep" }
@@ -623,16 +623,16 @@ sections:
   - { name: monument_hill, grid: [-2, 6], description: "A bare grassy hill with a great carved monument on its shoulder, benches facing the view and sheep on the gorse" }
   - { name: lion_gate, grid: [-1, 6], description: "The broken park wall of a vanished estate: stone lions guard the gap, an avenue of old oaks and a dry fountain beyond" }
   - { name: primrose_row, grid: [0, 6], description: "A lane of three cottages with hedged front gardens, gnomes, a sundial and beehives, and a green with a pump and an old oak over the way" }
-  - { name: drovers_inn, grid: [1, 6], description: "A big timbered coaching inn where the lane from Primrose Row meets a drove road north: a cobbled yard with tables, a stable and paddock, troughs and carts" }
+  - { name: drovers_inn, grid: [1, 6], title: "Drovers' Inn", description: "A big timbered coaching inn where the lane from Primrose Row meets a drove road north: a cobbled yard with tables, a stable and paddock, troughs and carts" }
   - { name: yew_maze, grid: [2, 6], description: "A hedge maze on the lawns north of the manor, three rings of clipped hedges round a little garden room with benches; topiary, statues and a fountain about it" }
   - { name: lily_mere, grid: [3, 6], description: "A shallow mere in a hollow under the beacon, starred with water lilies: reeds, a boathouse and jetty, a boardwalk over the marshy west end, willows round the shore" }
   - { name: beacon_hill, grid: [4, 6], description: "A bare hilltop with an old beacon on a cairn and a carved trig stone, gorse and wind-bent thorns, sheep grazing and a shepherd's hut below the crest" }
-  - { name: keepers_wood, grid: [4, 5], description: "A wood on the slope between the beacon and the alder wood, where rides cross by a gamekeeper's cottage with its woodpile, kennel yard and a fenced pheasant pen" }
+  - { name: keepers_wood, grid: [4, 5], title: "Keeper's Wood", description: "A wood on the slope between the beacon and the alder wood, where rides cross by a gamekeeper's cottage with its woodpile, kennel yard and a fenced pheasant pen" }
   - { name: barrow_down, grid: [1, 7], description: "Open chalk down rising to a long barrow: a kerb of great stones with a dolmen at its east end, a row of standing stones leading to it, sheep and wild flowers" }
   - { name: kitchen_garden, grid: [2, 7], description: "The manor's old walled kitchen garden in a hollow: beds of pumpkins and herbs, fruit trees along the walls, hives, a scarecrow and the gardener's bothy" }
   - { name: castle_motte, grid: [3, 7], description: "The ruin of a castle on its mound: broken curtain walls round the top, a gateway arch, the stump of the keep, a well and tumbled stone" }
   - { name: crone_oak, grid: [4, 7], description: "A vast hollow oak on a dark rise, where something old is still tended: a cauldron on a fire beneath it, a ring of glowing toadstools round its roots, lights drifting in its branches" }
-  - { name: wolfs_gill, grid: [5, 7], description: "A deep fir wood on high ground where a beck rises among crystal-veined rocks and runs down a dark cut towards the tarn" }
+  - { name: wolfs_gill, grid: [5, 7], title: "Wolf's Gill", description: "A deep fir wood on high ground where a beck rises among crystal-veined rocks and runs down a dark cut towards the tarn" }
   - { name: hollow_hill, grid: [6, 7], description: "A green knoll ringed with standing stones, a door into the hill half sunk in the turf, glowing flowers and motes of light about it" }
   - { name: black_tarn, grid: [5, 6], description: "A deep black tarn in a hollow under the beacon, crystals growing on its stony shore, dead trees standing in the water and an obelisk on the point" }
   - { name: wisp_mire, grid: [6, 6], description: "A bog on the slope under the crags, a beck winding through it to the tarn, dead trees and will-o'-wisps over the pools, a boardwalk across" }
@@ -648,23 +648,23 @@ sections:
   - { name: osier_beds, grid: [3, -4], description: "Willow beds along the Wend, cut for baskets: a basket-maker's cottage, bundles of withies, a boat drawn up on the bank" }
   - { name: water_meadows, grid: [4, -4], description: "Wet pasture where the Wend meanders east, a ditch feeding it, pollard willows on the banks, a footbridge, cattle and a fishing hut" }
   - { name: cider_orchard, grid: [5, -3], description: "An apple orchard on the slope below Windy Knoll, a timbered cider house with its press, barrels and racks, ladders and apple crates under the trees, sheep grazing the grass" }
-  - { name: hermits_rock, grid: [6, -2], description: "A rocky hillside east of Windy Knoll where a hermit keeps a little stone cell, a shrine and a well, beehives and a herb plot, with great boulders tumbling down the crag" }
+  - { name: hermits_rock, grid: [6, -2], title: "Hermit's Rock", description: "A rocky hillside east of Windy Knoll where a hermit keeps a little stone cell, a shrine and a well, beehives and a herb plot, with great boulders tumbling down the crag" }
   - { name: tea_garden, grid: [6, -3], description: "A tea room with a green awning over a walled-in garden of cafe tables round a fountain, a sundial, a birdbath, lanterns and an iron fence" }
   - { name: otter_mill, grid: [5, -4], description: "A watermill on the north bank of the Wend, the miller's house, sacks, barrels and a cart in the yard, a weir of stones across the river and alders on the banks" }
   - { name: swan_mere, grid: [6, -4], description: "The mere where the Wend ends, with a boathouse and jetty, rowing boats, a bird hide on the far shore and willows round the water" }
   - { name: gorse_warren, grid: [2, -5], description: "Gorse heath on the hills south of the ford, a rabbit warren with the warrener's stone lodge, boulders and a signpost where the paths meet" }
-  - { name: pilgrims_way, grid: [3, -5], description: "An old pilgrims' path along the hillside past a little chantry chapel among dark yews, a robed saint, a wayside shrine and a well" }
+  - { name: pilgrims_way, grid: [3, -5], title: "Pilgrims' Way", description: "An old pilgrims' path along the hillside past a little chantry chapel among dark yews, a robed saint, a wayside shrine and a well" }
   - { name: charcoal_wood, grid: [4, -5], description: "A dense wood on the hills where charcoal burners work a clearing: smoking hearths, stacked logs, sacks, a cart and the burners' hut" }
   - { name: packhorse_bridge, grid: [5, -5], description: "A beck in a dark, tall wood east of the charcoal burners, crossed by a narrow walled packhorse bridge" }
   - { name: rope_walk, grid: [6, -5], description: "A ropewalk along the crest of the bank: a long, low shed where rope is spun, with hemp bales, carts and the roper's cottage" }
-  - { name: wyrms_hollow, grid: [7, -5], description: "A scorched hollow of dead trees and charred stumps where the boulders lie round a hoard of treasure chests and glinting crystals" }
+  - { name: wyrms_hollow, grid: [7, -5], title: "Wyrm's Hollow", description: "A scorched hollow of dead trees and charred stumps where the boulders lie round a hoard of treasure chests and glinting crystals" }
   - { name: ashby_market, grid: [7, -4], description: "Ashby's market square on the slope east of Swan Mere: stalls round a tiered fountain, a street clock, the Crown inn, shops and a phone box" }
   - { name: cricket_green, grid: [7, -3], description: "A village cricket green with a white pavilion and benches round its edge under oaks, on the way from the tea garden" }
   - { name: watch_tower, grid: [8, -3], description: "A lone lookout tower and its beacon brazier on the ridge where the land rises to the eastern mountains" }
   - { name: toll_house, grid: [8, -4], description: "The market road climbing east past a little toll house with its milestone, a signpost and a fenced paddock" }
   - { name: decoy_pond, grid: [8, -5], description: "A duck decoy pond in a reedy hollow below the toll road: the decoyman's hut, a jetty and punt, and lilies on the water" }
   - { name: cress_beds, grid: [5, -6], description: "Watercress beds in the valley below the dark wood: spring channels running down to the beck between rows of cress, stepping stones and a packing shed" }
-  - { name: potters_yard, grid: [6, -6], description: "A potter's yard on the slope: the workshop and a stone kiln, rows of clay pots and urns drying in the sun, and the clay pit" }
+  - { name: potters_yard, grid: [6, -6], title: "Potter's Yard", description: "A potter's yard on the slope: the workshop and a stone kiln, rows of clay pots and urns drying in the sun, and the clay pit" }
   - { name: pumpkin_patch, grid: [7, -6], description: "A fenced pumpkin field below the hollow with scarecrows keeping watch, a farm stall by the path, a barn, carts and hay" }
   - { name: villa_ruins, grid: [8, -6], description: "The ruins of an old villa on a level shoulder: low broken walls round mosaic floors, a lone portico, toppled statues and urns among the brambles" }
   - { name: rookery, grid: [9, -6], description: "A dark wood of tall old trees where the rooks nest, with fallen trunks, ferns and moss under the canopy" }
@@ -677,7 +677,7 @@ sections:
   - { name: wildwood, grid: [4, 8], description: "The old wildwood: a dense, dim wood of vast ancient oaks, mossy boulders, fallen giants and ferns" }
   - { name: grey_crags, grid: [5, 8], description: "A broken scarp of grey crags above the gill, a path picking its way between great rocks, firs clinging in the clefts" }
   - { name: blackfir_wood, grid: [6, 8], description: "The darkest wood in the world: close-set tall firs, glowing toadstools, an owl, a forgotten shrine" }
-  - { name: giants_scree, grid: [4, 9], description: "A high boulder field under a crown of crags, where giants are said to have thrown the stones; a lone ancient oak" }
+  - { name: giants_scree, grid: [4, 9], title: "Giant's Scree", description: "A high boulder field under a crown of crags, where giants are said to have thrown the stones; a lone ancient oak" }
   - { name: stag_glade, grid: [5, 9], description: "A small glade deep in a tall wood where deer come to graze, ringed by old oaks, a mossy standing stone at its heart" }
   - { name: linn_pool, grid: [7, 8], description: "A dark pool under the falls ringed by alders and boulders, where the force beck comes down off the crag; otters' rocks, mist and ferns" }
   - { name: force_crag, grid: [7, 7], description: "A crag top where a beck rises among rocks and drops north over a broken face as a white force, firs and rowans clinging beside it" }
@@ -693,7 +693,7 @@ sections:
   - { name: corpse_road, grid: [6, 4], description: "The old coffin way through dark firs, a wayside shrine and resting stones, spirit lanterns" }
   - { name: stone_row, grid: [5, 3], description: "A heather moor south of the chapel crossed by a long row of ancient standing stones, nobody knows why" }
   - { name: blasted_heath, grid: [6, 3], description: "A dark heath of lightning-blasted trees round a burnt ancient oak, toadstools and bones of old trunks" }
-  - { name: devils_bridge, grid: [7, 3], description: "A deep gorge between crags where the holy beck runs north, crossed by an old walled bridge the devil built" }
+  - { name: devils_bridge, grid: [7, 3], title: "Devil's Bridge", description: "A deep gorge between crags where the holy beck runs north, crossed by an old walled bridge the devil built" }
   - { name: logan_tor, grid: [8, 3], description: "A granite tor with a great rocking stone balanced on its top, crags and boulders round it" }
   - { name: old_pines, grid: [5, 2], description: "A remnant of the old pine forest: tall dark pines, a huge granny pine, deadwood and blaeberry" }
   - { name: peat_hags, grid: [6, 2], description: "A shelf of black peat bog, hags and pools, an old boardwalk, bog cotton and lights over the wet" }
@@ -759,12 +759,12 @@ sections:
   - { name: holy_thorn, grid: [8, -7], description: "A saddle of open ground where an ancient thorn grows alone, hung with lights at night: a little shrine and a pilgrims' bench beneath it" }
   - { name: wheelwrights, grid: [9, -7], description: "The wheelwright's yard below the rookery: the workshop, carts waiting to be mended, stacks of timber and spokes, a fire for the tyres" }
   - { name: juniper_down, grid: [9, -8], description: "Open chalk down east of the knoll, dotted with dark junipers, sheep grazing the short turf, and a lone shepherd's hut" }
-  - { name: thatchers_yard, grid: [8, -9], description: "A thatcher's yard below the knoll: a cottage half re-thatched with ladders against it, bundles of reed and straw, a cart" }
+  - { name: thatchers_yard, grid: [8, -9], title: "Thatcher's Yard", description: "A thatcher's yard below the knoll: a cottage half re-thatched with ladders against it, bundles of reed and straw, a cart" }
   - { name: lost_avenue, grid: [8, -10], description: "An avenue of great old trees that leads to nothing: the stone gate piers and broken railings of a mansion long gone, urns in the grass" }
   - { name: bonfire_hill, grid: [7, -10], description: "A low hill above the stew ponds where the villages build their bonfire: the great stack of wood, a ring of benches and lanterns" }
   - { name: silver_birches, grid: [6, -10], description: "A bright wood of silver birches south of the lost village, white trunks and dappled light, ferns and foxgloves" }
   - { name: allotments, grid: [5, -10], description: "Allotments below the belfry green: rows of vegetable beds and pumpkins, sheds, water butts, a scarecrow and barrows" }
-  - { name: bandits_hold, grid: [10, -6], description: "An outlaws' hideout among the crags below the mountainside: a hidden camp round a fire, a lookout on the rocks, stolen chests and barrels" }
+  - { name: bandits_hold, grid: [10, -6], title: "Bandits' Hold", description: "An outlaws' hideout among the crags below the mountainside: a hidden camp round a fire, a lookout on the rocks, stolen chests and barrels" }
   - { name: tan_yard, grid: [10, -7], description: "A tannery on the slope below the crags, set well away from the villages: the tan pits, stacks of oak bark, hides drying, the tanner's shed" }
   - { name: starfall, grid: [10, -8], description: "Where a star fell on the open field east of the down: a ring of scorched rocks round a crater of glowing crystals" }
   - { name: dew_pond, grid: [9, -9], description: "A round dew pond in a dip of the down, where the sheep come to drink: reeds, a stone trough and a shepherd's seat" }
@@ -772,13 +772,13 @@ sections:
   - { name: harvest_field, grid: [8, -11], description: "A cornfield at harvest south of the avenue: stooks of sheaves in rows, a wagon half loaded, the reapers' lunch under an oak, a scarecrow" }
   - { name: cow_common, grid: [7, -11], description: "A grazing common below the bonfire hill: cattle in the grass, rail fences and field gates, a water trough and a lone oak" }
   - { name: owl_barn, grid: [6, -11], description: "A ruined stone barn in the wood south of the birches, roofless and ivied, where barn owls roost; nettles, elder and fallen stones" }
-  - { name: beggars_bush, grid: [0, -11], description: "A heathy crossroads south of the butts: one great old thorn-oak where the ways meet, a wayside shrine, a signpost and gorse all round" }
+  - { name: beggars_bush, grid: [0, -11], title: "Beggar's Bush", description: "A heathy crossroads south of the butts: one great old thorn-oak where the ways meet, a wayside shrine, a signpost and gorse all round" }
   - { name: cuckoo_pen, grid: [1, -11], description: "A round knoll with a ring of hedge about its crown, planted (they say) to keep the cuckoo in and the spring with it, and a clump of beeches inside" }
   - { name: lych_yard, grid: [2, -10], description: "The burial ground below the church: a mortuary chapel, dark yews, old headstones and angels, an iron-railed tomb, and candles on the graves at All Souls" }
   - { name: hatch_pond, grid: [3, -10], description: "A still pond below the almshouses where the eel-catcher keeps his hut and traps, a jetty and a punt, ducks among the reeds" }
   - { name: bowling_green, grid: [4, -10], description: "A level bowling green behind a clipped hedge, the club's pavilion, benches and a clock post, tea tables under the trees and lanterns on summer evenings" }
   - { name: lantern_moss, grid: [2, -11], description: "A quaking bog in the hollow between the knolls, crossed on a plank walk among dead birches; at night the lantern men go wandering over the moss" }
-  - { name: giants_chair, grid: [3, -11], description: "A high knap crowned with a great seat of boulders, the Giant's Chair, looking out over the pond and the church; sheep, gorse and a wind-bent thorn" }
+  - { name: giants_chair, grid: [3, -11], title: "Giant's Chair", description: "A high knap crowned with a great seat of boulders, the Giant's Chair, looking out over the pond and the church; sheep, gorse and a wind-bent thorn" }
   - { name: rectory_glebe, grid: [4, -11], description: "The old rectory in its glebe: the parson's house and garden, a sundial and beehives, a well, hay in the glebe field and the rector's cows" }
   - { name: windle_hill, grid: [-1, -11], description: "A bare hill west of the crossroads where the windmill turns, the miller's cart and sacks at its foot and the whole south spread below" }
   - { name: ladywell, grid: [0, -12], description: "A quiet dell round a holy spring, its moon well hung with ribbons and posies; in early summer the well is dressed with flowers and candles" }
@@ -788,9 +788,9 @@ sections:
   - { name: nether_cross, grid: [4, -12], description: "A small hamlet where two lanes cross: a few cottages, the smithy, an alehouse with its sign, a well and a pound" }
   - { name: withy_mill, grid: [5, -12], description: "A mill pond among willows and withy beds, the watermill on its bank, a footbridge, ducks and an angler's spot" }
   - { name: lammas_field, grid: [5, -11], description: "A level fair ground south of the allotments where the Lammas fair is held at harvest time: stalls, booths, braziers and a crowd" }
-  - { name: miners_brow, grid: [9, -2], description: "The steep brow above the lead mine, scree and spoil and wind-bent firs, the stag path climbing it in long slants" }
+  - { name: miners_brow, grid: [9, -2], title: "Miners' Brow", description: "The steep brow above the lead mine, scree and spoil and wind-bent firs, the stag path climbing it in long slants" }
   - { name: stag_stair, grid: [9, -1], description: "The Stag Stair: the path zigzags up the mountainside under the summit, a cairn at every hairpin and a wayside shrine halfway" }
-  - { name: rogues_hollow, grid: [2, -13], description: "A dark hollow of holly and fir where the old coach road dips, the highwayman's lonely grave by the road and his loot never found; some nights his lantern still rides the road" }
+  - { name: rogues_hollow, grid: [2, -13], title: "Rogue's Hollow", description: "A dark hollow of holly and fir where the old coach road dips, the highwayman's lonely grave by the road and his loot never found; some nights his lantern still rides the road" }
   - { name: mark_oak, grid: [3, -13], description: "A great oak on a low rise where three parishes meet, their boundary stones round it; at Rogationtide the parishes come to beat the bounds" }
   - { name: cheese_hill, grid: [4, -13], description: "A steep knoll south of the hamlet where, at Whitsun, they roll cheeses down the slope and the young men tumble after them" }
   - { name: lazar_house, grid: [5, -13], description: "The old spital chapel where the lepers were kept, long disused,, out by the spring where the mill brook rises; candles in it at Candlemas" }
@@ -807,19 +807,19 @@ sections:
   - { name: lifting_stones, grid: [5, 0], description: "The pass between the corrie and the glen, where a row of great round stones lies on a stone dais; any lad who could lift the biggest onto the plinth was counted a man" }
   - { name: crannog_loch, grid: [6, 0], description: "A loch in the floor of the glen with an ancient crannog standing out in the water on its timber piles, reached by a causeway of stepping stones" }
   - { name: broch_knowe, grid: [6, 1], description: "A knoll above the loch crowned by the broken drum of an old broch, its stones tumbled round it; at Samhain they light a fire on top" }
-  - { name: smugglers_bothy, grid: [6, -1], description: "A hidden fold in the hill above the loch where a bothy hides an illicit still by its burn; on some nights its smoke rises in the dark" }
-  - { name: mares_tail, grid: [7, 0], description: "The Grey Mare's Tail: a burn falling white off the mountain between two crags into the glen, rowans and birches clinging round the falls" }
+  - { name: smugglers_bothy, grid: [6, -1], title: "Smugglers' Bothy", description: "A hidden fold in the hill above the loch where a bothy hides an illicit still by its burn; on some nights its smoke rises in the dark" }
+  - { name: mares_tail, grid: [7, 0], title: "Mare's Tail", description: "The Grey Mare's Tail: a burn falling white off the mountain between two crags into the glen, rowans and birches clinging round the falls" }
   - { name: peat_banks, grid: [7, -1], description: "A shelf of moss under the mountain where the peats are cut in long dark banks, stacks of them drying and a peat barrow left on the bank" }
-  - { name: travellers_camp, grid: [-2, -10], description: "A common north of the hop garden where the travellers stop each summer: painted wagons round a fire, their horses' tack hung up, washing on the gorse" }
+  - { name: travellers_camp, grid: [-2, -10], title: "Travellers' Camp", description: "A common north of the hop garden where the travellers stop each summer: painted wagons round a fire, their horses' tack hung up, washing on the gorse" }
   - { name: tenter_field, grid: [-3, -10], description: "A flat meadow of tenter frames, where the fulled cloth is stretched out on its hooks to dry in long white rows" }
   - { name: shearing_fold, grid: [-3, -11], description: "Hurdled pens on the pasture west of the oast farm where the flocks are brought for shearing in early summer, the fleeces rolled and stacked" }
   - { name: bakehouse, grid: [-3, -12], description: "The common bakehouse at the end of the lane, where the hamlet brings its loaves to the great domed oven on baking day" }
   - { name: hag_stone, grid: [-3, -13], description: "A little knoll ringed with thorns where an ancient stone stands with a hole right through it; look through it, they say, and you may see the fair folk" }
-  - { name: coopers_yard, grid: [-2, -13], description: "The cooper's yard on the west rim of the ducking pond, casks stacked high, staves seasoning and the fire where the hoops are driven on" }
-  - { name: gleaners_field, grid: [-2, -14], description: "A cornfield sloping south, cut and stooked at harvest; after the carts have gone the gleaners come for the fallen ears" }
+  - { name: coopers_yard, grid: [-2, -13], title: "Cooper's Yard", description: "The cooper's yard on the west rim of the ducking pond, casks stacked high, staves seasoning and the fire where the hoops are driven on" }
+  - { name: gleaners_field, grid: [-2, -14], title: "Gleaners' Field", description: "A cornfield sloping south, cut and stooked at harvest; after the carts have gone the gleaners come for the fallen ears" }
   - { name: glowworm_lane, grid: [-1, -14], description: "A sunken lane under the pond's south rim, its high banks thick with hazel and fern; on summer nights the glow-worms light it" }
-  - { name: mummers_green, grid: [0, -14], description: "A hamlet green with its alehouse and a great oak; at Christmas the mummers come and play out St George and the Turkish Knight by lantern light" }
-  - { name: dyers_yard, grid: [1, -14], description: "The dye works on the valley side: vats steaming over fires, barrels of woad and madder, the dyer's hands blue to the wrist" }
+  - { name: mummers_green, grid: [0, -14], title: "Mummers' Green", description: "A hamlet green with its alehouse and a great oak; at Christmas the mummers come and play out St George and the Turkish Knight by lantern light" }
+  - { name: dyers_yard, grid: [1, -14], title: "Dyers' Yard", description: "The dye works on the valley side: vats steaming over fires, barrels of woad and madder, the dyer's hands blue to the wrist" }
   - { name: turf_maze, grid: [2, -14], description: "A low rise where an ancient maze is cut in the turf, its winding path kept open by the village; at Easter the young folk run it" }
   - { name: hurdle_copse, grid: [3, -14], description: "A hazel copse cut in rotation, where the hurdle makers split the rods and weave the sheep hurdles, stacks of them waiting to be carted" }
   - { name: ferry_pool, grid: [0, -15], description: "The broad pool the little river Lode spreads into, a ferryman's punt at the jetty and a bell on a post to call him" }
@@ -862,43 +862,43 @@ sections:
   - { name: watchers_ridge, grid: [8, 13], description: "A high windswept ridge where tall stone guardians stand in a line with their spears, watching over the lost realm" }
   - { name: arch_pass, grid: [9, 13], description: "The pass north of the tarn, where a ruined triumphal arch still stands across the old road, grass growing on its top" }
   - { name: hand_mere, grid: [10, 13], description: "A dark mere in the fells, a giant stone hand rising from the water with its fingers reaching for the sky" }
-  - { name: delvers_camp, grid: [7, 14], description: "A sheltered dell where a few delvers into the old realm have pitched their tents, a fire ring and their finds in crates" }
+  - { name: delvers_camp, grid: [7, 14], title: "Delvers' Camp", description: "A sheltered dell where a few delvers into the old realm have pitched their tents, a fire ring and their finds in crates" }
   - { name: aqueduct_glen, grid: [8, 14], description: "A green glen crossed by the broken arches of an old aqueduct, a beck running under them" }
   - { name: sentinel_wood, grid: [9, 14], description: "A shelf of old Scots pines where a weathered shrine and a toppled guardian lie among the needles" }
   - { name: beacon_scar, grid: [10, 14], description: "A rocky scar above the mere where the old realm's beacon tower stands broken against the sky" }
-  - { name: kings_rest, grid: [8, 15], description: "A shelf of the fells where the realm's kings lie in their stone tombs among old yews, the walls of their burial ground fallen" }
+  - { name: kings_rest, grid: [8, 15], title: "Kings' Rest", description: "A shelf of the fells where the realm's kings lie in their stone tombs among old yews, the walls of their burial ground fallen" }
   - { name: star_court, grid: [9, 15], description: "A high flat court where the old realm watched the stars, a broken bronze sphere on its pedestal among a ring of standing stones" }
-  - { name: mourners_fell, grid: [10, 15], description: "A bleak fell where hooded stone mourners kneel in a ring round an ancient dolmen, forever grieving" }
+  - { name: mourners_fell, grid: [10, 15], title: "Mourners' Fell", description: "A bleak fell where hooded stone mourners kneel in a ring round an ancient dolmen, forever grieving" }
   - { name: broken_colossus, grid: [7, 16], description: "A shoulder of the fell where only the legs of a colossus still stand on their plinth, its great head lying in the heather below" }
   - { name: chapel_rigg, grid: [10, 16], description: "A rigg where the tower of a lost chapel stands alone in the birches, its graves gone under the bracken" }
   - { name: lions_tarn, grid: [9, 16], description: "A cold tarn in a hollow of the fells, two worn stone lions keeping its shore where the old road came down to the water" }
   - { name: rime_gill, grid: [7, 15], description: "A steep gill cut into the fell, a cold beck tumbling down it between rowans and mossy boulders" }
   - { name: cairn_moor, grid: [8, 16], description: "The high bare moor of cairns, where the realm's dead were remembered with heaped stones and a carved runestone" }
   - { name: park_lodge, grid: [7, -12], description: "The old drive's way into the mansion's park: the lodge by the broken gate piers, the drive running on east under limes gone wild" }
-  - { name: masons_yard, grid: [8, -12], description: "A monumental masons' yard where the headstones for the great graveyard were cut: blocks, half-carved stones, the masons' shed and their tools" }
-  - { name: gods_acre, grid: [9, -11], description: "The great graveyard on its knoll below the lost mansion: rows of old headstones among yews, railed plots, weeping angels, the vaults of the old families and the domed mausoleum of the mansion's lords" }
+  - { name: masons_yard, grid: [8, -12], title: "Masons' Yard", description: "A monumental masons' yard where the headstones for the great graveyard were cut: blocks, half-carved stones, the masons' shed and their tools" }
+  - { name: gods_acre, grid: [9, -11], title: "God's Acre", description: "The great graveyard on its knoll below the lost mansion: rows of old headstones among yews, railed plots, weeping angels, the vaults of the old families and the domed mausoleum of the mansion's lords" }
   - { name: owlet_wood, grid: [9, -12], description: "A dark wood of yews and old oaks below the graveyard, where owls call at dusk and pale toadstools glow" }
   - { name: gallows_heath, grid: [10, -12], description: "A bleak heathy rise in the corner of the park where the old gibbet still stands at the crossways, its chain hanging empty" }
   - { name: old_orangery, grid: [10, -11], description: "The empty orangery of the lost mansion on the slope above the mere, its glass roof clouded and cracked, a spring rising by it and running down to the water" }
   - { name: temple_mere, grid: [10, -10], description: "The mansion's ornamental mere gone to reeds, a ruined round temple on its shore and a rowing boat at the old landing" }
   - { name: deer_lawn, grid: [10, -9], description: "An open lawn of the old deer park under ancient oaks, where the deer still graze below the field of the fallen star" }
   - { name: gorse_common, grid: [7, -13], description: "A gentle common of gorse and broom below the park lodge, rabbits in the warren banks and a lone thorn" }
-  - { name: sawyers_dell, grid: [8, -13], description: "A dell in the oakwood where the sawyers work a saw pit over a felled trunk, their hut, the stacked planks and the log piles" }
+  - { name: sawyers_dell, grid: [8, -13], title: "Sawyers' Dell", description: "A dell in the oakwood where the sawyers work a saw pit over a felled trunk, their hut, the stacked planks and the log piles" }
   - { name: hazel_gill, grid: [9, -13], description: "A hazel wood in the gill of the beck, mossy stones and ferns, a plank bridge over the water" }
   - { name: springhead, grid: [10, -13], description: "The hillside where the beck rises among mossy rocks from a spring under a rowan, the path down from the heath crossing it on stones" }
   - { name: corbie_crags, grid: [11, -13], description: "Great crags in the world's corner where the ravens nest, scree, stunted thorns and a cairn with the long view" }
-  - { name: shepherds_bield, grid: [11, -12], description: "The high pasture where the shepherds keep a stone bield against the weather, lambing pens of wattle hurdles, their hut and the flock" }
+  - { name: shepherds_bield, grid: [11, -12], title: "Shepherds' Bield", description: "The high pasture where the shepherds keep a stone bield against the weather, lambing pens of wattle hurdles, their hut and the flock" }
   - { name: bramble_dene, grid: [8, -14], description: "The beck's lower valley, thick with bramble and thorn, alders along the water and a fallen oak across it" }
   - { name: kingfisher_pool, grid: [7, -14], description: "A still pool where the beck ends among willows and reeds, lilies on the water, the kingfisher's bank and a fallen willow" }
   - { name: glasshouse_wood, grid: [5, -14], description: "A clearing in the beechwood where the glassmakers keep a stone furnace, with their fuel stacks, sand and ash heaps and the cullet of broken glass" }
   - { name: cherry_garth, grid: [6, -14], description: "An old cherry orchard on the gentle slope west of the kingfisher pool, ladders in the trees and the keeper's cottage; at midsummer the cherry fair is held among the trees" }
-  - { name: hedgers_closes, grid: [5, -15], description: "Small fields in laid quickthorn hedges, cattle in one, corn stooks in another, and the hedger's work half done along the lane" }
+  - { name: hedgers_closes, grid: [5, -15], title: "Hedgers' Closes", description: "Small fields in laid quickthorn hedges, cattle in one, corn stooks in another, and the hedger's work half done along the lane" }
   - { name: roman_baths, grid: [6, -15], description: "The ruined bath house of a Roman villa on the low ground: the hypocaust's tile pillars open to the sky, broken columns and an arch" }
   - { name: mithraeum, grid: [7, -15], description: "A Roman temple of Mithras in a hollow south of the pool, its altars in a sunken nave between broken columns, yews round it" }
-  - { name: bellfounders_field, grid: [8, -15], description: "The field where the bellfounders cast a bell for the church in a pit, a new bell on its beams, the furnace, the clay and the timber" }
+  - { name: bellfounders_field, grid: [8, -15], title: "Bellfounders' Field", description: "The field where the bellfounders cast a bell for the church in a pit, a new bell on its beams, the furnace, the clay and the timber" }
   - { name: legion_road, grid: [9, -15], description: "The old Roman road running straight over the rise, its paving broken, milestones and a toppled statue beside it" }
   - { name: bark_peelers, grid: [9, -14], description: "An oakwood south of the gill where the bark peelers strip the felled oaks in spring and stack the bark to dry for the tannery" }
-  - { name: bodgers_wood, grid: [10, -14], description: "A wood on the slopes below the springhead where the bodgers turn chair legs on pole lathes in their clearing, the shavings heaped and the legs stacked to season" }
+  - { name: bodgers_wood, grid: [10, -14], title: "Bodgers' Wood", description: "A wood on the slopes below the springhead where the bodgers turn chair legs on pole lathes in their clearing, the shavings heaped and the legs stacked to season" }
   - { name: bone_cave, grid: [11, -14], description: "A grey crag on the rise with a cave at its foot where old bones of bear and hyena have been dug, the diggers' tent and barrows at the mouth" }
   - { name: legion_fort, grid: [10, -15], description: "The ruins of the Roman fort where the Legion Road ends: its walls and gates, the barracks' footings, the headquarters and the well" }
   - { name: amphitheatre, grid: [11, -15], description: "The fort's ruined amphitheatre, its oval arena ringed by broken tiers of stone, a gate at either end" }

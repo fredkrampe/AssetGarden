@@ -494,7 +494,7 @@ func _look_closer() -> void:
 		print("finds: %s at %s (%d of %d)" % [_sets[set_id][0], section, _found[set_id].size(), _have[set_id].size()])
 	_card_head.text = ("%s  · %d of %d%s" % [_sets[set_id][0], _found_here(set_id), _have[set_id].size(),
 			"  · new" if first else ""]).to_upper()
-	_card_title.text = section.capitalize()
+	_card_title.text = world.title_of(section)
 	_card_text.text = _found[set_id][section]["text"]
 	_card_next.visible = false
 	_card_for = _key()
@@ -553,7 +553,7 @@ func _refresh() -> void:
 			var where := []
 			for name in _have[s]:
 				if _found[s].has(name):
-					where.append(String(name).capitalize())
+					where.append(world.title_of(name))
 			row[2].text = "Found at " + ", ".join(where) + "."
 	_count.text = "%d of %d found" % [found, total]
 
@@ -693,7 +693,7 @@ func _refresh_journal() -> void:
 	for i in read:
 		var clue: Dictionary = t["clues"][i]
 		var head := _label(13, HEAD)
-		head.text = "%d. %s, %s" % [i + 1, clue["title"], String(clue["section"]).capitalize()]
+		head.text = "%d. %s, %s" % [i + 1, clue["title"], world.title_of(clue["section"])]
 		_j_body.add_child(head)
 		var text := _label(14, Color(0.90, 0.90, 0.86))
 		text.text = clue["text"]

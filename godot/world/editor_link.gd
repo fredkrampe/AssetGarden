@@ -93,7 +93,7 @@ func edit_here() -> void:
 			_http.cancel_request()
 			_http.request(url + "api/here", ["Content-Type: application/json"], HTTPClient.METHOD_POST,
 					JSON.stringify({"x": local.x, "z": local.z, "yaw": yaw}))
-			note("Editing %s: \"you are here\" moved" % name.capitalize())
+			note("Editing %s: \"you are here\" moved" % world.title_of(name))
 			return
 	var url_file := OS.get_user_data_dir().path_join("edit_%s.url" % name)
 	if FileAccess.file_exists(url_file):
@@ -106,7 +106,7 @@ func edit_here() -> void:
 		note("Could not start the editor (%s -m assetgarden edit)" % python)
 		return
 	_editors[name] = {"pid": pid, "url_file": url_file}
-	note("Opening %s in the editor, in the browser. Save there and it changes here." % name.capitalize())
+	note("Opening %s in the editor, in the browser. Save there and it changes here." % world.title_of(name))
 
 
 ## The editor answered POST /api/here: if its page is not open any more, open it again.

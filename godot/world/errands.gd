@@ -341,8 +341,8 @@ static func _has_prop(sec: Node3D, ids: Array) -> bool:
 	return false
 
 
-static func _place(section: String) -> String:
-	return section.capitalize()
+func _place(section: String) -> String:
+	return world.title_of(section)
 
 
 ## Makes the stray when you come near its section: on open ground a little off the walk paths, grazing.

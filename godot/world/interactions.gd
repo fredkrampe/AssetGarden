@@ -968,10 +968,10 @@ P walks on."
 			print("interactions: resting on a bench till %s" % part)
 			return {"head": "RESTING", "title": "Till %s" % part, "text": _line(kind) + "\nMove to get up."}
 		"signpost":
-			return {"head": "THE SIGNPOST", "title": _section_of(prop).capitalize(), "text": _ways(prop)}
+			return {"head": "THE SIGNPOST", "title": world.title_of(_section_of(prop)), "text": _ways(prop)}
 		"bell":
 			_ring(prop)
-			return {"head": "THE BELL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE BELL", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"pump", "well":
 			_play(prop, "step_splash", 0.0, 1.0, 1.1)
 			return {"head": "A DRINK", "title": "Fresh water", "text": _line(kind)}
@@ -982,31 +982,31 @@ P walks on."
 					n.relight()
 			return {}
 		"grave":
-			return {"head": "A GRAVESTONE", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "A GRAVESTONE", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"crypt":
 			var h: float = world.hour
 			var night: bool = h < DAYLIGHT.rise_h - 0.5 or h > DAYLIGHT.set_h + 0.75
-			return {"head": "THE CRYPT", "title": _section_of(prop).capitalize(),
+			return {"head": "THE CRYPT", "title": world.title_of(_section_of(prop)),
 				"text": _line("crypt_night" if night else "crypt")}
 		"wish":
-			return {"head": "THE WISHING WELL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE WISHING WELL", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"stall":
-			return {"head": "THE STALL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE STALL", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"deer":
-			return {"head": "THE DEER", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE DEER", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"mill":
-			return {"head": "THE WINDMILL", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE WINDMILL", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"stag":
-			return {"head": "THE STONE STAG", "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": "THE STONE STAG", "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"stool", "maypole", "topiary", "kiln", "oast", "lavender":
 			var heads := {"stool": "THE DUCKING STOOL", "maypole": "THE MAYPOLE", "topiary": "THE TOPIARY",
 					"kiln": "THE BOTTLE KILN", "oast": "THE OAST HOUSE", "lavender": "LAVENDER"}
-			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"crannog", "broch", "still", "peat":
 			var heads := {"crannog": "THE CRANNOG", "broch": "THE BROCH", "still": "THE STILL", "peat": "A PEAT"}
-			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
-			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
+			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
 		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
@@ -1027,11 +1027,11 @@ P walks on."
 					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER",
 					"stele": "TOMB STREET", "saffron": "THE SAFFRON CLOSE", "mosaic": "THE DOLPHIN FLOOR", "hawk": "THE HAWKING MEWS",
 					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD"}
-			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
+			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
 			var night: bool = h < DAYLIGHT.rise_h - 0.5 or h > DAYLIGHT.set_h + 0.75
-			return {"head": "THE HAG STONE", "title": _section_of(prop).capitalize(),
+			return {"head": "THE HAG STONE", "title": world.title_of(_section_of(prop)),
 				"text": _line("hagstone_night" if night else "hagstone")}
 		"sheep", "cow":
 			_play(prop, kind, 0.0, randf_range(0.9, 1.1))
@@ -1110,28 +1110,14 @@ func _lit(prop: Node3D) -> bool:
 	return false
 
 
-## Where the signpost's section leads: for each edge with a way out, the section beyond it.
+## What a signpost's arms say (signposts.gd keeps it on the prop), north first, clockwise.
 func _ways(prop: Node3D) -> String:
-	var sec := _section_node(prop)
-	if sec == null:
-		return "The arms have weathered blank."
-	var grid := Vector2i.ZERO
-	for g in world._sections:
-		if world._sections[g] == sec:
-			grid = g
-	var steps := {"north": Vector2i(0, 1), "east": Vector2i(1, 0), "south": Vector2i(0, -1), "west": Vector2i(-1, 0)}
-	var edges := []
-	for c in sec.connectors():
-		if steps.has(c["edge"]) and not edges.has(c["edge"]):
-			edges.append(c["edge"])
 	var out := []
-	for edge in ["north", "east", "south", "west"]:
-		if not edges.has(edge):
-			continue
-		var beyond: Node3D = world._sections.get(grid + steps[edge])
-		var to := String(beyond.section_name).capitalize() if beyond != null else "an arm worn blank: the way is not walked yet"
-		out.append("%s:  %s" % [edge.capitalize(), to])
-	return "\n".join(out) if not out.is_empty() else "The arms have weathered blank."
+	for sign in prop.get_meta("signs", []):
+		out.append("%s:  %s" % [String(sign[0]).capitalize(), sign[1]])
+	if out.is_empty():
+		return "The arm is blank: the ways lead off into land not walked yet."
+	return "\n".join(out)
 
 
 func _section_node(prop: Node) -> Node3D:

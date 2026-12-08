@@ -153,7 +153,7 @@ func _refresh() -> void:
 	var p := walker.global_position
 	var sec: Node3D = world.section_at(p.x, p.z)
 	if sec != null:
-		_title.text = String(sec.section_name).capitalize()
+		_title.text = world.title_of(sec.section_name)
 		var grid := Vector2i(roundi(sec.position.x / 48.0), -roundi(sec.position.z / 48.0))
 		_cell.text = "cell %d, %d" % [grid.x, grid.y]
 		_desc.text = world.descriptions.get(sec.section_name, "")
@@ -229,7 +229,7 @@ func _refresh() -> void:
 	_show_row("Moving", "%s  · %.1f m/s" % [how, speed])
 	var to: String = world.destination
 	var left: float = world.route_left_m(walker)
-	_show_row("Heading for", "nowhere in particular" if to == "" else (to.capitalize() + (": here" if world.arrived else
+	_show_row("Heading for", "nowhere in particular" if to == "" else (world.title_of(to) + (": here" if world.arrived else
 			  "  · %s to go" % (("%.1f km" % (left / 1000.0)) if left >= 1000.0 else "%d m" % roundi(left)))))
 	_show_row("Walked", ("%.2f km" % (_walked_m / 1000.0)) if _walked_m >= 1000.0 else "%d m" % roundi(_walked_m))
 	_show_row("Seen", "%d of %d sections" % [_seen.size(), world.descriptions.size()])

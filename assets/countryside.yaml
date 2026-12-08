@@ -27,7 +27,14 @@ assets:
   - { id: churn_milk, category: prop_small, size_m: 0.7, status: approved, metal: true, prompt: "dented metal milk churn with a lid and two handles" }
   - { id: ladder_step, category: prop_medium, size_m: 2.5, status: approved, prompt: "tall wooden A-frame step ladder with worn rungs, free-standing" }
   - { id: log_pile_01, category: prop_medium, size_m: 1.3, status: approved, prompt: "neat stack of split firewood logs between two wooden posts" }
-  - { id: signpost_crossroads, category: prop_large, size_m: 2.6, status: approved, prompt: "wooden crossroads signpost with three blank arrow-shaped boards on one post" }
+  # Two parts: the post and one blank arm. signposts.gd hides the arm and sets a copy of it at each way out of the
+  # section, at its bearing, with the place's name lettered on both faces.
+  - { id: signpost_crossroads, category: prop_large, size_m: 2.6, status: approved, prompt: "wooden crossroads signpost with blank arrow-shaped boards on one post",
+      parts: [
+        { name: post, kind: mesh, category: prop_medium, size_m: 2.6, tri_budget: 3000,
+          prompt: "a single tall slim square oak pole standing upright, weathered grey-brown timber, a small pyramid cap on top, completely plain from top to bottom, like a tall thin gatepost, nothing fixed to it" },
+        { name: arm, kind: mesh, category: prop_small, size_m: 1.0, tri_budget: 1500, collide: false, rotate: [0, 90, 0], offset: [0.55, 0, 2.0],
+          prompt: "one loose flat whitewashed wooden board cut in the shape of a long arrow, a plank five times as long as it is tall and a few centimetres thick, pointed at one end and cut square at the other, a thin dark painted border, standing upright on its long edge and seen from the front, completely blank, floating on its own: no stick, no stake, no post, no pole, no stand, no bracket, nothing behind or through it" } ] }
   - { id: pumpkin_pile_01, category: prop_small, size_m: 1, status: approved, prompt: "pile of five orange pumpkins of different sizes with curly stems" }
   - { id: fire_pit, category: prop_medium, size_m: 1.2, status: approved, tags: [trial], prompt: "ring of stones forming a fire pit with charred logs inside" }
   # Trial: the stone ring and the charred logs as separate meshes, each with its own 2048 texture.

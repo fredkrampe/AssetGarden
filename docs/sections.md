@@ -8,7 +8,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 
 | file | what it is |
 |---|---|
-| `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`) |
+| `world.yaml` | the map: each section's name and grid position, and the lie of the land (`terrain`). A section may give a `title:`, its name as written where capitalising the id gets it wrong (`gods_acre` -> `title: "God's Acre"`); everything that shows a section's name uses it (`world.gd` `title_of`) |
 | `assetgarden/terrain.py` | the height of the ground everywhere: hills, levelled roads and building plots, lakes, stream beds |
 | `assetgarden/seating.py` | how each prop meets the ground on a slope: a level pad, a lean, or sunk so no foot hangs (see Placing assets) |
 | `godot/world/water.gdshader` | lake and stream water: ripples (carried downstream in a stream) that follow the wind, rings from rain drops, what lies under it showing through, darker with depth |
@@ -24,6 +24,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `godot/world/weather.gd` | the weather: fair, overcast, rain or fog, laid over the time of day (see Sky and light) |
 | `godot/world/mist.gdshader` | the low mist: a volumetric fog that pools in the hollows in the morning (see Sky and light) |
 | `godot/world/night_lights.gd` | windows that light up in the evening, lit street lamps and lantern motes (see Sky and light) |
+| `godot/world/signposts.gd` | the signposts' words: each crossroads signpost (`signpost_crossroads`, a post and one blank arm kept as separate parts) gets an arm for every neighbouring section its own section's connectors lead into, turned towards that connector and lettered on both faces with the place's title; one whose ways all lead into unbuilt land keeps its blank arm. Street signs (`sign_street`) carry their own section's title. The Q card on a signpost reads the same arms |
 | `godot/world/birds.gd`, `birds.gdshader` | the birds and bats you see: rooks crossing by day, small birds flitting between perches near you (robins among them in winter), pigeons feeding in the streets, swallows over the lake in summer, bats at dusk, skeins of geese over in autumn and flocks of redwings in winter (see Birds and bats) |
 | `godot/world/critters.gd`, `beasts.gd`, `critter_wings.gdshader`, `critter_glow.gdshader`, `critter_ripple.gdshader` | wildlife that moves: rabbits, squirrels, hedgehogs, butterflies, fireflies, will-o'-wisps and fairies, fish jumping in the lakes (critters.gd); ducks, frogs, bees, deer, a fox, an owl and a rare dragon (beasts.gd, which extends critters.gd) (see Small wildlife) |
 | `godot/world/folk.gd` | people and livestock: villagers walking the paths by day, stopping to talk, sitting on benches, working at the props of their trade, going home in the evening; the placed sheep grazing and wandering (see People and livestock) |
@@ -1521,7 +1522,8 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
 2. `ag new <name> --next-to <section> --side east` (or west, north, south; `-d` for a description, `--theme`
    for its main asset group). This adds it to `world.yaml` on the grid cell on that side, and writes its YAML
    with a connector facing each of the neighbour's connectors on the shared edge (same offset, width and
-   kind), so the roads meet.
+   kind), so the roads meet. If the name needs an apostrophe ("Smith's Croft"), add `title: "Smith's Croft"` to
+   its line in `world.yaml`, or the signposts and cards read "Smiths Croft".
 3. `ag edit <name>`: lay the roads from those connectors, add connectors where it leaves on other edges,
    draw the walk path from connector to connector, then buildings and props (the scatter brush for woods).
    Save.

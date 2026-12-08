@@ -240,7 +240,7 @@ func fly_to(to: String) -> String:
 	var sec: Node3D = world._by_name[to]
 	var here: Node3D = world.section_at(walker.global_position.x, walker.global_position.z)
 	if here == sec:
-		return "Here already: %s" % to.capitalize()
+		return "Here already: %s" % world.title_of(to)
 	var day: bool = DAYLIGHT.light(world.hour)["sun"] > 0.0
 	_bird = {"carpet": CARPET, "balloon": BALLOON, "broom": BROOM, "wisp": WISP, "thistle": THISTLE}.get(way,
 			BIRDS["rook"] if day else BIRDS["owl"])
@@ -269,17 +269,17 @@ func fly_to(to: String) -> String:
 		_fire_s = 0.0
 		_build_balloon(not day)
 		_burner.play()
-		return "The burner roars and the balloon lifts you away to %s" % to.capitalize()
+		return "The burner roars and the balloon lifts you away to %s" % world.title_of(to)
 	if _bird == THISTLE:
 		_build_thistle(not day)
 		_feathers(walker.global_position + Vector3.UP * 1.2)  # a puff of down
-		return "The breeze takes you, a thistle seed, away towards %s" % to.capitalize()
+		return "The breeze takes you, a thistle seed, away towards %s" % world.title_of(to)
 	if _bird == WISP:
 		_build_wisp(not day)
 		_motes.global_position = walker.global_position + Vector3.UP * 1.0
 		_motes.restart()
 		_wisp_snd.play()
-		return "You fade into a will-o'-the-wisp and drift away to %s" % to.capitalize()
+		return "You fade into a will-o'-the-wisp and drift away to %s" % world.title_of(to)
 	if _bird == BROOM:
 		_pitch = 0.0
 		_v_was = 0.0
@@ -287,16 +287,16 @@ func fly_to(to: String) -> String:
 		_swing_v = Vector2.ZERO
 		_build_broom(not day)
 		_feathers(walker.global_position + Vector3.UP * 0.6)  # a whirl of leaves
-		return "You kick off on the broomstick for %s" % to.capitalize()
+		return "You kick off on the broomstick for %s" % world.title_of(to)
 	if _bird == CARPET:
 		_build_carpet(0.0 if day else 0.55)
 		_sparkle_at(walker.global_position + Vector3.UP * 0.4)
-		return "The carpet rises beneath you, bound for %s" % to.capitalize()
+		return "The carpet rises beneath you, bound for %s" % world.title_of(to)
 	_build_wings()
 	_feathers(walker.global_position + Vector3.UP * 1.2)
 	if _bird == BIRDS["owl"]:
 		_hoot.play()
-	return "You take wing as %s for %s" % [_bird["name"], to.capitalize()]
+	return "You take wing as %s for %s" % [_bird["name"], world.title_of(to)]
 
 
 ## Space: comes down at once, where it was going.

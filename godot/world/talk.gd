@@ -474,7 +474,7 @@ func _story_items() -> Array:
 		else:
 			var clue: Dictionary = t["clues"][step]
 			out.append(["story:%s:%d" % [t["id"], step], "About %s: folk say there's more to %s at %s than meets the eye. Go and look." % [
-				t["title"], clue["look"], String(clue["section"]).capitalize()]])
+				t["title"], clue["look"], world.title_of(clue["section"])]])
 	if out.is_empty():  # every story told: the gathering (gathering.gd), till you have joined it
 		for n in world.get_children():
 			if "gathered" in n and n.gathered == 0:
@@ -551,7 +551,7 @@ func _find_items(at: Vector3) -> Array:
 			if sec == null:
 				continue
 			var d := Vector2(sec.position.x - at.x, sec.position.z - at.z).length()
-			out.append([d, "find:%s:%s" % [set_id, name], FIND_TALK[set_id] % String(name).capitalize()])
+			out.append([d, "find:%s:%s" % [set_id, name], FIND_TALK[set_id] % world.title_of(name)])
 	out.sort_custom(func(a, b) -> bool: return a[0] < b[0])
 	return out.map(func(x) -> Array: return [x[1], x[2]])
 

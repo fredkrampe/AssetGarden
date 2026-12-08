@@ -92,7 +92,8 @@ background while you shape the land and lay out.
 
 1. Snapshot first: `uv run python $K/slopes.py $SCRATCH/base.json`.
 2. Write `$SCRATCH/register.yaml` with the batch's `heights` (`[col, row, metres, relief, "name: comment"]`),
-   `lakes` and `sections` (`{ name, grid, description }`), and a `heading:` line for the new heights, then
+   `lakes` and `sections` (`{ name, grid, description }`, plus `title: "Smith's Croft"` where the name needs an
+   apostrophe: signposts and cards show the title, else the capitalised id), and a `heading:` line for the new heights, then
    `uv run python $K/register.py $SCRATCH/register.yaml`. Re-run it after tuning: a cell already listed is
    updated in place. Unlisted cells sit at `base` (0). The surface is Catmull-Rom through cell centres, so a cell
    affects tiles up to two cells away, and a steep neighbour makes it overshoot (a hollow next to a high cell has

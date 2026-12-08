@@ -579,7 +579,7 @@ static func _in_hours(h: float, from_to: Vector2) -> bool:
 func _where() -> String:
 	var p := walker.global_position if walker != null else Vector3.ZERO
 	var sec: Node3D = world.section_at(p.x, p.z)
-	return String(sec.section_name).capitalize() if sec != null else "beyond the paths"
+	return world.title_of(sec.section_name) if sec != null else "beyond the paths"
 
 
 func _shot(id: String) -> Array:

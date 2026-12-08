@@ -373,7 +373,7 @@ func _on_canvas_input(event: InputEvent) -> void:
 		close()
 		if ctrl:
 			world.jump_to(name)
-			_note("Jumped to %s" % name.capitalize())
+			_note("Jumped to %s" % world.title_of(name))
 		elif shift:
 			_note(world.fly_to(name))
 		else:
@@ -384,12 +384,12 @@ func _show_hover() -> void:
 	var tiles := _tiles()
 	if not tiles.has(_hover):
 		var here: Node3D = world.section_at(walker.global_position.x, walker.global_position.z) if walker != null else null
-		_hover_name.text = String(here.section_name).capitalize() if here != null else "Beyond the paths"
+		_hover_name.text = world.title_of(here.section_name) if here != null else "Beyond the paths"
 		_hover_desc.text = "You are here."
 		return
 	var name: String = world._sections[_hover].section_name
 	if tiles[_hover]:
-		_hover_name.text = name.capitalize()
+		_hover_name.text = world.title_of(name)
 		_hover_desc.text = world.descriptions.get(name, "")
 	else:
 		_hover_name.text = "Unexplored"

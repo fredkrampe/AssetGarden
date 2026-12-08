@@ -125,7 +125,7 @@ func _input(event: InputEvent) -> void:
 			close()
 			if event.ctrl_pressed:
 				world.jump_to(sec)
-				_say("Jumped to %s" % sec.capitalize())
+				_say("Jumped to %s" % world.title_of(sec))
 			elif event.shift_pressed:
 				_say(world.fly_to(sec))
 			else:
@@ -178,7 +178,7 @@ func _refresh() -> void:
 		if n >= names.size():
 			continue
 		var sec: String = names[n]
-		_names[i].text = sec.capitalize()
+		_names[i].text = world.title_of(sec)
 		var m: float = _reach.get(sec, -1.0)
 		_far[i].text = "here" if m == 0.0 else ("no way there" if m < 0.0 else world._metres(m))
 		(_rows[i].get_theme_stylebox("panel") as StyleBoxFlat).bg_color = PICKED if n == _at else Color(0, 0, 0, 0)

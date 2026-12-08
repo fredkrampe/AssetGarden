@@ -54,6 +54,7 @@ const SEASONS := preload("res://world/seasons.gd")
 const SEASON_LIFE := preload("res://world/season_life.gd")  # snow on the props, the leaf litter map, your breath
 const TRACKS := preload("res://world/tracks.gd")  # prints in the snow
 const NIGHT_LIGHTS := preload("res://world/night_lights.gd")
+const SIGNPOSTS := preload("res://world/signposts.gd")
 const BIRDS := preload("res://world/birds.gd")
 const CRITTERS := preload("res://world/beasts.gd")  # critters.gd and the second lot of wildlife on top
 const FOLK := preload("res://world/folk.gd")  # villagers on the paths and the livestock grazing
@@ -182,6 +183,7 @@ var _woods_img: Image  # a pixel per tile: 1 where the section is a wood (_build
 var _woods_rect := Vector4()
 var _sections := {}  # Vector2i grid -> section node
 var descriptions := {}  # section name -> its description in world.yaml (the info panel shows it)
+static var titles := {}  # section name -> its name as written, where world.yaml gives one ("God's Acre")
 var lakes := []  # world.json's lakes (rect, level, name)
 var shots_glow := false  # --glow: screenshots with the walker's glow lit (glow.gd)
 var shots_look := Vector2.INF  # --look: a spot in the section's frame the screenshots also look at
@@ -280,6 +282,8 @@ func _ready() -> void:
 	lakes = world.get("lakes", []) if scene == "" else []
 	for entry in world["sections"]:
 		descriptions[entry["name"]] = entry.get("description", "")
+		if entry.get("title", "") != "":
+			titles[entry["name"]] = entry["title"]
 		# screenshots and benches load the whole world (neighbours, seams and views show) and start at the
 		# section asked for
 		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
@@ -434,7 +438,7 @@ func walk_to(to: String) -> String:
 	var here := section_at(_walker.global_position.x, _walker.global_position.z)
 	if here != null and here.section_name == to:
 		_arrive()
-		return "Here already: %s" % to.capitalize()
+		return "Here already: %s" % title_of(to)
 	_route = _search(_walker_starts(), to)["route"]
 	if _route.is_empty():
 		destination = ""
@@ -446,7 +450,7 @@ func walk_to(to: String) -> String:
 	_walker._dir = first["dir"]
 	if _route.is_empty():
 		_arrive(first)
-	return "Walking to %s, %s" % [to.capitalize(), words.split(":")[0]]
+	return "Walking to %s, %s" % [title_of(to), words.split(":")[0]]
 
 
 ## F, Shift+Enter (or Shift+click on the map): fly there as a bird (flight.gd). Returns what to say.
@@ -767,6 +771,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		lights.set_script(NIGHT_LIGHTS)
 		lights.world = self
 		made.append(lights)
+		var signs := Node.new()  # the signposts' arms, pointing to the places round about, and street signs
+		signs.set_script(SIGNPOSTS)
+		signs.world = self
+		made.append(signs)
 		var birds := Node3D.new()  # the birds and bats you see
 		birds.set_script(BIRDS)
 		birds.world = self
@@ -900,7 +908,7 @@ func reload_sections(names: Array) -> void:
 		n.queue_free()
 	_life.clear()
 	_add_life(true)
-	_link.note("Updated %s" % ", ".join(swapped.map(func(n): return String(n).capitalize())))
+	_link.note("Updated %s" % ", ".join(swapped.map(func(n): return title_of(n))))
 	print("world: swapped in %s (%d ms)" % [", ".join(swapped), Time.get_ticks_msec() - t0])
 
 
@@ -1504,6 +1512,11 @@ func _save_calendar() -> void:
 ## Whether G has set the wind (rather than the weather and the time of day).
 func wind_is_set() -> bool:
 	return WINDS[_wind] >= 0.0
+
+
+## A section's name as it is written: its world.yaml title, else the id capitalised ("mill_road" -> "Mill Road").
+static func title_of(name: String) -> String:
+	return titles.get(name, name.capitalize())
 
 
 ## The loaded section whose tile holds the world point (x, z), or null.

@@ -27,7 +27,7 @@ def flow(d):
     """A lake or section as world.yaml writes it: { name: x, at: [3, 8], level: 2.6 }."""
     parts = []
     for k, v in d.items():
-        if isinstance(v, str) and k == 'description':
+        if isinstance(v, str) and k in ('title', 'description'):
             parts.append(f'{k}: {json.dumps(v, ensure_ascii=False)}')
         elif isinstance(v, list):
             parts.append(f'{k}: [{", ".join(str(x) for x in v)}]')
@@ -114,8 +114,15 @@ def main():
 
     # sections: update the description in place, else append at the end of the file
     for s in spec.get('sections', []):
-        text = '  - ' + flow({'name': s['name'], 'grid': s['grid'], 'description': s['description']})
         k = find(lambda l: l.startswith(f"  - {{ name: {s['name']}, grid:"), i_sections)
+        title = s.get('title')
+        if title is None and k is not None:  # keep the title an existing line has
+            m = re.search(r'title: ("(?:[^"\\]|\\.)*")', lines[k])
+            title = json.loads(m.group(1)) if m else None
+        entry = {'name': s['name'], 'grid': s['grid']}
+        if title:
+            entry['title'] = title
+        text = '  - ' + flow(entry | {'description': s['description']})
         if k is not None:
             was, lines[k] = lines[k], text
             report.append(f"section {s['name']} " + ('unchanged' if lines[k] == was else 'updated'))
