@@ -890,6 +890,12 @@ weather's `birds` by day, `crickets` by night: none in rain); with the clock sto
   swings out to the nearest way that is not, so on a hillside it hops along the slope, and boxed in all round it
   stops (or, bolting, slips into cover) rather than hop on the spot. None comes out where the ground is steeper
   than about 32 degrees (`RABBIT_STEEP`).
+- **Placed rabbits** (a warren's, such as Coney Garth's): every `rabbit_01` placed in a section's props comes
+  alive too (`_adopt_rabbit`: the prop is hidden and loses its collision). Within `WARREN_DRAW_M` (45 m) they are
+  out at their places, all of them at dawn and dusk and seven in ten through the day (`WARREN_MIDDAY`), none at
+  night or in rain. Each grazes and hops like the others, turning back once it is more than `WARREN_RANGE_M` (4 m)
+  from its place, sits up and bolts the same, and comes back out near its place 10 to 25 s later
+  (`WARREN_BACK_S`), unless you are still within 13 m of it.
 - **Squirrels** (four, `squirrel_01`): by day (06:00 to 19:30) round the trees, four in five in woods sections.
   They forage in dashes (2.6 m/s) and pauses near a tree, now and then going to another tree near by; within
   `SQ_FLEE_M` (9 m) one races (5 m/s) to its trunk and spirals up it, on the bark, into the leaves and out of

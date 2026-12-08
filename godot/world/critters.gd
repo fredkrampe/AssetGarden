@@ -4,7 +4,9 @@ extends Node3D
 ##
 ## - Rabbits on open grass in the countryside, most at dawn and dusk (RABBIT_H), fewer at midday. They graze,
 ##   hop a few hops and graze again; come within ALERT_M and one sits up, within FLEE_M it bolts in long fast
-##   hops for the nearest cover (a bush, a hedge, a fallen log) and is gone.
+##   hops for the nearest cover (a bush, a hedge, a fallen log) and is gone. The rabbits placed in a section (a
+##   warren's, Coney Garth) are taken over too (_adopt_rabbit): out by day within WARREN_DRAW_M, each grazes and
+##   hops about its place, bolts the same, and comes back out there a little later.
 ## - Squirrels by day round the trees, mostly in the woods: they forage in dashes and pauses near a tree,
 ##   now and then run to another; come within SQ_FLEE_M and one races to its tree and spirals up the trunk,
 ##   on the bark (each tree's trunk is traced from its mesh, _climb_of), into the leaves and out of sight; on
@@ -64,6 +66,12 @@ const HOP_RISE := 0.75  # a hop may climb or drop this much per metre of it (abo
 const RABBIT_STEEP := 0.62  # no rabbit comes out where the ground rises more than this per metre (about 32 degrees)
 const COVER := ["bush", "shrub", "hedge", "log_fallen", "fern", "tree_"]  # where a rabbit runs to
 const COVER_M := 22.0
+# The rabbits placed in the sections (a warren's) come alive: each grazes and hops about where it was placed,
+# sits up and bolts for cover like the others, then comes back out a while later once you are not right there.
+const WARREN_DRAW_M := 45.0  # they are out when you are this near...
+const WARREN_MIDDAY := 0.7  # ...this share of them by day, all at dawn and dusk (RABBIT_H)
+const WARREN_RANGE_M := 4.0  # each grazes about within this of its place
+const WARREN_BACK_S := Vector2(10.0, 25.0)  # gone to ground this long after a bolt
 
 const SQUIRRELS := 4
 const SQUIRREL_H := Vector2(6.0, 19.5)
@@ -134,6 +142,8 @@ var _mystic := {}  # cells of mystic things (Vector3, their tops)
 var _rabbits := []
 var _squirrels := []
 var _rabbit_n := 0  # how many may be out now
+var _warren := []  # the placed rabbits, live (_adopt_rabbit): the same as _rabbits' plus "home" and "shy"
+var _warren_f := 0.0  # those whose "shy" is under this may be out now
 var _squirrel_n := 0
 var _hedgehogs := []
 var _hedgehog_n := 0
@@ -223,6 +233,8 @@ func _process(delta: float) -> void:
 	var cam := _camera_pos()
 	for i in RABBITS:
 		_update_rabbit(_rabbits[i], i < _rabbit_n, cam, delta)
+	for r in _warren:
+		_update_rabbit(r, r["shy"] < _warren_f, cam, delta)
 	for i in SQUIRRELS:
 		_update_squirrel(_squirrels[i], i < _squirrel_n, cam, delta)
 	for i in HEDGEHOGS:
@@ -238,7 +250,7 @@ func _process(delta: float) -> void:
 ## beasts.gd adds its own.
 func sightings() -> Array:
 	var out := []
-	for r in _rabbits:
+	for r in _rabbits + _warren:
 		_node_sighting(out, "rabbit", r)
 	for s in _squirrels:
 		_node_sighting(out, "squirrel", s)
@@ -277,6 +289,8 @@ func _recount_now() -> void:
 	var rf := maxf(maxf(_window(h, RABBIT_H[0]), _window(h, RABBIT_H[1])),
 			RABBIT_MIDDAY * _window(h, Vector2(RABBIT_H[0].x, RABBIT_H[1].y)))
 	_rabbit_n = roundi(RABBITS * rf * day)
+	_warren_f = maxf(maxf(_window(h, RABBIT_H[0]), _window(h, RABBIT_H[1])),
+			WARREN_MIDDAY * _window(h, Vector2(RABBIT_H[0].x, RABBIT_H[1].y))) * day
 	_squirrel_n = roundi(SQUIRRELS * _window(h, SQUIRREL_H) * day)
 	var sun := 1.0 if world.weather == "fair" else (0.25 if world.weather == "overcast" else 0.0)
 	_bf_n = roundi(BUTTERFLIES * _window(h, BUTTERFLY_H) * day * sun * life.get("butterfly", 1.0)) \
@@ -323,6 +337,9 @@ func _find_things() -> void:
 				var id: String = prop.scene_file_path.get_file().get_basename() if prop.scene_file_path != "" \
 						else String(prop.name)
 				var at: Vector3 = prop.global_position
+				if id == RABBIT_SCENE.get_file().get_basename() and group == "Props":
+					_adopt_rabbit(prop)
+					continue
 				for word in COVER:
 					if id.contains(word):
 						_add(_cover, at)
@@ -612,10 +629,13 @@ func _update_rabbit(r: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 		r["wait"] -= delta
 		if wanted and r["wait"] <= 0.0:
 			r["wait"] = 1.5
-			_spawn_rabbit(r, cam)
+			if r.has("home"):
+				_home_rabbit(r, cam)
+			else:
+				_spawn_rabbit(r, cam)
 		return
 	var d := _flat(cam, r["at"])
-	if d > RABBIT_LOST_M or (not wanted and d > 25.0):
+	if d > (WARREN_DRAW_M + 5.0 if r.has("home") else RABBIT_LOST_M) or (not wanted and d > 25.0):
 		r["out"] = false
 		r["wait"] = _rng.randf_range(1.0, 4.0)
 		return
@@ -633,6 +653,8 @@ func _update_rabbit(r: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 				r["state"] = "hop"
 				r["hops"] = _rng.randi_range(1, 4)
 				r["yaw"] += _rng.randf_range(-1.2, 1.2)
+				if r.has("home") and _flat(r["at"], r["home"]) > WARREN_RANGE_M:
+					r["yaw"] = _yaw_to(r["at"], r["home"]) + _rng.randf_range(-0.5, 0.5)  # back towards its place
 				_next_hop(r, HOP)
 		"hop", "bolt":
 			var hop: Array = HOP if r["state"] == "hop" else BOLT
@@ -642,7 +664,8 @@ func _update_rabbit(r: Dictionary, wanted: bool, cam: Vector3, delta: float) -> 
 				r["hops"] -= 1
 				if r["state"] == "bolt" and (r["hops"] <= 0 or _flat(r["at"], r["goal"]) < 0.8):
 					r["out"] = false  # into the cover, gone
-					r["wait"] = _rng.randf_range(8.0, 18.0)
+					var back: Vector2 = WARREN_BACK_S if r.has("home") else Vector2(8.0, 18.0)
+					r["wait"] = _rng.randf_range(back.x, back.y)
 					return
 				if r["hops"] <= 0:
 					r["state"] = "graze"
@@ -670,6 +693,33 @@ func _spawn_rabbit(r: Dictionary, cam: Vector3) -> void:
 				"goal": p}, true)
 		r["node"].visible = true
 		return
+
+
+## A rabbit placed in a section, taken over to live (_warren): the prop is hidden (and loses its collision) and a
+## creature grazes about its place instead.
+func _adopt_rabbit(prop: Node3D) -> void:
+	prop.visible = false
+	for c in prop.find_children("*", "CollisionObject3D", true, false):
+		c.queue_free()
+	_warren.append({"node": _creature(RABBIT_SCENE, "rabbit"), "out": false, "wait": _rng.randf_range(0.0, 1.0),
+			"home": prop.global_position, "shy": _rng.randf(), "fresh": true})
+
+
+## A warren rabbit comes out near its place, if you are near enough to see it but (after the first time) not so
+## near that it would only bolt again.
+func _home_rabbit(r: Dictionary, cam: Vector3) -> void:
+	var home: Vector3 = r["home"]
+	var d := _flat(cam, home)
+	if d > WARREN_DRAW_M or (d < ALERT_M and not r["fresh"]):
+		return
+	var a := _rng.randf() * TAU
+	var p := _floor_at(home.x + cos(a) * _rng.randf_range(0.0, 1.5), home.z + sin(a) * _rng.randf_range(0.0, 1.5), home.y)
+	if p == Vector3.INF:
+		p = home
+	r.merge({"out": true, "at": p, "to": p, "from": p, "t": 0.0, "state": "graze", "hops": 0, "fresh": false,
+			"wait": _rng.randf_range(1.0, 6.0), "yaw": _rng.randf() * TAU, "nibble": _rng.randf() * TAU,
+			"goal": p}, true)
+	r["node"].visible = true
 
 
 ## Sets off on the next hop `hop` ([seconds, metres, height]) the way it faces; if that is blocked or too steep
