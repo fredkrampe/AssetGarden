@@ -164,6 +164,14 @@ const EVENT_TALK := {
 	"coracle_lanterns": "In autumn the fishers on the mere by the ford go out at night in their little round boats with a lantern each. Like stars come down on the water.",
 	"clootie_may": "In May folk go up to the rag well south of the fort of a morning and tie a rag on the thorn. As the rag rots, your trouble goes. Don't ever take one off.",
 	"flax_pulling": "In high summer they pull the flax in the garth out in the far corner, root and all, and stand it in stooks. Then it's laid on the grass to rot, and then it's linen.",
+	"post_rider": "There's a rider goes down the old road past the Roman inn in the dead of night, lantern swinging, riding like the devil. Nobody's ever seen him come back.",
+	"parentalia": "South of the old inn the Romans buried their dead along the road. In the last of the winter folk still light candles there of an evening. For the old ones, they say.",
+	"cranberry_picking": "In autumn the women go out on the moss west of the mere for cranberries. Wet feet, red hands, and a tub of berries for the market by noon.",
+	"besom_making": "The broom squires on the heath south of the mere make besoms all winter. Birch for the head, hazel for the handle, a strip of bramble to bind it.",
+	"saffron_picking": "There's a walled close below the rag well where they grow the saffron crocus. You pick it at dawn before the sun opens them, and it takes a field of flowers to fill a thimble.",
+	"mosaic_dig": "A ploughman turned up a Roman floor in the field east of the saffron close. A dolphin, all little stones! Now there's gentlemen digging there every summer with brushes.",
+	"hawking": "The falconer out on the down keeps hawks in his mews. Some mornings he flies them, and they come back to his fist like a dog to a whistle.",
+	"linen_laying": "In spring the linen's laid out on the green past the flax garth, and watered, and turned, and the sun bleaches it white as a swan.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -233,6 +241,12 @@ const COMING_TALK := {
 	"coracle_lanterns": "Come autumn, %s, the fishers on the mere'll be out with their lanterns of a night.",
 	"clootie_may": "May's %s. Go up to the rag well of a morning and tie a rag on the thorn, for luck.",
 	"flax_pulling": "They'll be pulling the flax in the far garth %s.",
+	"parentalia": "The candles go on the old tombs %s, at the winter's end.",
+	"cranberry_picking": "The cranberries'll be ripe on the moss %s.",
+	"besom_making": "The broom squires start their besoms %s, once the winter's in.",
+	"saffron_picking": "The saffron'll flower in the walled close %s. You've to be up at dawn for it.",
+	"mosaic_dig": "The gentlemen come back to dig at the Roman floor %s.",
+	"linen_laying": "They'll lay the linen out on the green %s.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

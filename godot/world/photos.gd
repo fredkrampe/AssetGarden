@@ -215,6 +215,18 @@ const SHOTS := [
 	["bone_cave", 3, "The Bone Cave", "prop:cave_mouth", 40.0, 1, Vector2.ZERO, "", "Under the crag north-east of the fort."],
 	["coracles", 3, "The coracles", "prop:coracle", 25.0, 3, Vector2.ZERO, "", "On the Coracle Mere: get three in."],
 	["clootie_thorn", 3, "The rag thorn", "prop:clootie_thorn", 25.0, 1, Vector2.ZERO, "", "At the Clootie Well."],
+	["post_rider", 5, "The post rider", "event:post_rider", 80.0, 1, Vector2.ZERO, "", "On the road past the Mansio, small hours."],
+	["parentalia", 5, "The Parentalia", "event:parentalia", 50.0, 1, Vector2.ZERO, "", "On Tomb Street, late winter evenings."],
+	["cranberry_picking", 5, "Cranberry picking", "event:cranberry_picking", 40.0, 1, Vector2.ZERO, "", "On the Cranberry Moss, autumn mornings."],
+	["besom_making", 5, "Making besoms", "event:besom_making", 40.0, 1, Vector2.ZERO, "", "On Besom Heath, in winter."],
+	["saffron_picking", 5, "Picking the saffron", "event:saffron_picking", 40.0, 1, Vector2.ZERO, "", "In the Saffron Close, autumn dawns."],
+	["mosaic_dig", 5, "The dig at the mosaic", "event:mosaic_dig", 40.0, 1, Vector2.ZERO, "", "In the Mosaic Field, in summer."],
+	["hawking", 5, "Flying the hawks", "event:hawking", 50.0, 1, Vector2.ZERO, "", "On the Hawking Mews, of a morning."],
+	["linen_laying", 5, "Laying the linen", "event:linen_laying", 40.0, 1, Vector2.ZERO, "", "On the Bleach Green, spring mornings."],
+	["tombstones", 3, "The tombstones", "prop:stele_roman", 25.0, 3, Vector2.ZERO, "", "On Tomb Street: get three in."],
+	["mosaic", 3, "The dolphin floor", "prop:mosaic_floor", 25.0, 1, Vector2.ZERO, "", "In the Mosaic Field."],
+	["hawk", 3, "A hawk on its block", "prop:hawk_block", 15.0, 1, Vector2.ZERO, "", "At the Hawking Mews."],
+	["linen", 3, "Linen on the green", "prop:linen_bleach", 25.0, 3, Vector2.ZERO, "", "On the Bleach Green: get three in."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -227,7 +239,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"statue_hand_giant": 1.5, "sarcophagus_stone": 0.5, "armillary_ruin": 1.6, "statue_mourner": 0.8,
 		"statue_legs_colossal": 3.5, "mausoleum_domed": 3.0, "rotunda_ruin": 3.0, "orangery_ruin": 2.5, "gibbet": 2.2,
 		"saw_trestle": 0.8, "hurdle_wattle": 0.5, "glass_furnace": 1.0, "bath_hypocaust": 0.4, "altar_roman": 0.6,
-		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5}
+		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5,
+		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

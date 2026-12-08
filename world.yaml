@@ -532,13 +532,25 @@ terrain:
     - [10, -16, 2.2, 0.6] # clootie_well: the slope where the brook rises under the rag thorn
     - [11, -16, 2.5, 0.5] # flax_garth: the flax ground in the world's south-east corner
     # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
-    - [7, -16, 1.2, 1.0] # the low rise west of the coracle mere: no sections yet
-    - [8, -17, 1.2, 1.0] # the low rise south of the coracle mere: no sections yet
+    - [7, -16, 0.5, 0.3] # cranberry_moss: the wet moss west of the coracle mere
+    - [8, -17, 2.0, 1.0] # besom_heath: the sandy heath on the rise south of the mere
     - [7, -17, 1.0, 1.0] # the low rises along the world's south edge: no sections yet
-    - [9, -17, 1.2, 1.0] # the low rises along the world's south edge: no sections yet
+    - [9, -17, 1.2, 0.5] # mansio: the Roman posting inn on the road south of the ford
     # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
     - [12, -15, 3.8, 1.5] # the rises along the world's edge: no sections
-    - [12, -16, 3.0, 1.2] # the rises along the world's edge: no sections
+    - [12, -16, 3.0, 0.4] # bleach_green: the level green east of the flax garth where the linen is laid out
+    # south of the Stane Ford, where the old road runs on past the posting inn and the street of tombs, a cranberry moss lies west of the mere, the broom squires cut the heath, and the saffron close, the mosaic field, the falconer's mews and the bleaching green sit on the rises to the east: cranberry_moss, besom_heath, mansio, tomb_street, saffron_close, mosaic_field, hawking_mews, bleach_green
+    - [9, -18, 1.0, 0.6] # tomb_street: the road running on south between the tombs
+    - [10, -17, 2.0, 0.5] # saffron_close: the walled saffron beds on the slope below the rag well
+    - [11, -17, 2.4, 0.4] # mosaic_field: the ploughland where the mosaic was turned up
+    - [12, -17, 3.0, 1.0] # hawking_mews: the open down where the falconer flies his hawks
+    - [6, -16, 0.8, 1.0] # the low ground west of the cranberry moss: no sections yet
+    - [8, -18, 0.6, 0.8] # the low ground along the world's south edge: no sections yet
+    - [10, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
+    - [11, -18, 1.2, 1.0] # the low ground along the world's south edge: no sections yet
+    - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
+    - [13, -17, 2.0, 1.5] # the rises along the world's east edge: no sections yet
+    - [13, -16, 2.5, 1.5] # the rises along the world's east edge: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -894,3 +906,11 @@ sections:
   - { name: coracle_mere, grid: [8, -16], description: "A reedy mere where the brook ends, the fishers' coracles drawn up by their huts and nets drying on poles" }
   - { name: clootie_well, grid: [10, -16], description: "The brook's spring in a stone basin under an old thorn hung with rags, tied there for a wish or a cure" }
   - { name: flax_garth, grid: [11, -16], description: "Flax ground in the corner of the world: the pulled flax drying in stooks, more spread on the grass to ret, and the scutching shed" }
+  - { name: cranberry_moss, grid: [7, -16], description: "A wet moss west of the coracle mere, cotton grass and sphagnum between pools, a boardwalk across it to the pickers' baskets where the cranberries grow" }
+  - { name: besom_heath, grid: [8, -17], description: "A sandy heath of heather and birch on the rise south of the mere, where the broom squires cut birch twigs and heather and bind them into besoms by their hut" }
+  - { name: mansio, grid: [9, -17], description: "The ruin of a Roman posting inn on the road south of the ford: the courtyard walls, the stables, the bath stoke-hole and the well, a trough for the horses" }
+  - { name: tomb_street, grid: [9, -18], description: "The old road running on south between Roman tombs: carved tombstones, stone coffins and a domed tomb under dark yews, the dead laid along the way out of town" }
+  - { name: saffron_close, grid: [10, -17], description: "A walled close on the slope below the rag well where saffron crocuses are grown in beds, a drying shed by the gate" }
+  - { name: mosaic_field, grid: [11, -17], description: "Ploughland where a Roman mosaic floor was turned up, the dolphin floor uncovered in the furrows with the old walls' footings, the plough left standing" }
+  - { name: hawking_mews, grid: [12, -17], description: "An open down where the falconer keeps his hawks: the mews, the hawks on their block perches on the weathering ground, and the lure field beyond" }
+  - { name: bleach_green, grid: [12, -16], description: "A level green east of the flax garth where the linen is laid out to bleach in the sun, watered from the pump and watched from the bleacher's hut" }

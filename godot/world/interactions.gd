@@ -21,6 +21,9 @@ extends Node
 ## bodgers' pole lathe, look into the Bone Cave, look at a coracle on the Coracle Mere and tie a rag to the thorn at
 ## the Clootie Well (SECTION_KINDS also makes the Legion Fort's altar, arch and columns, the Amphitheatre's columns,
 ## the Legion Road's tomb altars and milestones, Stane Ford's milestone and the bodgers' shelter their own things),
+## read a Roman tombstone on Tomb Street, pick saffron in the Saffron Close, look at the dolphin floor in the
+## Mosaic Field, at a hawk on its block at the Hawking Mews and at the linen on the Bleach Green (SECTION_KINDS
+## makes Tomb Street's altars, coffins and domed tomb Roman ones, and the Mosaic Field's tent the antiquaries'),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -77,6 +80,8 @@ const KINDS := {
 	"saw_trestle": "sawpit", "hurdle_wattle": "hurdle",
 	"glass_furnace": "furnace", "bath_hypocaust": "hypocaust", "altar_roman": "altar", "bell_mould": "newbell",
 	"pole_lathe": "lathe", "cave_mouth": "cave", "coracle": "coracle", "clootie_thorn": "clootie",
+	"stele_roman": "stele", "crocus_saffron": "saffron", "mosaic_floor": "mosaic", "hawk_block": "hawk",
+	"linen_bleach": "linen",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -88,6 +93,8 @@ const SECTION_KINDS := {
 	"legion_road": {"altar": "tombaltar", "column": "milestone"},
 	"stane_ford": {"column": "milestone"},
 	"bodgers_wood": {"tent": "bodgertent"},
+	"tomb_street": {"altar": "tombaltar", "sarcophagus": "romancoffin", "mausoleum": "romantomb"},
+	"mosaic_field": {"tent": "digtent"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -103,7 +110,9 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"sawpit": 3.5, "hurdle": 2.4,
 		"furnace": 4.0, "hypocaust": 5.0, "altar": 2.5, "newbell": 3.2, "cherry": 3.0,
 		"lathe": 3.2, "cave": 7.0, "coracle": 2.5, "clootie": 3.5, "fortaltar": 2.5, "fortarch": 6.0,
-		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5}
+		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5,
+		"stele": 2.4, "saffron": 1.6, "mosaic": 5.0, "hawk": 2.4, "linen": 2.8, "romancoffin": 3.0, "romantomb": 6.0,
+		"digtent": 3.5}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -569,6 +578,54 @@ const LINES := {
 		"You sit on the milestone a moment. The road goes on straight as a rule as far as you can see.",
 		"A carter's wheel has scraped the milestone's side, a long bright scar in the old stone.",
 	],
+	"stele": [
+		"A soldier's tombstone: he stands in his niche in his cloak, a spear in his hand. Below, the letters: he served eighteen years and lived forty.",
+		"The tombstone of a freedwoman, set up by her husband. She holds a little dog in her lap, carved in the stone, and a mirror.",
+		"To the spirits of the dead, the letters begin, as they all do. The rest is a name from the far side of the empire, and the word for sweetest.",
+		"Somebody has scratched a cross on the tombstone, long after it was set up, to make the old dead safe. Lichen has grown over the cross too.",
+	],
+	"saffron": [
+		"Each crocus holds three threads of red. You nip them out with your nails, and your fingers come away yellow.",
+		"It takes the threads of a hundred and fifty flowers to make a pinch of saffron. The pickers work bent double from first light.",
+		"The crocuses open lilac in the sun, and by noon the picking is spoiled. Saffron is gathered at dawn or not at all.",
+		"The threads are dried over a fire in the shed by the gate, on a sieve, and weighed on the scales like gold. They sell like it too.",
+	],
+	"mosaic": [
+		"A dolphin leaps in the middle of the floor, all in tiny stones, its back blue, its belly cream, its eye a single black tessera.",
+		"Round the dolphin runs a border like plaited rope, red and white and black. The plough tore one corner away; the stones lie loose in the furrow.",
+		"This was a dining room once. The couches stood round the edge, and the dolphin was in the middle, for the guests to look at as they ate.",
+		"Somebody has washed the floor with a bucket to bring the colours up. In the wet, the dolphin is alive. Dry, it fades to dust colour.",
+	],
+	"hawk": [
+		"The hawk turns its head and looks at you with one black eye, quite without fear. Its feet grip the block; the jesses hang from its legs.",
+		"A peregrine, the falconer's best. She stoops on a pigeon faster than anything else alive, and comes back to the lure.",
+		"Little bells on the hawk's legs tinkle when she shifts. If she is lost, the falconer will hear her in the woods.",
+		"She rouses, shaking out every feather at once, and settles neat again. The falconer says that is a happy hawk.",
+	],
+	"linen": [
+		"A length of linen laid on the grass, pegged at the edges. The sun and the dew bleach it, a little whiter every day for weeks.",
+		"The bleacher waters the linen from a can and turns it every few days, so it bleaches even. Grey goes to cream, cream to white.",
+		"From the flax in the garth to this: pulled, retted, broken, scutched, spun, woven. And then a month on the grass.",
+		"The bleachers keep a dog, and sleep in the hut beside the green. Linen has been stolen off the grass before now.",
+	],
+	"romancoffin": [
+		"A stone coffin by the road, its lid carved like a roof with tiles. Romans who could pay were buried like this, in stone, by the way.",
+		"The coffin's lid has been lifted and put back crooked. Inside, a farmer found a skeleton with a coin in its mouth, to pay the ferryman.",
+		"Carved on the side, a wreath and a name. The family stood here on her day each year and poured wine through a hole in the lid.",
+		"Rainwater lies in the coffin's lid where it has cracked. Birds drink from it.",
+	],
+	"romantomb": [
+		"A domed tomb by the road, a whole family's: the letters over the door give the father's name, and his wife's, and three children's.",
+		"The door is a single slab of stone, long since broken. Inside, niches in the walls for the urns of ashes, all empty now.",
+		"The Romans built their tombs along the roads out of town, the bigger the better, so travellers would read the names and remember.",
+		"A robed figure stands before the tomb on her plinth, her face gone, her hand still raised. The mother of the house, perhaps.",
+	],
+	"digtent": [
+		"The antiquaries' tent: a camp table, a drawing board with the floor drawn on it stone by stone, and boxes of tesserae sorted by colour.",
+		"Inside, trays of finds with little labels: a hairpin of bone, an oyster shell, a coin of Constantine, a bit of painted plaster.",
+		"A letter on the table, half written, to a learned society in London. The dolphin, it says, is the finest in the county.",
+		"Brushes, trowels, a sieve, a bucket. In the corner, a hamper and a bottle of claret. The antiquaries do not dig on empty stomachs.",
+	],
 	"bodgertent": [
 		"The bodgers' shelter: a canvas over a pole, two blankets, a kettle, a tin of tea. They live in the wood from spring till the leaves fall.",
 		"Inside, a sharp drawknife wrapped in sacking, and a whetstone. A blunt knife is a bodger's ruin.",
@@ -849,6 +906,22 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the milestone"
 		"bodgertent":
 			return "Q  Look in at the shelter"
+		"stele":
+			return "Q  Read the tombstone"
+		"saffron":
+			return "Q  Pick the saffron"
+		"mosaic":
+			return "Q  Look at the floor"
+		"hawk":
+			return "Q  Look at the hawk"
+		"linen":
+			return "Q  Look at the linen"
+		"romancoffin":
+			return "Q  Look at the coffin"
+		"romantomb":
+			return "Q  Look at the tomb"
+		"digtent":
+			return "Q  Look in at the tent"
 	return ""
 
 
@@ -934,7 +1007,7 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -951,7 +1024,9 @@ P walks on."
 					"hypocaust": "THE ROMAN BATHS", "altar": "THE MITHRAEUM", "newbell": "THE NEW BELL", "cherry": "A CHERRY",
 					"lathe": "THE POLE LATHE", "cave": "THE BONE CAVE", "coracle": "A CORACLE", "clootie": "THE CLOOTIE WELL",
 					"fortaltar": "THE LEGION FORT", "fortarch": "THE LEGION FORT", "fortcolumn": "THE BROKEN COLUMN",
-					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER"}
+					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER",
+					"stele": "TOMB STREET", "saffron": "THE SAFFRON CLOSE", "mosaic": "THE DOLPHIN FLOOR", "hawk": "THE HAWKING MEWS",
+					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

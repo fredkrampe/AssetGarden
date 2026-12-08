@@ -74,6 +74,12 @@ extends Node3D
 ## - The coracle men's lanterns on the Coracle Mere on autumn nights: lights going slowly out over the water.
 ## - Tying the rags at the Clootie Well in May, of a dry morning: the wishers at the thorn above the spring.
 ## - Pulling the flax in the Flax Garth in high summer, by day when it is dry: the pullers bent among the stooks.
+## - The Parentalia on Tomb Street in late winter, of an evening: candles at the Roman tombs along the old road.
+## - Cranberry picking on the Cranberry Moss in autumn, of a dry morning: the pickers bent among the cotton grass.
+## - Besom making on Besom Heath in winter, by day when it is dry: the broom squires binding birch by their hut.
+## - Saffron picking in the Saffron Close in autumn, at dawn when it is dry: the pickers among the crocus beds.
+## - The dig at the Mosaic Field in summer, by day when it is dry: the antiquaries uncovering the dolphin floor.
+## - Laying the linen on the Bleach Green in spring, of a dry morning: the bleachers spreading it on the grass.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -108,7 +114,9 @@ extends Node3D
 ## march, every seventh night in the small hours, a line of lanterns going along the old Roman road; and where
 ## the road ends, the watch fire lit in the Legion Fort every fourth dry night, lamps in the Bone Cave every fifth
 ## evening where the diggers work late, and every sixth night near midnight the ghosts of the games, pale lights
-## circling the sand of the Amphitheatre.
+## circling the sand of the Amphitheatre; and south of the ford, the post rider's lantern going hard down the road
+## past the Mansio every fifth night in the small hours, and the falconer flying his hawks on the Hawking Mews
+## every other dry morning.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -494,6 +502,45 @@ const EVENTS := [
 		"season": Vector2(1.45, 1.68), "count": 5, "scale": 1.0, "mode": "work",
 		"spots": [[-3.0, -3.0], [0.0, 0.0], [3.0, 3.0], [-3.0, 3.0], [3.0, -3.0]],
 		"hint": "In high summer, by day when it is dry: pulling the flax in the garth in the world's south-east corner."},
+	{"id": "post_rider", "name": "The post rider", "at": [["mansio", -5.0, 0.0]],
+		"hours": [0.5, 3.0], "weather": "", "every": 5, "kind": "procession", "size": 1.0, "see": 120.0,
+		"count": 1, "speed": 6.5, "lift": 2.1, "pause": 120.0,
+		"path": [[-6.0, -23.5], [-5.5, -10.0], [-5.0, 4.0], [-4.5, 14.0], [-4.0, 23.5]],
+		"hint": "Every fifth night in the small hours: a lantern riding hard down the old road past the Roman inn south of the ford."},
+	{"id": "parentalia", "name": "The Parentalia", "at": [["tomb_street", -3.2, 0.0]],
+		"hours": ["set-0.3", "set+4"], "weather": "", "every": 1, "kind": "candles", "size": 9.0, "see": 60.0,
+		"season": Vector2(3.72, 3.84),
+		"hint": "For a few evenings in late winter: candles at the Roman tombs along the road south of the inn."},
+	{"id": "cranberry_picking", "name": "Cranberry picking", "at": [["cranberry_moss", 1.0, 5.0]],
+		"hours": ["rise+1", "rise+5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.25, 2.55), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-3.0, -1.0], [0.5, 1.5], [4.0, -1.5], [7.0, 2.0]],
+		"hint": "In autumn, of a dry morning: picking the cranberries on the wet moss west of the coracle mere."},
+	{"id": "besom_making", "name": "Making besoms", "at": [["besom_heath", 4.0, 5.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(3.05, 3.6), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[2.6, 1.6], [-2.6, 1.0], [0.6, -1.6]],
+		"hint": "In winter, by day when it is dry: the broom squires binding besoms by their hut on the heath south of the mere."},
+	{"id": "saffron_picking", "name": "Picking the saffron", "at": [["saffron_close", 0.0, -12.0]],
+		"hours": ["rise", "rise+3"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(2.15, 2.4), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-8.0, -2.5], [-3.0, 2.5], [3.0, -3.0], [8.5, 2.0]],
+		"hint": "In autumn, at dawn when it is dry: picking the crocuses in the walled close below the rag well."},
+	{"id": "mosaic_dig", "name": "The dig at the mosaic", "at": [["mosaic_field", 0.0, -10.5]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(1.2, 1.8), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-3.8, 1.0], [3.6, -1.5], [0.5, 3.8]],
+		"hint": "In summer, by day when it is dry: the antiquaries uncovering the Roman floor in the ploughland east of the saffron close."},
+	{"id": "hawking", "name": "Flying the hawks", "at": [["hawking_mews", 8.0, 4.0]],
+		"hours": ["rise+2", "rise+6"], "weather": "dry", "every": 2, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[0.0, 0.0], [3.0, 2.5]],
+		"hint": "Every other dry morning: the falconer flying his hawks on the down in the world's south-east corner."},
+	{"id": "linen_laying", "name": "Laying the linen", "at": [["bleach_green", 8.0, -9.0]],
+		"hours": ["rise+1", "rise+5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.4, 0.8), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, -6.7], [0.4, -1.5], [5.8, 3.7], [10.0, -4.1]],
+		"hint": "In spring, of a dry morning: spreading the linen on the green east of the flax garth."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
