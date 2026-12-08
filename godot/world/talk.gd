@@ -148,6 +148,14 @@ const EVENT_TALK := {
 	"gibbet_light": "There's a gibbet still stood on the heath past the owlet wood. Empty, mind, these hundred years. But some nights, late, there's lights round it. I go the long way.",
 	"sawyers_work": "There's a pair of sawyers down in the dell below the masons' yard. One stands up on the log, one down under it, and the saw goes all day. You'll hear it a mile off.",
 	"shepherds_watch": "When the lambs come the shepherds sit up all night in the bield on the high pasture, past the gibbet. You can see their fire from the valley.",
+	"glassmaking": "The glassmakers have a furnace in the wood west of the kingfisher pool. Every other day they fire it, and it roars like a beast. They burn half the wood to make a window.",
+	"cherry_fair": "At midsummer there's a cherry fair in the old garth by the kingfisher pool. Cherries by the basket, and dancing under the trees.",
+	"hedge_laying": "Come the back end the hedger lays the hedges in the little closes south of the glassworks. Cuts each stem half through and bends it over. It grows back thick as a wall.",
+	"bath_lights": "There's old Roman baths in the meadows south of the kingfisher pool, all tumbled down. Some nights, late, there's lights going over the floor of it. Bathers, my gran said.",
+	"mithras_candles": "South of the kingfisher pool there's a heathen temple in a ring of yews. Christmas time, somebody lights candles in it. Nobody owns to it.",
+	"bell_casting": "The bellfounders are casting a bell for the church in the field east of the old temple. They do it at night, every few days. The furnace glows like the mouth of hell.",
+	"legion_march": "The old road over the rise in the south-east, the Romans made that. Some nights, past midnight, they say the legion marches it still. Lanterns, all in a line.",
+	"bark_peeling": "When the sap's up in spring the bark peelers come to the oakwood south of Hazel Gill. They strip the felled oaks for the tannery. The bark comes off in a sheet, like a coat.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -208,6 +216,10 @@ const COMING_TALK := {
 	"colossus_dawn": "Midsummer's %s. If it's clear, the sun comes up between the colossus's legs, up past Rime Gill. Go up the night before.",
 	"temple_lanterns": "Midsummer's %s. They'll be carrying lanterns round Temple Mere of an evening, if it keeps dry.",
 	"shepherds_watch": "Lambing starts %s up on the high pasture. The shepherds'll have their fire going in the bield of a night.",
+	"cherry_fair": "The cherry fair's %s, in the garth by the kingfisher pool. Bring a basket and a good pair of shoes.",
+	"hedge_laying": "The hedger'll be laying the hedges in the closes %s, once the leaves are down.",
+	"mithras_candles": "Christmas is %s. Somebody'll light candles in the old heathen temple south of the pool again, you watch.",
+	"bark_peeling": "The bark peelers'll be in the oakwood %s, when the sap rises.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

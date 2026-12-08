@@ -65,6 +65,10 @@ extends Node3D
 ##   east shore past the ruined temple and out along the old landing.
 ## - The shepherds' watch in the Shepherds' Bield at lambing time, late winter into spring, of a night when it is
 ##   dry: their fire burning in the lee of the bield on the high pasture, seen from right down the valley.
+## - The cherry fair in the Cherry Garth at midsummer, by day when it is dry: the young folk at play among the trees.
+## - Hedge laying in the Hedgers' Closes as autumn turns to winter, by day when it is dry: the hedgers at the new hedge.
+## - The unconquered sun at the Mithraeum at Christmas, of an evening: candles lit in the old temple's sunken nave.
+## - Bark peeling in the Bark Peelers' oakwood in late spring, by day when it is dry: the peelers at the felled oaks.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -93,7 +97,10 @@ extends Node3D
 ## slowly round the paths of God's Acre among the graves; the masons at work in the Masons' Yard by day when it is
 ## dry; and the gibbet light, now and then in the small hours, pale lights drifting round the old gibbet on Gallows
 ## Heath; and in the wild valley south of the park, the sawyers at the saw pit in Sawyers' Dell by day when it is
-## dry.
+## dry; and south of the kingfisher pool, the glassmakers' furnace at work in Glasshouse Wood every other day; the
+## bath house lights, now and then near midnight, pale lights drifting over the hypocaust of the Roman Baths; the
+## bell casting in the Bellfounders' Field every fifth night, the furnace and the pit fire burning; and the legion's
+## march, every seventh night in the small hours, a line of lanterns going along the old Roman road.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -412,6 +419,39 @@ const EVENTS := [
 		"hours": ["set+0.5", 1.0], "weather": "dry", "every": 1, "kind": "fire", "size": 0.9, "see": 160.0,
 		"season": Vector2(3.8, 0.6),
 		"hint": "At lambing time, late winter into spring, of a dry night: the shepherds' fire in the bield on the high pasture."},
+	{"id": "glassmaking", "name": "The glass furnace", "at": [["glasshouse_wood", -1.0, -13.5]],
+		"hours": ["rise+1", "set-1"], "weather": "", "every": 2, "kind": "forge", "size": 0.6, "see": 60.0,
+		"smoke": [0.0, 2.8, 0.0],
+		"hint": "Every other day: the glassmakers' furnace fired in its clearing in Glasshouse Wood, west of the cherry garth."},
+	{"id": "cherry_fair", "name": "The cherry fair", "at": [["cherry_garth", 10.5, 11.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 6.0, "see": 60.0,
+		"season": Vector2(1.3, 1.55), "count": 8, "scale": 0.85, "mode": "play",
+		"hint": "At midsummer, by day when it is dry: the fair among the cherry trees in the garth by the kingfisher pool."},
+	{"id": "hedge_laying", "name": "Hedge laying", "at": [["hedgers_closes", 10.0, -9.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.6, 3.3), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-1.6, -3.5], [-1.4, 0.5], [2.5, -1.5]],
+		"hint": "As autumn turns to winter, by day when it is dry: laying the new hedge in the Hedgers' Closes south of the glasshouse wood."},
+	{"id": "bath_lights", "name": "The bath house lights", "at": [["roman_baths", 5.0, -9.0]],
+		"hours": [23.0, 3.0], "weather": "", "every": 4, "kind": "wisps", "size": 4.0, "see": 60.0,
+		"hint": "Now and then near midnight: over the old tile pillars of the Roman Baths, south-west of the kingfisher pool."},
+	{"id": "mithras_candles", "name": "The unconquered sun", "at": [["mithraeum", 0.0, -12.5]],
+		"hours": ["set+0.5", "set+5"], "weather": "", "every": 1, "kind": "candles", "size": 3.0, "see": 50.0,
+		"season": Vector2(3.45, 3.62),
+		"hint": "At Christmas, of an evening: in the sunken nave of the Mithraeum, in its ring of yews south of the kingfisher pool."},
+	{"id": "bell_casting", "name": "Casting the bell", "at": [["bellfounders_field", -6.5, -13.5], ["bellfounders_field", -1.4, -10.3]],
+		"hours": ["set", "set+4"], "weather": "", "every": 5, "kind": "forge", "size": 0.7, "see": 90.0,
+		"hint": "Every fifth night, after sunset: the furnace and the pit fire burning in the Bellfounders' Field, east of the Mithraeum."},
+	{"id": "legion_march", "name": "The legion's march", "at": [["legion_road", 7.0, 9.0]],
+		"hours": [0.5, 3.5], "weather": "", "every": 7, "kind": "procession", "size": 1.0, "see": 100.0,
+		"count": 8, "speed": 0.7, "gap": 2.5, "lift": 1.6, "pause": 30.0,
+		"path": [[-9.0, 23.0], [0.0, 15.1], [12.0, 4.5], [23.0, -5.1]],
+		"hint": "Every seventh night, in the small hours: along the old Roman road over the rise in the south-east."},
+	{"id": "bark_peeling", "name": "Bark peeling", "at": [["bark_peelers", 3.0, -12.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.5, 0.95), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-7.5, -1.8], [5.0, -4.3], [7.0, 3.6], [-8.5, 5.0]],
+		"hint": "In late spring, by day when it is dry: stripping the felled oaks in the oakwood south of Hazel Gill."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

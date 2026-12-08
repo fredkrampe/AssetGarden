@@ -191,6 +191,18 @@ const SHOTS := [
 	["gibbet", 3, "The gibbet", "prop:gibbet", 35.0, 1, Vector2.ZERO, "", "At the crossways on Gallows Heath."],
 	["saw_pit", 3, "The saw pit", "prop:saw_trestle", 30.0, 1, Vector2.ZERO, "", "In Sawyers' Dell."],
 	["lambing_pens", 3, "The lambing pens", "prop:hurdle_wattle", 25.0, 4, Vector2.ZERO, "", "At the Shepherds' Bield: get four hurdles in."],
+	["glassmaking", 5, "The glass furnace", "event:glassmaking", 50.0, 1, Vector2.ZERO, "", "In Glasshouse Wood, by day."],
+	["cherry_fair", 5, "The cherry fair", "event:cherry_fair", 50.0, 1, Vector2.ZERO, "", "In the Cherry Garth, at midsummer."],
+	["hedge_laying", 5, "Hedge laying", "event:hedge_laying", 40.0, 1, Vector2.ZERO, "", "In the Hedgers' Closes, early winter."],
+	["bath_lights", 5, "The bath house lights", "event:bath_lights", 50.0, 1, Vector2.ZERO, "", "At the Roman Baths, near midnight."],
+	["mithras_candles", 5, "The unconquered sun", "event:mithras_candles", 40.0, 1, Vector2.ZERO, "", "In the Mithraeum, at Christmas."],
+	["bell_casting", 5, "Casting the bell", "event:bell_casting", 70.0, 1, Vector2.ZERO, "", "In the Bellfounders' Field, after dark."],
+	["legion_march", 5, "The legion's march", "event:legion_march", 80.0, 1, Vector2.ZERO, "", "On the Legion Road, in the small hours."],
+	["bark_peeling", 5, "Bark peeling", "event:bark_peeling", 40.0, 1, Vector2.ZERO, "", "In the Bark Peelers' oakwood, late spring."],
+	["glass_furnace", 3, "The glassmakers' furnace", "prop:glass_furnace", 30.0, 1, Vector2.ZERO, "", "In Glasshouse Wood."],
+	["hypocaust", 3, "The hypocaust", "prop:bath_hypocaust", 30.0, 1, Vector2.ZERO, "", "At the Roman Baths."],
+	["roman_altars", 3, "The altars of Mithras", "prop:altar_roman", 20.0, 3, Vector2.ZERO, "", "In the Mithraeum: get all three in."],
+	["new_bell", 3, "The new bell", "prop:bell_mould", 25.0, 1, Vector2.ZERO, "", "In the Bellfounders' Field."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -202,7 +214,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"statue_angel_weathered": 1.4, "tent_canvas": 1.0, "statue_guardian": 3.0, "arch_ruin": 4.0, "aqueduct_ruin": 4.0,
 		"statue_hand_giant": 1.5, "sarcophagus_stone": 0.5, "armillary_ruin": 1.6, "statue_mourner": 0.8,
 		"statue_legs_colossal": 3.5, "mausoleum_domed": 3.0, "rotunda_ruin": 3.0, "orangery_ruin": 2.5, "gibbet": 2.2,
-		"saw_trestle": 0.8, "hurdle_wattle": 0.5}
+		"saw_trestle": 0.8, "hurdle_wattle": 0.5, "glass_furnace": 1.0, "bath_hypocaust": 0.4, "altar_roman": 0.6,
+		"bell_mould": 0.9}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

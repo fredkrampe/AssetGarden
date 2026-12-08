@@ -508,17 +508,21 @@ terrain:
     - [7, -13, 2.2, 0.7] # gorse_common: a gentle common of gorse and broom below the lodge
     - [8, -14, 1.2, 0.8] # bramble_dene: the beck's lower valley, bramble and thorn
     - [7, -14, -1.5, 0.3] # kingfisher_pool: a hollow holding the pool where the beck ends
-    - [9, -14, 3, 1.5]  # the wooded slopes south of the gill: no sections yet
+    - [9, -14, 3, 1.2]  # bark_peelers: the oakwood south of the gill where the bark is stripped
     - [10, -14, 6, 2]   # the wooded slopes below the springhead: no sections yet
     - [11, -14, 9, 2]   # the rises along the world's edge: no sections
     - [12, -12, 10, 2]  # the rises along the world's edge: no sections
     - [12, -13, 11, 2]  # the rises along the world's edge: no sections
     - [12, -14, 9, 2]   # the rises along the world's edge: no sections
     # the wild valley south of the park, where the beck rises under the corbie crags and runs down past the sawyers' dell to the kingfisher pool, with the shepherds' bield on the high pasture: gorse_common, sawyers_dell, hazel_gill, springhead, corbie_crags, shepherds_bield, bramble_dene, kingfisher_pool
-    - [6, -14, 1.8, 0.6] # the pool's west rim: no sections yet
-    - [6, -15, 1.5, 0.6] # the pool's south-west rim: no sections yet
-    - [7, -15, 1.8, 0.6] # the pool's south rim: no sections yet
-    - [8, -15, 2, 0.8]  # the dene's south slope: no sections yet
+    - [6, -14, 1.8, 0.5] # cherry_garth: the cherry orchard on the gentle slope west of the pool
+    - [6, -15, 1.5, 0.5] # roman_baths: the bath house ruin on the low ground south-west of the pool
+    - [7, -15, 1.8, 0.6] # mithraeum: the temple in a hollow south of the pool
+    - [8, -15, 2, 0.5]  # bellfounders_field: the field where the bells are cast
+    # south of the kingfisher pool, where the glassmakers and bark peelers work the woods, cherries grow by the pool and the old Roman baths, temple and road lie under the turf: glasshouse_wood, cherry_garth, hedgers_closes, roman_baths, mithraeum, bellfounders_field, legion_road, bark_peelers
+    - [5, -14, 3.0, 1.0] # glasshouse_wood: a wooded rise where the glassmakers keep their furnace
+    - [5, -15, 2.0, 0.5] # hedgers_closes: small fields in laid hedges
+    - [9, -15, 3.5, 1.0] # legion_road: the Roman road over the rise in the south-east
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -858,3 +862,11 @@ sections:
   - { name: shepherds_bield, grid: [11, -12], description: "The high pasture where the shepherds keep a stone bield against the weather, lambing pens of wattle hurdles, their hut and the flock" }
   - { name: bramble_dene, grid: [8, -14], description: "The beck's lower valley, thick with bramble and thorn, alders along the water and a fallen oak across it" }
   - { name: kingfisher_pool, grid: [7, -14], description: "A still pool where the beck ends among willows and reeds, lilies on the water, the kingfisher's bank and a fallen willow" }
+  - { name: glasshouse_wood, grid: [5, -14], description: "A clearing in the beechwood where the glassmakers keep a stone furnace, with their fuel stacks, sand and ash heaps and the cullet of broken glass" }
+  - { name: cherry_garth, grid: [6, -14], description: "An old cherry orchard on the gentle slope west of the kingfisher pool, ladders in the trees and the keeper's cottage; at midsummer the cherry fair is held among the trees" }
+  - { name: hedgers_closes, grid: [5, -15], description: "Small fields in laid quickthorn hedges, cattle in one, corn stooks in another, and the hedger's work half done along the lane" }
+  - { name: roman_baths, grid: [6, -15], description: "The ruined bath house of a Roman villa on the low ground: the hypocaust's tile pillars open to the sky, broken columns and an arch" }
+  - { name: mithraeum, grid: [7, -15], description: "A Roman temple of Mithras in a hollow south of the pool, its altars in a sunken nave between broken columns, yews round it" }
+  - { name: bellfounders_field, grid: [8, -15], description: "The field where the bellfounders cast a bell for the church in a pit, a new bell on its beams, the furnace, the clay and the timber" }
+  - { name: legion_road, grid: [9, -15], description: "The old Roman road running straight over the rise, its paving broken, milestones and a toppled statue beside it" }
+  - { name: bark_peelers, grid: [9, -14], description: "An oakwood south of the gill where the bark peelers strip the felled oaks in spring and stack the bark to dry for the tannery" }

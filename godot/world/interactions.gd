@@ -15,7 +15,9 @@ extends Node
 ## at a stone guardian, the ruined arch, the aqueduct and the drowned hand on the plateau beyond it, look at a king's
 ## tomb, the bronze armillary sphere, a stone mourner and the broken colossus in the high fells, look at the
 ## mausoleum in God's Acre, the temple on the mere, the old orangery and the gibbet in the lost mansion's park,
-## look at the saw pit in the sawyers' dell and the shepherds' wattle hurdles on the high pasture,
+## look at the saw pit in the sawyers' dell and the shepherds' wattle hurdles on the high pasture, look at the
+## glassmakers' furnace, the Roman hypocaust, the altars of Mithras and the new-cast bell south of the kingfisher pool
+## and pick a cherry in the Cherry Garth (its trees are tree_apple, made cherries by SECTION_KINDS),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -70,7 +72,10 @@ const KINDS := {
 	"statue_legs_colossal": "colossus",
 	"mausoleum_domed": "mausoleum", "rotunda_ruin": "rotunda", "orangery_ruin": "orangery", "gibbet": "gibbet",
 	"saw_trestle": "sawpit", "hurdle_wattle": "hurdle",
+	"glass_furnace": "furnace", "bath_hypocaust": "hypocaust", "altar_roman": "altar", "bell_mould": "newbell",
 }
+## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries.
+const SECTION_KINDS := {"cherry_garth": {"apple": "cherry"}}
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
@@ -82,7 +87,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"tent": 3.5, "guardian": 4.0, "arch": 7.0, "aqueduct": 10.0, "hand": 20.0,
 		"sarcophagus": 3.5, "sphere": 4.0, "mourner": 3.5, "colossus": 8.0,
 		"mausoleum": 6.0, "rotunda": 6.0, "orangery": 9.0, "gibbet": 3.5,
-		"sawpit": 3.5, "hurdle": 2.4}
+		"sawpit": 3.5, "hurdle": 2.4,
+		"furnace": 4.0, "hypocaust": 5.0, "altar": 2.5, "newbell": 3.2, "cherry": 3.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -470,6 +476,36 @@ const LINES := {
 		"The sawdust lies ankle deep round the trestle, pale and sweet-smelling. Oak, by the colour of it, for the planks of someone's floor.",
 		"Marks along the trunk in chalk show where each cut is to go, straight as a ruler down its length.",
 	],
+	"furnace": [
+		"A low dome of stone and clay, blackened round its mouths. Put your hand near and it is warm even on a frosty morning: they never let it right out.",
+		"Inside, through the stoking hole, a pot of glass glows orange, thick as honey. The glassmaker gathers it on the end of a long iron pipe.",
+		"The cullet heap glitters by the door: broken glass, green and brown, saved to go back into the pot. Nothing is wasted but the wood.",
+		"Forest glass, they call it, green as a pond, full of little bubbles. They cut a whole hillside of beech to keep this fire fed a year.",
+	],
+	"hypocaust": [
+		"Rows of little pillars of flat red tiles, knee high, stand in the sunken floor. The real floor lay on top of them, and the fire's heat ran underneath.",
+		"In one corner a piece of the old floor is left: a mosaic, a dolphin, its tail gone, in tiny stones of blue and white and red.",
+		"The hot room was here, and the warm room beyond it, and the cold plunge at the end. They came from the villa to sit and talk in the steam.",
+		"A tile has a dog's paw print in it, pressed into the wet clay sixteen hundred years ago, and never rubbed out.",
+	],
+	"altar": [
+		"A squat stone altar, a hollow in its top for the offering. The letters on its face are worn nearly smooth: DEO SOLI INVICTO, to the unconquered sun.",
+		"Three altars stand before the god at the end of the nave, where the worshippers lay along the benches either side, in the dark.",
+		"There is a little wreath carved on the altar's face, and a bull's head. The god killed a bull, and the world began from its blood.",
+		"Somebody has left a coin in the hollow of the altar, a new one. And a sprig of holly, not yet dry.",
+	],
+	"newbell": [
+		"The new bell stands on its beams by the pit, dark gold under the last of its clay mould. Tap it with a knuckle and it hums for a long time.",
+		"They dug a pit, built the mould of clay and dung and hair, and ran the bronze in from the furnace in one go. If it cracks, they start again.",
+		"Round the shoulder are letters, cast in: the parish's name, the year, and a line asking God to save the people who ring it.",
+		"The founder strikes it with a wooden mallet and listens with his eyes shut. A little sharp, he says. He will tune it with a chisel inside the rim.",
+	],
+	"cherry": [
+		"You reach up and pick a cherry, dark as a bruise. It is warm from the sun and sweet, and you spit the stone as far as you can.",
+		"The birds have had the top of the tree. You get what they left, low down, two to a stalk.",
+		"An old tree, its bark shining red and peeling in bands round the trunk. It has fed this village every summer for a hundred years.",
+		"The cherries are pale, yellow and red, the old kind. Sharp at first, then sweet. You take a handful for the road.",
+	],
 	"hurdle": [
 		"A panel of hazel rods woven tight between stakes, light enough for one man to carry two. Ten of them make a pen for a ewe and her lambs.",
 		"The weave is close and even, the rods split and bent round the end stakes without a crack. Somebody knows their trade.",
@@ -710,6 +746,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the saw pit"
 		"hurdle":
 			return "Q  Look at the hurdles"
+		"furnace":
+			return "Q  Look into the furnace"
+		"hypocaust":
+			return "Q  Look at the hypocaust"
+		"altar":
+			return "Q  Look at the altar"
+		"newbell":
+			return "Q  Look at the new bell"
+		"cherry":
+			return "Q  Pick a cherry"
 	return ""
 
 
@@ -795,7 +841,7 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -808,7 +854,8 @@ P walks on."
 					"sarcophagus": "THE KINGS' REST", "sphere": "THE STAR COURT", "mourner": "THE STONE MOURNER",
 					"colossus": "THE BROKEN COLOSSUS", "mausoleum": "GOD'S ACRE", "rotunda": "THE TEMPLE ON THE MERE",
 					"orangery": "THE OLD ORANGERY", "gibbet": "GALLOWS HEATH",
-					"sawpit": "THE SAW PIT", "hurdle": "THE LAMBING PENS"}
+					"sawpit": "THE SAW PIT", "hurdle": "THE LAMBING PENS", "furnace": "THE GLASS FURNACE",
+					"hypocaust": "THE ROMAN BATHS", "altar": "THE MITHRAEUM", "newbell": "THE NEW BELL", "cherry": "A CHERRY"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
@@ -982,6 +1029,7 @@ func _props_of(sec: Node3D) -> Array:
 			if prop is Node3D and prop.scene_file_path != "":
 				var id: String = prop.scene_file_path.get_file().get_basename()
 				if KINDS.has(id):
-					list.append([KINDS[id], prop])
+					var kind: String = KINDS[id]
+					list.append([SECTION_KINDS.get(name, {}).get(kind, kind), prop])
 	_props[name] = [sec.get_instance_id(), list]
 	return list
