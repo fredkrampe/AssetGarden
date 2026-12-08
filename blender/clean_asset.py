@@ -3,7 +3,7 @@
 Usage: blender -b --factory-startup --python-exit-code 1 -P clean_asset.py -- <job.json>
 Job: {"id", "in_glb", "out_glb", "out_dir", "size_m", "tri_budget", "texture", "emissive"}
 
-Steps: import -> duplicate as low-poly -> decimate to the triangle budget -> new UVs ->
+Steps: import -> duplicate as low-poly -> decimate to the triangle budget -> new UVs (Smart UV Project, then packed tight, UV_GAP_PX) ->
 bake high->low (albedo, normal, roughness, metallic; packed as glTF ORM) -> scale so the longest
 extent is size_m metres -> pivot at base centre -> convex collision hull -> export GLB.
 
@@ -39,6 +39,10 @@ out_dir.mkdir(parents=True, exist_ok=True)
 CAGE_EXTRUSION = 0.008
 MAX_RAY_DISTANCE = 0.02
 BAKE_MARGIN_PX = 16
+# Smart UV Project cuts a decimated mesh into many tiny islands (the watermill: ~20,000, three triangles each), and
+# its own island margin then takes most of the texture (2-25% of it was used). So the islands are packed again with
+# a gap of this many texels: about 0.3 of the texture is used, 3-4x the texel density from the same map.
+UV_GAP_PX = 3
 SHARP_ANGLE = math.radians(60)
 COLLISION_FACES = 128
 MIN_GLOW_FRACTION = 0.0005  # below 0.05% of the texture, matched colour is treated as noise
@@ -267,7 +271,10 @@ bpy.ops.mesh.delete_loose()
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.quads_convert_to_tris()
 bpy.ops.mesh.normals_make_consistent(inside=False)
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003, area_weight=0.0)
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0)
+bpy.ops.uv.select_all(action="SELECT")
+bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=True, margin_method="FRACTION", margin=UV_GAP_PX / SIZE,
+                        shape_method="CONCAVE")
 bpy.ops.object.mode_set(mode="OBJECT")
 try:
     bpy.ops.object.shade_smooth_by_angle(angle=SHARP_ANGLE)
