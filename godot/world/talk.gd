@@ -156,6 +156,14 @@ const EVENT_TALK := {
 	"bell_casting": "The bellfounders are casting a bell for the church in the field east of the old temple. They do it at night, every few days. The furnace glows like the mouth of hell.",
 	"legion_march": "The old road over the rise in the south-east, the Romans made that. Some nights, past midnight, they say the legion marches it still. Lanterns, all in a line.",
 	"bark_peeling": "When the sap's up in spring the bark peelers come to the oakwood south of Hazel Gill. They strip the felled oaks for the tannery. The bark comes off in a sheet, like a coat.",
+	"bodgers_turning": "There's bodgers in the wood up past the bark peelers, turning chair legs on their pole lathes. Treadle, treadle, all day long, and the shavings fly.",
+	"cave_lamps": "Up under the crag past the bodgers there's a cave where they've dug up bones. Bear, they say, and worse. Some nights the diggers work on late, and there's lamplight in the cave mouth.",
+	"fort_watch": "Where the old road ends there's the Roman fort, all fallen in. Some nights there's a fire inside the walls. Shepherds, maybe. Maybe not.",
+	"arena_ghosts": "Past the old fort there's a round place where the Romans had their games. Lions, and men fighting. Near midnight, some nights, there's lights going round and round the sand.",
+	"michaelmas_drove": "At Michaelmas the drovers bring the cattle down the old Roman road and through the ford, bound for the southern fairs. You hear them a mile off.",
+	"coracle_lanterns": "In autumn the fishers on the mere by the ford go out at night in their little round boats with a lantern each. Like stars come down on the water.",
+	"clootie_may": "In May folk go up to the rag well south of the fort of a morning and tie a rag on the thorn. As the rag rots, your trouble goes. Don't ever take one off.",
+	"flax_pulling": "In high summer they pull the flax in the garth out in the far corner, root and all, and stand it in stooks. Then it's laid on the grass to rot, and then it's linen.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -220,6 +228,11 @@ const COMING_TALK := {
 	"hedge_laying": "The hedger'll be laying the hedges in the closes %s, once the leaves are down.",
 	"mithras_candles": "Christmas is %s. Somebody'll light candles in the old heathen temple south of the pool again, you watch.",
 	"bark_peeling": "The bark peelers'll be in the oakwood %s, when the sap rises.",
+	"bodgers_turning": "The bodgers come back to their wood %s, once the weather turns.",
+	"michaelmas_drove": "Michaelmas is %s. The drovers'll bring the cattle down through the ford then.",
+	"coracle_lanterns": "Come autumn, %s, the fishers on the mere'll be out with their lanterns of a night.",
+	"clootie_may": "May's %s. Go up to the rag well of a morning and tie a rag on the thorn, for luck.",
+	"flax_pulling": "They'll be pulling the flax in the far garth %s.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

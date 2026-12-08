@@ -48,6 +48,7 @@ terrain:
     - { name: lions_tarn, at: [9, 16], level: 28.5 }
     - { name: temple_mere, at: [10, -10], level: -0.7 }
     - { name: kingfisher_pool, at: [7, -14], level: -1.0 }
+    - { name: coracle_mere, at: [8, -16], level: -1.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -509,8 +510,8 @@ terrain:
     - [8, -14, 1.2, 0.8] # bramble_dene: the beck's lower valley, bramble and thorn
     - [7, -14, -1.5, 0.3] # kingfisher_pool: a hollow holding the pool where the beck ends
     - [9, -14, 3, 1.2]  # bark_peelers: the oakwood south of the gill where the bark is stripped
-    - [10, -14, 6, 2]   # the wooded slopes below the springhead: no sections yet
-    - [11, -14, 9, 2]   # the rises along the world's edge: no sections
+    - [10, -14, 6, 1.5] # bodgers_wood: the wooded slopes below the springhead where the bodgers turn chair legs
+    - [11, -14, 9, 2]   # bone_cave: the crag on the rise with the cave of old bones
     - [12, -12, 10, 2]  # the rises along the world's edge: no sections
     - [12, -13, 11, 2]  # the rises along the world's edge: no sections
     - [12, -14, 9, 2]   # the rises along the world's edge: no sections
@@ -523,6 +524,21 @@ terrain:
     - [5, -14, 3.0, 1.0] # glasshouse_wood: a wooded rise where the glassmakers keep their furnace
     - [5, -15, 2.0, 0.5] # hedgers_closes: small fields in laid hedges
     - [9, -15, 3.5, 1.0] # legion_road: the Roman road over the rise in the south-east
+    # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
+    - [10, -15, 3.5, 0.5] # legion_fort: the Roman fort on its low plateau at the road's end
+    - [11, -15, 3.5, 0.5] # amphitheatre: the fort's arena on the level ground east of it
+    - [9, -16, 0.8, 0.4] # stane_ford: the brook's valley where the road fords it
+    - [8, -16, -2.4, 0.3] # coracle_mere: the mere the brook runs into
+    - [10, -16, 2.2, 0.6] # clootie_well: the slope where the brook rises under the rag thorn
+    - [11, -16, 2.5, 0.5] # flax_garth: the flax ground in the world's south-east corner
+    # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
+    - [7, -16, 1.2, 1.0] # the low rise west of the coracle mere: no sections yet
+    - [8, -17, 1.2, 1.0] # the low rise south of the coracle mere: no sections yet
+    - [7, -17, 1.0, 1.0] # the low rises along the world's south edge: no sections yet
+    - [9, -17, 1.2, 1.0] # the low rises along the world's south edge: no sections yet
+    # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
+    - [12, -15, 3.8, 1.5] # the rises along the world's edge: no sections
+    - [12, -16, 3.0, 1.2] # the rises along the world's edge: no sections
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -870,3 +886,11 @@ sections:
   - { name: bellfounders_field, grid: [8, -15], description: "The field where the bellfounders cast a bell for the church in a pit, a new bell on its beams, the furnace, the clay and the timber" }
   - { name: legion_road, grid: [9, -15], description: "The old Roman road running straight over the rise, its paving broken, milestones and a toppled statue beside it" }
   - { name: bark_peelers, grid: [9, -14], description: "An oakwood south of the gill where the bark peelers strip the felled oaks in spring and stack the bark to dry for the tannery" }
+  - { name: bodgers_wood, grid: [10, -14], description: "A wood on the slopes below the springhead where the bodgers turn chair legs on pole lathes in their clearing, the shavings heaped and the legs stacked to season" }
+  - { name: bone_cave, grid: [11, -14], description: "A grey crag on the rise with a cave at its foot where old bones of bear and hyena have been dug, the diggers' tent and barrows at the mouth" }
+  - { name: legion_fort, grid: [10, -15], description: "The ruins of the Roman fort where the Legion Road ends: its walls and gates, the barracks' footings, the headquarters and the well" }
+  - { name: amphitheatre, grid: [11, -15], description: "The fort's ruined amphitheatre, its oval arena ringed by broken tiers of stone, a gate at either end" }
+  - { name: stane_ford, grid: [9, -16], description: "The Roman road running on south over the brook at a paved ford, stepping stones beside it and the stumps of a broken bridge" }
+  - { name: coracle_mere, grid: [8, -16], description: "A reedy mere where the brook ends, the fishers' coracles drawn up by their huts and nets drying on poles" }
+  - { name: clootie_well, grid: [10, -16], description: "The brook's spring in a stone basin under an old thorn hung with rags, tied there for a wish or a cure" }
+  - { name: flax_garth, grid: [11, -16], description: "Flax ground in the corner of the world: the pulled flax drying in stooks, more spread on the grass to ret, and the scutching shed" }

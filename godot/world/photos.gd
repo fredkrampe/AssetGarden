@@ -203,6 +203,18 @@ const SHOTS := [
 	["hypocaust", 3, "The hypocaust", "prop:bath_hypocaust", 30.0, 1, Vector2.ZERO, "", "At the Roman Baths."],
 	["roman_altars", 3, "The altars of Mithras", "prop:altar_roman", 20.0, 3, Vector2.ZERO, "", "In the Mithraeum: get all three in."],
 	["new_bell", 3, "The new bell", "prop:bell_mould", 25.0, 1, Vector2.ZERO, "", "In the Bellfounders' Field."],
+	["bodgers_turning", 5, "The bodgers at their lathes", "event:bodgers_turning", 40.0, 1, Vector2.ZERO, "", "In the Bodgers' Wood, by day."],
+	["cave_lamps", 5, "Lamps in the Bone Cave", "event:cave_lamps", 50.0, 1, Vector2.ZERO, "", "At the Bone Cave, of an evening."],
+	["fort_watch", 5, "The watch fire", "event:fort_watch", 80.0, 1, Vector2.ZERO, "", "In the Legion Fort, after dark."],
+	["arena_ghosts", 5, "The ghosts of the games", "event:arena_ghosts", 50.0, 1, Vector2.ZERO, "", "In the Amphitheatre, near midnight."],
+	["michaelmas_drove", 5, "The Michaelmas drove", "event:michaelmas_drove", 60.0, 1, Vector2.ZERO, "", "At Stane Ford, at Michaelmas."],
+	["coracle_lanterns", 5, "The coracle men's lanterns", "event:coracle_lanterns", 60.0, 1, Vector2.ZERO, "", "On the Coracle Mere, autumn nights."],
+	["clootie_may", 5, "Tying the rags", "event:clootie_may", 40.0, 1, Vector2.ZERO, "", "At the Clootie Well, May mornings."],
+	["flax_pulling", 5, "Pulling the flax", "event:flax_pulling", 50.0, 1, Vector2.ZERO, "", "In the Flax Garth, high summer."],
+	["pole_lathe", 3, "The pole lathe", "prop:pole_lathe", 20.0, 1, Vector2.ZERO, "", "In the Bodgers' Wood."],
+	["bone_cave", 3, "The Bone Cave", "prop:cave_mouth", 40.0, 1, Vector2.ZERO, "", "Under the crag north-east of the fort."],
+	["coracles", 3, "The coracles", "prop:coracle", 25.0, 3, Vector2.ZERO, "", "On the Coracle Mere: get three in."],
+	["clootie_thorn", 3, "The rag thorn", "prop:clootie_thorn", 25.0, 1, Vector2.ZERO, "", "At the Clootie Well."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -215,7 +227,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"statue_hand_giant": 1.5, "sarcophagus_stone": 0.5, "armillary_ruin": 1.6, "statue_mourner": 0.8,
 		"statue_legs_colossal": 3.5, "mausoleum_domed": 3.0, "rotunda_ruin": 3.0, "orangery_ruin": 2.5, "gibbet": 2.2,
 		"saw_trestle": 0.8, "hurdle_wattle": 0.5, "glass_furnace": 1.0, "bath_hypocaust": 0.4, "altar_roman": 0.6,
-		"bell_mould": 0.9}
+		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

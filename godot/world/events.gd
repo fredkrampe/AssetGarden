@@ -69,6 +69,11 @@ extends Node3D
 ## - Hedge laying in the Hedgers' Closes as autumn turns to winter, by day when it is dry: the hedgers at the new hedge.
 ## - The unconquered sun at the Mithraeum at Christmas, of an evening: candles lit in the old temple's sunken nave.
 ## - Bark peeling in the Bark Peelers' oakwood in late spring, by day when it is dry: the peelers at the felled oaks.
+## - The bodgers at their pole lathes in the Bodgers' Wood from spring to autumn, by day when it is dry.
+## - The Michaelmas drove over Stane Ford, by day when it is dry: the cattle driven south down the old road.
+## - The coracle men's lanterns on the Coracle Mere on autumn nights: lights going slowly out over the water.
+## - Tying the rags at the Clootie Well in May, of a dry morning: the wishers at the thorn above the spring.
+## - Pulling the flax in the Flax Garth in high summer, by day when it is dry: the pullers bent among the stooks.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -100,7 +105,10 @@ extends Node3D
 ## dry; and south of the kingfisher pool, the glassmakers' furnace at work in Glasshouse Wood every other day; the
 ## bath house lights, now and then near midnight, pale lights drifting over the hypocaust of the Roman Baths; the
 ## bell casting in the Bellfounders' Field every fifth night, the furnace and the pit fire burning; and the legion's
-## march, every seventh night in the small hours, a line of lanterns going along the old Roman road.
+## march, every seventh night in the small hours, a line of lanterns going along the old Roman road; and where
+## the road ends, the watch fire lit in the Legion Fort every fourth dry night, lamps in the Bone Cave every fifth
+## evening where the diggers work late, and every sixth night near midnight the ghosts of the games, pale lights
+## circling the sand of the Amphitheatre.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -452,6 +460,40 @@ const EVENTS := [
 		"season": Vector2(0.5, 0.95), "count": 4, "scale": 1.0, "mode": "work",
 		"spots": [[-7.5, -1.8], [5.0, -4.3], [7.0, 3.6], [-8.5, 5.0]],
 		"hint": "In late spring, by day when it is dry: stripping the felled oaks in the oakwood south of Hazel Gill."},
+	{"id": "bodgers_turning", "name": "The bodgers at their lathes", "at": [["bodgers_wood", 6.0, 11.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.3, 2.7), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, -1.6], [0.5, -2.3], [5.5, -0.2]],
+		"hint": "From spring to autumn, by day when it is dry: turning chair legs on the pole lathes in the wood east of the bark peelers."},
+	{"id": "cave_lamps", "name": "Lamps in the Bone Cave", "at": [["bone_cave", 4.5, -7.5]],
+		"hours": ["set", "set+4"], "weather": "", "every": 5, "kind": "candles", "size": 2.5, "see": 60.0,
+		"hint": "Every fifth evening: the diggers working late by lamplight in the cave under the crag, north-east of the fort."},
+	{"id": "fort_watch", "name": "The watch fire at the fort", "at": [["legion_fort", -11.0, -9.5]],
+		"hours": ["set+1", "set+5"], "weather": "dry", "every": 4, "kind": "fire", "size": 1.4, "see": 200.0,
+		"hint": "Every fourth night when it is dry: a fire inside the walls of the Legion Fort, where the old road ends."},
+	{"id": "arena_ghosts", "name": "The ghosts of the games", "at": [["amphitheatre", 1.0, 2.0]],
+		"hours": [23.0, 1.0], "weather": "", "every": 6, "kind": "dance", "size": 6.0, "see": 60.0,
+		"hint": "Every sixth night near midnight: pale lights circling the sand of the old amphitheatre east of the fort."},
+	{"id": "michaelmas_drove", "name": "The Michaelmas drove", "at": [["stane_ford", -8.2, 3.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "drove", "size": 1.0, "see": 80.0,
+		"season": Vector2(2.3, 2.5), "count": 6, "gap": 3.2, "speed": 0.8, "pause": 30.0,
+		"path": [[-10.0, -23.5], [-9.4, -8.0], [-8.2, 3.0], [-7.0, 14.0], [-6.0, 23.5]],
+		"hint": "At Michaelmas, by day when it is dry: the cattle driven south down the old road through the ford."},
+	{"id": "coracle_lanterns", "name": "The coracle men's lanterns", "at": [["coracle_mere", 0.0, 0.0]],
+		"hours": ["set+1", "set+5"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 80.0,
+		"season": Vector2(2.0, 2.9), "count": 3, "speed": 0.35, "gap": 7.0, "lift": 1.6, "pause": 4.0,
+		"path": [[2.0, -10.0], [-6.0, -6.0], [-10.0, 2.0], [-4.0, 9.0], [6.0, 7.0], [9.0, -2.0], [2.0, -10.0]],
+		"hint": "Every other night in autumn: the fishers out on the Coracle Mere with lanterns, west of the ford."},
+	{"id": "clootie_may", "name": "Tying the rags", "at": [["clootie_well", 2.7, -6.8]],
+		"hours": ["rise", "rise+4"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(0.62, 0.72), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[0.6, 0.6], [1.9, -0.6], [3.2, 0.9], [1.9, 2.1]],
+		"hint": "In May, of a dry morning: tying rags to the old thorn over the spring south of the fort."},
+	{"id": "flax_pulling", "name": "Pulling the flax", "at": [["flax_garth", -9.5, 12.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(1.45, 1.68), "count": 5, "scale": 1.0, "mode": "work",
+		"spots": [[-3.0, -3.0], [0.0, 0.0], [3.0, 3.0], [-3.0, 3.0], [3.0, -3.0]],
+		"hint": "In high summer, by day when it is dry: pulling the flax in the garth in the world's south-east corner."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

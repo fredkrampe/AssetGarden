@@ -17,7 +17,10 @@ extends Node
 ## mausoleum in God's Acre, the temple on the mere, the old orangery and the gibbet in the lost mansion's park,
 ## look at the saw pit in the sawyers' dell and the shepherds' wattle hurdles on the high pasture, look at the
 ## glassmakers' furnace, the Roman hypocaust, the altars of Mithras and the new-cast bell south of the kingfisher pool
-## and pick a cherry in the Cherry Garth (its trees are tree_apple, made cherries by SECTION_KINDS),
+## and pick a cherry in the Cherry Garth (its trees are tree_apple, made cherries by SECTION_KINDS), watch the
+## bodgers' pole lathe, look into the Bone Cave, look at a coracle on the Coracle Mere and tie a rag to the thorn at
+## the Clootie Well (SECTION_KINDS also makes the Legion Fort's altar, arch and columns, the Amphitheatre's columns,
+## the Legion Road's tomb altars and milestones, Stane Ford's milestone and the bodgers' shelter their own things),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -73,9 +76,19 @@ const KINDS := {
 	"mausoleum_domed": "mausoleum", "rotunda_ruin": "rotunda", "orangery_ruin": "orangery", "gibbet": "gibbet",
 	"saw_trestle": "sawpit", "hurdle_wattle": "hurdle",
 	"glass_furnace": "furnace", "bath_hypocaust": "hypocaust", "altar_roman": "altar", "bell_mould": "newbell",
+	"pole_lathe": "lathe", "cave_mouth": "cave", "coracle": "coracle", "clootie_thorn": "clootie",
 }
-## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries.
-const SECTION_KINDS := {"cherry_garth": {"apple": "cherry"}}
+## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
+## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
+## milestones, and the bodgers' tent is their shelter.
+const SECTION_KINDS := {
+	"cherry_garth": {"apple": "cherry"},
+	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
+	"amphitheatre": {"column": "fortcolumn"},
+	"legion_road": {"altar": "tombaltar", "column": "milestone"},
+	"stane_ford": {"column": "milestone"},
+	"bodgers_wood": {"tent": "bodgertent"},
+}
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
 		"crannog": 10.0, "broch": 9.0, "still": 3.0, "peat": 2.5, "lift": 2.2,
@@ -88,7 +101,9 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"sarcophagus": 3.5, "sphere": 4.0, "mourner": 3.5, "colossus": 8.0,
 		"mausoleum": 6.0, "rotunda": 6.0, "orangery": 9.0, "gibbet": 3.5,
 		"sawpit": 3.5, "hurdle": 2.4,
-		"furnace": 4.0, "hypocaust": 5.0, "altar": 2.5, "newbell": 3.2, "cherry": 3.0}
+		"furnace": 4.0, "hypocaust": 5.0, "altar": 2.5, "newbell": 3.2, "cherry": 3.0,
+		"lathe": 3.2, "cave": 7.0, "coracle": 2.5, "clootie": 3.5, "fortaltar": 2.5, "fortarch": 6.0,
+		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -500,6 +515,66 @@ const LINES := {
 		"Round the shoulder are letters, cast in: the parish's name, the year, and a line asking God to save the people who ring it.",
 		"The founder strikes it with a wooden mallet and listens with his eyes shut. A little sharp, he says. He will tune it with a chisel inside the rim.",
 	],
+	"lathe": [
+		"You press the treadle and the leg spins one way, let it up and the springy pole pulls it back the other. Cut on the down stroke, rest on the up.",
+		"A chair leg, half turned, sits between the poppets, pale and wet with sap. Green wood turns sweet as cheese. Dry wood fights you.",
+		"Shavings lie in curls round the lathe, ankle deep. They go on the fire at night, and the bodgers sit by it and talk.",
+		"Six legs and three stretchers for a chair. A bodger turns a gross of legs in a week and sells them to the chair makers in the town.",
+	],
+	"cave": [
+		"The cave mouth breathes cold air at you, even in summer. A string runs into the dark from a peg, the diggers' way back out.",
+		"Just inside, the floor is dug down in squares, each with a label on a stick. Bones of bear, it says on one, and on the next, hyena.",
+		"Your voice goes into the cave and does not come back. Somewhere deep in, water drips into water.",
+		"The diggers found a flint blade among the bones, and the marks of a fire. Somebody sheltered here, long before anybody else in the world.",
+	],
+	"coracle": [
+		"A round little boat, like half a walnut shell: willow laths and tarred hide. A man carries it on his back like a beetle and paddles it in circles.",
+		"You lift the edge. It weighs nothing. There is a net folded in the bottom and a little wooden club for the fish.",
+		"Two men in two coracles drag a net between them down the mere, and close it round the fish. They have done it the same way for two thousand years.",
+		"The hide is patched in three places, tarred over and over. It will last another winter, the fisher says, if he does not sit in it heavy.",
+	],
+	"clootie": [
+		"You tear a strip from your sleeve, dip it in the spring and tie it on the thorn. As it rots away, so they say, your trouble goes with it.",
+		"Rags of every colour hang from the old thorn, hundreds of them, faded to grey at the top, bright at the bottom where they are new.",
+		"Somebody has tied a baby's ribbon on the lowest branch, and a strip of bandage. The water in the basin is clear and very cold.",
+		"Nobody takes a rag off the clootie tree. Whoever does takes the trouble that was tied to it.",
+	],
+	"fortaltar": [
+		"An altar before the emperor's statue in the headquarters, where the standards were kept. The letters say it was set up by the commander of the cohort.",
+		"The legion's pay chest was kept in a cellar under this room. Somebody has dug in the corner, looking for it, and found nothing but rubble.",
+		"On the altar's side a jug and a dish are carved, for the wine and the offering. The top is hollow and holds rainwater.",
+		"Every new year the soldiers swore to the emperor here, in their ranks in the courtyard. Now there are sheep in the courtyard.",
+	],
+	"fortarch": [
+		"A single arch of the fort's headquarters still standing, its keystone hanging by a thread of mortar. Nobody walks under it.",
+		"The arch frames the hills to the east. The soldiers on watch saw that same line of hills every morning for three hundred years.",
+		"There is graffiti cut in the arch's pier: a name, a phallus for luck, and a little horse.",
+		"Swallows nest under the arch in summer, in the crack where the stones are pulling apart.",
+	],
+	"fortcolumn": [
+		"A broken column, its drums tumbled in the grass round its foot. It held up a roof once, and soldiers sheltered under it out of the rain.",
+		"The column's fluting is full of lichen, orange and grey. Somebody has scratched a game board on the base, nine men's morris.",
+		"Stand by the column and look round: the walls, the gates, the long barracks. The fort was a little town of soldiers.",
+		"A wren sings from the top of the column, loud as a trumpet for a bird so small.",
+	],
+	"tombaltar": [
+		"A tomb altar by the road, set up for a soldier who died far from home. The letters give his name, his legion and his years: twenty-five.",
+		"The Romans buried their dead along the roads outside their towns, so the travellers going by would read their names and remember them.",
+		"A little dish carved on the altar's side, and a jug, for the wine the family poured to the dead on his day.",
+		"Somebody has put wild flowers on the tomb altar, as if the soldier were not sixteen hundred years dead.",
+	],
+	"milestone": [
+		"A milestone, a short round pillar beside the road. The numbers on it count the miles to the fort, worn almost away.",
+		"The Romans set a stone every thousand paces. This one has an emperor's name on it, and the name chiselled out again by the next.",
+		"You sit on the milestone a moment. The road goes on straight as a rule as far as you can see.",
+		"A carter's wheel has scraped the milestone's side, a long bright scar in the old stone.",
+	],
+	"bodgertent": [
+		"The bodgers' shelter: a canvas over a pole, two blankets, a kettle, a tin of tea. They live in the wood from spring till the leaves fall.",
+		"Inside, a sharp drawknife wrapped in sacking, and a whetstone. A blunt knife is a bodger's ruin.",
+		"Legs are stacked by the shelter in a criss-cross, to season. Good beech, they say, from the trees that grow tall and straight.",
+		"A pipe and a twist of baccy by the bed, and a fiddle with three strings. Of an evening the wood hears the fiddle.",
+	],
 	"cherry": [
 		"You reach up and pick a cherry, dark as a bruise. It is warm from the sun and sweet, and you spit the stone as far as you can.",
 		"The birds have had the top of the tree. You get what they left, low down, two to a stalk.",
@@ -756,6 +831,24 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the new bell"
 		"cherry":
 			return "Q  Pick a cherry"
+		"lathe":
+			return "Q  Try the pole lathe"
+		"cave":
+			return "Q  Look into the cave"
+		"coracle":
+			return "Q  Look at the coracle"
+		"clootie":
+			return "Q  Tie a rag to the thorn"
+		"fortaltar", "tombaltar":
+			return "Q  Look at the altar"
+		"fortarch":
+			return "Q  Look at the arch"
+		"fortcolumn":
+			return "Q  Look at the column"
+		"milestone":
+			return "Q  Look at the milestone"
+		"bodgertent":
+			return "Q  Look in at the shelter"
 	return ""
 
 
@@ -841,7 +934,7 @@ P walks on."
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": _section_of(prop).capitalize(), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -855,7 +948,10 @@ P walks on."
 					"colossus": "THE BROKEN COLOSSUS", "mausoleum": "GOD'S ACRE", "rotunda": "THE TEMPLE ON THE MERE",
 					"orangery": "THE OLD ORANGERY", "gibbet": "GALLOWS HEATH",
 					"sawpit": "THE SAW PIT", "hurdle": "THE LAMBING PENS", "furnace": "THE GLASS FURNACE",
-					"hypocaust": "THE ROMAN BATHS", "altar": "THE MITHRAEUM", "newbell": "THE NEW BELL", "cherry": "A CHERRY"}
+					"hypocaust": "THE ROMAN BATHS", "altar": "THE MITHRAEUM", "newbell": "THE NEW BELL", "cherry": "A CHERRY",
+					"lathe": "THE POLE LATHE", "cave": "THE BONE CAVE", "coracle": "A CORACLE", "clootie": "THE CLOOTIE WELL",
+					"fortaltar": "THE LEGION FORT", "fortarch": "THE LEGION FORT", "fortcolumn": "THE BROKEN COLUMN",
+					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER"}
 			return {"head": heads[kind], "title": _section_of(prop).capitalize(), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
