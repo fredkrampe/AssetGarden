@@ -19,7 +19,7 @@ buildings: []
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
-- [well_moon, 5, -6.5, 32.5]
+- [well_moon, 6, -6.5, 32.5]
 - [stones_01, 3.5, -7.05, -63.4, 0.79, -0.12]
 - [stones_01, 4.2, -7.89, -176.9, 0.89, -0.13]
 - [stones_01, 5.28, -8.08, 116, 0.9, -0.13]

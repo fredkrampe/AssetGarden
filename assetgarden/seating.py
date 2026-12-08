@@ -10,7 +10,7 @@ its base hanging. When a section is built (sections.build_tscn), every prop is s
 - **Tilt** (rocks, stones, fallen logs, moss): it leans with the ground, up to TILT_MAX_DEG, then sinks as below.
 - **Sink** (everything else: trees, shrubs, ferns, crates, animals): it stays upright and is lowered until no
   part of its contact footprint is above the ground, by at most SINK_MAX of its height (PLANT_SINK_MAX for
-  bushes, ferns and stumps). A trunk sunk into the bank is how a tree grows on a slope.
+  bushes, heather, ferns and stumps). A trunk sunk into the bank is how a tree grows on a slope.
 - **Keep**: bridges, jetties, boardwalks, boats and stepping stones (their height is worked out when they are
   placed), props standing in water, and props with a base height above SET_Y_M (stacked on another prop, or
   hanging in the air) keep exactly the height the section gives them, except that a prop stacked on another
@@ -42,7 +42,7 @@ TILT_MAX_DEG = 35.0
 SINK_MAX = 0.35         # sink at most this share of the prop's height (tilted props and plants: more)
 TILT_SINK_MAX = 0.6
 PLANT_PREFIXES = ("bush_", "shrub_", "fern_", "grass_", "flowers_", "flower_", "mushrooms_", "stump_", "reeds_",
-                  "hedge_")
+                  "hedge_", "heather_")
 PLANT_SINK_MAX = 0.6    # a bush or fern is a mound of leaves: it can sink further into a bank
 KEEP_PREFIXES = ("bridge_", "jetty_", "boardwalk_", "boat_", "stepping_stone", "water_lily")
 SET_Y_M = 0.05          # a base height above this is set on purpose (stacked, hovering): keep it

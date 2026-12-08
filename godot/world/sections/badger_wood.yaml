@@ -30,10 +30,10 @@ buildings:
 props:
 - [log_pile_01, 12, 6, 90]
 - [log_pile_01, 12.2, 9.5, 80]
-- [stump_01, 1.5, 3.5, 0, 1.1]
+- [stump_01, 3.8, 0.4, 0, 1.1]
 - [cart_hand, 0.5, 9.5, -30]
-- [fire_pit, 4, 1.5, 0]
-- [stump_01, 2.2, 0.2, 40, 0.8]
+- [fire_pit, 2.2, -0.6, 0]
+- [stump_01, 0.6, 0.6, 40, 0.8]
 - [ladder_step, 9.2, 10.8, 180]
 - [wheelbarrow, 9.5, 2.4, 120]
 - [tree_oak_ancient, -4, 14, -80.7, 1.1]

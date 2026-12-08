@@ -1370,8 +1370,8 @@ A section whose `theme` includes `woods` gets both of these when it is built, an
   - **Tilt**: rocks, stones, fallen logs, moss and crystals lean with the ground, up to 35 degrees, then sink
     as below.
   - **Sink**: everything else (trees, shrubs, ferns, crates, animals) stays upright and is lowered until no
-    part of its footprint is above the ground. It sinks at most 35% of its height, or 60% for bushes, ferns,
-    grass and stumps, which are mounds of leaves.
+    part of its footprint is above the ground. It sinks at most 35% of its height, or 60% for bushes, heather,
+    ferns, grass and stumps, which are mounds of leaves.
   - **Keep**: bridges, jetties, boardwalks, boats, stepping stones and lilies, props standing in water, and
     props with `y` above 0.05 (stacked on another, or hanging in the air) keep exactly the height given.
   - **Stacks stay together**: a prop with `y` above 0.05 that rests on others comes down as far as they did.
