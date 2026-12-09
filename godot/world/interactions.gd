@@ -29,6 +29,8 @@ extends Node
 ## Delph and at the reed stooks in the Reedcutters' Fen, sit in the stocks at Stocks Cross, look at the woad mill on
 ## the Woad Ground and under the granary in the Rick Yard, scratch a pig's back in the Pannage Wood, look up at the
 ## mistletoe in the Mistletoe Orchard and at the green man in his grove (SECTION_KINDS makes the giant head his),
+## listen at the bee boles, look at a black bog oak in the Bog Oaks and into Hob's cave (SECTION_KINDS makes Hob's
+## Hole's cave mouth his),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -89,7 +91,7 @@ const KINDS := {
 	"linen_bleach": "linen", "priory_church": "priorychurch", "cloister_walk": "cloister",
 	"pageant_wagon": "pageant", "well_dressing": "dressing", "millstone": "millstone", "reed_stook": "reedstook",
 	"village_stocks": "stocks", "woad_mill": "woadmill", "pig_01": "pig", "staddle_granary": "granary",
-	"mistletoe_ball": "mistletoe",
+	"mistletoe_ball": "mistletoe", "bee_bole_wall": "beeboles", "bog_oak": "bogoak",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -104,6 +106,7 @@ const SECTION_KINDS := {
 	"tomb_street": {"altar": "tombaltar", "sarcophagus": "romancoffin", "mausoleum": "romantomb"},
 	"mosaic_field": {"tent": "digtent"},
 	"green_man": {"head": "greenman"},
+	"hob_hole": {"cave": "hobcave"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -123,7 +126,7 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"stele": 2.4, "saffron": 1.6, "mosaic": 5.0, "hawk": 2.4, "linen": 2.8, "romancoffin": 3.0, "romantomb": 6.0,
 		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5, "pageant": 4.5, "dressing": 2.6, "millstone": 2.4,
 		"reedstook": 2.4, "stocks": 2.4, "woadmill": 4.0, "pig": 2.2, "granary": 4.5, "mistletoe": 3.2,
-		"greenman": 5.0}
+		"greenman": 5.0, "beeboles": 3.6, "bogoak": 3.6, "hobcave": 7.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -697,6 +700,24 @@ const LINES := {
 		"The thrushes eat the berries and wipe their beaks on the bark, and that's how it spreads, branch to branch. The stuff is sticky as glue.",
 		"Too much mistletoe and the tree starves. The cutters take most of it each winter, and leave a little for luck.",
 	],
+	"beeboles": [
+		"Four little alcoves in the wall, each with its straw skep, set to catch the sun and turned from the wind. The bees come and go at the doors.",
+		"You put your ear near a skep and the whole wall hums. A bee walks over your knuckle, decides you are not a flower, and goes.",
+		"The bee master has tied a scrap of black crape on each skep. Somebody died in the hamlet last week, and the bees must be told.",
+		"Under the niches the stone is worn smooth where generations of bee masters have leaned to listen. It is warm from the sun.",
+	],
+	"bogoak": [
+		"The trunk is black right through, hard as iron and cold to the touch, as though it never dried out from the deep.",
+		"It lay in the moss since before anyone was here, they say: since before the Flood. The rings are too close to count.",
+		"A long split runs down it where it dried too fast. The diggers cover the new ones with wet sacking so they don't crack.",
+		"Knock on it with your knuckle and it rings like stone. The joiner in the village makes crosses and caskets from it, black as jet.",
+	],
+	"hobcave": [
+		"On the step, the cottars' bowl of cream, licked clean. Beside it, the corn threshed and the chaff swept into a neat pile.",
+		"The cave goes back into the bank further than the light does. Something small coughs in there, politely, and is quiet.",
+		"A tiny pair of clogs stands by the mouth, worn down at the heels. Nobody in the hamlet has feet that size.",
+		"Never give a hob clothes, the cottars say: a coat or a hat and he's offended, and gone for good, and the luck with him.",
+	],
 	"greenman": [
 		"The green man's face looks out of the grass, leaves growing from his mouth and twining through his beard, moss on his brow.",
 		"Older than the church, older than the priory, older than anyone knows. The ploughmen leave a crust and some ale at his chin.",
@@ -1029,6 +1050,12 @@ func prompt(near: Array) -> String:
 			return "Q  Look up at the mistletoe"
 		"greenman":
 			return "Q  Look at the green man"
+		"beeboles":
+			return "Q  Listen at the bee boles"
+		"bogoak":
+			return "Q  Look at the bog oak"
+		"hobcave":
+			return "Q  Look into Hob's cave"
 	return ""
 
 
@@ -1114,7 +1141,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1137,7 +1164,8 @@ P walks on."
 					"priorychurch": "THE PRIORY CHURCH", "cloister": "THE CLOISTER", "pageant": "THE PAGEANT WAGON",
 					"dressing": "THE WELL DRESSING", "millstone": "A MILLSTONE", "reedstook": "THE REED STOOKS",
 					"stocks": "THE STOCKS", "woadmill": "THE WOAD MILL", "pig": "A PIG", "granary": "THE GRANARY",
-					"mistletoe": "THE MISTLETOE", "greenman": "THE GREEN MAN"}
+					"mistletoe": "THE MISTLETOE", "greenman": "THE GREEN MAN", "beeboles": "THE BEE BOLES",
+					"bogoak": "A BOG OAK", "hobcave": "HOB'S HOLE"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

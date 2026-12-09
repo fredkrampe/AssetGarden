@@ -52,6 +52,7 @@ terrain:
     - { name: crane_marsh, at: [7, -17], level: -1.0 }
     - { name: pike_pool, at: [6, -18], level: -2.0 }
     - { name: retting_pond, at: [1, -17], level: -0.6 }
+    - { name: nix_mere, at: [4, -19], level: -1.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -569,8 +570,8 @@ terrain:
     - [6, -18, -3.0, 0.3] # pike_pool: the hollow holding the pike pool
     - [7, -18, 1.8, 0.4] # reed_fen: the reed beds below the crane marsh, rising east to a dry bank
     - [8, -18, 2.6, 1.0] # millstone_delph: the gritstone rise south of the heath where the millstones are cut
-    - [6, -19, 1.2, 0.8] # the rim south of the pike pool: no sections yet
-    - [5, -19, 1.0, 0.8] # the low ground south of the strip field: no sections yet
+    - [6, -19, 1.2, 0.4] # bog_oaks: the moss south of the pike pool where the black oaks are dug
+    - [5, -19, 1.0, 0.3] # fiddlers_green: the green south of the strip field, holding the pike pool's south-west rim
     # south of the Lode, where the ferry path comes up past the village stocks, the woad is crushed in the horse mill, the ricks stand by the granary on its staddles, the barghest walks the holly wood, the flax lies sunk in the retting pond, the pigs are turned into the oakwood for the acorns, the mistletoe hangs in the old orchard and the green man's head looks out of its grove: stocks_cross, woad_ground, rick_yard, barghest_wood, retting_pond, pannage_wood, mistletoe_orchard, green_man
     - [0, -16, 0.3, 0.3] # stocks_cross: the south bank above the ferry pool where the ferry path meets the road
     - [1, -16, 1.2, 0.4] # woad_ground: the gentle slope south of the washing place where the woad grows
@@ -580,9 +581,15 @@ terrain:
     - [2, -17, 2.2, 1.0] # pannage_wood: the oakwood on the rise west of the camping close
     - [2, -18, 1.8, 0.6] # mistletoe_orchard: the sheltered slope south of the oakwood
     - [3, -18, 2.8, 1.0] # green_man: the knoll where the green man's grove stands
-    - [1, -18, 1.8, 0.8] # the rise south of the retting pond: no sections yet
-    - [0, -18, 1.6, 0.8] # the rise south of the barghest wood: no sections yet
+    - [1, -18, 1.8, 0.4] # cottars_end: the cottars' hamlet on the rise south of the retting pond
+    - [0, -18, 3.4, 1.4] # hob_hole: the rocky bank south of the barghest wood, with Hob's cave
     - [-1, -17, 2.0, 1.0] # the rise west of the barghest wood: no sections yet
+    # along the south edge, below the barghest wood, the orchard, the grove and the pike pool: Hob's cave in its rocky bank, the cottars' hamlet, the bee-bole wall, the bowyers' yew wood, the nix's mere, the fiddlers' green, the bog oaks dug out of the moss and the fen windpump on its dyke: hob_hole, cottars_end, bee_boles, bowyers_wood, nix_mere, fiddlers_green, bog_oaks, windpump
+    - [2, -19, 1.4, 0.5] # bee_boles: the sheltered south-facing slope below the mistletoe orchard
+    - [3, -19, 2.2, 1.0] # bowyers_wood: the yew wood south of the green man's grove
+    - [4, -19, -2.4, 0.3] # nix_mere: the hollow holding the nix's mere
+    - [7, -19, 0.3, 0.2] # windpump: the drained fen south of the reed beds
+    - [4, -20, 2.5, 0.8] # the rim south of the nix's mere: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -970,3 +977,11 @@ sections:
   - { name: pannage_wood, grid: [2, -17], description: "An old oakwood on the rise where the swineherd turns the pigs out in autumn to root for acorns and beechmast, his hut and pen in a clearing" }
   - { name: mistletoe_orchard, grid: [2, -18], description: "An old orchard of gnarled apple trees heavy with mistletoe, cut each winter before Christmas and carried to the villages in bundles" }
   - { name: green_man, grid: [3, -18], title: "Green Man Grove", description: "A grove on a knoll where a great carved head of the green man, leaves growing from his mouth, lies mossy among the oaks; at Whitsun the villagers come to garland him" }
+  - { name: hob_hole, grid: [0, -18], title: "Hob's Hole", description: "A rocky bank in the holly scrub where Hob the hobgoblin lives in his cave; the cottars leave him a bowl of cream on the step and he threshes their corn by night" }
+  - { name: cottars_end, grid: [1, -18], title: "Cottars' End", description: "The cottars' hamlet at the end of the lane: four thatched cottages round a little green with a well, their garden plots, the pig in its sty and the ducks" }
+  - { name: bee_boles, grid: [2, -19], title: "Bee Boles", description: "A sheltered south slope below the orchard where the old bee-bole wall holds the skeps in its niches, the bee garden of lavender and clover and the honey house" }
+  - { name: bowyers_wood, grid: [3, -19], title: "Bowyers' Wood", description: "A dark yew wood where the bowyer cuts his staves in winter and seasons them in his shed, with the archers' mark on the ride" }
+  - { name: nix_mere, grid: [4, -19], description: "A still round mere in a hollow below the alder carr, where the nix waits under the water and lights go over it on still nights" }
+  - { name: fiddlers_green, grid: [5, -19], title: "Fiddlers' Green", description: "A level green by the alehouse where the fiddler plays for dancing on summer evenings, with benches under the old oak" }
+  - { name: bog_oaks, grid: [6, -19], description: "The wet moss south of the pike pool where black oak trunks thousands of years old are dug out of the peat and dragged out to dry" }
+  - { name: windpump, grid: [7, -19], description: "The drained fen south of the reed beds where the windpump lifts the water out of the dyke, with the dyke-reeve's hut by the sluice" }

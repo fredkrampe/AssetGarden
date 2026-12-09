@@ -196,6 +196,14 @@ const EVENT_TALK := {
 	"pannage": "In the autumn the swineherd takes the pigs out into the oakwood for the acorns. Pannage, it's called; you pay the lord a penny a pig. He knocks the acorns down with a long pole, and they come running.",
 	"mistletoe_cutting": "Before Christmas they cut the mistletoe in the old orchard south of the oakwood, up ladders with hooks. It goes to every village round in bundles. Hang it in the house and the house is lucky all year.",
 	"green_man_garland": "At Whitsun we go up to the grove on the knoll and garland the green man, and dance round him. He's an old stone head, older than the church, leaves coming out of his mouth. The priest pretends not to know.",
+	"hob_light": "There's a hob lives in the cave in the rocks south of the holly wood. Leave him a bowl of cream on the step and he'll thresh your corn in the night; you see his light in there, small hours. Never give him clothes, mind, or he's gone for good.",
+	"may_garlands": "On May morning the children at Cottars' End go round with their garlands, hoops of cowslips and bluebells on a stick, and sing at the well for a penny. Give them one or the luck goes out of the year.",
+	"honey_taking": "The bee master takes the honey at summer's end, from the skeps in the old wall below the orchard, the bee boles. He tells the bees all the news first, births and deaths, or they'd up and leave.",
+	"stave_cutting": "The bowyer cuts his staves in the yew wood in winter, when the sap's down, and leaves them years to season. Heart and sap in the one stave, that's the secret. He says. He won't tell you the rest.",
+	"nix_lights": "Keep the children off the bank of the Nix Mere. There's a nix in it, all green hair, and she wants company. On still nights you see lights going over the water. Don't you follow them.",
+	"fiddlers_dance": "Summer evenings the fiddler plays on the green by the alehouse and the whole village dances. Old Tom's been fiddling there fifty years. They say he learned it off a man under the hill.",
+	"bog_oak_digging": "They're digging black oaks out of the moss south of the Pike Pool. Trees from before the Flood, hard as iron and black as your hat. The joiners pay well for it, if it doesn't split drying.",
+	"dyke_lamp": "In the winter the dyke-reeve walks the dyke every evening with his lamp, past the windpump, watching the water. If the bank goes, the whole fen goes under, and us with it.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -284,6 +292,12 @@ const COMING_TALK := {
 	"pannage": "The swineherd'll have the pigs out in the oakwood %s, when the acorns fall.",
 	"mistletoe_cutting": "They'll be cutting the mistletoe in the old orchard %s, before Christmas.",
 	"green_man_garland": "We'll be garlanding the green man in the grove %s. Whitsun. Bring flowers.",
+	"may_garlands": "The children'll be round with their May garlands at Cottars' End %s.",
+	"honey_taking": "The bee master'll be taking the honey at the bee boles %s.",
+	"stave_cutting": "The bowyer'll be cutting his staves in the yew wood %s, once the sap's down.",
+	"fiddlers_dance": "There'll be dancing on Fiddlers' Green %s, when the summer evenings come.",
+	"bog_oak_digging": "They'll be back digging the bog oaks %s, once the moss dries out.",
+	"dyke_lamp": "The dyke-reeve starts walking the dyke with his lamp %s, when the floods come.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

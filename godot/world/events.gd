@@ -94,6 +94,12 @@ extends Node3D
 ## - Cutting the mistletoe in the Mistletoe Orchard before Christmas, by day when it is dry: the cutters on their
 ##   ladders.
 ## - Garlanding the green man at Whitsun, by day when it is dry: the villagers dancing round his head in the grove.
+## - The May garlands at Cottars' End on May morning, by day when it is dry: the children round the well on the green.
+## - Taking the honey at the Bee Boles at summer's end, by day when it is dry: the bee master at the bee-bole wall.
+## - Cutting the bow staves in the Bowyers' Wood in winter, by day when it is dry: the bowyer and his man in the yard.
+## - Dancing on Fiddlers' Green on summer evenings, every other one when it is dry: the village dancing to the fiddle.
+## - Digging the bog oaks from spring to autumn, by day when it is dry: the diggers at the black oak in its pit.
+## - The dyke-reeve's lamp at the Windpump through autumn and winter, of an evening: one lamp going along the dyke.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -138,7 +144,8 @@ extends Node3D
 ## the priory's fishermen going round the Pike Pool every third dry night, and the masons dressing the millstones in
 ## the Millstone Delph by day when it is dry; and south of the Lode, someone in the stocks at Stocks Cross one day
 ## a week, the neighbours gathered round, and the barghest in Barghest Wood every fifth night round midnight, two
-## lamp-like eyes coming down the path.
+## lamp-like eyes coming down the path; and along the south edge below them, a light at the mouth of Hob's cave
+## every third night in the small hours, and pale lights going over the Nix Mere every other dry night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -672,6 +679,40 @@ const EVENTS := [
 		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.5, "see": 50.0,
 		"season": Vector2(0.75, 0.95), "count": 6, "scale": 1.0, "mode": "play",
 		"hint": "At Whitsun, by day when it is dry: the villagers dancing round the green man's head in the grove south of the Camping Close."},
+	{"id": "hob_light", "name": "Hob at his threshing", "at": [["hob_hole", 7.0, 0.5]],
+		"hours": [23.0, 3.0], "weather": "", "every": 3, "kind": "pulse", "size": 1.0, "see": 50.0,
+		"hint": "Every third night in the small hours: a light at the mouth of Hob's cave in the rocky bank south of Barghest Wood, where the cottars leave his cream."},
+	{"id": "may_garlands", "name": "The May garlands", "at": [["cottars_end", -8.0, 12.0]],
+		"hours": ["rise+2", "set-3"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.5, "see": 50.0,
+		"season": Vector2(0.62, 0.72), "count": 6, "scale": 0.68, "mode": "play",
+		"hint": "On May morning and the days after, when it is dry: the cottars' children carrying their garlands round the well on the green at Cottars' End."},
+	{"id": "honey_taking", "name": "Taking the honey", "at": [["bee_boles", 9.0, -4.5]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(1.75, 2.1), "count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, -2.0], [5.4, -2.2]],
+		"hint": "At the end of summer, by day when it is dry: the bee master and his boy taking the honey from the skeps in the bee-bole wall below the orchard."},
+	{"id": "stave_cutting", "name": "Cutting the bow staves", "at": [["bowyers_wood", -10.0, -7.0]],
+		"hours": ["rise+1", "set-0.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(3.0, 3.9), "count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[2.0, -1.6], [-4.4, 2.6]],
+		"hint": "In winter, when the sap is down, by day when it is dry: the bowyer and his man splitting yew staves in his yard in the yew wood south of the green man."},
+	{"id": "nix_lights", "name": "Lights on the Nix Mere", "at": [["nix_mere", 2.0, -2.0]],
+		"hours": ["set+1.5", 2.0], "weather": "dry", "every": 2, "kind": "wisps", "size": 9.0, "see": 70.0,
+		"hint": "On still nights, every other one: pale lights going over the water of the Nix Mere below the alder carr. Don't follow them."},
+	{"id": "fiddlers_dance", "name": "Dancing on Fiddlers' Green", "at": [["fiddlers_green", 6.0, 13.0]],
+		"hours": ["set-1.5", "set+1.5"], "weather": "dry", "every": 2, "kind": "folk", "size": 4.5, "see": 60.0,
+		"season": Vector2(1.0, 2.0), "count": 8, "scale": 1.0, "mode": "play",
+		"hint": "On summer evenings, every other one when it is dry: the fiddler playing on the green by the alehouse, and the village dancing to him."},
+	{"id": "bog_oak_digging", "name": "Digging the bog oaks", "at": [["bog_oaks", -3.0, -8.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.5, 2.6), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-4.0, 0.4], [2.6, -1.6], [5.0, 2.4]],
+		"hint": "From spring to autumn, by day when it is dry: the diggers working a black oak out of its pit in the moss south of the Pike Pool."},
+	{"id": "dyke_lamp", "name": "The dyke-reeve's lamp", "at": [["windpump", 0.0, 11.0]],
+		"hours": ["set+0.5", "set+3"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"season": Vector2(2.8, 4.1), "count": 1, "speed": 0.45, "gap": 3.0, "lift": 0.9, "pause": 50.0,
+		"path": [[-19.0, 11.4], [-8.0, 11.4], [1.0, 10.8], [8.0, 10.4], [22.0, 10.2]],
+		"hint": "Through autumn and winter, of an evening: the dyke-reeve walking the dyke bank with his lamp past the windpump in the drained fen south of the reed beds, watching the water."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
