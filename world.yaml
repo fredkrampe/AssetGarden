@@ -549,7 +549,7 @@ terrain:
     - [11, -17, 2.4, 0.4] # mosaic_field: the ploughland where the mosaic was turned up
     - [12, -17, 3.0, 1.0] # hawking_mews: the open down where the falconer flies his hawks
     - [6, -16, 1.2, 0.4] # priory_gate: the gatehouse and almonry east of the priory
-    - [10, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
+    - [10, -18, 0.8, 0.3] # wake_green: the level green east of Tomb Street
     - [11, -18, 1.2, 1.0] # the low ground along the world's south edge: no sections yet
     - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
     - [13, -17, 2.0, 1.5] # the rises along the world's east edge: no sections yet
@@ -590,6 +590,14 @@ terrain:
     - [4, -19, -2.4, 0.3] # nix_mere: the hollow holding the nix's mere
     - [7, -19, 0.3, 0.2] # windpump: the drained fen south of the reed beds
     - [4, -20, 2.5, 0.8] # the rim south of the nix's mere: no sections yet
+    # the far south, below Hob's Hole and the cottars' hamlet and round the windpump and Tomb Street: the terraced lynchets, the butter cross, the fairy bridge where the fairy brook rises, the willow holt, the fen chapel, the iron bell pits, the Roman nymphaeum and the wake green: lynchets, butter_cross, fairy_bridge, willow_holt, fen_chapel, bell_pits, nymphaeum, wake_green
+    - [0, -19, 7.0, 0.3] # lynchets: the hill south of Hob's Hole, its south face terraced in lynchets
+    - [1, -19, 1.2, 0.3] # butter_cross: the level ground south of the cottars' hamlet where the market is held
+    - [5, -20, 1.4, 0.7] # fairy_bridge: the dell south of Fiddlers' Green where the fairy brook rises
+    - [6, -20, 0.8, 0.6] # willow_holt: the wet holt the fairy brook runs through
+    - [7, -20, 0.2, 0.3] # fen_chapel: the fen south of the windpump, the chapel on its hummock
+    - [8, -19, 1.4, 0.8] # bell_pits: the sandy rise south of the Millstone Delph, pocked with old bell pits
+    - [9, -19, 1.0, 0.6] # nymphaeum: the little dell south of Tomb Street where the Roman spring rises
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -985,3 +993,11 @@ sections:
   - { name: fiddlers_green, grid: [5, -19], title: "Fiddlers' Green", description: "A level green by the alehouse where the fiddler plays for dancing on summer evenings, with benches under the old oak" }
   - { name: bog_oaks, grid: [6, -19], description: "The wet moss south of the pike pool where black oak trunks thousands of years old are dug out of the peat and dragged out to dry" }
   - { name: windpump, grid: [7, -19], description: "The drained fen south of the reed beds where the windpump lifts the water out of the dyke, with the dyke-reeve's hut by the sluice" }
+  - { name: lynchets, grid: [0, -19], description: "The south face of the hill below Hob's Hole, cut into long level terraces by centuries of ploughing, the strips sown with barley and beans" }
+  - { name: butter_cross, grid: [1, -19], title: "Butter Cross", description: "The little market below the cottars' hamlet, where the farm wives sit on the steps of the old cross with their butter, eggs and cheeses on market day" }
+  - { name: fairy_bridge, grid: [5, -20], title: "Fairy Bridge", description: "A mossy dell where the fairy brook rises; cross the little stone bridge without a greeting and the fairies follow you home" }
+  - { name: willow_holt, grid: [6, -20], title: "Willow Holt", description: "A dense wet holt of old pollard willows along the fairy brook, where the basket makers cut their withies in winter" }
+  - { name: fen_chapel, grid: [7, -20], title: "Fen Chapel", description: "A little chapel on its hummock of dry ground in the fen, yews and graves round it, the fairy brook going by below" }
+  - { name: bell_pits, grid: [8, -19], title: "Bell Pits", description: "A sandy rise pocked with old ironstone bell pits, rings of spoil round their mouths, and the one still worked under its windlass" }
+  - { name: nymphaeum, grid: [9, -19], description: "A Roman spring shrine in a dell south of Tomb Street, the nymphs' altar and broken columns round the pool where the water comes up" }
+  - { name: wake_green, grid: [10, -18], title: "Wake Green", description: "The green east of Tomb Street where the parish keeps its wake each summer, with booths, games and the ox roasted whole" }

@@ -204,6 +204,14 @@ const EVENT_TALK := {
 	"fiddlers_dance": "Summer evenings the fiddler plays on the green by the alehouse and the whole village dances. Old Tom's been fiddling there fifty years. They say he learned it off a man under the hill.",
 	"bog_oak_digging": "They're digging black oaks out of the moss south of the Pike Pool. Trees from before the Flood, hard as iron and black as your hat. The joiners pay well for it, if it doesn't split drying.",
 	"dyke_lamp": "In the winter the dyke-reeve walks the dyke every evening with his lamp, past the windpump, watching the water. If the bank goes, the whole fen goes under, and us with it.",
+	"lynchet_reaping": "They're reaping the lynchets, the steps on the hill south of Hob's Hole. Ploughed that way since the old people, every strip a family's, and you reap it bent double on the slope.",
+	"butter_market": "It's market day at the Butter Cross once a week, of a morning. The farm wives sit on the steps with their butter and eggs; mind you get there early, the cheeses go first.",
+	"fairy_rade": "Cross the little bridge in the dell by the fairy brook without a good evening and they'll follow you home. Summer nights you can see them riding over it, little lights, round midnight.",
+	"withy_cutting": "The basket maker's cutting withies in the Willow Holt, down along the fairy brook. Every winter he cuts the pollards back to the knuckle, and every summer they're higher than your head again.",
+	"lady_day_candles": "At Lady Day they light candles at the Fen Chapel, out in the fen past the windpump. You see them from the dyke of an evening, all those little lights on the hummock.",
+	"ore_winding": "There's still one bell pit worked on the rise east of the windpump. Two men on the windlass winding up the ironstone, and a third down the hole with a candle, poor soul.",
+	"nymph_light": "The Romans had a shrine at the spring south of Tomb Street, to the water nymphs. Some clear nights a light comes up out of the water there. I'd not go and look, myself.",
+	"wake_fair": "The parish wake's on the green east of Tomb Street, a whole week of it in high summer. The ox turns on the spit from first light, and there's a pig's tail greased on top of the pole for whoever climbs it.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -298,6 +306,11 @@ const COMING_TALK := {
 	"fiddlers_dance": "There'll be dancing on Fiddlers' Green %s, when the summer evenings come.",
 	"bog_oak_digging": "They'll be back digging the bog oaks %s, once the moss dries out.",
 	"dyke_lamp": "The dyke-reeve starts walking the dyke with his lamp %s, when the floods come.",
+	"lynchet_reaping": "They'll be reaping the lynchets %s, when the barley's ripe.",
+	"fairy_rade": "The fairies ride over the bridge in the dell %s, once the summer comes in.",
+	"withy_cutting": "The basket maker cuts his withies %s, when the willows are bare.",
+	"lady_day_candles": "They'll light the candles at the Fen Chapel %s, at Lady Day.",
+	"wake_fair": "The parish wake comes round %s, on the green past Tomb Street.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

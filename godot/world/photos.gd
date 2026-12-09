@@ -273,6 +273,16 @@ const SHOTS := [
 	["dyke_lamp", 5, "The dyke-reeve's lamp", "event:dyke_lamp", 50.0, 1, Vector2.ZERO, "", "At the Windpump, winter evenings."],
 	["bee_bole_wall", 3, "The bee-bole wall", "prop:bee_bole_wall", 15.0, 1, Vector2.ZERO, "", "At the Bee Boles."],
 	["bog_oak", 3, "A bog oak", "prop:bog_oak", 20.0, 1, Vector2.ZERO, "", "In the Bog Oaks."],
+	["lynchet_reaping", 5, "Reaping the lynchets", "event:lynchet_reaping", 50.0, 1, Vector2.ZERO, "", "On the Lynchets, at harvest."],
+	["butter_market", 5, "Market day at the Butter Cross", "event:butter_market", 40.0, 1, Vector2.ZERO, "", "At the Butter Cross, one morning a week."],
+	["fairy_rade", 5, "The fairy rade", "event:fairy_rade", 35.0, 1, Vector2.ZERO, "", "At Fairy Bridge, summer nights."],
+	["withy_cutting", 5, "Cutting the withies", "event:withy_cutting", 35.0, 1, Vector2.ZERO, "", "In the Willow Holt, in winter."],
+	["lady_day_candles", 5, "Lady Day at the Fen Chapel", "event:lady_day_candles", 45.0, 1, Vector2.ZERO, "", "At the Fen Chapel, early spring evenings."],
+	["ore_winding", 5, "Winding at the bell pit", "event:ore_winding", 35.0, 1, Vector2.ZERO, "", "At the Bell Pits, by day."],
+	["nymph_light", 5, "The nymph's light", "event:nymph_light", 50.0, 1, Vector2.ZERO, "", "At the Nymphaeum, some clear nights."],
+	["wake_fair", 5, "The parish wake", "event:wake_fair", 80.0, 1, Vector2.ZERO, "", "On Wake Green, in high summer."],
+	["market_cross", 3, "The butter cross", "prop:market_cross", 18.0, 1, Vector2.ZERO, "", "At the Butter Cross."],
+	["bell_pit_windlass", 3, "The bell-pit windlass", "prop:bell_pit_windlass", 15.0, 1, Vector2.ZERO, "", "At the Bell Pits."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -289,7 +299,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0,
 		"priory_church": 8.0, "cloister_walk": 1.6, "pageant_wagon": 2.2, "well_dressing": 1.1, "millstone": 0.1,
 		"reed_stook": 1.0, "village_stocks": 0.5, "woad_mill": 0.8, "pig_01": 0.4, "staddle_granary": 2.0,
-		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4}
+		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
+		"bell_pit_windlass": 1.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

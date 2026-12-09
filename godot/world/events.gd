@@ -100,6 +100,11 @@ extends Node3D
 ## - Dancing on Fiddlers' Green on summer evenings, every other one when it is dry: the village dancing to the fiddle.
 ## - Digging the bog oaks from spring to autumn, by day when it is dry: the diggers at the black oak in its pit.
 ## - The dyke-reeve's lamp at the Windpump through autumn and winter, of an evening: one lamp going along the dyke.
+## - Reaping the lynchets at harvest, by day when it is dry: the reapers along the top strip of the terraced hill.
+## - The fairy rade at Fairy Bridge on summer nights, every third dry one round midnight: small lights over the bridge.
+## - Cutting the withies in the Willow Holt in winter, by day when it is dry: the basket makers at the pollards.
+## - Lady Day at the Fen Chapel early in spring, of an evening: candles in and round the chapel on its hummock.
+## - The parish wake on Wake Green for a week in high summer, by day when it is dry: booths, a crowd, the ox roast.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -145,7 +150,9 @@ extends Node3D
 ## the Millstone Delph by day when it is dry; and south of the Lode, someone in the stocks at Stocks Cross one day
 ## a week, the neighbours gathered round, and the barghest in Barghest Wood every fifth night round midnight, two
 ## lamp-like eyes coming down the path; and along the south edge below them, a light at the mouth of Hob's cave
-## every third night in the small hours, and pale lights going over the Nix Mere every other dry night.
+## every third night in the small hours, and pale lights going over the Nix Mere every other dry night; and in the
+## far south, market day at the Butter Cross one dry morning a week, the miners winding at the bell pit by day,
+## and a pale light welling up at the Nymphaeum's spring every fourth clear night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -713,6 +720,41 @@ const EVENTS := [
 		"season": Vector2(2.8, 4.1), "count": 1, "speed": 0.45, "gap": 3.0, "lift": 0.9, "pause": 50.0,
 		"path": [[-19.0, 11.4], [-8.0, 11.4], [1.0, 10.8], [8.0, 10.4], [22.0, 10.2]],
 		"hint": "Through autumn and winter, of an evening: the dyke-reeve walking the dyke bank with his lamp past the windpump in the drained fen south of the reed beds, watching the water."},
+	{"id": "lynchet_reaping", "name": "Reaping the lynchets", "at": [["lynchets", -10.0, 10.5]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.6, 1.9), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-8.0, 0.5], [-3.0, -0.4], [3.0, 0.3], [8.0, -0.2]],
+		"hint": "At harvest, by day when it is dry: the reapers working along the top strip of the lynchets, the terraced hill south of Hob's Hole."},
+	{"id": "butter_market", "name": "Market day at the Butter Cross", "at": [["butter_cross", 4.0, 11.0]],
+		"hours": ["rise+1.5", "rise+6"], "weather": "dry", "every": 7, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-6.0, 2.2], [5.8, 2.4], [7.0, -2.4], [-3.0, -3.2]],
+		"hint": "One morning a week, when it is dry: the farm wives selling butter, eggs and cheese round the old cross below the cottars' hamlet."},
+	{"id": "fairy_rade", "name": "The fairy rade", "at": [["fairy_bridge", 3.0, 5.5]],
+		"hours": [23.5, 1.5], "weather": "dry", "every": 3, "kind": "procession", "size": 1.0, "see": 45.0,
+		"season": Vector2(1.0, 2.0), "count": 7, "speed": 0.5, "gap": 2.4, "lift": 0.7, "pause": 40.0,
+		"path": [[-12.0, -11.0], [-6.0, -6.0], [1.0, -2.0], [2.7, 5.8], [3.6, 12.0], [9.0, 16.0], [13.0, 13.0]],
+		"hint": "On summer nights round midnight, every third one when it is dry: small lights riding from the fairy ring over the little bridge in the dell where the fairy brook rises."},
+	{"id": "withy_cutting", "name": "Cutting the withies", "at": [["willow_holt", 12.0, 14.0]],
+		"hours": ["rise+1", "set-0.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(3.0, 3.9), "count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, -1.0], [3.0, 1.0]],
+		"hint": "In winter, when the willows are bare, by day when it is dry: the basket maker and his wife cutting withies from the pollards along the fairy brook."},
+	{"id": "lady_day_candles", "name": "Lady Day at the Fen Chapel", "at": [["fen_chapel", -6.0, -15.5]],
+		"hours": ["set-0.3", "set+3"], "weather": "", "every": 1, "kind": "candles", "size": 6.0, "see": 60.0,
+		"season": Vector2(0.05, 0.25),
+		"hint": "At Lady Day, early in spring, of an evening: candles in and round the little chapel on its hummock in the fen south of the windpump."},
+	{"id": "ore_winding", "name": "Winding at the bell pit", "at": [["bell_pits", 4.0, -9.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[-1.8, 0.0], [1.8, 0.0]],
+		"hint": "By day when it is dry: two miners at the windlass handles, winding the ironstone up out of the bell pit on the sandy rise east of the windpump."},
+	{"id": "nymph_light", "name": "The nymph's light", "at": [["nymphaeum", 3.0, 2.0]],
+		"hours": [1.0, 3.0], "weather": "clear", "every": 4, "kind": "pulse", "size": 3.0, "see": 80.0, "lift": 0.5,
+		"hint": "Every fourth clear night in the small hours: a pale light welling up at the Roman spring shrine south of Tomb Street."},
+	{"id": "wake_fair", "name": "The parish wake", "at": [["wake_green", 8.0, -11.0]],
+		"hours": ["rise+2", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
+		"season": Vector2(1.3, 1.45), "hint": "For a week in high summer, by day when it is dry: the wake on the green east of Tomb Street, booths and a crowd, and the ox roasting."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
