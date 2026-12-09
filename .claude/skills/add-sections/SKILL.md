@@ -21,7 +21,7 @@ scratchpad, where the batch's own files go):
 | `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `boardwalk`, `ring`, `reeds_along`, `along` |
 | `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
 | `wire.py SPEC.yaml [--dry-run]` | events, photos, villager talk and interactions into the four `godot/world/` scripts from one spec, then a parse check of each; refuses ids already there |
-| `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
+| `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows, the events/interactions rows and Seasons paragraph, the album count |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
 | `fill.py NAME ... [--cell 8]` | tall/low props per 8 m square; flags bare squares (open land with nothing on it) before you render |
 | `counts.py NAME ... [--check]` | props per family with scale ranges, for the docs row; `--check` compares the row with the section |
@@ -33,6 +33,7 @@ scratchpad, where the batch's own files go):
 | `match.py [new ...]` | connector check on its own (batch.py runs it) |
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
+| `examples/docs_b03.yaml` | a real `docs.py` spec: eight rows, the events and interactions rows and a Seasons sentence |
 | `examples/wire_b03.yaml` | a real `wire.py` spec: eight events (a lamp, folk at work and play, processions, a dance, a pulse), three album props, five new interaction kinds and two section kinds |
 
 Write files with the Write tool, and edit them with Edit, not shell heredocs or `python -c`: shell quoting has
@@ -286,11 +287,16 @@ What goes in the spec:
    After docs.py, `counts.py NAME ... --check` compares each row with its section: `!!` is a count that matches
    nothing or an `asset` id not placed (fix it); `??` names a tree or beast not placed (drift, or a stand-in or a
    place name, which is fine); "not checked" words ("thorn scrub (43)") need a look by eye.
-2. Update the rest of `docs/sections.md` with a Python script that asserts each replacement matches once:
-   - the `events.gd` row in the table of pieces (near the top): add the new events
-   - the `interactions.gd` row: add the new things to do
-   - the Seasons paragraph that lists the seasonal events
-   - the album count in the `photos.gd` row (the number of rows in `photos.gd` `SHOTS`; wire.py prints it)
+2. The same `docs.yaml` carries the rest of `docs/sections.md` (format in `docs.py`'s docstring,
+   `examples/docs_b03.yaml` is a whole batch):
+   - `events_row`: the batch's events for the `events.gd` row in the table of pieces, each with its kind
+     ("the lamp at the Pest House every other evening (kind `candles`), ... and a glow ... (kind `pulse`)"); the
+     row's old last "and" becomes a comma, or start the text with ";" to join it as written
+   - `interactions_row`: the batch's things to do for the `interactions.gd` row, with asset ids and reaches
+   - `seasons`: a sentence on the batch's seasonal events for the Seasons paragraph
+
+   The album count in the `photos.gd` row is set from `photos.gd` itself, so run docs.py after wire.py. Text
+   already there is left alone, so docs.py can be rerun after changing a row.
 3. Only commit when the user asks. Previous batches used one commit titled like
    "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
    are, what each is, the new events and assets, and any changes to existing sections or terrain. `.tscn` files are build output and gitignored.

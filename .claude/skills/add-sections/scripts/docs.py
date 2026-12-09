@@ -9,10 +9,23 @@ SPEC.yaml:
       fern_cleft: "..."        # world.yaml and the section file, e.g. "south (path, 2 m, to barrow_down), east ..."
     lakes:                     # a comment for each new lake: the world.yaml entry goes into the "## Lakes" block
       mirk_pool: "Mirk Pool: a hollow at 1.5 m under the crags, ...; about 34 x 28 m, 1.2 m deep"
+    events_row: "the lamp at the Pest House every other evening (kind `candles`), ... and a glow down the great dene
+      hole every fifth night (kind `pulse`)"   # the batch's events for the events.gd row of the table of pieces
+    interactions_row: "look at the plague stone (`plague_stone`), ... and down the great dene hole (...)"
+                               # the batch's things to do, for the interactions.gd row
+    seasons: "Below them: the cutters take the teasels ... (kind `folk`, `work`), and ..."
+                               # a sentence for the Seasons paragraph on the batch's seasonal events
 
 A row already in the table is replaced; new rows go at the end of the table. Every connector of a new section that
 faces a built section gets ", to <new>" added on that neighbour's row (its "north (path, 2 m)" entry for the
 facing edge), unless that entry already names somewhere. Lake comments are wrapped to the block's layout.
+
+events_row goes into the events.gd row before "bonfire night's fireworks" (the row's last "(kind ...) and" becomes
+a comma, so write the batch's list ending "... and X (kind ...)"; text starting with ";" is joined as it is, the
+"and" kept: "; below them, A, B and C"); interactions_row goes into the interactions.gd
+row before "pick a cherry in the Cherry Garth"; seasons goes into the Seasons paragraph before "Out of season they
+do not happen", rewrapped. Text already there is left alone, so a rerun changes nothing. The album count in the
+photos.gd row is always set from the rows of photos.gd SHOTS (run it after wire.py).
 """
 import re
 import sys
@@ -23,6 +36,7 @@ import yaml
 DOC = 'docs/sections.md'
 COL = 55  # where lake comments start in the "## Lakes" block
 WIDTH = 118
+SEASONS_WIDTH = 117  # the Seasons paragraph's lines, with their two-space indent
 
 
 def wrap(text, width):
@@ -32,6 +46,13 @@ def wrap(text, width):
     text = re.sub(r'(\d) (m|x)\b', lambda m: m.group(1) + nb + m.group(2), text)
     text = re.sub(r'\b(x) (\d)', lambda m: m.group(1) + nb + m.group(2), text)
     return [ln.replace(nb, ' ') for ln in textwrap.wrap(text, width, break_on_hyphens=False)]
+
+
+def album_count():
+    """The rows of photos.gd SHOTS: the album's size."""
+    s = open('godot/world/photos.gd', encoding='utf-8').read()
+    i = s.index('const SHOTS := [')
+    return len(re.findall(r'^\t\["', s[i:s.index('\n]\n', i)], re.M))
 
 
 def edge(at):
@@ -121,6 +142,70 @@ def main():
         else:
             lines[end:end] = block
             report.append(f'lake {name} added')
+
+    # the table of pieces: the events.gd and interactions.gd rows, and the album count in the photos.gd row
+    def row_of(path):
+        return next(i for i, l in enumerate(lines) if l.startswith(f'| `{path}` |'))
+
+    def add_to_row(path, anchor, text, replace_and):
+        i = row_of(path)
+        s = lines[i]
+        if text in s:
+            report.append(f'{path} row unchanged')
+            return
+        if anchor not in s:
+            report.append(f'!! {path} row has no "{anchor.strip(", ")}" to add before; add it by hand')
+            return
+        a = s.index(anchor)
+        text = text.strip().rstrip(',')
+        if text.startswith(';'):  # "; below them, ..." joins as it is, the row's last "and" kept
+            lines[i] = s[:a] + text + s[a:]
+            report.append(f'{path} row extended')
+            return
+        k = s.rfind(') and ', 0, a) if replace_and else -1
+        head = s[:k + 1] + ', ' + s[k + 6:a] if k >= 0 else s[:a]
+        lines[i] = head + ', ' + text + s[a:]
+        report.append(f'{path} row extended')
+
+    if spec.get('events_row'):
+        add_to_row('godot/world/events.gd', ", bonfire night's fireworks", spec['events_row'], True)
+    if spec.get('interactions_row'):
+        add_to_row('godot/world/interactions.gd', ', pick a cherry in the Cherry Garth', spec['interactions_row'],
+                   False)
+
+    shots = album_count()
+    i = row_of('godot/world/photos.gd')
+    new = re.sub(r'the album of \d+ shots', f'the album of {shots} shots', lines[i], count=1)
+    report.append(f'album: {shots} shots' + (' (unchanged)' if new == lines[i] else ' (updated)'))
+    if 'the album of ' not in lines[i]:
+        report.append('!! photos.gd row has no "the album of N shots"')
+    lines[i] = new
+
+    # the Seasons paragraph: a sentence on the batch's seasonal events, before "Out of season they do not happen"
+    if spec.get('seasons'):
+        text = spec['seasons'].strip()
+        end = next(i for i, l in enumerate(lines) if 'villagers say so.' in l)
+        start = end
+        while not lines[start].startswith('- **'):
+            start -= 1
+        block = lines[start:end + 1]
+        flat = ' '.join(l.strip() for l in block)
+        if text in flat:
+            report.append('Seasons paragraph unchanged')
+        else:
+            k = flat.index('Out of season they do not happen')
+            flat = flat[:k] + text + ' ' + flat[k:]
+            keep, used = [], 0  # keep the lines before the change; rewrap the rest
+            for l in block:
+                n = len(l.strip())
+                if used + n >= k:
+                    break
+                keep.append(l)
+                used += n + 1
+            rest = textwrap.wrap(flat[used:], SEASONS_WIDTH, initial_indent='  ' if keep else '',
+                                 subsequent_indent='  ', break_on_hyphens=False)
+            lines[start:end + 1] = keep + rest
+            report.append('Seasons paragraph extended')
 
     print('\n'.join(report) or 'nothing to do')
     if dry:
