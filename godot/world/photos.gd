@@ -227,6 +227,16 @@ const SHOTS := [
 	["mosaic", 3, "The dolphin floor", "prop:mosaic_floor", 25.0, 1, Vector2.ZERO, "", "In the Mosaic Field."],
 	["hawk", 3, "A hawk on its block", "prop:hawk_block", 15.0, 1, Vector2.ZERO, "", "At the Hawking Mews."],
 	["linen", 3, "Linen on the green", "prop:linen_bleach", 25.0, 3, Vector2.ZERO, "", "On the Bleach Green: get three in."],
+	["compline", 5, "Compline", "event:compline", 40.0, 1, Vector2.ZERO, "", "In the priory cloister, after sunset."],
+	["chantry_lights", 5, "Lights in the chantry wood", "event:chantry_lights", 50.0, 1, Vector2.ZERO, "", "In the Chantry Wood, after dark."],
+	["alms_dole", 5, "The dole at the almonry", "event:alms_dole", 40.0, 1, Vector2.ZERO, "", "At the Priory Gate, of a morning."],
+	["malting", 5, "The malt kiln fired", "event:malting", 60.0, 1, Vector2.ZERO, "", "At the Malt House, every other day."],
+	["grange_harvest", 5, "Harvest at the grange", "event:grange_harvest", 40.0, 1, Vector2.ZERO, "", "At the Priory Grange, late summer."],
+	["herb_gathering", 5, "Gathering the herbs", "event:herb_gathering", 40.0, 1, Vector2.ZERO, "", "In the Infirmary Garth, summer dawns."],
+	["milling", 5, "The miller at work", "event:milling", 40.0, 1, Vector2.ZERO, "", "At the Priory Mill, by day."],
+	["wildfowler_fire", 5, "The wildfowler's fire", "event:wildfowler_fire", 60.0, 1, Vector2.ZERO, "", "On the Crane Marsh, dry evenings."],
+	["priory_church", 3, "The priory church", "prop:priory_church", 60.0, 1, Vector2.ZERO, "", "At the priory south of the baths."],
+	["cloister", 3, "The cloister", "prop:cloister_walk", 20.0, 2, Vector2.ZERO, "", "In the priory: get two runs in."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -240,7 +250,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"statue_legs_colossal": 3.5, "mausoleum_domed": 3.0, "rotunda_ruin": 3.0, "orangery_ruin": 2.5, "gibbet": 2.2,
 		"saw_trestle": 0.8, "hurdle_wattle": 0.5, "glass_furnace": 1.0, "bath_hypocaust": 0.4, "altar_roman": 0.6,
 		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5,
-		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0}
+		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0,
+		"priory_church": 8.0, "cloister_walk": 1.6}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

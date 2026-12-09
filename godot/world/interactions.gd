@@ -24,6 +24,7 @@ extends Node
 ## read a Roman tombstone on Tomb Street, pick saffron in the Saffron Close, look at the dolphin floor in the
 ## Mosaic Field, at a hawk on its block at the Hawking Mews and at the linen on the Bleach Green (SECTION_KINDS
 ## makes Tomb Street's altars, coffins and domed tomb Roman ones, and the Mosaic Field's tent the antiquaries'),
+## listen at the door of the priory church and walk the cloister round the priory's garth,
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -81,7 +82,7 @@ const KINDS := {
 	"glass_furnace": "furnace", "bath_hypocaust": "hypocaust", "altar_roman": "altar", "bell_mould": "newbell",
 	"pole_lathe": "lathe", "cave_mouth": "cave", "coracle": "coracle", "clootie_thorn": "clootie",
 	"stele_roman": "stele", "crocus_saffron": "saffron", "mosaic_floor": "mosaic", "hawk_block": "hawk",
-	"linen_bleach": "linen",
+	"linen_bleach": "linen", "priory_church": "priorychurch", "cloister_walk": "cloister",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -112,7 +113,7 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"lathe": 3.2, "cave": 7.0, "coracle": 2.5, "clootie": 3.5, "fortaltar": 2.5, "fortarch": 6.0,
 		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5,
 		"stele": 2.4, "saffron": 1.6, "mosaic": 5.0, "hawk": 2.4, "linen": 2.8, "romancoffin": 3.0, "romantomb": 6.0,
-		"digtent": 3.5}
+		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -626,6 +627,18 @@ const LINES := {
 		"A letter on the table, half written, to a learned society in London. The dolphin, it says, is the finest in the county.",
 		"Brushes, trowels, a sieve, a bucket. In the corner, a hamper and a bottle of claret. The antiquaries do not dig on empty stomachs.",
 	],
+	"priorychurch": [
+		"Through the great west door, singing: a few voices, slow and low, the same notes over and over, rising to the vault and dying away.",
+		"The church is empty but for one old monk on his knees by the altar. The candles gutter. Somewhere above, a pigeon claps its wings.",
+		"Light falls through the tall windows in colours onto the floor: blue robes, a red sun, a gold crown, a saint with a wheel.",
+		"The bell in the tower begins: one stroke, a long wait, another. Across the garth, doors open, and the monks come in to the office.",
+	],
+	"cloister": [
+		"Round the cloister walk the arches throw bars of sun and shade. A monk reads at a desk in the north walk, his finger on the line.",
+		"In the west walk the novices sit at their lessons on a stone bench, chanting their Latin after the master.",
+		"The garth in the middle is all grass, the well in its centre. Nobody walks on the grass. It is for looking at, and for thinking.",
+		"Carved on a column capital, among the leaves: a little face with its tongue out. The mason who made it is long dead.",
+	],
 	"bodgertent": [
 		"The bodgers' shelter: a canvas over a pole, two blankets, a kettle, a tin of tea. They live in the wood from spring till the leaves fall.",
 		"Inside, a sharp drawknife wrapped in sacking, and a whetstone. A blunt knife is a bodger's ruin.",
@@ -922,6 +935,10 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the tomb"
 		"digtent":
 			return "Q  Look in at the tent"
+		"priorychurch":
+			return "Q  Listen at the church door"
+		"cloister":
+			return "Q  Walk the cloister"
 	return ""
 
 
@@ -1007,7 +1024,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1026,7 +1043,8 @@ P walks on."
 					"fortaltar": "THE LEGION FORT", "fortarch": "THE LEGION FORT", "fortcolumn": "THE BROKEN COLUMN",
 					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER",
 					"stele": "TOMB STREET", "saffron": "THE SAFFRON CLOSE", "mosaic": "THE DOLPHIN FLOOR", "hawk": "THE HAWKING MEWS",
-					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD"}
+					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD",
+					"priorychurch": "THE PRIORY CHURCH", "cloister": "THE CLOISTER"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

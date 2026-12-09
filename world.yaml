@@ -49,6 +49,7 @@ terrain:
     - { name: temple_mere, at: [10, -10], level: -0.7 }
     - { name: kingfisher_pool, at: [7, -14], level: -1.0 }
     - { name: coracle_mere, at: [8, -16], level: -1.6 }
+    - { name: crane_marsh, at: [7, -17], level: -1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -534,7 +535,7 @@ terrain:
     # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
     - [7, -16, 0.5, 0.3] # cranberry_moss: the wet moss west of the coracle mere
     - [8, -17, 2.0, 1.0] # besom_heath: the sandy heath on the rise south of the mere
-    - [7, -17, 1.0, 1.0] # the low rises along the world's south edge: no sections yet
+    - [7, -17, -1.4, 0.3] # crane_marsh: the hollow holding the marsh mere the mill brook runs into
     - [9, -17, 1.2, 0.5] # mansio: the Roman posting inn on the road south of the ford
     # south-east of the Legion Road, where the road ends at the legion's fort and its arena, a brook rises at the rag well and runs over the road at the ford into the coracle mere, and the bodgers and the bone diggers work the wooded rises: bodgers_wood, bone_cave, legion_fort, amphitheatre, stane_ford, coracle_mere, clootie_well, flax_garth
     - [12, -15, 3.8, 1.5] # the rises along the world's edge: no sections
@@ -544,13 +545,25 @@ terrain:
     - [10, -17, 2.0, 0.5] # saffron_close: the walled saffron beds on the slope below the rag well
     - [11, -17, 2.4, 0.4] # mosaic_field: the ploughland where the mosaic was turned up
     - [12, -17, 3.0, 1.0] # hawking_mews: the open down where the falconer flies his hawks
-    - [6, -16, 0.8, 1.0] # the low ground west of the cranberry moss: no sections yet
+    - [6, -16, 1.2, 0.4] # priory_gate: the gatehouse and almonry east of the priory
     - [8, -18, 0.6, 0.8] # the low ground along the world's south edge: no sections yet
     - [10, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
     - [11, -18, 1.2, 1.0] # the low ground along the world's south edge: no sections yet
     - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
     - [13, -17, 2.0, 1.5] # the rises along the world's east edge: no sections yet
     - [13, -16, 2.5, 1.5] # the rises along the world's east edge: no sections yet
+    # south of the Roman baths, the priory and its lands: the grange farm below Cheese Hill, the malt house by the tannery, the chantry in the wood, the priory church and cloister, the gatehouse and almonry, the infirmary's herb garth, the priory mill on its brook and the crane marsh the brook runs into: priory_grange, malt_house, chantry_wood, priory, priory_gate, infirmary_garth, priory_mill, crane_marsh
+    - [4, -14, 4.0, 0.6] # priory_grange: the priory's home farm on the shoulder below Cheese Hill
+    - [4, -15, 1.8, 0.4] # malt_house: the maltings on the level ground east of the tannery
+    - [4, -16, 1.6, 1.2] # chantry_wood: the wooded knolls west of the priory
+    - [5, -16, 1.5, 0.3] # priory: the level ground where the priory church and cloister stand
+    - [5, -17, 1.4, 0.3] # infirmary_garth: the level garth south of the priory
+    - [6, -17, 0.6, 0.5] # priory_mill: the shallow valley of the mill brook
+    - [3, -16, 1.6, 0.8] # the low rises west of the chantry wood: no sections yet
+    - [4, -17, 1.2, 0.8] # the low ground along the world's south edge: no sections yet
+    - [5, -18, 1.0, 0.8] # the low ground along the world's south edge: no sections yet
+    - [6, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
+    - [7, -18, 0.6, 0.8] # the low ground along the world's south edge: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -914,3 +927,11 @@ sections:
   - { name: mosaic_field, grid: [11, -17], description: "Ploughland where a Roman mosaic floor was turned up, the dolphin floor uncovered in the furrows with the old walls' footings, the plough left standing" }
   - { name: hawking_mews, grid: [12, -17], description: "An open down where the falconer keeps his hawks: the mews, the hawks on their block perches on the weathering ground, and the lure field beyond" }
   - { name: bleach_green, grid: [12, -16], description: "A level green east of the flax garth where the linen is laid out to bleach in the sun, watered from the pump and watched from the bleacher's hut" }
+  - { name: priory_grange, grid: [4, -14], description: "The priory's home farm on the shoulder below Cheese Hill: the great barn, the dovecote, hay ricks and corn stooks, the grange's cattle in the croft" }
+  - { name: malt_house, grid: [4, -15], description: "The priory's maltings east of the tannery: the malt kiln with its cowl, the malting floor, barley stooks and sacks, barrels for the brewhouse" }
+  - { name: chantry_wood, grid: [4, -16], description: "A dark wood on the knolls west of the priory, where a little chantry chapel stands in a clearing among old graves and yews, its lantern lit for the dead" }
+  - { name: priory, grid: [5, -16], description: "The priory church with its great tower, and the cloister round the garth with its well, the monks' graves on the south side under the yews" }
+  - { name: priory_gate, grid: [6, -16], description: "The priory's gatehouse and the almonry beside it, where pilgrims and beggars wait on the benches for bread, the porter's lodge and a pilgrims' shrine" }
+  - { name: infirmary_garth, grid: [5, -17], description: "The infirmarer's herb garth south of the priory: beds of herbs and lavender in rows, bee skeps, a sundial and the infirmary by the gate" }
+  - { name: priory_mill, grid: [6, -17], description: "The priory's watermill on the mill brook, which rises from a spring and runs on east into the marsh, the miller's yard with sacks and a cart" }
+  - { name: crane_marsh, grid: [7, -17], description: "A reedy marsh mere where the mill brook ends and cranes stalk the shallows, a boardwalk out over the reeds and the wildfowler's hut and punt" }

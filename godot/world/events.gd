@@ -80,6 +80,8 @@ extends Node3D
 ## - Saffron picking in the Saffron Close in autumn, at dawn when it is dry: the pickers among the crocus beds.
 ## - The dig at the Mosaic Field in summer, by day when it is dry: the antiquaries uncovering the dolphin floor.
 ## - Laying the linen on the Bleach Green in spring, of a dry morning: the bleachers spreading it on the grass.
+## - The harvest at the Priory Grange in late summer, by day when it is dry: the lay brothers among the stooks.
+## - Gathering herbs in the Infirmary Garth in summer, at dawn when it is dry: the infirmarer and his helpers.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -116,7 +118,10 @@ extends Node3D
 ## evening where the diggers work late, and every sixth night near midnight the ghosts of the games, pale lights
 ## circling the sand of the Amphitheatre; and south of the ford, the post rider's lantern going hard down the road
 ## past the Mansio every fifth night in the small hours, and the falconer flying his hawks on the Hawking Mews
-## every other dry morning.
+## every other dry morning; and at the priory south of the baths, the monks going round the cloister garth with
+## their lanterns at Compline every night, lights among the graves in the Chantry Wood after dark, the dole of
+## bread at the almonry every morning, the malt kiln fired every other day at the Malt House, the miller at work
+## at the Priory Mill by day, and the wildfowler's fire by his hut on the Crane Marsh every other dry evening.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -541,6 +546,41 @@ const EVENTS := [
 		"season": Vector2(0.4, 0.8), "count": 4, "scale": 1.0, "mode": "work",
 		"spots": [[-5.0, -6.7], [0.4, -1.5], [5.8, 3.7], [10.0, -4.1]],
 		"hint": "In spring, of a dry morning: spreading the linen on the green east of the flax garth."},
+	{"id": "compline", "name": "Compline", "at": [["priory", 1.0, 8.0]],
+		"hours": ["set+1", "set+2.2"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 6, "speed": 0.7, "gap": 1.8, "lift": 1.3, "pause": 6.0,
+		"path": [[-2.4, 4.6], [4.4, 4.6], [4.4, 11.4], [-2.4, 11.4], [-2.4, 4.6]],
+		"hint": "Every night, an hour after sunset: the monks going round the cloister garth with their lanterns at the priory south of the Roman baths."},
+	{"id": "chantry_lights", "name": "Lights in the chantry wood", "at": [["chantry_wood", -11.0, 12.0]],
+		"hours": ["set+1.5", 2.0], "weather": "", "every": 1, "kind": "wisps", "size": 7.0, "see": 60.0,
+		"hint": "After dark: pale lights among the old graves round the chantry chapel in the wood west of the priory."},
+	{"id": "alms_dole", "name": "The dole at the almonry", "at": [["priory_gate", -17.0, 1.6]],
+		"hours": ["rise+1", "rise+3"], "weather": "", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 5, "scale": 1.0, "mode": "work",
+		"spots": [[-3.0, 0.4], [0.0, 1.2], [3.0, 0.4], [5.5, 1.6], [-5.5, 1.4]],
+		"hint": "Every morning: the almoner handing out bread to the pilgrims and the poor at the priory gate."},
+	{"id": "malting", "name": "The malt kiln fired", "at": [["malt_house", -12.65, -6.7]],
+		"hours": ["rise+1", "set+1"], "weather": "", "every": 2, "kind": "forge", "size": 0.8, "see": 120.0,
+		"smoke": [0.0, 10.4, 0.0],
+		"hint": "Every other day: the kiln drying the malt at the maltings east of the tannery, smoke from its cowl."},
+	{"id": "grange_harvest", "name": "Harvest at the grange", "at": [["priory_grange", 14.5, 14.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(1.7, 2.1), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, -4.0], [-1.0, 1.5], [3.0, -2.5], [6.0, 3.0]],
+		"hint": "In late summer, by day when it is dry: the lay brothers stooking the corn at the priory's farm below Cheese Hill."},
+	{"id": "herb_gathering", "name": "Gathering the herbs", "at": [["infirmary_garth", -12.0, -3.0]],
+		"hours": ["rise", "rise+3"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(1.0, 1.8), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-4.6, -7.0], [2.3, 5.0], [4.6, -9.0]],
+		"hint": "In summer, at dawn when it is dry: the infirmarer gathering herbs in the walled garth south of the priory."},
+	{"id": "milling", "name": "The miller at work", "at": [["priory_mill", -2.0, -2.0]],
+		"hours": ["rise+1.5", "set-1.5"], "weather": "", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[-1.6, 1.8], [2.8, 0.6]],
+		"hint": "By day: the miller and his man carrying sacks at the priory's watermill on the brook."},
+	{"id": "wildfowler_fire", "name": "The wildfowler's fire", "at": [["crane_marsh", 16.6, -13.6]],
+		"hours": ["set-0.5", "set+3"], "weather": "dry", "every": 2, "kind": "fire", "size": 1.0, "see": 120.0,
+		"hint": "Every other dry evening: the wildfowler's fire by his hut above the marsh mere on the world's south edge."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

@@ -172,6 +172,14 @@ const EVENT_TALK := {
 	"mosaic_dig": "A ploughman turned up a Roman floor in the field east of the saffron close. A dolphin, all little stones! Now there's gentlemen digging there every summer with brushes.",
 	"hawking": "The falconer out on the down keeps hawks in his mews. Some mornings he flies them, and they come back to his fist like a dog to a whistle.",
 	"linen_laying": "In spring the linen's laid out on the green past the flax garth, and watered, and turned, and the sun bleaches it white as a swan.",
+	"compline": "Go down to the priory of a night, after dark. The monks walk round the cloister with their lanterns, singing low, and then they go to bed till the bell wakes them again at two.",
+	"chantry_lights": "There's a chantry in the wood west of the priory, where a monk was paid to say masses for a dead lord. He's long gone, but there's lights among the graves there still of a night.",
+	"alms_dole": "Every morning the almoner at the priory gate hands out the bread that's left over. Pilgrims, beggars, anyone. They're waiting on the benches before it's light.",
+	"malting": "The maltings past the tannery fire the kiln every other day. You can smell it from here, like toast. Barley goes in, malt comes out, and then it's ale.",
+	"grange_harvest": "When the corn's ripe up at the grange the lay brothers are out with their sickles, and the stooks go up in rows. The priory's farm feeds the whole house.",
+	"herb_gathering": "The infirmarer's out in his herb garth at dawn in summer, picking. Feverfew, rue, sage, lavender. He'll physic you for anything, if you can stand the taste.",
+	"milling": "The priory has its own mill on the brook below the gatehouse, and everyone round about has to grind there. The miller takes his toll. Miller's thumb, they say.",
+	"wildfowler_fire": "There's a wildfowler lives out on the marsh by the priory mill, in a hut on the rise. Of an evening you see his fire, and you hear the cranes calling on the mere.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -247,6 +255,8 @@ const COMING_TALK := {
 	"saffron_picking": "The saffron'll flower in the walled close %s. You've to be up at dawn for it.",
 	"mosaic_dig": "The gentlemen come back to dig at the Roman floor %s.",
 	"linen_laying": "They'll lay the linen out on the green %s.",
+	"grange_harvest": "They'll be harvesting up at the priory grange %s.",
+	"herb_gathering": "The infirmarer'll be out in his herb garth at dawn %s, once the summer's in.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
