@@ -16,6 +16,7 @@ scratchpad, where the batch's own files go):
 | script | what it does |
 |---|---|
 | `cells.py` | empty grid cells that existing connectors face, with height and neighbours |
+| `names.py [NAME ...] [SPEC.yaml ...] [--asset ID ...]` | planned section, asset, event and kind names against the world: taken (`!!`), near (`~~`), already in a description (`..`) |
 | `register.py SPEC.yaml [--dry-run]` | adds/updates heights, lakes and sections in `world.yaml`, keeping its layout; refuses a taken cell |
 | `probe.py C,R ... [--step 6] [--lake C,R --levels L ...]` | height grids of cells; flood-tests a lake at several levels (extent, size, depth, leaves its tile?) |
 | `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `boardwalk`, `ring`, `reeds_along`, `along` |
@@ -54,9 +55,13 @@ Python's text mode on Windows writes CRLF; the scripts here all write LF.
    (`grep -l "\[ID," godot/world/sections/*.yaml | wc -l`) and favour ones never or rarely placed. A new asset
    needs `ag run --only ID` (a long GPU job), so add one only when it really carries the section. Build crags with
    `crag()` (great overlapping boulders), then crown a big one with a `crag_face_01` slab (docs "Crag slabs").
-5. Check the names against the section table in `docs/sections.md` and against `world.yaml` before settling
-   them: several planned names (cider_orchard, dovecote_farm, charcoal_wood, sheep_wash) turned out to exist.
-   When a planned piece already exists, put the batch's new asset into that section instead (see below).
+5. Check the names before settling them: `uv run python $K/names.py NAME ... --asset ID ...` (or pass the
+   register.yaml once written, and wire.yaml before wiring). Several planned names (cider_orchard,
+   dovecote_farm, charcoal_wood, sheep_wash, tan_yard, rope_walk) turned out to exist. `!!` is taken: pick
+   another name. `~~` shares a distinctive word with an existing section or asset (fairy_glen and Fairy Bridge):
+   fine if the places differ, but read its row. `..` means a section's description already has one (withy beds at
+   Withy Mill, a dovecote at the Priory Grange): make the new place clearly different. When a planned piece
+   already exists, put the batch's new asset into that section instead (see below).
 
 ### New assets
 
