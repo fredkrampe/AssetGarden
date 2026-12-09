@@ -26,7 +26,9 @@ extends Node
 ## makes Tomb Street's altars, coffins and domed tomb Roman ones, and the Mosaic Field's tent the antiquaries'),
 ## listen at the door of the priory church and walk the cloister round the priory's garth,
 ## look over the pageant wagon on Pageant Green, at the dressed well at Ladywell, at the millstones in the Millstone
-## Delph and at the reed stooks in the Reedcutters' Fen,
+## Delph and at the reed stooks in the Reedcutters' Fen, sit in the stocks at Stocks Cross, look at the woad mill on
+## the Woad Ground and under the granary in the Rick Yard, scratch a pig's back in the Pannage Wood, look up at the
+## mistletoe in the Mistletoe Orchard and at the green man in his grove (SECTION_KINDS makes the giant head his),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -86,6 +88,8 @@ const KINDS := {
 	"stele_roman": "stele", "crocus_saffron": "saffron", "mosaic_floor": "mosaic", "hawk_block": "hawk",
 	"linen_bleach": "linen", "priory_church": "priorychurch", "cloister_walk": "cloister",
 	"pageant_wagon": "pageant", "well_dressing": "dressing", "millstone": "millstone", "reed_stook": "reedstook",
+	"village_stocks": "stocks", "woad_mill": "woadmill", "pig_01": "pig", "staddle_granary": "granary",
+	"mistletoe_ball": "mistletoe",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -99,6 +103,7 @@ const SECTION_KINDS := {
 	"bodgers_wood": {"tent": "bodgertent"},
 	"tomb_street": {"altar": "tombaltar", "sarcophagus": "romancoffin", "mausoleum": "romantomb"},
 	"mosaic_field": {"tent": "digtent"},
+	"green_man": {"head": "greenman"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -117,7 +122,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5,
 		"stele": 2.4, "saffron": 1.6, "mosaic": 5.0, "hawk": 2.4, "linen": 2.8, "romancoffin": 3.0, "romantomb": 6.0,
 		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5, "pageant": 4.5, "dressing": 2.6, "millstone": 2.4,
-		"reedstook": 2.4}
+		"reedstook": 2.4, "stocks": 2.4, "woadmill": 4.0, "pig": 2.2, "granary": 4.5, "mistletoe": 3.2,
+		"greenman": 5.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -661,6 +667,42 @@ const LINES := {
 		"The cut ends are clean and square, done with a scythe under the ice in the cold months. Reed cut green won't keep.",
 		"A reed warbler's old nest, woven round three stems, has come in with one bundle. Nobody had the heart to pull it out.",
 	],
+	"stocks": [
+		"You sit on the plank and put your ankles in the holes. It is not comfortable. Somebody has carved WAT TYLER into the top board.",
+		"The wood round the leg holes is worn smooth and dark by a hundred years of ankles. There's a rotten cabbage leaf stuck to the post.",
+		"Sitting in the stocks, the whole crossing looks at you. A woman at the pump says, quite loudly, that she always knew.",
+		"The hasp hangs open and the padlock's rusted. In the old days they'd leave you here all night, and the barghest came by.",
+	],
+	"woadmill": [
+		"The great stone wheel stands on its edge in the trough, the sweep reaching out for the horse. The trough is stained black-green to the rim.",
+		"In the trough, the crushed leaves: a dark green mash that smells of cabbage and something worse. It turns the hands blue, eventually.",
+		"The horse walks round and round all day, and the wheel rolls round after him, crushing. A boy walks behind with a rake.",
+		"The post in the middle is worn bright where the sweep turns on it. Someone has hung a horseshoe on it, points up.",
+	],
+	"pig": [
+		"You scratch the pig behind the ears. It leans into your hand with its whole weight and grunts, deeply content.",
+		"The pig looks up at you, snout covered in earth, and goes straight back to the acorns. You are not an acorn.",
+		"Coarse ginger bristles, warm underneath. The pig sighs and lies down on your foot. The swineherd laughs.",
+		"A notch in its ear: the swineherd's mark, so he knows his own come Martinmas. It's chewing something with great care.",
+	],
+	"granary": [
+		"The granary stands on stone mushrooms, high off the ground. Rats climb the stems and can't get round the caps. Nobody tells the rats.",
+		"Under the granary it is cool and dry, and a hen has made her nest by the last staddle. Three brown eggs.",
+		"The step to the door is loose, set a hand's breadth off, so nothing can climb in. You have to step across the gap.",
+		"Through a crack in the boards: a smell of corn, and the dust in the light. The seed corn for next year is in there, and the tithe.",
+	],
+	"mistletoe": [
+		"A great ball of mistletoe hangs in the apple tree, green when everything else is bare, white berries like pearls.",
+		"Mistletoe grows on the tree without touching the ground: the old ones thought it must have come down from the sky.",
+		"The thrushes eat the berries and wipe their beaks on the bark, and that's how it spreads, branch to branch. The stuff is sticky as glue.",
+		"Too much mistletoe and the tree starves. The cutters take most of it each winter, and leave a little for luck.",
+	],
+	"greenman": [
+		"The green man's face looks out of the grass, leaves growing from his mouth and twining through his beard, moss on his brow.",
+		"Older than the church, older than the priory, older than anyone knows. The ploughmen leave a crust and some ale at his chin.",
+		"Old garlands lie round him, brown and dry, and some fresh ones: cowslips, may blossom, a crown of oak leaves.",
+		"His eyes are half open, as though he has just woken, or is about to sleep. In the shade of the oaks he seems to smile.",
+	],
 	"cloister": [
 		"Round the cloister walk the arches throw bars of sun and shade. A monk reads at a desk in the north walk, his finger on the line.",
 		"In the west walk the novices sit at their lessons on a stone bench, chanting their Latin after the master.",
@@ -975,6 +1017,18 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the millstone"
 		"reedstook":
 			return "Q  Look at the reed stook"
+		"stocks":
+			return "Q  Sit in the stocks"
+		"woadmill":
+			return "Q  Look at the woad mill"
+		"pig":
+			return "Q  Scratch the pig's back"
+		"granary":
+			return "Q  Look under the granary"
+		"mistletoe":
+			return "Q  Look up at the mistletoe"
+		"greenman":
+			return "Q  Look at the green man"
 	return ""
 
 
@@ -1060,7 +1114,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1081,7 +1135,9 @@ P walks on."
 					"stele": "TOMB STREET", "saffron": "THE SAFFRON CLOSE", "mosaic": "THE DOLPHIN FLOOR", "hawk": "THE HAWKING MEWS",
 					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD",
 					"priorychurch": "THE PRIORY CHURCH", "cloister": "THE CLOISTER", "pageant": "THE PAGEANT WAGON",
-					"dressing": "THE WELL DRESSING", "millstone": "A MILLSTONE", "reedstook": "THE REED STOOKS"}
+					"dressing": "THE WELL DRESSING", "millstone": "A MILLSTONE", "reedstook": "THE REED STOOKS",
+					"stocks": "THE STOCKS", "woadmill": "THE WOAD MILL", "pig": "A PIG", "granary": "THE GRANARY",
+					"mistletoe": "THE MISTLETOE", "greenman": "THE GREEN MAN"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

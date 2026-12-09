@@ -87,6 +87,13 @@ extends Node3D
 ## - The cloggers at work in the Cloggers' Carr from spring to autumn, by day when it is dry: cutting the soles.
 ## - Sowing the Strip Field in spring, by day when it is dry: the sowers walking the strips.
 ## - The reedcutters' fire in the Reedcutters' Fen through the winter, of a dry evening, by their hut on the bank.
+## - Crushing the woad at the Woad Ground in summer, by day when it is dry: the dyers at the horse mill.
+## - Building the ricks in the Rick Yard in late summer, by day when it is dry: the farmhands up on the stacks.
+## - Lifting the flax from the Retting Pond in late summer, by day when it is dry: the retters on the banks.
+## - Pannage in the Pannage Wood in autumn, by day when it is dry: the swineherd knocking down acorns for the pigs.
+## - Cutting the mistletoe in the Mistletoe Orchard before Christmas, by day when it is dry: the cutters on their
+##   ladders.
+## - Garlanding the green man at Whitsun, by day when it is dry: the villagers dancing round his head in the grove.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -129,7 +136,9 @@ extends Node3D
 ## at the Priory Mill by day, and the wildfowler's fire by his hut on the Crane Marsh every other dry evening; and
 ## south-west of the priory, candles lit below the anchoress's squint at the Anchorhold every evening, the lamps of
 ## the priory's fishermen going round the Pike Pool every third dry night, and the masons dressing the millstones in
-## the Millstone Delph by day when it is dry.
+## the Millstone Delph by day when it is dry; and south of the Lode, someone in the stocks at Stocks Cross one day
+## a week, the neighbours gathered round, and the barghest in Barghest Wood every fifth night round midnight, two
+## lamp-like eyes coming down the path.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -624,6 +633,45 @@ const EVENTS := [
 		"count": 3, "scale": 1.0, "mode": "work",
 		"spots": [[-6.0, 1.3], [-1.0, 1.5], [3.6, 1.4]],
 		"hint": "By day when it is dry: the masons cutting the grooves in the millstones in the old quarry west of Tomb Street."},
+	{"id": "stocks_day", "name": "A day in the stocks", "at": [["stocks_cross", -5.4, 1.6]],
+		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 7, "kind": "folk", "size": 1.0, "see": 40.0,
+		"count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[2.6, -1.2], [3.0, 1.6], [1.4, 3.4]],
+		"hint": "One dry day a week: somebody sitting in the stocks on the green above the ferry pool, and the neighbours come to tell them what they think."},
+	{"id": "woad_milling", "name": "Crushing the woad", "at": [["woad_ground", 10.0, -13.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(1.0, 2.3), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, 1.0], [-4.6, -1.8], [3.4, 3.4]],
+		"hint": "In summer, by day when it is dry: the dyers feeding woad leaves to the horse mill on the slope south of the washing place."},
+	{"id": "rick_building", "name": "Building the ricks", "at": [["rick_yard", 6.0, 12.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.9, 2.4), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-2.6, -4.0], [-2.4, 4.2], [4.6, 0.6], [8.6, -4.2]],
+		"hint": "In late summer, by day when it is dry: the farmhands building the ricks in the yard west of Pageant Green."},
+	{"id": "barghest", "name": "The barghest", "at": [["barghest_wood", -5.0, 0.0]],
+		"hours": [23.5, 1.5], "weather": "", "every": 5, "kind": "procession", "size": 1.0, "see": 45.0,
+		"count": 2, "speed": 0.6, "gap": 0.35, "lift": 0.7, "pause": 60.0,
+		"path": [[-4.0, 24.0], [-3.0, 16.0], [-4.0, 8.0], [-5.0, 0.0], [-6.0, -12.0], [-4.0, -24.0]],
+		"hint": "Every fifth night round midnight: two eyes like lamps coming up the path through the holly wood south of Stocks Cross. Don't stop to look."},
+	{"id": "flax_lifting", "name": "Lifting the flax", "at": [["retting_pond", -19.0, -8.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.0, 2.4), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, -5.0], [-2.6, 1.4], [5.0, -12.6]],
+		"hint": "In late summer, by day when it is dry: the retters lifting the flax out of the pond in its hollow and standing it to dry."},
+	{"id": "pannage", "name": "Pannage", "at": [["pannage_wood", -12.0, 8.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(2.7, 3.3), "count": 2, "scale": 1.0, "mode": "work",
+		"spots": [[0.0, -2.4], [4.0, 3.0]],
+		"hint": "In autumn, by day when it is dry: the swineherd knocking down acorns for his pigs in the oakwood west of the Camping Close."},
+	{"id": "mistletoe_cutting", "name": "Cutting the mistletoe", "at": [["mistletoe_orchard", 2.0, 4.0]],
+		"hours": ["rise+1", "set-0.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(3.15, 3.33), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[2.0, 2.4], [-5.0, -6.0], [8.0, -8.0]],
+		"hint": "Before Christmas, by day when it is dry: the cutters taking the mistletoe out of the old apple trees in the orchard south of the oakwood."},
+	{"id": "green_man_garland", "name": "Garlanding the green man", "at": [["green_man", 3.0, -4.0]],
+		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.5, "see": 50.0,
+		"season": Vector2(0.75, 0.95), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "At Whitsun, by day when it is dry: the villagers dancing round the green man's head in the grove south of the Camping Close."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

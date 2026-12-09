@@ -51,6 +51,7 @@ terrain:
     - { name: coracle_mere, at: [8, -16], level: -1.6 }
     - { name: crane_marsh, at: [7, -17], level: -1.0 }
     - { name: pike_pool, at: [6, -18], level: -2.0 }
+    - { name: retting_pond, at: [1, -17], level: -0.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -570,6 +571,18 @@ terrain:
     - [8, -18, 2.6, 1.0] # millstone_delph: the gritstone rise south of the heath where the millstones are cut
     - [6, -19, 1.2, 0.8] # the rim south of the pike pool: no sections yet
     - [5, -19, 1.0, 0.8] # the low ground south of the strip field: no sections yet
+    # south of the Lode, where the ferry path comes up past the village stocks, the woad is crushed in the horse mill, the ricks stand by the granary on its staddles, the barghest walks the holly wood, the flax lies sunk in the retting pond, the pigs are turned into the oakwood for the acorns, the mistletoe hangs in the old orchard and the green man's head looks out of its grove: stocks_cross, woad_ground, rick_yard, barghest_wood, retting_pond, pannage_wood, mistletoe_orchard, green_man
+    - [0, -16, 0.3, 0.3] # stocks_cross: the south bank above the ferry pool where the ferry path meets the road
+    - [1, -16, 1.2, 0.4] # woad_ground: the gentle slope south of the washing place where the woad grows
+    - [2, -16, 1.6, 0.3] # rick_yard: the level ground west of the pageant green
+    - [0, -17, 2.6, 1.2] # barghest_wood: the wooded rise west of the retting pond
+    - [1, -17, -1.2, 0.3] # retting_pond: the hollow holding the retting pond
+    - [2, -17, 2.2, 1.0] # pannage_wood: the oakwood on the rise west of the camping close
+    - [2, -18, 1.8, 0.6] # mistletoe_orchard: the sheltered slope south of the oakwood
+    - [3, -18, 2.8, 1.0] # green_man: the knoll where the green man's grove stands
+    - [1, -18, 1.8, 0.8] # the rise south of the retting pond: no sections yet
+    - [0, -18, 1.6, 0.8] # the rise south of the barghest wood: no sections yet
+    - [-1, -17, 2.0, 1.0] # the rise west of the barghest wood: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -949,3 +962,11 @@ sections:
   - { name: millstone_delph, grid: [8, -18], description: "An old gritstone quarry on the rise south of the heath, its faces cut back in steps, half-dressed millstones lying where they were cut and the masons' shelter" }
   - { name: camping_close, grid: [3, -17], description: "The broad close on the rise where the two villages fight out the camp-ball every Shrovetide, a goal stone at either end, an old oak in the hedge and the ale cart waiting" }
   - { name: cloggers_carr, grid: [4, -18], title: "Cloggers' Carr", description: "A wet wood of alders where the pike brook rises, where the cloggers fell the alders and cut clog soles, stacking them in rings to dry by their shelter and fire" }
+  - { name: stocks_cross, grid: [0, -16], description: "Where the ferry path comes up from the pool to meet the road south: the village stocks and the whipping post under an old elm, a wayside cross, the pump and a bench for the gossips" }
+  - { name: woad_ground, grid: [1, -16], description: "The woad ground south of the Lode: rows of woad in flower, the horse mill crushing the leaves in its stone trough, and the woad balls drying on racks under a thatch" }
+  - { name: rick_yard, grid: [2, -16], description: "The rick yard of the farm west of Pageant Green: the granary on its staddle stones, great ricks of hay and corn on their stands, the threshing floor and the rick builders' ladders" }
+  - { name: barghest_wood, grid: [0, -17], description: "A dark wood of hollies and yews on the rise where the barghest walks: a great black dog with eyes like lamps, seen on the path at midnight, and nobody goes that way after dark" }
+  - { name: retting_pond, grid: [1, -17], description: "The retting pond in its hollow, where the flax and hemp are sunk in bundles under stones to rot, then lifted and stood in stooks to dry; the smell carries for a mile" }
+  - { name: pannage_wood, grid: [2, -17], description: "An old oakwood on the rise where the swineherd turns the pigs out in autumn to root for acorns and beechmast, his hut and pen in a clearing" }
+  - { name: mistletoe_orchard, grid: [2, -18], description: "An old orchard of gnarled apple trees heavy with mistletoe, cut each winter before Christmas and carried to the villages in bundles" }
+  - { name: green_man, grid: [3, -18], title: "Green Man Grove", description: "A grove on a knoll where a great carved head of the green man, leaves growing from his mouth, lies mossy among the oaks; at Whitsun the villagers come to garland him" }

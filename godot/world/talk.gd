@@ -188,6 +188,14 @@ const EVENT_TALK := {
 	"pike_lamping": "Some nights the priory's fishermen go round the Pike Pool with lamps. They're after the old pike. Forty year he's been in there, they say, and he's had a duckling or two.",
 	"reed_fire": "The reedcutters work the fen below the crane marsh all winter, cutting and stooking. Of an evening they've a fire by their hut on the bank; it's cold work, standing in water.",
 	"millstone_dressing": "Up in the old delph south of the heath the masons cut millstones out of the gritstone and dress the grooves in them. Every mill from here to the sea grinds on our stone.",
+	"stocks_day": "Somebody's in the stocks at the cross above the ferry pool most weeks. Short weight, or a fight at the alehouse, or swearing at the reeve. You sit there all day and the whole parish comes by to tell you about yourself.",
+	"woad_milling": "In summer they crush the woad in the horse mill south of the washing place. The leaves go in green and come out a black paste, and the paste is rolled into balls and dried. Smells like old cabbage. The blue comes later, in the vats.",
+	"rick_building": "Come the end of harvest they build the ricks at the farm by Pageant Green. There's an art to it: build it wrong and it leans, or it heats up inside and takes fire. Old Tom builds them. Nobody else is allowed to.",
+	"barghest": "Don't go through the holly wood south of the stocks after dark. There's a black dog walks that path, big as a calf, eyes like lamps. The barghest. Meet it and you'll hear of a death before the month's out.",
+	"flax_lifting": "They sink the flax in the pond in the hollow and leave it to rot, then lift it and stand it in stooks to dry. The smell! It kills the fish, they say. Then it's scutched and spun and comes out linen.",
+	"pannage": "In the autumn the swineherd takes the pigs out into the oakwood for the acorns. Pannage, it's called; you pay the lord a penny a pig. He knocks the acorns down with a long pole, and they come running.",
+	"mistletoe_cutting": "Before Christmas they cut the mistletoe in the old orchard south of the oakwood, up ladders with hooks. It goes to every village round in bundles. Hang it in the house and the house is lucky all year.",
+	"green_man_garland": "At Whitsun we go up to the grove on the knoll and garland the green man, and dance round him. He's an old stone head, older than the church, leaves coming out of his mouth. The priest pretends not to know.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -270,6 +278,12 @@ const COMING_TALK := {
 	"clogging": "The cloggers'll be back in the alder carr %s, once the sap's up.",
 	"strip_sowing": "They'll be sowing the strip field %s.",
 	"reed_fire": "The reedcutters'll be out in the fen %s, once the reed's died back for the winter.",
+	"woad_milling": "They'll be crushing the woad at the horse mill %s, once the leaves are grown.",
+	"rick_building": "They'll be building the ricks in the rick yard %s, when the harvest's in.",
+	"flax_lifting": "They'll be lifting the flax out of the retting pond %s. Hold your nose.",
+	"pannage": "The swineherd'll have the pigs out in the oakwood %s, when the acorns fall.",
+	"mistletoe_cutting": "They'll be cutting the mistletoe in the old orchard %s, before Christmas.",
+	"green_man_garland": "We'll be garlanding the green man in the grove %s. Whitsun. Bring flowers.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

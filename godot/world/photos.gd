@@ -249,6 +249,20 @@ const SHOTS := [
 	["well_dressing", 3, "The dressed well", "prop:well_dressing", 15.0, 1, Vector2.ZERO, "", "At Ladywell."],
 	["millstones", 3, "The millstones", "prop:millstone", 15.0, 3, Vector2.ZERO, "", "In the Millstone Delph: get three in."],
 	["reed_stooks", 3, "Reed stooks", "prop:reed_stook", 20.0, 3, Vector2.ZERO, "", "In the Reedcutters' Fen: get three in."],
+	["stocks_day", 5, "A day in the stocks", "event:stocks_day", 30.0, 1, Vector2.ZERO, "", "At Stocks Cross, one day a week."],
+	["woad_milling", 5, "Crushing the woad", "event:woad_milling", 40.0, 1, Vector2.ZERO, "", "On the Woad Ground, summer."],
+	["rick_building", 5, "Building the ricks", "event:rick_building", 50.0, 1, Vector2.ZERO, "", "In the Rick Yard, late summer."],
+	["barghest", 5, "The barghest", "event:barghest", 30.0, 1, Vector2.ZERO, "", "In Barghest Wood, some nights at midnight."],
+	["flax_lifting", 5, "Lifting the flax", "event:flax_lifting", 40.0, 1, Vector2.ZERO, "", "At the Retting Pond, late summer."],
+	["pannage", 5, "Pannage", "event:pannage", 30.0, 1, Vector2.ZERO, "", "In the Pannage Wood, autumn."],
+	["mistletoe_cutting", 5, "Cutting the mistletoe", "event:mistletoe_cutting", 40.0, 1, Vector2.ZERO, "", "In the Mistletoe Orchard, before Christmas."],
+	["green_man_garland", 5, "Garlanding the green man", "event:green_man_garland", 40.0, 1, Vector2.ZERO, "", "In Green Man Grove, Whitsun."],
+	["pigs", 1, "Pigs in the wood", "prop:pig_01", 20.0, 3, Vector2.ZERO, "", "In the Pannage Wood: get three in."],
+	["village_stocks", 3, "The village stocks", "prop:village_stocks", 15.0, 1, Vector2.ZERO, "", "At Stocks Cross."],
+	["woad_mill", 3, "The woad mill", "prop:woad_mill", 20.0, 1, Vector2.ZERO, "", "On the Woad Ground."],
+	["staddle_granary", 3, "The granary on its staddles", "prop:staddle_granary", 25.0, 1, Vector2.ZERO, "", "In the Rick Yard."],
+	["mistletoe", 3, "Mistletoe in the apple trees", "prop:mistletoe_ball", 15.0, 3, Vector2.ZERO, "", "In the Mistletoe Orchard: get three in."],
+	["green_man", 3, "The green man", "prop:statue_head_giant", 20.0, 1, Vector2.ZERO, "", "In Green Man Grove, or on the high fells."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -264,7 +278,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5,
 		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0,
 		"priory_church": 8.0, "cloister_walk": 1.6, "pageant_wagon": 2.2, "well_dressing": 1.1, "millstone": 0.1,
-		"reed_stook": 1.0}
+		"reed_stook": 1.0, "village_stocks": 0.5, "woad_mill": 0.8, "pig_01": 0.4, "staddle_granary": 2.0,
+		"mistletoe_ball": 0.3}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree
