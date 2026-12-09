@@ -2,6 +2,7 @@
 
 Run from the repo root (after the sections are generated):
     uv run python .claude/skills/add-sections/scripts/docs.py SPEC.yaml [--dry-run]
+    uv run python .claude/skills/add-sections/scripts/docs.py --sweep-open [--dry-run]
 
 SPEC.yaml:
     rows:                      # the description column of each new section's row in "## Sections"; the grid and
@@ -26,6 +27,10 @@ a comma, so write the batch's list ending "... and X (kind ...)"; text starting 
 row before "pick a cherry in the Cherry Garth"; seasons goes into the Seasons paragraph before "Out of season they
 do not happen", rewrapped. Text already there is left alone, so a rerun changes nothing. The album count in the
 photos.gd row is always set from the rows of photos.gd SHOTS (run it after wire.py).
+
+When a neighbour is linked, the "(open)" of that way out in its description becomes "to the <Title>" (the
+"(open)" whose clause names the direction). --sweep-open does that for every row whose connectors column already
+leads somewhere, for rows linked before docs.py did it; it needs no SPEC.
 """
 import re
 import sys
@@ -70,7 +75,10 @@ def num(v):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     dry = '--dry-run' in sys.argv
-    spec = yaml.safe_load(open(args[0], encoding='utf-8')) or {}
+    sweep = '--sweep-open' in sys.argv
+    spec = (yaml.safe_load(open(args[0], encoding='utf-8')) or {}) if args else {}
+    if not args and not sweep:
+        sys.exit(__doc__)
     w = yaml.safe_load(open('world.yaml', encoding='utf-8'))
     grid = {s['name']: tuple(s['grid']) for s in w['sections']}
     at = {v: k for k, v in grid.items()}
@@ -104,24 +112,58 @@ def main():
 
     titles = {s['name']: s.get('title') or s['name'].replace('_', ' ').title() for s in w['sections']}
 
-    def fix_open(i, nb, d, name):
+    doc_text = '\n'.join(lines)
+
+    def place(name):
+        """How the docs name a place after "to": "the Coin Tree" or "Wake Green", as they already write it most."""
+        t = titles.get(name, name)
+        if t.startswith('The '):
+            return t
+        with_the = len(re.findall(rf'\bthe {re.escape(t)}\b', doc_text))
+        bare = len(re.findall(rf'(?<!\bthe ){re.escape(t)}\b', doc_text, flags=re.I)) - with_the
+        return f'the {t}' if with_the >= bare else t
+
+    def fix_open(i, nb, d, name, quiet=False):
         """The neighbour's description still calls the way out on edge d "(open)": now it leads to `name`. The
-        "(open)" changed is the one whose clause (since the last ";" or ":") names the direction; none or more
-        than one such, it says so and leaves the row alone."""
+        "(open)" changed is the one whose nearest direction word before it (in its clause, since the last ";" or
+        ":") is d, as in "runs north to south with a way east (open)"; none or more than one such, it says so and
+        leaves the row alone."""
         cols = lines[i].split(' | ')
         if len(cols) != 4 or '(open)' not in cols[2]:
             return
         desc = cols[2]
-        hits = [m.start() for m in re.finditer(r' \(open\)', desc)
-                if re.search(rf'\b{d}\b', desc[max(desc.rfind(';', 0, m.start()), desc.rfind(':', 0, m.start())):m.start()])]
+        hits = []
+        for m in re.finditer(r' \(open\)', desc):
+            clause = desc[max(desc.rfind(';', 0, m.start()), desc.rfind(':', 0, m.start())) + 1:m.start()]
+            ds = list(re.finditer(r'\b(north|south|east|west)\b', clause))
+            if ds and ds[-1].group(1) == d:
+                before, after = clause[:ds[-1].start()], clause[ds[-1].end():]
+                # wordings "to the <Title>" can't just replace: "east and south (open)" (two ways), "... to the
+                # open land (open)" (a "to" already there), "from the west edge (open)" (the way in, not out)
+                if (re.search(r'\b(north|south|east|west) and $', before) or re.search(r'\bto\b', after)
+                        or re.search(r'\bfrom (the )?$', before)):
+                    report.append(f'!! {nb}: "...{clause[-60:].strip()} (open)" on the {d}: make it lead to '
+                                  f'{place(name)} by hand')
+                    continue
+                hits.append(m.start())
         if len(hits) != 1:
+            if quiet and not hits:
+                return
             report.append(f'!! {nb}: {len(hits)} "(open)" on the {d} in its description; make it lead to {name} by hand')
             return
-        t = titles.get(name, name)
-        to = f' to {t}' if t.startswith('The ') else f' to the {t}'
+        to = ' to ' + place(name)
         cols[2] = desc[:hits[0]] + to + desc[hits[0] + len(' (open)'):]
         lines[i] = ' | '.join(cols)
         report.append(f'{nb}: its description\'s {d} way out now runs{to}')
+
+    if sweep:  # every row whose connectors column leads somewhere: its "(open)" for that way out
+        for i, l in enumerate(lines):
+            m = re.match(r'\| `(\w+)` \|', l)
+            cols = l.split(' | ')
+            if not m or len(cols) != 4 or '(open)' not in cols[2]:
+                continue
+            for d, to in re.findall(r'\b(north|south|east|west) \([^)]*?, to (\w+)\)', cols[3]):
+                fix_open(i, m.group(1), d, to, quiet=True)
 
     # the neighbours' links
     for name in (spec.get('rows') or {}):

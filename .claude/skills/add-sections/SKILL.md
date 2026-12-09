@@ -22,7 +22,7 @@ scratchpad, where the batch's own files go):
 | `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `boardwalk`, `ring`, `reeds_along`, `along` |
 | `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
 | `wire.py SPEC.yaml [--dry-run]` | events, photos, villager talk and interactions into the four `godot/world/` scripts from one spec, then a parse check of each; refuses ids already there |
-| `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows, the events/interactions rows and Seasons paragraph, the album count |
+| `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows, the events/interactions rows and Seasons paragraph, the album count; `--sweep-open` turns any row's stale "(open)" into the place it now leads to |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
 | `fill.py NAME ... [--cell 8]` | tall/low props per 8 m square; flags bare squares (open land with nothing on it) before you render |
 | `fillin.py s_NAME.py --trees A,B --bushes C,D` | adds a scatter loop for fill.py's bare squares to a section script, before its `L.save()` |
