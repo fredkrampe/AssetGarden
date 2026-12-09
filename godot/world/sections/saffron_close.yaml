@@ -23,8 +23,10 @@ surfaces:
 boundaries:
 - name: close_wall
   kind: wall
-  points: [[-12, -4], [-12, -18], [12, -18], [12, -4], [-12, -4]]
-  gates: [58, 70]
+  points: [[-7.25, -4], [-12, -4], [-12, -18], [12, -18], [12, -4], [7.25, -4]]
+- name: close_wall_front
+  kind: wall
+  points: [[4.75, -4], [-4.75, -4]]
 
 buildings:
 - name: DryingShed
