@@ -402,13 +402,17 @@ def _build_world(project, sections: list[str]):
     for section in sections:
         if section not in names:
             raise typer.BadParameter(f"unknown section {section!r}; world.yaml lists: {', '.join(names)}")
-    found = worldmap.problems(w, _imported_ids(), {a.id for a in project.assets})
+    try:  # worked out once: problems and write_json both need it, and it takes seconds for the whole world
+        ground = worldmap.terrain_world(w, worldmap.load_sections(w))
+    except Exception:
+        ground = None  # problems() works it out again and says what is wrong
+    found = worldmap.problems(w, _imported_ids(), {a.id for a in project.assets}, ground=ground)
     for msg in found:
         console.print(f"[red]{msg}[/]")
     if found:
         raise typer.Exit(1)
-    worldmap.write_json(w)
-    built = worldmap.build_scenes(w)
+    worldmap.write_json(w, ground=ground)
+    built = worldmap.build_scenes(w, ground=ground)
     console.print(f"world: {len(names)} section(s): {', '.join(names)}"
                   + (f"; rebuilt {', '.join(f.stem for f in built)}" if built else ""))
     for msg in worldmap.warnings(w):

@@ -11,7 +11,10 @@ about the vertical; 0 faces south (+z, like the assets in the zoo), 90 east, -90
 """
 from __future__ import annotations
 
+import atexit
 import math
+import os
+import pickle
 from pathlib import Path
 from typing import Literal, NamedTuple
 
@@ -312,18 +315,51 @@ def walk_pieces(s: "Section") -> list[list[Point]]:
 # ---------------------------------------------------------------------------------------------------- files
 
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # libyaml when installed: many times faster
-_parsed: dict[str, tuple[tuple[int, int], dict]] = {}  # path -> ((mtime_ns, size), parsed yaml)
+# Parsing every section file takes seconds (PyYAML builds its objects in Python even with libyaml), and `ag world`
+# reads them all on every run. So the parsed YAML is kept against each file's (mtime_ns, size), in memory and in
+# PARSED_CACHE between runs (written when the process ends, if anything new was parsed).
+PARSED_CACHE = Path(__file__).resolve().parent.parent / ".cache" / "sections.pickle"
+_parsed: dict[str, tuple[tuple[int, int], dict]] | None = None  # path -> ((mtime_ns, size), parsed yaml)
+_parsed_dirty = False
+
+
+def _parsed_cache() -> dict[str, tuple[tuple[int, int], dict]]:
+    global _parsed
+    if _parsed is None:
+        try:
+            _parsed = pickle.loads(PARSED_CACHE.read_bytes())
+            if not isinstance(_parsed, dict):
+                _parsed = {}
+        except Exception:
+            _parsed = {}
+        atexit.register(_save_parsed)
+    return _parsed
+
+
+def _save_parsed() -> None:
+    if not _parsed_dirty or _parsed is None:
+        return
+    try:
+        PARSED_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = PARSED_CACHE.with_name(f"{PARSED_CACHE.name}.{os.getpid()}.tmp")
+        tmp.write_bytes(pickle.dumps(_parsed, protocol=pickle.HIGHEST_PROTOCOL))
+        os.replace(tmp, PARSED_CACHE)
+    except OSError:
+        pass  # a cache: the next run parses again
 
 
 def load(path: Path) -> Section:
     """A section file. `ag world` reads each one several times, so the parsed YAML is kept until the file
     changes; every call still builds a fresh Section, so callers may change theirs."""
+    global _parsed_dirty
     st = path.stat()
     stamp = (st.st_mtime_ns, st.st_size)
-    hit = _parsed.get(str(path))
-    if hit is None or hit[0] != stamp:
+    cache = _parsed_cache()
+    hit = cache.get(str(path))
+    if hit is None or tuple(hit[0]) != stamp:
         hit = stamp, (yaml.load(path.read_text("utf-8"), Loader=_LOADER) or {})
-        _parsed[str(path)] = hit
+        cache[str(path)] = hit
+        _parsed_dirty = True
     return Section(**hit[1])
 
 

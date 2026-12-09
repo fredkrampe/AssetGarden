@@ -121,14 +121,30 @@ func _draped(section: Node) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
-	for j in nz + 1:
+	var whole: bool = (xf.is_equal_approx(Transform3D.IDENTITY) and lift == 0.0
+			and nx == section.GRID_N - 1 and nz == section.GRID_N - 1
+			and is_equal_approx(size.x, section.TILE_M) and is_equal_approx(size.y, section.TILE_M))
+	if whole:  # the tile's base patch: a vertex on every height sample, read straight off the section's grid
+		var hs: PackedFloat32Array = section.heights
+		var sl: PackedFloat32Array = section.slopes()
+		var n_side: int = section.GRID_N
+		verts.resize(n_side * n_side)
+		normals.resize(n_side * n_side)
+		uvs.resize(n_side * n_side)
+		for j in n_side:
+			for i in n_side:
+				var k := j * n_side + i
+				verts[k] = Vector3(-size.x / 2.0 + size.x * i / nx, hs[k], -size.y / 2.0 + size.y * j / nz)
+				normals[k] = Vector3(sl[2 * k], 1.0, sl[2 * k + 1]).normalized()
+				uvs[k] = Vector2(float(i) / nx, float(j) / nz)
+	for j in (0 if whole else nz + 1):
 		for i in nx + 1:
 			var local := Vector3(-size.x / 2.0 + size.x * i / nx, 0.0, -size.y / 2.0 + size.y * j / nz)
 			var p := xf * local
-			p.y = section.height_at(p.x, p.z) + lift
+			var g: Vector3 = section.ground_at(p.x, p.z)  # height, and the slopes for the normal
+			p.y = g.x + lift
 			verts.append(inv * p)
-			var n := Vector3(section.height_at(p.x - 0.5, p.z) - section.height_at(p.x + 0.5, p.z), 1.0,
-					section.height_at(p.x, p.z - 0.5) - section.height_at(p.x, p.z + 0.5)).normalized()
+			var n := Vector3(g.y, 1.0, g.z).normalized()
 			normals.append((inv.basis * n).normalized())
 			uvs.append(Vector2(float(i) / nx, float(j) / nz))
 	var idx := PackedInt32Array()

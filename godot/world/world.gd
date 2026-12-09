@@ -269,33 +269,60 @@ func _ready() -> void:
 	elif not _season_fixed:
 		_load_calendar()
 
+	var times := ["engine %d" % (t0 / 1000)]  # what starting took, ms (printed once the world is up)
+	var lap := [t0]
+	var mark := func(what: String) -> void:
+		var now := Time.get_ticks_usec()
+		times.append("%s %d" % [what, (now - lap[0]) / 1000])
+		lap[0] = now
 	_build_environment()
 	_build_rain()
 	_build_leaves()
 	_set_light()
 	_build_surroundings()
+	mark.call("sky")
 
 	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/world.json"))
 	if scene != "":
 		world = {"sections": [{"name": scene, "grid": [0, 0]}]}
 	var start: Node3D = null
+	var split := [0, 0, 0]  # loading, instancing and adding the sections, usec
 	lakes = world.get("lakes", []) if scene == "" else []
+	# screenshots and benches load the whole world (neighbours, seams and views show) and start at the section
+	# asked for. The scenes (and the assets they place) load on worker threads, all asked for at once.
+	var loading := {}  # section name -> the path being loaded on a thread
+	for entry in world["sections"]:
+		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
+			continue
+		var path := _section_source(entry["name"])
+		if ResourceLoader.load_threaded_request(path, "PackedScene", true) == OK:
+			loading[entry["name"]] = path
 	for entry in world["sections"]:
 		descriptions[entry["name"]] = entry.get("description", "")
 		if entry.get("title", "") != "":
 			titles[entry["name"]] = entry["title"]
-		# screenshots and benches load the whole world (neighbours, seams and views show) and start at the
-		# section asked for
 		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
 			continue
-		var packed := load("res://world/sections/%s.tscn" % entry["name"]) as PackedScene
+		var t_load := Time.get_ticks_usec()
+		var packed: PackedScene = null
+		if loading.has(entry["name"]):
+			packed = ResourceLoader.load_threaded_get(loading[entry["name"]]) as PackedScene
+			if packed != null and String(loading[entry["name"]]).ends_with(".tscn"):
+				_save_section_bin(entry["name"], packed)
+		if packed == null:
+			packed = _load_section(entry["name"])
+		split[0] += Time.get_ticks_usec() - t_load
 		if packed == null:
 			push_error("world: section %s not found" % entry["name"])
 			continue
 		var grid := Vector2i(int(entry["grid"][0]), int(entry["grid"][1]))
+		var t_inst := Time.get_ticks_usec()
 		var section := packed.instantiate() as Node3D
 		section.position = Vector3(grid.x * TILE_M, 0, -grid.y * TILE_M)  # rows run north, which is -z
+		var t_add := Time.get_ticks_usec()
 		add_child(section)
+		split[1] += t_add - t_inst
+		split[2] += Time.get_ticks_usec() - t_add
 		_sections[grid] = section
 		_by_name[entry["name"]] = section
 		if start == null or entry["name"] == only or entry["name"] == from:
@@ -304,14 +331,20 @@ func _ready() -> void:
 		push_error("world: no sections to show")
 		get_tree().quit(1)
 		return
+	mark.call("%d sections" % _sections.size())
+	times[-1] += " (load %d, instance %d, add %d)" % [split[0] / 1000, split[1] / 1000, split[2] / 1000]
 	_check_connections()
+	mark.call("connections")
 	if scene == "":
 		_build_far_terrain(world.get("far_terrain", {}), world.get("lakes", []))
 		_build_lakes(world.get("lakes", []))
 	_build_mist(world.get("far_terrain", {}) if scene == "" else {}, world.get("lakes", []) if scene == "" else [])
 	_set_light()
 	_far = world.get("far_terrain", {}) if scene == "" else {}
+	mark.call("far terrain, lakes, mist")
 	_add_life(false)
+	mark.call("life")
+	print("world: started in %d ms (%s)" % [(Time.get_ticks_usec()) / 1000, ", ".join(times)])
 
 	if shots_dir != "":
 		_take_shots(start, shots_dir)
@@ -829,6 +862,36 @@ static func _section_file(name: String) -> String:
 	return "res://world/sections/%s.tscn" % name
 
 
+const SECTIONS_BIN := "res://.godot/sections_bin"  # binary copies of the section scenes (Godot's own cache folder)
+
+
+## A section's scene. The .tscn files are text (tens of MB for the world) and parsing them was a large part of
+## starting up, so each is also kept as a binary .scn in SECTIONS_BIN, used while it is newer than the .tscn.
+static func _load_section(name: String) -> PackedScene:
+	var path := _section_source(name)
+	var packed := load(path) as PackedScene
+	if packed == null and path != _section_file(name):  # a broken copy: the text
+		path = _section_file(name)
+		packed = load(path) as PackedScene
+	if packed != null and path.ends_with(".tscn"):
+		_save_section_bin(name, packed)
+	return packed
+
+
+## Where to load a section from: its binary copy while that is newer than the .tscn, else the .tscn.
+static func _section_source(name: String) -> String:
+	var src := _section_file(name)
+	var bin := "%s/%s.scn" % [SECTIONS_BIN, name]
+	if FileAccess.file_exists(bin) and FileAccess.get_modified_time(bin) > FileAccess.get_modified_time(src):
+		return bin
+	return src
+
+
+static func _save_section_bin(name: String, packed: PackedScene) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SECTIONS_BIN))
+	ResourceSaver.save(packed, "%s/%s.scn" % [SECTIONS_BIN, name])
+
+
 ## Walking: every WATCH_EVERY_S, the sections whose .tscn has changed since it was loaded, and has stayed the
 ## same since the last look (so it is not still being written), are swapped in, all in one go.
 func _watch_sections(delta: float) -> void:
@@ -943,8 +1006,9 @@ func _check_connections() -> void:
 		for end in [["start", 0.0], ["end", path.curve.get_baked_length()]]:
 			var at := path.to_global(path.curve.sample_baked(end[1]))
 			var into := {}
-			for g in _sections:
-				if g == grid:
+			for g in [grid + Vector2i(1, 0), grid + Vector2i(-1, 0), grid + Vector2i(0, 1), grid + Vector2i(0, -1),
+					grid + Vector2i(1, 1), grid + Vector2i(1, -1), grid + Vector2i(-1, 1), grid + Vector2i(-1, -1)]:
+				if not _sections.has(g):  # a join is JOIN_M across: only the tiles round about can meet this end
 					continue
 				for p in _sections[g].walk_pieces():
 					var length: float = p.curve.get_baked_length()
@@ -1148,8 +1212,14 @@ func _section_at(x: float, z: float) -> Node3D:
 ## The ground height of a loaded tile at (x, z) if that point lies on its edge, else null.
 func _tile_edge_height(x: float, z: float) -> Variant:
 	var half := TILE_M / 2.0
-	for grid in _sections:
-		var sec: Node3D = _sections[grid]
+	# only the tiles round the point can have it on their edge (two, or four at a corner)
+	for grid in [Vector2i(roundi((x - 0.02) / TILE_M), -roundi((z - 0.02) / TILE_M)),
+			Vector2i(roundi((x + 0.02) / TILE_M), -roundi((z - 0.02) / TILE_M)),
+			Vector2i(roundi((x - 0.02) / TILE_M), -roundi((z + 0.02) / TILE_M)),
+			Vector2i(roundi((x + 0.02) / TILE_M), -roundi((z + 0.02) / TILE_M))]:
+		var sec: Node3D = _sections.get(grid)
+		if sec == null:
+			continue
 		var lx := x - sec.position.x
 		var lz := z - sec.position.z
 		if absf(lx) <= half + 0.01 and absf(lz) <= half + 0.01 				and (absf(absf(lx) - half) < 0.01 or absf(absf(lz) - half) < 0.01):
@@ -1219,6 +1289,8 @@ func _take_shots(section: Node3D, dir: String) -> void:
 		await _save(dir, "%02d_walk_%d" % [i + 1, int(stops[i] * 100)])
 	if shots_look != Vector2.INF:
 		await _look_shots(section, path, camera, dir)
+	print("world: shots done %d ms after the engine started (%d frames drawn)" % [Time.get_ticks_usec() / 1000,
+			Engine.get_frames_drawn()])
 	get_tree().quit()
 
 

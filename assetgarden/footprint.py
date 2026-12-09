@@ -7,8 +7,9 @@ are plain float32; no numpy needed). Collision-only meshes (`-colonly` nodes) ar
 from __future__ import annotations
 
 import json
-import math
+import os
 import struct
+import time
 from pathlib import Path
 
 GLB_MAGIC = 0x46546C67
@@ -85,29 +86,85 @@ def base(path: Path) -> dict:
     return {"bw": r(max(x1 - x0, 0.05)), "bd": r(max(z1 - z0, 0.05)), "bx": r((x0 + x1) / 2), "bz": r((z0 + z1) / 2)}
 
 
-_cache: dict[str, tuple[float, dict]] = {}
+# Measuring an asset means reading every vertex of its .glb in pure Python (about 30 ms each, seconds for the
+# whole world), and `ag world` asks for every prop of every section. So each measurement is kept, in memory and
+# in CACHE_FILE between runs, against the file's (mtime_ns, size); and a file's stamp is looked at again at most
+# every STAMP_TTL_S seconds (a stat is slow on Windows, and the world asks tens of thousands of times).
+CACHE_FILE = Path(__file__).resolve().parent.parent / ".cache" / "footprints.json"
+STAMP_TTL_S = 2.0
+
+_stamps: dict[str, tuple[float, tuple[int, int] | None]] = {}  # path -> (when looked, (mtime_ns, size) or None)
+_memo: dict[str, dict] | None = None  # path -> {"stamp": [mtime_ns, size], "base": {...}, "contact": {...}}
+_dirty = False
+
+
+def _stamp(path: Path) -> tuple[int, int] | None:
+    key = str(path)
+    now = time.monotonic()
+    hit = _stamps.get(key)
+    if hit is not None and now - hit[0] < STAMP_TTL_S:
+        return hit[1]
+    try:
+        st = path.stat()
+        stamp = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        stamp = None
+    _stamps[key] = (now, stamp)
+    return stamp
+
+
+def _entries() -> dict[str, dict]:
+    global _memo
+    if _memo is None:
+        try:
+            _memo = json.loads(CACHE_FILE.read_text("utf-8"))
+        except (OSError, ValueError):
+            _memo = {}
+    return _memo
+
+
+def _remembered(path: Path, what: str, measure) -> dict | None:
+    """`measure(path)` (base or contact), remembered against the file's stamp; None if it can't be read."""
+    global _dirty
+    stamp = _stamp(path)
+    if stamp is None:
+        return None
+    entries = _entries()
+    key = str(path)
+    e = entries.get(key)
+    if e is None or tuple(e.get("stamp", ())) != stamp:
+        e = entries[key] = {"stamp": list(stamp)}
+    if what not in e:
+        try:
+            e[what] = measure(path)
+        except (ValueError, KeyError, struct.error, json.JSONDecodeError):
+            e[what] = None
+        _dirty = True
+        save_cache()
+    return e[what]
+
+
+def save_cache() -> None:
+    """Writes the measurements to CACHE_FILE (at once and atomically; another run may be writing too)."""
+    global _dirty
+    if not _dirty or _memo is None:
+        return
+    try:
+        CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CACHE_FILE.with_name(f"{CACHE_FILE.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(_memo, separators=(",", ":")), "utf-8")
+        os.replace(tmp, CACHE_FILE)
+        _dirty = False
+    except OSError:
+        pass  # a cache: next run measures again
 
 
 def cached_base(path: Path) -> dict | None:
     """base(), remembered per file until it changes; None if the file can't be read."""
-    try:
-        mtime = path.stat().st_mtime
-    except OSError:
-        return None
-    key = str(path)
-    if key in _cache and math.isclose(_cache[key][0], mtime):
-        return _cache[key][1]
-    try:
-        b = base(path)
-    except (ValueError, KeyError, struct.error, json.JSONDecodeError):
-        return None
-    _cache[key] = (mtime, b)
-    return b
+    return _remembered(path, "base", base)
 
 
 CONTACT_BAND_M = 0.15  # contact(): the bottom this many metres of an asset is what stands on the ground
-
-_contact_cache: dict[str, tuple[float, dict]] = {}
 
 
 def contact(path: Path) -> dict | None:
@@ -115,17 +172,11 @@ def contact(path: Path) -> dict | None:
     its bottom CONTACT_BAND_M (a tree's trunk, not the low branches base() can catch; a bench's feet), as
     bw/bd/bx/bz like base(), plus lo and hi, its lowest and highest y. Remembered per file until it changes;
     None if the file can't be read."""
-    try:
-        mtime = path.stat().st_mtime
-    except OSError:
-        return None
-    key = str(path)
-    if key in _contact_cache and math.isclose(_contact_cache[key][0], mtime):
-        return _contact_cache[key][1]
-    try:
-        pts = points(path)
-    except (ValueError, KeyError, struct.error, json.JSONDecodeError):
-        return None
+    return _remembered(path, "contact", _contact)
+
+
+def _contact(path: Path) -> dict | None:
+    pts = points(path)
     if not pts:
         return None
     lo = min(p[1] for p in pts)
@@ -136,5 +187,4 @@ def contact(path: Path) -> dict | None:
     r = lambda v: round(v, 3)  # noqa: E731
     c = {"bw": r(max(x1 - x0, 0.05)), "bd": r(max(z1 - z0, 0.05)), "bx": r((x0 + x1) / 2), "bz": r((z0 + z1) / 2),
          "lo": r(lo), "hi": r(hi)}
-    _contact_cache[key] = (mtime, c)
     return c

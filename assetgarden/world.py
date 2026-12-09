@@ -61,12 +61,13 @@ def asset_refs(path: Path) -> list[str]:
     return sorted(sections.load(path).asset_ids())
 
 
-def problems(world: World, imported: set[str], known: set[str], sections_dir: Path = SECTIONS_DIR) -> list[str]:
+def problems(world: World, imported: set[str], known: set[str], sections_dir: Path = SECTIONS_DIR,
+             ground: terrain.World | None = None) -> list[str]:
     """What stops the world from opening: missing or invalid sections, unknown or unimported assets, lakes
-    that are dry or spill."""
+    that are dry or spill. `ground`: terrain_world's result, if the caller has it already."""
     out = []
     try:
-        ground = terrain_world(world, load_sections(world, sections_dir))
+        ground = ground or terrain_world(world, load_sections(world, sections_dir))
         for lk in world.terrain.lakes:
             try:
                 terrain.flood(ground, lk)
@@ -171,8 +172,9 @@ def scene_text(world: World, name: str, loaded: dict[str, sections.Section],
                                lakes=lakes, origin=origin(entry), streams=ground.beds, hover_out=hover_out)
 
 
-def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
-    """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written."""
+def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR, ground: terrain.World | None = None) -> list[Path]:
+    """Write each section's .tscn from its YAML (only when it changed). Returns the scenes written.
+    `ground`: terrain_world's result, if the caller has it already."""
     written = []
     stamp_file = sections_dir / ".scenes_stamp"
     stamp = _inputs_stamp(world, sections_dir)
@@ -180,7 +182,7 @@ def build_scenes(world: World, sections_dir: Path = SECTIONS_DIR) -> list[Path]:
             and all(section_file(s.name, sections_dir).with_suffix(".tscn").exists() for s in world.sections)):
         return written  # nothing they are built from has changed since the last build
     loaded = load_sections(world, sections_dir)
-    ground = terrain_world(world, loaded)
+    ground = ground or terrain_world(world, loaded)
     lakes = lake_areas(world, ground)
     names = [s.name for s in world.sections if s.name in loaded]
     built = _scene_texts(world, names, loaded, ground, lakes)
@@ -255,8 +257,9 @@ def far_terrain(world: World, ground: terrain.World) -> dict:
     return {"origin": [x0, z0], "step": FAR_STEP_M, "count": [nx, nz], "heights": hs}
 
 
-def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_dir: Path = SECTIONS_DIR) -> None:
-    ground = terrain_world(world, load_sections(world, sections_dir))
+def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_dir: Path = SECTIONS_DIR,
+               ground: terrain.World | None = None) -> None:
+    ground = ground or terrain_world(world, load_sections(world, sections_dir))
     data = {"tile_m": world.tile_m,
             "sections": [{"name": s.name, "grid": list(s.grid), "title": s.title, "description": s.description}
                          for s in world.sections],

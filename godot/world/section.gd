@@ -106,6 +106,57 @@ func height_at(x: float, z: float) -> float:
 	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fz)
 
 
+## Ground height and slope at (x, z) in one call (draping a patch asks this at every vertex, tens of thousands
+## of times a section): Vector3(height_at(x, z), height_at(x - 0.5, z) - height_at(x + 0.5, z),
+## height_at(x, z - 0.5) - height_at(x, z + 0.5)), so the ground's normal is Vector3(r.y, 1, r.z).normalized().
+## The slopes are exact: the ground is bilinear on the GRID_STEP_M grid, so a difference across one step is
+## bilinear too, between the differences at the samples (_slopes, worked out once).
+func ground_at(x: float, z: float) -> Vector3:
+	if heights.size() != GRID_N * GRID_N:
+		return Vector3.ZERO
+	if absf(x) > TILE_M / 2.0 or absf(z) > TILE_M / 2.0:  # off the tile (a skirt, a road's end): the long way
+		return Vector3(height_at(x, z), height_at(x - 0.5, z) - height_at(x + 0.5, z),
+				height_at(x, z - 0.5) - height_at(x, z + 0.5))
+	if _slopes.is_empty():
+		_make_slopes()
+	var gx := clampf((x + TILE_M / 2.0) / GRID_STEP_M, 0.0, GRID_N - 1.0)
+	var gz := clampf((z + TILE_M / 2.0) / GRID_STEP_M, 0.0, GRID_N - 1.0)
+	var i := mini(int(gx), GRID_N - 2)
+	var j := mini(int(gz), GRID_N - 2)
+	var fx := gx - i
+	var fz := gz - j
+	var k := j * GRID_N + i
+	var h := lerpf(lerpf(heights[k], heights[k + 1], fx), lerpf(heights[k + GRID_N], heights[k + GRID_N + 1], fx), fz)
+	var sx := lerpf(lerpf(_slopes[2 * k], _slopes[2 * k + 2], fx),
+			lerpf(_slopes[2 * (k + GRID_N)], _slopes[2 * (k + GRID_N) + 2], fx), fz)
+	var sz := lerpf(lerpf(_slopes[2 * k + 1], _slopes[2 * k + 3], fx),
+			lerpf(_slopes[2 * (k + GRID_N) + 1], _slopes[2 * (k + GRID_N) + 3], fx), fz)
+	return Vector3(h, sx, sz)
+
+
+var _slopes := PackedFloat32Array()  # per height sample: the x and z differences ground_at gives there
+
+
+## The slopes at every height sample, x and z interleaved (see ground_at); empty where there are no heights.
+func slopes() -> PackedFloat32Array:
+	if _slopes.is_empty() and heights.size() == GRID_N * GRID_N:
+		_make_slopes()
+	return _slopes
+
+
+func _make_slopes() -> void:
+	_slopes.resize(GRID_N * GRID_N * 2)
+	var last := GRID_N - 1
+	for j in GRID_N:
+		var up := maxi(j - 1, 0) * GRID_N  # half a metre north and south: the next sample (the edge holds)
+		var down := mini(j + 1, last) * GRID_N
+		var row := j * GRID_N
+		for i in GRID_N:
+			var k := row + i
+			_slopes[2 * k] = heights[row + maxi(i - 1, 0)] - heights[row + mini(i + 1, last)]
+			_slopes[2 * k + 1] = heights[up + i] - heights[down + i]
+
+
 func walk_path() -> Path3D:
 	return get_node_or_null("WalkPath") as Path3D
 
