@@ -228,6 +228,14 @@ const EVENT_TALK := {
 	"truffle_hunt": "The truffle men are in the wood below the dene holes with their pigs. The pig finds them by the smell and the man has to get it off them before it eats them. They fetch a fortune in the town.",
 	"knappers_work": "The knappers east of the dene holes make gun flints, hundreds a day, tap tap tap. Fine work, and dusty; it gets into their chests and they cough black in the end.",
 	"mop_fair": "Michaelmas there's the mop fair below the guildhall: the shepherds stand with a tuft of wool in their hats, the carters with whipcord, the maids with a mop. A farmer hires you for the year with a shilling.",
+	"quintain_tilt": "Shrovetide the lads tilt at the quintain on the green past the popinjay ground. Hit the shield and the arm swings round, and if you're slow the sandbag knocks you flat. The girls come to laugh at them.",
+	"night_anglers": "Summer nights the anglers go round the Sallow Mere with their lanterns after the big tench. The eels come up in the dark too. They say the mere has no bottom in the middle.",
+	"salt_boiling": "The salt boilers at the springs keep their fires going all day under the pans, boiling the brine down till there's only the white salt left. The brook off the spring runs salt all the way to the mere.",
+	"holloway_carrier": "The carrier comes down the holloway at dusk with his lantern swinging, every other night. It's so deep in there the light goes out of the sky an hour before it does up top.",
+	"george_fire": "Saint George's eve they light a fire on Dragon Hill, by the white scar where he killed the dragon. Nothing will grow where its blood ran, and nothing ever has. You can see the fire from the kennels.",
+	"wise_lamp": "The wise woman east of the guildhall keeps candles lit in her porch every evening, so folk know they can knock. She set my boy's arm when it was broke, and charmed the warts off my hands.",
+	"boxing_day_meet": "Boxing Day the hunt meets at the kennels past the wise woman's. The hounds go mad with it, and half the parish comes out to see them off. The fox mostly gets away, they say.",
+	"elf_music": "On midsummer night you can hear music inside the Elf Hill, and see their lights on top. Don't go into the ring of thorns round it. A man who did came out a hundred years later and nobody knew him.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -335,6 +343,11 @@ const COMING_TALK := {
 	"popinjay_shoot": "They'll be shooting the popinjay %s, at Whitsun.",
 	"truffle_hunt": "The truffle men will be in the wood %s, in the autumn.",
 	"mop_fair": "The mop fair comes round %s, below the guildhall.",
+	"quintain_tilt": "They'll be tilting at the quintain %s, at Shrovetide.",
+	"night_anglers": "The night anglers will be out on the mere %s, when the summer nights come.",
+	"george_fire": "Saint George's fire is lit on Dragon Hill %s.",
+	"boxing_day_meet": "The hunt meets at the kennels %s, on Boxing Day.",
+	"elf_music": "Midsummer night is %s off; there'll be music in the Elf Hill.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

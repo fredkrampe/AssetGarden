@@ -45,6 +45,12 @@ def stem(w):
     return w
 
 
+def shared(a, b):
+    """The words of set a that match one in b: the same stem, or one starting the other when the shorter has
+    5 letters or more (heron and heronry, hermit and hermitage)."""
+    return {x for x in a for y in b if x == y or (min(len(x), len(y)) >= 5 and (x.startswith(y) or y.startswith(x)))}
+
+
 def title_of(sec):
     return sec.get('title') or sec['name'].replace('_', ' ').title()
 
@@ -147,7 +153,7 @@ def main(argv):
         for s in secs:
             if s['name'] in planned:
                 continue
-            common = mine & (words(s['name']) | words(title_of(s)))
+            common = shared(mine, words(s['name']) | words(title_of(s)))
             if common:
                 say('~~', f'section {name} shares "{", ".join(sorted(common))}" with {s["name"]} ({title_of(s)})')
         phrase = title.lower().replace("'s", '')
@@ -164,7 +170,7 @@ def main(argv):
                 say('!!', f'asset {a} exists ({assets[a]})')
                 continue
             mine = words(a)
-            near = sorted(x for x in assets if mine & words(x))
+            near = sorted(x for x in assets if shared(mine, words(x)))
             if near:
                 say('~~', f'asset {a} shares a word with {", ".join(near[:8])}' + (' ...' if len(near) > 8 else ''))
 

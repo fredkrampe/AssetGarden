@@ -114,6 +114,11 @@ extends Node3D
 ## - Hunting the truffles in the Truffle Wood in autumn, by day when it is dry: the hunters and their pigs in the
 ##   clearing.
 ## - The mop fair below the Guildhall at Michaelmas, by day when it is dry: the hiring fair, booths and a crowd.
+## - Tilting at the quintain on the Quintain Green at Shrovetide, by day when it is dry: the young men running at it.
+## - The night anglers on the Sallow Mere in summer, one dry night in two: their lanterns along the shore.
+## - Saint George's fire on Dragon Hill in spring, after dark when it is dry: the bonfire beside the dragon's scar.
+## - The Boxing Day meet at the Hunt Kennels on Boxing Day morning: the hunt gathering in the kennel yard.
+## - The music in the Elf Hill on midsummer nights near midnight: lights dancing on its crown.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -166,7 +171,9 @@ extends Node3D
 ## Nine Maidens dancing one clear night in seven, a glow in the great dene hole every fifth night, and the watchman
 ## going round the Blind House every night; and further south, the fen lantern lit on the tower of the Lantern Tower
 ## every night from dusk to dawn, a glint going over the coins in the coin tree's log every third clear night, and
-## the knappers at work in the Knappers' Yard by day when it is dry.
+## the knappers at work in the Knappers' Yard by day when it is dry; and below the guildhall, the salt boilers' fires
+## under the pans at the Salt Springs by day, the carrier's lantern down the Holloway every other evening, and the
+## wise woman's candles in her porch every evening.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -837,6 +844,38 @@ const EVENTS := [
 		"hours": ["rise+1.75", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
 		"season": Vector2(2.15, 2.3),
 		"hint": "At Michaelmas, by day when it is dry: the hiring fair on the green below the guildhall, the shepherds, carters and maids standing with the tokens of their trades."},
+	{"id": "quintain_tilt", "name": "Tilting at the quintain", "at": [["quintain_green", 2.0, -8.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 8.0, "see": 60.0,
+		"season": Vector2(3.88, 4.02), "count": 4, "scale": 1.0, "mode": "play",
+		"hint": "At Shrovetide, by day when it is dry: the young men running at the quintain on the green east of the popinjay ground, dodging the sandbag as the arm swings round."},
+	{"id": "night_anglers", "name": "The night anglers", "at": [["sallow_mere", -16.0, -8.0]],
+		"hours": [22.0, 3.0], "weather": "dry", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.0, 2.2), "count": 3, "speed": 0.3, "gap": 6.0, "lift": 1.0, "pause": 40.0,
+		"path": [[-22.0, 4.0], [-20.0, -6.0], [-15.0, -16.0], [-6.0, -19.0], [2.0, -19.0]],
+		"hint": "On dry summer nights, one night in two: the anglers' lanterns moving slowly along the shore of the Sallow Mere below the salt springs."},
+	{"id": "salt_boiling", "name": "The salt boilers' fires", "at": [["salt_springs", -7.0, -4.6]],
+		"hours": ["rise+1", "set-0.5"], "weather": "", "every": 1, "kind": "forge", "size": 1.2, "see": 90.0,
+		"hint": "Every day: the fires under the salt pans at the Salt Springs, the brine boiling down to white salt in the yard before the boiling house."},
+	{"id": "holloway_carrier", "name": "The carrier in the holloway", "at": [["holloway", -3.0, 1.0]],
+		"hours": ["set-0.3", "set+2"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 1, "speed": 0.9, "lift": 1.6, "pause": 120.0,
+		"path": [[-24.0, 4.0], [-12.0, 4.0], [-3.0, 1.0], [1.0, -8.0], [2.0, -16.0], [2.0, -24.0]],
+		"hint": "Every other evening at dusk: the carrier's lantern going down the deep holloway between the salt springs and Dragon Hill."},
+	{"id": "george_fire", "name": "Saint George's fire", "at": [["dragon_hill", 13.6, 2.4]],
+		"hours": ["set+0.5", "set+3"], "weather": "dry", "every": 1, "kind": "fire", "size": 2.0, "see": 300.0,
+		"season": Vector2(0.58, 0.64),
+		"hint": "On Saint George's eve in spring, after dark when it is dry: the bonfire on Dragon Hill beside the bare scar where the dragon died."},
+	{"id": "wise_lamp", "name": "The wise woman's lamp", "at": [["wise_womans", 5.0, -5.8]],
+		"hours": ["set-0.3", "set+3"], "weather": "", "every": 1, "kind": "candles", "size": 2.0, "see": 40.0,
+		"hint": "Every evening: the candles in the wise woman's porch at her cottage east of the guildhall, lit for anyone who needs her in the night."},
+	{"id": "boxing_day_meet", "name": "The Boxing Day meet", "at": [["hunt_kennels", 0.0, -6.0]],
+		"hours": ["rise+1", "rise+4"], "weather": "", "every": 1, "kind": "folk", "size": 7.0, "see": 60.0,
+		"season": Vector2(3.47, 3.5), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "On Boxing Day morning: the hunt meeting in the kennel yard, the hounds milling and the field gathering before they move off."},
+	{"id": "elf_music", "name": "The music in the hill", "at": [["elf_hill", -4.0, 8.0]],
+		"hours": [23.0, 1.0], "weather": "", "every": 1, "kind": "dance", "size": 6.0, "see": 60.0,
+		"season": Vector2(1.45, 1.55),
+		"hint": "On midsummer nights near midnight: lights dancing on the crown of the Elf Hill below the kennels, and music from inside the hill."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

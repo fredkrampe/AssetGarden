@@ -53,6 +53,7 @@ terrain:
     - { name: pike_pool, at: [6, -18], level: -2.0 }
     - { name: retting_pond, at: [1, -17], level: -0.6 }
     - { name: nix_mere, at: [4, -19], level: -1.6 }
+    - { name: sallow_mere, at: [12, -21], level: -1.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -614,6 +615,15 @@ terrain:
     - [10, -20, 1.0, 0.6] # coin_tree: the hollow of the coin tree's glade
     - [11, -20, 2.2, 0.8] # truffle_wood: the wooded chalk slope below the dene holes
     - [12, -19, 2.6, 0.6] # knappers_yard: the chalk edge where the flint is dug and knapped
+    # east of the popinjay ground and the guildhall, where the chalk falls to a mere: the quintain green, the sallow mere, the salt springs, the holloway, dragon hill, the wise woman's, the hunt kennels and the elf hill: quintain_green, sallow_mere, salt_springs, holloway, dragon_hill, wise_womans, hunt_kennels, elf_hill
+    - [11, -21, 1.0, 0.2] # quintain_green: the level green east of the popinjay ground
+    - [12, -21, -1.8, 0.3] # sallow_mere: the hollow holding the mere
+    - [12, -20, 0.8, 0.4] # salt_springs: the low ground where the brine rises
+    - [13, -20, 2.0, 0.6] # holloway: the chalk bank the old lane has worn down into
+    - [13, -19, 5.0, 1.5] # dragon_hill: the flat-topped knoll
+    - [13, -18, 2.2, 0.4] # wise_womans: the lane end east of the guildhall
+    - [14, -18, 2.0, 0.3] # hunt_kennels: the level ground of the kennels and paddock
+    - [14, -19, 3.5, 1.0] # elf_hill: the round green hill
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1033,3 +1043,11 @@ sections:
   - { name: truffle_wood, grid: [11, -20], title: "Truffle Wood", description: "A dark wood on the chalk slope below the dene holes where the truffle hunters come with their pigs in autumn, rooting among the old trees" }
   - { name: knappers_yard, grid: [12, -19], title: "Knappers' Yard", description: "The chalk edge east of the dene holes where the flint is dug from shallow pits and knapped into gun flints in an open shed, heaps of flints and flakes all round" }
   - { name: guildhall, grid: [12, -18], description: "The timbered guildhall at the lane end east of the Blind House, its open market floor below, where the hiring fair is held at Michaelmas" }
+  - { name: quintain_green, grid: [11, -21], title: "Quintain Green", description: "A level green east of the popinjay ground where the young men tilt at the quintain and pitch quoits, benches along its edge and an alehouse bench under the elms" }
+  - { name: sallow_mere, grid: [12, -21], title: "Sallow Mere", description: "A still mere in a hollow below the salt springs, ringed with sallows and reeds, a fowler's punt drawn up and the night anglers' lanterns on the shore" }
+  - { name: salt_springs, grid: [12, -20], title: "Salt Springs", description: "Low ground where brine wells up from the ground, the salt boilers' house and its iron pans, heaps of white salt, and the briny brook running down to the mere" }
+  - { name: holloway, grid: [13, -20], title: "Holloway", description: "An old lane worn deep into the chalk, its banks high and overhung with roots and trees, turning from the salt springs up towards the dragon's hill" }
+  - { name: dragon_hill, grid: [13, -19], title: "Dragon Hill", description: "A flat-topped knoll of chalk where Saint George slew the dragon, a bare white scar on its top where the dragon's blood was spilt and nothing grows" }
+  - { name: wise_womans, grid: [13, -18], title: "Wise Woman's", description: "The cunning woman's cottage at the lane end east of the guildhall, her herb garden, drying racks, beehives and well, where folk come for cures and charms" }
+  - { name: hunt_kennels, grid: [14, -18], title: "Hunt Kennels", description: "The hunt's kennels and stables east of the wise woman's, the hound yard and paddock, where the hunt meets on Boxing Day" }
+  - { name: elf_hill, grid: [14, -19], title: "Elf Hill", description: "A round green hill below the kennels where music is heard from inside on midsummer night, a ring of thorns round its foot and a stone said to be the elves' door" }

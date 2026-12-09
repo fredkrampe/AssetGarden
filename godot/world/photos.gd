@@ -304,6 +304,15 @@ const SHOTS := [
 	["mop_fair", 5, "The mop fair", "event:mop_fair", 80.0, 1, Vector2.ZERO, "", "Below the Guildhall, at Michaelmas."],
 	["popinjay_pole", 3, "The popinjay", "prop:popinjay_pole", 25.0, 1, Vector2.ZERO, "", "On the Popinjay ground."],
 	["coin_log", 3, "The coin tree", "prop:coin_log", 10.0, 1, Vector2.ZERO, "", "In the glade of the Coin Tree."],
+	["quintain_tilt", 5, "Tilting at the quintain", "event:quintain_tilt", 50.0, 1, Vector2.ZERO, "", "On the Quintain Green, at Shrovetide."],
+	["night_anglers", 5, "The night anglers", "event:night_anglers", 60.0, 1, Vector2.ZERO, "", "At the Sallow Mere, a summer night."],
+	["salt_boiling", 5, "The salt boilers' fires", "event:salt_boiling", 50.0, 1, Vector2.ZERO, "", "At the Salt Springs, by day."],
+	["holloway_carrier", 5, "The carrier in the holloway", "event:holloway_carrier", 50.0, 1, Vector2.ZERO, "", "In the Holloway, at dusk."],
+	["george_fire", 5, "Saint George's fire", "event:george_fire", 80.0, 1, Vector2.ZERO, "", "On Dragon Hill, Saint George's eve."],
+	["wise_lamp", 5, "The wise woman's lamp", "event:wise_lamp", 35.0, 1, Vector2.ZERO, "", "At the Wise Woman's, of an evening."],
+	["boxing_day_meet", 5, "The Boxing Day meet", "event:boxing_day_meet", 50.0, 1, Vector2.ZERO, "", "At the Hunt Kennels, Boxing Day."],
+	["elf_music", 5, "The music in the hill", "event:elf_music", 50.0, 1, Vector2.ZERO, "", "On the Elf Hill, midsummer night."],
+	["quintain", 3, "The quintain", "prop:quintain", 20.0, 1, Vector2.ZERO, "", "On the Quintain Green."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -322,7 +331,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"reed_stook": 1.0, "village_stocks": 0.5, "woad_mill": 0.8, "pig_01": 0.4, "staddle_granary": 2.0,
 		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
-		"coin_log": 0.4}
+		"coin_log": 0.4, "quintain": 1.8}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree
