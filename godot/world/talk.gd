@@ -220,6 +220,14 @@ const EVENT_TALK := {
 	"walnut_beating": "It's Michaelmas, and they're beating the walnuts on the Walnut Walk. A woman, a dog and a walnut tree, the more you beat them the better they be, they say. Well, the tree, anyway.",
 	"danes_gold": "The dene holes on the chalk knoll go down a long way, into rooms in the chalk. The Danes hid in them, and hid their gold too. Some nights there's a glow down the big one. Men have gone down after it and not come up.",
 	"watchman_round": "The watchman goes round the blind house every night with his lantern, east of Wake Green. Anyone drunk on the green spends the night in there, and the watchman sees he doesn't get out.",
+	"fen_lantern": "The lantern on the fen church tower's lit every night from dusk till dawn. A lady lost in the fen fog left money for it, they say, when the light from the tower brought her home. You can see it from the staithe.",
+	"guthlac_pilgrims": "On Saint Guthlac's day the pilgrims go down the fen causeway with their lanterns, to where he lived in his hut among the devils of the fen. He fought them off with a psalter and a whip, they say.",
+	"crow_scaring": "The crow boys are out in the field by the fen at first light, a penny a day to run about with their clappers and keep the rooks off the seed. The scarecrows don't fool the rooks for long.",
+	"popinjay_shoot": "Whit Monday the bowmen shoot at the popinjay, the painted bird on top of the mast past the Crow Field. Whoever knocks it off is captain of the popinjay for a year, and drinks free at the guild's ale.",
+	"coin_glint": "There's a log in the glade below the Walnut Walk with coins hammered in all over it, for wishes. Take one out and you take the wish that went with it, so don't. Some nights it shines, they say.",
+	"truffle_hunt": "The truffle men are in the wood below the dene holes with their pigs. The pig finds them by the smell and the man has to get it off them before it eats them. They fetch a fortune in the town.",
+	"knappers_work": "The knappers east of the dene holes make gun flints, hundreds a day, tap tap tap. Fine work, and dusty; it gets into their chests and they cough black in the end.",
+	"mop_fair": "Michaelmas there's the mop fair below the guildhall: the shepherds stand with a tuft of wool in their hats, the carters with whipcord, the maids with a mop. A farmer hires you for the year with a shilling.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -322,6 +330,11 @@ const COMING_TALK := {
 	"teasel_cutting": "They'll be cutting the teasels %s, at the summer's end.",
 	"plough_monday": "Plough Monday comes round %s, after Twelfth Night.",
 	"walnut_beating": "They'll be beating the walnuts %s, at Michaelmas.",
+	"guthlac_pilgrims": "Saint Guthlac's day comes round %s; the pilgrims go down the causeway of an evening.",
+	"crow_scaring": "The crow boys will be out %s, when the sowing starts.",
+	"popinjay_shoot": "They'll be shooting the popinjay %s, at Whitsun.",
+	"truffle_hunt": "The truffle men will be in the wood %s, in the autumn.",
+	"mop_fair": "The mop fair comes round %s, below the guildhall.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

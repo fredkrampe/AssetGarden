@@ -102,6 +102,27 @@ def main():
             lines.insert(last + 1, row)
             report.append(f'row {name} added')
 
+    titles = {s['name']: s.get('title') or s['name'].replace('_', ' ').title() for s in w['sections']}
+
+    def fix_open(i, nb, d, name):
+        """The neighbour's description still calls the way out on edge d "(open)": now it leads to `name`. The
+        "(open)" changed is the one whose clause (since the last ";" or ":") names the direction; none or more
+        than one such, it says so and leaves the row alone."""
+        cols = lines[i].split(' | ')
+        if len(cols) != 4 or '(open)' not in cols[2]:
+            return
+        desc = cols[2]
+        hits = [m.start() for m in re.finditer(r' \(open\)', desc)
+                if re.search(rf'\b{d}\b', desc[max(desc.rfind(';', 0, m.start()), desc.rfind(':', 0, m.start())):m.start()])]
+        if len(hits) != 1:
+            report.append(f'!! {nb}: {len(hits)} "(open)" on the {d} in its description; make it lead to {name} by hand')
+            return
+        t = titles.get(name, name)
+        to = f' to {t}' if t.startswith('The ') else f' to the {t}'
+        cols[2] = desc[:hits[0]] + to + desc[hits[0] + len(' (open)'):]
+        lines[i] = ' | '.join(cols)
+        report.append(f'{nb}: its description\'s {d} way out now runs{to}')
+
     # the neighbours' links
     for name in (spec.get('rows') or {}):
         c, r = grid[name]
@@ -120,6 +141,8 @@ def main():
                 report.append(f'{nb}: {opp} now leads to {name}')
             elif f'to {name})' not in lines[i]:
                 report.append(f'!! {nb}: no plain "{plain}" entry to link to {name}; check its row by hand')
+                continue
+            fix_open(i, nb, opp, name)
 
     # the lakes
     lakes = {lk['name']: lk for lk in w['terrain']['lakes']}
@@ -158,6 +181,15 @@ def main():
             return
         a = s.index(anchor)
         text = text.strip().rstrip(',')
+        # an earlier run's version of this text (the spec changed since): it starts the same and ends at the
+        # anchor, so put the new text in its place rather than adding it beside it
+        j = s.rfind(text.lstrip('; ')[:30], 0, a)
+        if j >= 0:
+            j = s.rfind(';', 0, j) if text.startswith(';') else s.rfind(', ', 0, j)
+            if j >= 0:
+                lines[i] = s[:j] + (text if text.startswith(';') else ', ' + text) + s[a:]
+                report.append(f'{path} row replaced (an earlier version of the text was there)')
+                return
         if text.startswith(';'):  # "; below them, ..." joins as it is, the row's last "and" kept
             lines[i] = s[:a] + text + s[a:]
             report.append(f'{path} row extended')

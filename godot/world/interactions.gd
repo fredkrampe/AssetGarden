@@ -33,7 +33,9 @@ extends Node
 ## Hole's cave mouth his), sit on the steps of the butter cross, look down the bell pit, look at the nymphs' shrine
 ## at the Nymphaeum (its altar, floor and stone) and at the withies drying in the Willow Holt, look at the plague
 ## stone, a teasel rack and the blind house, at the Nine Maidens (their standing stones, by SECTION_KINDS) and into
-## the great dene hole (SECTION_KINDS makes the Dene Holes' cave mouth one),
+## the great dene hole (SECTION_KINDS makes the Dene Holes' cave mouth one), look up at the popinjay, press a coin
+## into the coin tree, pick up a flint at the Knappers' Yard, look at a scarecrow and up at the fen lantern (the
+## Lantern Tower's ruined church tower, by SECTION_KINDS),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -97,13 +99,15 @@ const KINDS := {
 	"mistletoe_ball": "mistletoe", "bee_bole_wall": "beeboles", "bog_oak": "bogoak",
 	"market_cross": "marketcross", "bell_pit_windlass": "bellpit",
 	"plague_stone": "plague", "teasel_rack": "teasel", "blind_house": "blindhouse", "runestone": "_stone",
+	"popinjay_pole": "popinjay", "coin_log": "coins", "flint_pile": "flints", "scarecrow": "scarecrow",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
 ## milestones, the bodgers' tent is their shelter, the Nymphaeum's altar, floor and stone are the nymphs' shrine,
-## the Willow Holt's stooks are withies, the Nine Maidens' standing stones are maidens and the Dene Holes' cave
-## mouth is a dene hole. A kind starting with "_" does nothing on its own (runestones stand for many things across
-## the world): only a section that maps it to a real kind makes it something to look at.
+## the Willow Holt's stooks are withies, the Nine Maidens' standing stones are maidens, the Dene Holes' cave mouth is
+## a dene hole and the Lantern Tower's ruined church tower is the lantern. A kind starting with "_" does nothing on its
+## own (runestones stand for many things across the world): only a section that maps it to a real kind makes it
+## something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -119,6 +123,7 @@ const SECTION_KINDS := {
 	"willow_holt": {"reedstook": "withies"},
 	"nine_maidens": {"_stone": "maiden"},
 	"dene_holes": {"cave": "denehole"},
+	"lantern_tower": {"drowned": "lantern"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -140,7 +145,7 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"reedstook": 2.4, "stocks": 2.4, "woadmill": 4.0, "pig": 2.2, "granary": 4.5, "mistletoe": 3.2,
 		"greenman": 5.0, "beeboles": 3.6, "bogoak": 3.6, "hobcave": 7.0, "marketcross": 3.6, "bellpit": 3.0,
 		"nymph": 4.0, "withies": 2.4, "plague": 2.2, "teasel": 2.6, "blindhouse": 4.0,
-		"maiden": 2.4, "denehole": 7.0}
+		"maiden": 2.4, "denehole": 7.0, "popinjay": 4.0, "coins": 3.0, "flints": 2.6, "scarecrow": 2.2, "lantern": 9.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -828,6 +833,36 @@ const LINES := {
 		"The cow considers you with enormous, patient eyes, and lows softly.",
 		"It nudges your hand with its wet nose, in case you have an apple.",
 	],
+	"popinjay": [
+		"The bird on top of the mast is carved wood, painted green and red, with a hooked beak. It is meant to be a parrot; nobody here has ever seen one.",
+		"Arrows stick out of the mast at odd heights, and one bent shaft hangs from the crossbar. Whoever fired that one had a bad Whitsun.",
+		"Knock the popinjay off and you are captain for a year: first at the butts, first at the ale, and you lead the shooting next Whitsun.",
+		"The bird has been knocked down and nailed back so often that its tail is half nails. Somebody has given it a new red eye.",
+	],
+	"coins": [
+		"You find a gap among the old pennies and press yours in edgeways. It goes in with a little scrape, and stays.",
+		"Some of the coins are green and swollen into the bark, older than anyone's grandmother. One is so worn the king's head is gone.",
+		"The wood is grey and splitting under all that copper. A wish for every coin, they say; the log must hold a thousand.",
+		"Somebody has bent a pin and pushed it in beside the coins. A poor wish, or a cheap one.",
+	],
+	"flints": [
+		"A flint nodule, white and chalky outside like a bone. Where it has been struck it shines glassy black, sharp as a knife.",
+		"A thin grey flake, clear as horn at the edge when you hold it to the light. The knappers sweep up thousands of these.",
+		"A finished gun flint, squared and bevelled, no bigger than your thumbnail. A soldier's musket in some far war will strike it.",
+		"You tap two flints together and they smell of struck matches. A spark, almost.",
+	],
+	"scarecrow": [
+		"Straw for a body and a turnip for a head, in somebody's old coat and a hat with the brim gone. A rook sits on its arm.",
+		"Its sleeves flap in the wind and its stick arms creak. From a field away it looks like a man; close to, it looks like a bad dream.",
+		"Somebody has given it a clay pipe. The farmer's old trousers, by the patches.",
+		"The rooks have pulled straw out of its chest for their nests. It looks thinner every week.",
+	],
+	"lantern": [
+		"High on the tower is the lantern, an octagon of glass and lead, where the sexton lights the lamp at dusk every night of the year.",
+		"On a foggy night you can't see your own feet on the fen, but you can see the lantern, and walk towards it.",
+		"A lady lost in the fen fog was brought home by the church lights, they say, and left money to keep the lantern lit for ever.",
+		"The tower leans a little away from the fen, settling into the clay of its island. The sexton says it has always leant.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1142,6 +1177,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the maiden stone"
 		"denehole":
 			return "Q  Look down the dene hole"
+		"popinjay":
+			return "Q  Look up at the popinjay"
+		"coins":
+			return "Q  Press a coin into the coin tree"
+		"flints":
+			return "Q  Pick up a flint"
+		"scarecrow":
+			return "Q  Look at the scarecrow"
+		"lantern":
+			return "Q  Look up at the fen lantern"
 	return ""
 
 
@@ -1227,7 +1272,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1254,7 +1299,9 @@ P walks on."
 					"bogoak": "A BOG OAK", "hobcave": "HOB'S HOLE", "marketcross": "THE BUTTER CROSS",
 					"bellpit": "THE BELL PIT", "nymph": "THE NYMPHAEUM", "withies": "THE WITHIES",
 					"plague": "THE PLAGUE STONE", "teasel": "THE TEASELS", "blindhouse": "THE BLIND HOUSE",
-					"maiden": "THE NINE MAIDENS", "denehole": "THE DENE HOLES"}
+					"maiden": "THE NINE MAIDENS", "denehole": "THE DENE HOLES", "popinjay": "THE POPINJAY",
+					"coins": "THE COIN TREE", "flints": "THE FLINTS", "scarecrow": "A SCARECROW",
+					"lantern": "THE LANTERN TOWER"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

@@ -28,7 +28,7 @@ moss fen bog marsh hill hills knoll knowe rise down downs fell fells edge ridge 
 valley glen cleft hollow combe pit pits pool pond mere lake tarn water beck brook burn stream lode ford bridge weir
 lane road street way walk track path cross corner gate end farm house hall cottage cottages croft mill barn church
 chapel well spring stone stones walls wall court garden gardens orchard park place pasture rest view watch fold
-beds bed works shed sheds row rows
+beds bed works shed sheds row rows log logs pile piles pole poles post posts heap
 '''.split())
 
 

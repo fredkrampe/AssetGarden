@@ -206,6 +206,9 @@ background while you shape the land and lay out.
    yards may stay thin on purpose. `uv run python $K/fillin.py $SCRATCH/bNN/s_NAME.py --trees A,B --bushes C,D`
    finds the `!` squares itself and adds a scatter loop for them before the script's `L.save()`; regenerate and
    run fill.py again (a square with a path or pond in it, or inside a fence, may need a hand-placed set piece).
+   `--skip "X,Z;X,Z"` leaves the squares centred there open (a green, a fair ground, a yard, flint pits): without
+   it fillin plants trees on them. fill.py counts an asset not imported yet as 0 m tall, so run it after import.
+   `scatter` never plants inside a closed wall or fence, so a walled churchyard or yard is planted by hand.
 3. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.
 4. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check the user's terminal
    that they are not playing, then `uv run python $K/saves.py backup $SCRATCH/bNN/saves` (it refuses while Godot
@@ -300,8 +303,8 @@ What goes in the spec:
 1. Write `$SCRATCH/docs.yaml` with `rows:` (each new section's description column: a detailed description
    naming the theme and the assets used, counts and scales of the main filler) and `lakes:` (each new lake's
    comment: how it holds and its size and depth, from `probe.py`), then `uv run python $K/docs.py
-   $SCRATCH/docs.yaml`. It fills in the grid and connectors columns, adds "to NAME" to the neighbours' rows and
-   places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, list it
+   $SCRATCH/docs.yaml`. It fills in the grid and connectors columns, adds "to NAME" to the neighbours' rows (and turns
+   the "(open)" of that way out in their description into "to the Title") and places the lake entries; anything it can't link it prints with `!!`. If an existing lake changed size, list it
    under `lakes:` too with its full new comment (docs.py replaces the entry and rewraps it); an existing section
    whose connectors moved goes under `rows:` with its whole description, and so does one a new asset upgraded.
    Take counts and prop names from the generated YAML, not from memory: `uv run python $K/counts.py NAME ...`
@@ -318,7 +321,8 @@ What goes in the spec:
    - `seasons`: a sentence on the batch's seasonal events for the Seasons paragraph
 
    The album count in the `photos.gd` row is set from `photos.gd` itself, so run docs.py after wire.py. Text
-   already there is left alone, so docs.py can be rerun after changing a row.
+   already there is left alone, and a changed `events_row` or `interactions_row` replaces its earlier version,
+   so docs.py can be rerun after changing the spec.
 3. Only commit when the user asks. Previous batches used one commit titled like
    "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
    are, what each is, the new events and assets, and any changes to existing sections or terrain. `.tscn` files are build output and gitignored.

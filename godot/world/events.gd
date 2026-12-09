@@ -108,6 +108,12 @@ extends Node3D
 ## - Cutting the teasels in the Teasel Field at summer's end, by day when it is dry: the cutters along the rows.
 ## - Plough Monday at the Ox Pasture after Twelfth Night, by day when it is dry: the plough boys in the yard.
 ## - Beating the walnuts on the Walnut Walk at Michaelmas, by day when it is dry: poles in the trees, nuts gathered.
+## - Saint Guthlac's pilgrims on the Fen Causeway in spring, of an evening: lanterns going south along the causeway.
+## - The crow boys in the Crow Field in the spring sowing, at dawn when it is dry: running about with their clappers.
+## - Shooting the popinjay at Whitsun, by day when it is dry: the bowmen round the mast.
+## - Hunting the truffles in the Truffle Wood in autumn, by day when it is dry: the hunters and their pigs in the
+##   clearing.
+## - The mop fair below the Guildhall at Michaelmas, by day when it is dry: the hiring fair, booths and a crowd.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -158,7 +164,9 @@ extends Node3D
 ## and a pale light welling up at the Nymphaeum's spring every fourth clear night; and below them, a lamp at the
 ## Pest House every other evening, the lightermen's lanterns coming down to the Staithe every other evening, the
 ## Nine Maidens dancing one clear night in seven, a glow in the great dene hole every fifth night, and the watchman
-## going round the Blind House every night.
+## going round the Blind House every night; and further south, the fen lantern lit on the tower of the Lantern Tower
+## every night from dusk to dawn, a glint going over the coins in the coin tree's log every third clear night, and
+## the knappers at work in the Knappers' Yard by day when it is dry.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -794,6 +802,41 @@ const EVENTS := [
 		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 0.0,
 		"path": [[-1.5, 9.0], [-2.8, 12.2], [-6.0, 13.5], [-9.2, 12.2], [-10.5, 9.0], [-9.2, 5.8], [-6.0, 4.5], [-2.8, 5.8], [-1.5, 9.0]],
 		"hint": "Every night after dark: the watchman going round the blind house with his lantern, east of Wake Green."},
+	{"id": "fen_lantern", "name": "The fen lantern", "at": [["lantern_tower", -6.0, -9.0]],
+		"hours": ["set+0.2", "rise-0.3"], "weather": "", "every": 1, "kind": "pulse", "size": 1.2, "see": 400.0,
+		"lift": 13.0,
+		"hint": "Every night from dusk to dawn: the lantern lit high on the church tower on its clay island south of the Fen Chapel, to bring travellers safe over the fen."},
+	{"id": "guthlac_pilgrims", "name": "Saint Guthlac's pilgrims", "at": [["fen_causeway", 4.0, 0.0]],
+		"hours": ["set-0.2", "set+2.5"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 70.0,
+		"season": Vector2(0.4, 0.55), "count": 8, "speed": 0.5, "gap": 3.0, "lift": 1.15, "pause": 30.0,
+		"path": [[6.0, -22.0], [5.0, -12.0], [4.0, 0.0], [4.0, 12.0], [4.0, 22.0]],
+		"hint": "On Saint Guthlac's day in spring, of an evening: the pilgrims going south along the fen causeway with their lanterns, past the wayside crosses."},
+	{"id": "crow_scaring", "name": "The crow boys", "at": [["crow_field", 0.0, -12.0]],
+		"hours": ["rise-0.2", "rise+2.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 8.0, "see": 60.0,
+		"season": Vector2(0.1, 0.5), "count": 3, "scale": 0.8, "mode": "play",
+		"hint": "In the spring sowing, at dawn when it is dry: the crow boys running about the Crow Field with their clappers, keeping the rooks off the seed."},
+	{"id": "popinjay_shoot", "name": "Shooting the popinjay", "at": [["popinjay", 6.0, 10.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(0.95, 1.15), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-7.0, -3.0], [0.0, -8.0], [7.0, -5.0], [-5.0, 6.0]],
+		"hint": "At Whitsun, by day when it is dry: the bowmen round the mast on the Popinjay ground, shooting up at the painted bird on its top."},
+	{"id": "coin_glint", "name": "The coin tree's glint", "at": [["coin_tree", -5.0, -8.0]],
+		"hours": [23.0, 1.0], "weather": "clear", "every": 3, "kind": "pulse", "size": 1.0, "see": 50.0,
+		"lift": 0.3,
+		"hint": "Every third clear night near midnight: a glint going over the coins in the old log in the glade below the Walnut Walk."},
+	{"id": "truffle_hunt", "name": "Hunting the truffles", "at": [["truffle_wood", -2.0, 9.0]],
+		"hours": ["rise+1.5", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.1, 2.7), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, 2.0], [3.0, -1.0], [-4.0, -3.0]],
+		"hint": "In autumn, by day when it is dry: the truffle hunters in the clearing of the Truffle Wood, their pigs rooting under the old trees."},
+	{"id": "knappers_work", "name": "The knappers at work", "at": [["knappers_yard", 8.0, 1.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 3, "scale": 1.0, "mode": "work", "spots": [[-3.0, -1.6], [2.6, -1.4], [0.0, 1.4]],
+		"hint": "By day when it is dry: the flint knappers at their blocks in the yard east of the Dene Holes, striking gun flints off the cores."},
+	{"id": "mop_fair", "name": "The mop fair", "at": [["guildhall", 11.0, 14.0]],
+		"hours": ["rise+1.75", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
+		"season": Vector2(2.15, 2.3),
+		"hint": "At Michaelmas, by day when it is dry: the hiring fair on the green below the guildhall, the shepherds, carters and maids standing with the tokens of their trades."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

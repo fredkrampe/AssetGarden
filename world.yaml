@@ -551,7 +551,7 @@ terrain:
     - [6, -16, 1.2, 0.4] # priory_gate: the gatehouse and almonry east of the priory
     - [10, -18, 0.8, 0.3] # wake_green: the level green east of Tomb Street
     - [11, -18, 1.2, 0.3] # blind_house: the lane end east of Wake Green
-    - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
+    - [12, -18, 1.6, 0.3] # guildhall: the lane end below the hawking down
     - [13, -17, 2.0, 1.5] # the rises along the world's east edge: no sections yet
     - [13, -16, 2.5, 1.5] # the rises along the world's east edge: no sections yet
     # south of the Roman baths, the priory and its lands: the grange farm below Cheese Hill, the malt house by the tannery, the chantry in the wood, the priory church and cloister, the gatehouse and almonry, the infirmary's herb garth, the priory mill on its brook and the crane marsh the brook runs into: priory_grange, malt_house, chantry_wood, priory, priory_gate, infirmary_garth, priory_mill, crane_marsh
@@ -606,6 +606,14 @@ terrain:
     - [9, -20, 1.6, 0.5] # nine_maidens: the low rise of the Nine Maidens
     - [10, -19, 0.8, 0.3] # walnut_walk: the level ground of the walnut walk south of Wake Green
     - [11, -19, 2.0, 0.8] # dene_holes: the chalk knoll of the dene holes
+    # south of the Staithe and east of the Dene Holes, where the fen meets the chalk: the lantern tower, the fen causeway, the crow field, the popinjay ground, the coin tree, the truffle wood, the knappers' yard and the guildhall: lantern_tower, fen_causeway, crow_field, popinjay, coin_tree, truffle_wood, knappers_yard, guildhall
+    - [7, -21, 0.3, 0.4] # lantern_tower: the fen south of the chapel, the church on its island of clay
+    - [8, -21, -0.2, 0.2] # fen_causeway: the open fen the causeway crosses beside the lode dyke
+    - [9, -21, 1.0, 0.4] # crow_field: the sown field rising off the fen
+    - [10, -21, 1.2, 0.2] # popinjay: the level shooting ground
+    - [10, -20, 1.0, 0.6] # coin_tree: the hollow of the coin tree's glade
+    - [11, -20, 2.2, 0.8] # truffle_wood: the wooded chalk slope below the dene holes
+    - [12, -19, 2.6, 0.6] # knappers_yard: the chalk edge where the flint is dug and knapped
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1017,3 +1025,11 @@ sections:
   - { name: walnut_walk, grid: [10, -19], title: "Walnut Walk", description: "The avenue of old walnut trees south of Wake Green, beaten for their nuts at Michaelmas" }
   - { name: dene_holes, grid: [11, -19], title: "Dene Holes", description: "A chalk knoll riddled with old dene holes, shafts down into chambers in the chalk where the Danes hid, they say, and their gold with them" }
   - { name: blind_house, grid: [11, -18], title: "Blind House", description: "The village lock-up east of Wake Green, a round windowless stone cell where drunks and vagrants spend the night, and the watchman's box by it" }
+  - { name: lantern_tower, grid: [7, -21], title: "Lantern Tower", description: "A fen church on its island of clay south of the chapel, its tall tower crowned by a lantern that is lit at dusk to guide travellers over the fen, the churchyard and the sexton's cottage" }
+  - { name: fen_causeway, grid: [8, -21], title: "Fen Causeway", description: "The old raised causeway running south from the staithe beside the lode dyke across the open fen, its wayside crosses, eel traps set in the dyke and a footbridge where the path from the lantern tower comes in" }
+  - { name: crow_field, grid: [9, -21], title: "Crow Field", description: "A sown field rising off the fen, stuck all over with scarecrows, where the crow boys come at dawn in the sowing to clap the rooks away" }
+  - { name: popinjay, grid: [10, -21], title: "Popinjay", description: "The parish shooting ground: a level green with a tall mast topped by a painted wooden bird, the popinjay, that the bowmen shoot at on Whit Monday, the butts at the end and the nymph's brook along the edge" }
+  - { name: coin_tree, grid: [10, -20], title: "Coin Tree", description: "A hollow glade below the Walnut Walk where the nymph's brook runs, an old fallen oak log studded with coins hammered in for wishes, and the old trees round it" }
+  - { name: truffle_wood, grid: [11, -20], title: "Truffle Wood", description: "A dark wood on the chalk slope below the dene holes where the truffle hunters come with their pigs in autumn, rooting among the old trees" }
+  - { name: knappers_yard, grid: [12, -19], title: "Knappers' Yard", description: "The chalk edge east of the dene holes where the flint is dug from shallow pits and knapped into gun flints in an open shed, heaps of flints and flakes all round" }
+  - { name: guildhall, grid: [12, -18], description: "The timbered guildhall at the lane end east of the Blind House, its open market floor below, where the hiring fair is held at Michaelmas" }
