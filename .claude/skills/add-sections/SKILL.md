@@ -191,8 +191,9 @@ background while you shape the land and lay out.
 4. **Back up the player's saves before the first render** (AGENTS.md "Hard rules"): check the user's terminal
    that they are not playing, then `uv run python $K/saves.py backup $SCRATCH/bNN/saves` (it refuses while Godot
    runs). At the end `saves.py check $SCRATCH/bNN/saves` lists what changed, with times; restore only what your
-   runs changed: `saves.py restore $SCRATCH/bNN/saves --only bird_perches.json --yes`. A render that meets a new
-   asset rewrites `bird_perches.json`, the birds' perch-spot cache.
+   runs changed: `saves.py restore $SCRATCH/bNN/saves --only NAME --yes`. `--shots` renders and benches run
+   Godot with their own user folder (`<data_root>/godot_user`) and should change nothing; anything changed is
+   the user playing, or a run that was not isolated (fix that run, see `run_godot(..., isolated=True)`).
 5. Render: `uv run ag world NAME --shots` per section (about a minute each; run the loop in the background), to
    `D:/AssetGarden/qa/world/NAME/`. Then `uv run python $K/sheet.py NAME ...` and read each
    `D:/AssetGarden/qa/world/sheets/NAME_sheet.png`: the overview on top, the walk shots below. Fix floating props,

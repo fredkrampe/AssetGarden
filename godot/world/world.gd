@@ -4,7 +4,8 @@ extends Node3D
 ## first-person walker on a section's walk path.
 ##
 ## Args (after `--`):  --section=NAME  only that section (and the walker starts on it)
-##                     --shots=DIR     render screenshots along the walk path and quit
+##                     --shots=DIR     render screenshots along the walk path and quit (the sections within
+##                                     SHOTS_TILES of --section only, at most SHOTS_FPS frames a second)
 ##                     --scene=NAME    show only res://world/sections/NAME.tscn, even if not in world.json
 ##                     --bench=FILE    fly a camera along the walk path, write render numbers to FILE, quit
 ##                                     (with --scene that section alone, otherwise the whole world, starting
@@ -82,6 +83,9 @@ const WOODS_HAZE := preload("res://world/woods_haze.gdshader")
 const GRADING := preload("res://world/grading.gd")
 const EDITOR_LINK := preload("res://world/editor_link.gd")
 const TILE_M := 48.0
+const SHOTS_FPS := 30  # screenshots draw at most this many frames a second: the frame counts they wait stay
+# the same, and an uncapped GPU at full tilt has crashed the PC (driver resets, a VIDEO_TDR_FAILURE)
+const SHOTS_TILES := 3  # screenshots load the sections within this many tiles of theirs (7 x 7), not the world
 const FOG_HEIGHT_M := 0.0  # mist thickens below this height (the pond lies at -1)
 const WINDS := [-1.0, 1.0, 2.0, 0.0]  # G steps through these wind_strength values (wind.gdshaderinc): -1 is the
 # wind the weather and the time of day bring (wind_now), then a breeze, blustery, still
@@ -260,6 +264,8 @@ func _ready() -> void:
 			weather_was = weather
 			weather_drifts = false
 	clock_runs = shots_dir == "" and bench_file == ""
+	if shots_dir != "" or fly_shots != "":
+		Engine.max_fps = SHOTS_FPS
 	weather_drifts = weather_drifts and clock_runs
 	_wx_rng.randomize()
 	_wx_left_h = WEATHER.spell_h(weather, hour, _wx_rng)
@@ -288,11 +294,15 @@ func _ready() -> void:
 	var start: Node3D = null
 	var split := [0, 0, 0]  # loading, instancing and adding the sections, usec
 	lakes = world.get("lakes", []) if scene == "" else []
-	# screenshots and benches load the whole world (neighbours, seams and views show) and start at the section
-	# asked for. The scenes (and the assets they place) load on worker threads, all asked for at once.
+	# benches load the whole world and start at the section asked for; screenshots load the sections within
+	# SHOTS_TILES of it (neighbours, seams and the near view show; the far terrain fills in beyond). The scenes
+	# (and the assets they place) load on worker threads, all asked for at once.
+	var near := _shots_area(world["sections"], only) if shots_dir != "" else {}
 	var loading := {}  # section name -> the path being loaded on a thread
 	for entry in world["sections"]:
 		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
+			continue
+		if not near.is_empty() and not near.has(entry["name"]):
 			continue
 		var path := _section_source(entry["name"])
 		if ResourceLoader.load_threaded_request(path, "PackedScene", true) == OK:
@@ -302,6 +312,8 @@ func _ready() -> void:
 		if entry.get("title", "") != "":
 			titles[entry["name"]] = entry["title"]
 		if only != "" and entry["name"] != only and shots_dir == "" and bench_file == "":
+			continue
+		if not near.is_empty() and not near.has(entry["name"]):
 			continue
 		var t_load := Time.get_ticks_usec()
 		var packed: PackedScene = null
@@ -1258,6 +1270,23 @@ func _build_lakes(lakes: Array) -> void:
 		body.position = centre - Vector3(0, float(lake["wade_depth"]) + 0.5, 0)
 		body.add_child(shape)
 		add_child(body)
+
+
+## The names of the sections within SHOTS_TILES tiles (either way) of section `name`, for screenshots; empty
+## (load them all) when there is no such section.
+func _shots_area(sections: Array, name: String) -> Dictionary:
+	var at := Vector2i.MAX
+	for entry in sections:
+		if entry["name"] == name:
+			at = Vector2i(int(entry["grid"][0]), int(entry["grid"][1]))
+	var near := {}
+	if at == Vector2i.MAX:
+		return near
+	for entry in sections:
+		var g := Vector2i(int(entry["grid"][0]), int(entry["grid"][1]))
+		if absi(g.x - at.x) <= SHOTS_TILES and absi(g.y - at.y) <= SHOTS_TILES:
+			near[entry["name"]] = true
+	return near
 
 
 func _take_shots(section: Node3D, dir: String) -> void:

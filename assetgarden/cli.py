@@ -229,7 +229,7 @@ def _show_zoo(project: Project, chosen: list[Asset], rebuilt: set[str], filtered
                 glow.append(a.id)
         console.print(f"night shots for {len(glow)} glowing asset(s)")
         res = run_godot(cfg, ["--", f"--shots={out.as_posix()}", f"--glow={','.join(glow)}", *args],
-                        Path(cfg.data_root) / "logs" / "godot_zoo.log", timeout_min=5)
+                        Path(cfg.data_root) / "logs" / "godot_zoo.log", timeout_min=5, isolated=True)
         console.print(f"zoo screenshots: {out}" if res.ok else f"[red]zoo failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
     console.print("WASD move, mouse look, Shift run, Space jump, N day/night, Esc release mouse, F11 window/full screen, F10 next monitor. Close the window to exit.")
@@ -359,7 +359,7 @@ def world(
                                                       + (f"_d{day}" if day is not None else "") + ("_glow" if glow else ""))
         res = run_godot(cfg, ["res://world/world.tscn", "--", *args, *(["--glow"] if glow else []),
                               *([f"--look={lx:g},{lz:g}"] if look is not None else []), f"--shots={out.as_posix()}"],
-                        Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5)
+                        Path(cfg.data_root) / "logs" / "godot_world.log", timeout_min=5, isolated=True)
         console.print(f"world screenshots: {out}" if res.ok else f"[red]world failed[/] ({res.killed or res.returncode})")
         raise typer.Exit(0 if res.ok else 1)
     console.print("Strolling on its own: WASD take over, P resume, Shift hurry, N next part of the day, T stop the clock, Y next season, J field guide, M map, Q look closer, use or talk (benches, bells, pumps, lanterns, villagers, fishing, shelter from rain...), K finds, Tab journal, errands and progress, C camera (click to take, wheel to zoom), V photo album, Esc release mouse, F11 window/full screen, F10 next monitor, E edit this section.")
@@ -512,7 +512,7 @@ def bench(
     out.unlink(missing_ok=True)
     where = f"--section={name}" if whole else f"--scene={name}"
     res = run_godot(cfg, ["res://world/world.tscn", "--", where, f"--bench={out.as_posix()}"],
-                    Path(cfg.data_root) / "logs" / "godot_bench.log", timeout_min=5)
+                    Path(cfg.data_root) / "logs" / "godot_bench.log", timeout_min=5, isolated=True)
     if not out.exists():
         console.print(f"[red]bench failed[/] ({res.killed or res.returncode}); see {Path(cfg.data_root) / 'logs' / 'godot_bench.log'}")
         raise typer.Exit(1)

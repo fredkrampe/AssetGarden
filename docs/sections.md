@@ -1569,7 +1569,10 @@ delete `godot/.godot/imported/*.glb-*` and run `ag import --force`.
    Save.
 4. `ag world --check`, then `ag world <name>`.
 5. `ag world <name> --shots` renders an overview and views along the walk path to `<data_root>/qa/world/<name>/`.
-   It loads the whole world, so the neighbours, the seams between tiles and the views beyond show too.
+   It loads the sections within 3 tiles of it (`SHOTS_TILES` in world.gd), so the neighbours, the seams between
+   tiles and the near views show, with the far terrain beyond; it draws at most 30 frames a second
+   (`SHOTS_FPS`: uncapped renders have crashed the PC's GPU driver), and runs Godot with a user folder of its
+   own (`<data_root>/godot_user`), so it never rewrites the player's saves.
 
 ## Sections
 

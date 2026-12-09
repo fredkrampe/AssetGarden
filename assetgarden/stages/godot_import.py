@@ -11,6 +11,7 @@ memory (the five sections took 25 s to load and 5.4 GB of video memory that way)
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -30,13 +31,30 @@ def godot_exe(cfg) -> str:
     return str(exe)
 
 
-def run_godot(cfg, args: list[str], log_path: Path, *, timeout_min: float = TIMEOUT_MIN):
+def render_user_dir(cfg) -> Path:
+    """Where Godot's `user://` lives for scripted runs (screenshots, bench): `<data_root>/godot_user`, apart
+    from the player's saves (field guide, map, finds, progress, photos, bird perches...)."""
+    return Path(cfg.data_root) / "godot_user"
+
+
+def render_env(cfg) -> dict[str, str]:
+    """The environment for a scripted Godot run that must not touch the player's saves. Godot puts `user://`
+    under %APPDATA% on Windows (XDG_DATA_HOME on Linux), so pointing those at `render_user_dir` gives the run
+    a user folder of its own; it is kept between runs, so caches there (bird perches, shaders) stay warm."""
+    root = render_user_dir(cfg)
+    root.mkdir(parents=True, exist_ok=True)
+    return {**os.environ, "APPDATA": str(root), "XDG_DATA_HOME": str(root)}
+
+
+def run_godot(cfg, args: list[str], log_path: Path, *, timeout_min: float = TIMEOUT_MIN, isolated: bool = False):
+    """Run Godot on the project, output to `log_path`. `isolated` gives it its own user folder (render_env):
+    use it for every run that starts the world or the zoo, so screenshots and benches never rewrite saves."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "w", encoding="utf-8") as log:
         return run_capped(
             [godot_exe(cfg), "--path", str(GODOT_PROJECT), *args],
             memory_gb=MEMORY_GB, timeout_s=timeout_min * 60, min_free_ram_gb=cfg.mesh_limits.min_free_ram_gb,
-            stdout=log, stderr=log,
+            stdout=log, stderr=log, **({"env": render_env(cfg)} if isolated else {}),
         )
 
 

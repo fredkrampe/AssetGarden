@@ -44,7 +44,9 @@ is the `godot:` path in `config.yaml`.
   background job.** It opens an interactive walker window and waits until someone closes it.
 - **Protect the player's saves.** A Godot run that starts the walker can rewrite the saves in
   `C:/Users/user/AppData/Roaming/Godot/app_userdata/AssetGarden Zoo/*.json` (field_guide, map, finds,
-  events, talk, progress, photos, bird_perches...). Before a batch of Godot runs:
+  events, talk, progress, photos, bird_perches...). `ag world --shots`, `ag zoo --shots` and `ag bench` run
+  Godot with a user folder of their own (`D:/AssetGarden/godot_user`, `run_godot(..., isolated=True)`), so they
+  leave the saves alone; keep it that way for any new scripted Godot run. Still, before a batch of Godot runs:
   1. Check that the user is not playing (`tasklist | grep -i godot`, and their terminal).
   2. Copy every `*.json` there to a scratch folder, with an `md5sum` list
      (`.claude/skills/add-sections/scripts/saves.py backup DIR` does both and refuses while Godot runs).
