@@ -12,7 +12,9 @@ For each event it works out what `ag world` needs for the event to be under way:
             small-hours event needs the next day)
   --look    the event's place (its first, or --place N), so two of the pictures look straight at it
 and prints the command before running it. The pictures go to <data_root>/qa/world/SECTION_<hour>h[_fair]_<season>
-[_d<day>]/ (08_look and 09_look_high are the event); it prints the `sheet.py` line for the folder.
+[_d<day>]/ (08_look and 09_look_high are the event); it prints the `sheet.py` line for the folder. --sheet then
+puts every event named on one sheet, <data_root>/qa/world/sheets/events_sheet.png: a row each, its two look
+pictures side by side (with --dry-run it makes the sheet from the renders already there, without rendering).
 
 Back up the player's saves first (saves.py backup) and check them after: these are Godot runs. An event that needs
 ice ("need": "ice", the frost fair) shows only when the season's cold has frozen the water hard; it is rendered
@@ -121,6 +123,9 @@ def main():
     ap.add_argument('--at', type=float, default=0.5, help='how far into its hours to render, 0-1 (default 0.5)')
     ap.add_argument('--place', type=int, default=0, help="which of the event's places (0: the first)")
     ap.add_argument('--dry-run', action='store_true', help='print the commands only')
+    ap.add_argument('--sheet', action='store_true',
+                    help='then one sheet of every event named: its 08_look and 09_look_high side by side '
+                         '(with --dry-run, from the renders already there)')
     a = ap.parse_args()
     evs = events()
     by_id = {e['id']: e for e in evs}
@@ -141,9 +146,11 @@ def main():
         if k not in by_id:
             near = [i for i in by_id if k in i]
             sys.exit(f'no event {k!r}' + (f' (did you mean {", ".join(near)}?)' if near else ''))
+    rendered = []
     for k in a.ids:
         e = by_id[k]
         pl = plan(e, a.at, a.place)
+        rendered.append((k, pl))
         if e.get('need') == 'ice':
             print(f'{k}: needs the water frozen hard; at season {pl["season"]:g} it may not be')
         if pl['section'].startswith('lake:'):
@@ -160,6 +167,40 @@ def main():
             print(res.stdout[-1500:] + res.stderr[-1500:])
             sys.exit(res.returncode)
         print(f'  the event: 08_look.png, 09_look_high.png; sheet: sheet.py {pl["folder"]}')
+    if a.sheet:
+        print(event_sheet([(k, pl) for k, pl in rendered if not pl['section'].startswith('lake:')]))
+
+
+def event_sheet(items, width=640):
+    """One sheet: a row per event, its 08_look and 09_look_high side by side, labelled. Returns its path."""
+    from PIL import Image, ImageDraw
+    sys.path.insert(0, '.')
+    from assetgarden.cli import load_project
+    root = Path(load_project().config.data_root) / 'qa' / 'world'
+    rows = []
+    for k, pl in items:
+        pics = [root / pl['folder'] / f for f in ('08_look.png', '09_look_high.png')]
+        rows.append((k, pl, [p for p in pics if p.exists()]))
+    first = next((p[0] for _, _, p in rows if p), None)
+    if first is None:
+        return 'no event pictures to put on a sheet (render them first)'
+    with Image.open(first) as im:
+        h = round(width * im.height / im.width)
+    sheet = Image.new('RGB', (2 * width, len(rows) * h), (30, 30, 30))
+    d = ImageDraw.Draw(sheet)
+    for r, (k, pl, pics) in enumerate(rows):
+        for c, p in enumerate(pics):
+            with Image.open(p) as im:
+                sheet.paste(im.convert('RGB').resize((width, h)), (c * width, r * h))
+        text = f'{k}  {pl["hour"]:g}h, season {pl["season"]:g}' + ('' if pics else '  (not rendered)')
+        w = int(d.textlength(text)) + 10
+        d.rectangle([0, r * h, w, r * h + 16], fill=(0, 0, 0) if pics else (160, 20, 20))
+        d.text((5, r * h + 2), text, fill=(255, 255, 255))
+    out = root / 'sheets'
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / 'events_sheet.png'
+    sheet.save(path)
+    return path
 
 
 if __name__ == '__main__':

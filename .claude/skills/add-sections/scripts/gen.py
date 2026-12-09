@@ -25,10 +25,31 @@ _base = {}
 
 
 def radius(a):
+    """Half the wider side of the asset's footprint (its GLB). An asset not imported yet takes half its manifest
+    size_m (its longest side, so a generous guess) until it is: re-run the section script once it is imported."""
     if a not in _base:
-        b = F.base(Path(f'godot/assets/{a}.glb'))
-        _base[a] = max(b['bw'], b['bd']) / 2
+        glb = Path(f'godot/assets/{a}.glb')
+        if glb.exists():
+            b = F.base(glb)
+            _base[a] = max(b['bw'], b['bd']) / 2
+        else:
+            size = manifest_size(a)
+            if size is None:
+                raise FileNotFoundError(f'{a}: no {glb} and no size_m in assets/*.yaml: give put() an r=')
+            _base[a] = size / 2
+            print(f'gen: {a} is not imported yet: radius {size / 2:g} m from its size_m; '
+                  f're-run once it is imported')
     return _base[a]
+
+
+def manifest_size(a):
+    """The size_m of asset `a` in assets/*.yaml, or None."""
+    import re
+    for f in Path('assets').glob('*.yaml'):
+        m = re.search(r'\{\s*id:\s*' + re.escape(a) + r'\s*,[^\n]*?size_m:\s*([\d.]+)', f.read_text(encoding='utf-8'))
+        if m:
+            return float(m.group(1))
+    return None
 
 
 def seg_dist(p, line):

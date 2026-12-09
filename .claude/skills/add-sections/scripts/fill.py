@@ -105,6 +105,7 @@ def report(name, sec, ground, lakes, ox, oz, cell, tall_m):
     for x, z, op in bare:
         print(f'    bare [{x:+.0f}, {z:+.0f}]  x {x - cell / 2:+.0f}..{x + cell / 2:+.0f}, z {z - cell / 2:+.0f}..'
               f'{z + cell / 2:+.0f}: nothing tall or low on {op:.0%} open land')
+    return bare
 
 
 def main():
