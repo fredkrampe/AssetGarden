@@ -82,6 +82,11 @@ extends Node3D
 ## - Laying the linen on the Bleach Green in spring, of a dry morning: the bleachers spreading it on the grass.
 ## - The harvest at the Priory Grange in late summer, by day when it is dry: the lay brothers among the stooks.
 ## - Gathering herbs in the Infirmary Garth in summer, at dawn when it is dry: the infirmarer and his helpers.
+## - The Corpus Christi play on Pageant Green in early summer, by day when it is dry: the players before the wagon.
+## - Camp-ball on the Camping Close at Shrovetide, by day when it is dry: the two villages scrumming over the close.
+## - The cloggers at work in the Cloggers' Carr from spring to autumn, by day when it is dry: cutting the soles.
+## - Sowing the Strip Field in spring, by day when it is dry: the sowers walking the strips.
+## - The reedcutters' fire in the Reedcutters' Fen through the winter, of a dry evening, by their hut on the bank.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -121,7 +126,10 @@ extends Node3D
 ## every other dry morning; and at the priory south of the baths, the monks going round the cloister garth with
 ## their lanterns at Compline every night, lights among the graves in the Chantry Wood after dark, the dole of
 ## bread at the almonry every morning, the malt kiln fired every other day at the Malt House, the miller at work
-## at the Priory Mill by day, and the wildfowler's fire by his hut on the Crane Marsh every other dry evening.
+## at the Priory Mill by day, and the wildfowler's fire by his hut on the Crane Marsh every other dry evening; and
+## south-west of the priory, candles lit below the anchoress's squint at the Anchorhold every evening, the lamps of
+## the priory's fishermen going round the Pike Pool every third dry night, and the masons dressing the millstones in
+## the Millstone Delph by day when it is dry.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -581,6 +589,41 @@ const EVENTS := [
 	{"id": "wildfowler_fire", "name": "The wildfowler's fire", "at": [["crane_marsh", 16.6, -13.6]],
 		"hours": ["set-0.5", "set+3"], "weather": "dry", "every": 2, "kind": "fire", "size": 1.0, "see": 120.0,
 		"hint": "Every other dry evening: the wildfowler's fire by his hut above the marsh mere on the world's south edge."},
+	{"id": "corpus_play", "name": "The Corpus Christi play", "at": [["pageant_green", -4.5, 11.0]],
+		"hours": [10.0, 16.0], "weather": "dry", "every": 1, "kind": "folk", "size": 3.0, "see": 60.0,
+		"season": Vector2(1.05, 1.25), "count": 5, "scale": 1.0, "mode": "play",
+		"hint": "In early summer, by day when it is dry: the guild's players before their pageant wagon on the green west of the chantry wood."},
+	{"id": "camp_ball", "name": "Camp-ball at Shrovetide", "at": [["camping_close", 10.0, 0.0]],
+		"hours": [11.0, 16.0], "weather": "dry", "every": 1, "kind": "folk", "size": 14.0, "see": 80.0,
+		"season": Vector2(3.88, 4.02), "count": 14, "scale": 1.0, "mode": "play",
+		"hint": "At Shrovetide, at winter's end, by day when it is dry: the two villages fighting over the ball on the Camping Close south of Pageant Green."},
+	{"id": "anchoress_candle", "name": "Candles at the anchorhold", "at": [["anchorhold", 16.4, -2.3]],
+		"hours": ["set-0.3", "set+4"], "weather": "", "every": 1, "kind": "candles", "size": 1.2, "see": 50.0,
+		"hint": "Every evening: the pilgrims' candles burning below the squint of the anchoress's cell, against the little chapel south of the chantry wood."},
+	{"id": "clogging", "name": "The cloggers at work", "at": [["cloggers_carr", 11.0, -17.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 40.0,
+		"season": Vector2(0.3, 2.6), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-3.0, -0.6], [2.6, -1.8], [5.2, 1.6]],
+		"hint": "From spring to autumn, by day when it is dry: the cloggers cutting soles at their camp in the alder carr where the pike brook rises."},
+	{"id": "strip_sowing", "name": "Sowing the strips", "at": [["strip_field", 0.0, -19.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(0.05, 0.35), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-15.2, -1.0], [-5.6, 2.0], [5.6, -1.5], [15.2, 1.5]],
+		"hint": "In spring, by day when it is dry: the priory's tenants sowing their strips in the open field south of the infirmary garth."},
+	{"id": "pike_lamping", "name": "Lamping on the Pike Pool", "at": [["pike_pool", 0.0, 20.0]],
+		"hours": ["set+1", 1.0], "weather": "dry", "every": 3, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 3, "speed": 0.35, "gap": 6.0, "lift": 0.9, "pause": 25.0,
+		"path": [[18.0, 14.0], [8.0, 20.5], [-8.0, 21.0], [-19.0, 16.0], [-22.0, 6.0]],
+		"hint": "Every third dry night: the priory's fishermen going round the south shore of the Pike Pool with their lamps."},
+	{"id": "reed_fire", "name": "The reedcutters' fire", "at": [["reed_fen", 12.0, -7.0]],
+		"hours": ["set-1", "set+2.5"], "weather": "dry", "every": 1, "kind": "fire", "size": 1.0, "see": 120.0,
+		"season": Vector2(3.0, 4.2),
+		"hint": "Through the winter, of a dry evening: the reedcutters' fire by their hut on the bank above the reed beds below the crane marsh."},
+	{"id": "millstone_dressing", "name": "Dressing the millstones", "at": [["millstone_delph", 0.0, -9.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-6.0, 1.3], [-1.0, 1.5], [3.6, 1.4]],
+		"hint": "By day when it is dry: the masons cutting the grooves in the millstones in the old quarry west of Tomb Street."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

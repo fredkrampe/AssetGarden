@@ -50,6 +50,7 @@ terrain:
     - { name: kingfisher_pool, at: [7, -14], level: -1.0 }
     - { name: coracle_mere, at: [8, -16], level: -1.6 }
     - { name: crane_marsh, at: [7, -17], level: -1.0 }
+    - { name: pike_pool, at: [6, -18], level: -2.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -546,7 +547,6 @@ terrain:
     - [11, -17, 2.4, 0.4] # mosaic_field: the ploughland where the mosaic was turned up
     - [12, -17, 3.0, 1.0] # hawking_mews: the open down where the falconer flies his hawks
     - [6, -16, 1.2, 0.4] # priory_gate: the gatehouse and almonry east of the priory
-    - [8, -18, 0.6, 0.8] # the low ground along the world's south edge: no sections yet
     - [10, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
     - [11, -18, 1.2, 1.0] # the low ground along the world's south edge: no sections yet
     - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
@@ -559,11 +559,17 @@ terrain:
     - [5, -16, 1.5, 0.3] # priory: the level ground where the priory church and cloister stand
     - [5, -17, 1.4, 0.3] # infirmary_garth: the level garth south of the priory
     - [6, -17, 0.6, 0.5] # priory_mill: the shallow valley of the mill brook
-    - [3, -16, 1.6, 0.8] # the low rises west of the chantry wood: no sections yet
-    - [4, -17, 1.2, 0.8] # the low ground along the world's south edge: no sections yet
-    - [5, -18, 1.0, 0.8] # the low ground along the world's south edge: no sections yet
-    - [6, -18, 0.8, 0.8] # the low ground along the world's south edge: no sections yet
-    - [7, -18, 0.6, 0.8] # the low ground along the world's south edge: no sections yet
+    # south-west of the priory, where the guild's pageant wagon stands on the green, the villages play camp-ball in the close at Shrovetide, the anchoress keeps her cell, the pike brook rises in the cloggers' alder carr and runs past the strip field into the pike pool, the reedcutters work the fen, and the millstones are cut in the delph on the sandy rise: pageant_green, camping_close, anchorhold, cloggers_carr, strip_field, pike_pool, reed_fen, millstone_delph
+    - [3, -16, 1.6, 0.4] # pageant_green: the level green west of the chantry wood where the wagons stand
+    - [3, -17, 2.4, 0.8] # camping_close: the low rise the camp-ball is fought over
+    - [4, -17, 1.4, 0.4] # anchorhold: the quiet level ground south of the chantry wood
+    - [4, -18, 1.4, 0.8] # cloggers_carr: the wet ground where the pike brook rises among the alders
+    - [5, -18, 0.8, 0.3] # strip_field: the open field sloping gently to the brook
+    - [6, -18, -3.0, 0.3] # pike_pool: the hollow holding the pike pool
+    - [7, -18, 1.8, 0.4] # reed_fen: the reed beds below the crane marsh, rising east to a dry bank
+    - [8, -18, 2.6, 1.0] # millstone_delph: the gritstone rise south of the heath where the millstones are cut
+    - [6, -19, 1.2, 0.8] # the rim south of the pike pool: no sections yet
+    - [5, -19, 1.0, 0.8] # the low ground south of the strip field: no sections yet
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -935,3 +941,11 @@ sections:
   - { name: infirmary_garth, grid: [5, -17], description: "The infirmarer's herb garth south of the priory: beds of herbs and lavender in rows, bee skeps, a sundial and the infirmary by the gate" }
   - { name: priory_mill, grid: [6, -17], description: "The priory's watermill on the mill brook, which rises from a spring and runs on east into the marsh, the miller's yard with sacks and a cart" }
   - { name: crane_marsh, grid: [7, -17], description: "A reedy marsh mere where the mill brook ends and cranes stalk the shallows, a boardwalk out over the reeds and the wildfowler's hut and punt" }
+  - { name: pageant_green, grid: [3, -16], description: "The guild's green west of the chantry wood, where the painted pageant wagon stands between plays, with benches for the crowd and the ale barrels by the booth" }
+  - { name: anchorhold, grid: [4, -17], description: "A little chapel with the anchoress's cell built against its wall, walled in for life, her squint window, her small garden and the pilgrims' bench where they wait for her counsel" }
+  - { name: strip_field, grid: [5, -18], description: "The priory tenants' open field, ploughed in long strips between grass balks, a scarecrow and the plough cart, the pike brook running across it to the pool" }
+  - { name: pike_pool, grid: [6, -18], description: "A deep dark pool where the pike brook ends under the alders, the priory's fish house on the bank, a fishing stage and the old pike nobody has caught" }
+  - { name: reed_fen, grid: [7, -18], title: "Reedcutters' Fen", description: "The reed beds in the wet ground between the crane marsh and the pike pool, where the reedcutters cut and stook the reed for thatch, their punt and their fire on the dry bank above" }
+  - { name: millstone_delph, grid: [8, -18], description: "An old gritstone quarry on the rise south of the heath, its faces cut back in steps, half-dressed millstones lying where they were cut and the masons' shelter" }
+  - { name: camping_close, grid: [3, -17], description: "The broad close on the rise where the two villages fight out the camp-ball every Shrovetide, a goal stone at either end, an old oak in the hedge and the ale cart waiting" }
+  - { name: cloggers_carr, grid: [4, -18], title: "Cloggers' Carr", description: "A wet wood of alders where the pike brook rises, where the cloggers fell the alders and cut clog soles, stacking them in rings to dry by their shelter and fire" }

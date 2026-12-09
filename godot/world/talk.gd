@@ -180,6 +180,14 @@ const EVENT_TALK := {
 	"herb_gathering": "The infirmarer's out in his herb garth at dawn in summer, picking. Feverfew, rue, sage, lavender. He'll physic you for anything, if you can stand the taste.",
 	"milling": "The priory has its own mill on the brook below the gatehouse, and everyone round about has to grind there. The miller takes his toll. Miller's thumb, they say.",
 	"wildfowler_fire": "There's a wildfowler lives out on the marsh by the priory mill, in a hut on the rise. Of an evening you see his fire, and you hear the cranes calling on the mere.",
+	"corpus_play": "Come Corpus Christi the guild drags the pageant wagon out onto the green and plays the whole world from the Creation to Doomsday. The devil's always the baker. He enjoys it.",
+	"camp_ball": "At Shrovetide the two villages play camp-ball on the close: no sides to speak of, no rules to speak of, and a goal stone at either end. Somebody always breaks something.",
+	"anchoress_candle": "There's an anchoress walled up in the cell against the little chapel south of the chantry wood. Walled in for life. Of an evening the pilgrims light candles under her squint and tell her their troubles, and she prays for them all night.",
+	"clogging": "The cloggers are in the alder carr where the pike brook rises. They cut the soles green and stack them in rings to dry, like little towers. Alder doesn't split, see.",
+	"strip_sowing": "In spring the priory's tenants are out sowing their strips in the open field, broadcast from the hip, a strip each and the balks between. The crows follow them up and down.",
+	"pike_lamping": "Some nights the priory's fishermen go round the Pike Pool with lamps. They're after the old pike. Forty year he's been in there, they say, and he's had a duckling or two.",
+	"reed_fire": "The reedcutters work the fen below the crane marsh all winter, cutting and stooking. Of an evening they've a fire by their hut on the bank; it's cold work, standing in water.",
+	"millstone_dressing": "Up in the old delph south of the heath the masons cut millstones out of the gritstone and dress the grooves in them. Every mill from here to the sea grinds on our stone.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -257,6 +265,11 @@ const COMING_TALK := {
 	"linen_laying": "They'll lay the linen out on the green %s.",
 	"grange_harvest": "They'll be harvesting up at the priory grange %s.",
 	"herb_gathering": "The infirmarer'll be out in his herb garth at dawn %s, once the summer's in.",
+	"corpus_play": "The guild'll play the Corpus Christi play on Pageant Green %s. Bring something to sit on.",
+	"camp_ball": "It's camp-ball on the Camping Close %s. Shrovetide. Keep your shins out of it.",
+	"clogging": "The cloggers'll be back in the alder carr %s, once the sap's up.",
+	"strip_sowing": "They'll be sowing the strip field %s.",
+	"reed_fire": "The reedcutters'll be out in the fen %s, once the reed's died back for the winter.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

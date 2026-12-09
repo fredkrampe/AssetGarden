@@ -237,6 +237,18 @@ const SHOTS := [
 	["wildfowler_fire", 5, "The wildfowler's fire", "event:wildfowler_fire", 60.0, 1, Vector2.ZERO, "", "On the Crane Marsh, dry evenings."],
 	["priory_church", 3, "The priory church", "prop:priory_church", 60.0, 1, Vector2.ZERO, "", "At the priory south of the baths."],
 	["cloister", 3, "The cloister", "prop:cloister_walk", 20.0, 2, Vector2.ZERO, "", "In the priory: get two runs in."],
+	["corpus_play", 5, "The Corpus Christi play", "event:corpus_play", 40.0, 1, Vector2.ZERO, "", "On Pageant Green, early summer."],
+	["camp_ball", 5, "Camp-ball", "event:camp_ball", 60.0, 1, Vector2.ZERO, "", "On the Camping Close, Shrovetide."],
+	["anchoress_candle", 5, "Candles at the anchorhold", "event:anchoress_candle", 30.0, 1, Vector2.ZERO, "", "At the Anchorhold, of an evening."],
+	["clogging", 5, "The cloggers at work", "event:clogging", 40.0, 1, Vector2.ZERO, "", "In the Cloggers' Carr, spring to autumn."],
+	["strip_sowing", 5, "Sowing the strips", "event:strip_sowing", 50.0, 1, Vector2.ZERO, "", "In the Strip Field, spring."],
+	["pike_lamping", 5, "Lamping on the Pike Pool", "event:pike_lamping", 50.0, 1, Vector2.ZERO, "", "At the Pike Pool, some dry nights."],
+	["reed_fire", 5, "The reedcutters' fire", "event:reed_fire", 60.0, 1, Vector2.ZERO, "", "In the Reedcutters' Fen, winter evenings."],
+	["millstone_dressing", 5, "Dressing the millstones", "event:millstone_dressing", 40.0, 1, Vector2.ZERO, "", "In the Millstone Delph, by day."],
+	["pageant_wagon", 3, "The pageant wagon", "prop:pageant_wagon", 25.0, 1, Vector2.ZERO, "", "On Pageant Green."],
+	["well_dressing", 3, "The dressed well", "prop:well_dressing", 15.0, 1, Vector2.ZERO, "", "At Ladywell."],
+	["millstones", 3, "The millstones", "prop:millstone", 15.0, 3, Vector2.ZERO, "", "In the Millstone Delph: get three in."],
+	["reed_stooks", 3, "Reed stooks", "prop:reed_stook", 20.0, 3, Vector2.ZERO, "", "In the Reedcutters' Fen: get three in."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -251,7 +263,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"saw_trestle": 0.8, "hurdle_wattle": 0.5, "glass_furnace": 1.0, "bath_hypocaust": 0.4, "altar_roman": 0.6,
 		"bell_mould": 0.9, "pole_lathe": 0.8, "cave_mouth": 2.0, "coracle": 0.2, "clootie_thorn": 1.5,
 		"stele_roman": 1.0, "mosaic_floor": 0.0, "hawk_block": 0.6, "linen_bleach": 0.0,
-		"priory_church": 8.0, "cloister_walk": 1.6}
+		"priory_church": 8.0, "cloister_walk": 1.6, "pageant_wagon": 2.2, "well_dressing": 1.1, "millstone": 0.1,
+		"reed_stook": 1.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

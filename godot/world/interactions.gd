@@ -25,6 +25,8 @@ extends Node
 ## Mosaic Field, at a hawk on its block at the Hawking Mews and at the linen on the Bleach Green (SECTION_KINDS
 ## makes Tomb Street's altars, coffins and domed tomb Roman ones, and the Mosaic Field's tent the antiquaries'),
 ## listen at the door of the priory church and walk the cloister round the priory's garth,
+## look over the pageant wagon on Pageant Green, at the dressed well at Ladywell, at the millstones in the Millstone
+## Delph and at the reed stooks in the Reedcutters' Fen,
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -83,6 +85,7 @@ const KINDS := {
 	"pole_lathe": "lathe", "cave_mouth": "cave", "coracle": "coracle", "clootie_thorn": "clootie",
 	"stele_roman": "stele", "crocus_saffron": "saffron", "mosaic_floor": "mosaic", "hawk_block": "hawk",
 	"linen_bleach": "linen", "priory_church": "priorychurch", "cloister_walk": "cloister",
+	"pageant_wagon": "pageant", "well_dressing": "dressing", "millstone": "millstone", "reed_stook": "reedstook",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -113,7 +116,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"lathe": 3.2, "cave": 7.0, "coracle": 2.5, "clootie": 3.5, "fortaltar": 2.5, "fortarch": 6.0,
 		"fortcolumn": 3.0, "tombaltar": 2.5, "milestone": 2.2, "bodgertent": 3.5,
 		"stele": 2.4, "saffron": 1.6, "mosaic": 5.0, "hawk": 2.4, "linen": 2.8, "romancoffin": 3.0, "romantomb": 6.0,
-		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5}
+		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5, "pageant": 4.5, "dressing": 2.6, "millstone": 2.4,
+		"reedstook": 2.4}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -633,6 +637,30 @@ const LINES := {
 		"Light falls through the tall windows in colours onto the floor: blue robes, a red sun, a gold crown, a saint with a wheel.",
 		"The bell in the tower begins: one stroke, a long wait, another. Across the garth, doors open, and the monks come in to the office.",
 	],
+	"pageant": [
+		"The wagon's lower room is curtained off: the players' tiring house, where Noah gets his beard on and the devil his horns.",
+		"Up on the stage, the backdrop: gold stars on blue for Heaven. Turn it round and it's red flames for Hell. The guild paid for both.",
+		"Painted on the wagon's side, the guild's arms: the bakers', three wheatsheaves and a pair of scales. They play the Last Supper, naturally.",
+		"Under the wagon, in a box: a gilt crown, a pair of wings, a rope for Judas and a great pasteboard head for the whale.",
+	],
+	"dressing": [
+		"Close to, it is all petals: thousands of them, pressed one by one into wet clay, red and yellow and blue. Seeds for the outlines, moss for the grass.",
+		"The saint by the well, in a robe of hydrangea and a halo of buttercups. Her face is eggshell. It took three days to make, and lasts a week.",
+		"Along the bottom, in rice and beans: GIVE THANKS FOR THE WATER. The spring has never failed, not even in the drought year.",
+		"The clay's kept wet; someone has been round with a watering can. Already a few petals are curling at the edges.",
+	],
+	"millstone": [
+		"Coarse grey gritstone, full of hard white grains: it cuts the corn without needing much dressing. The quarry's known for it.",
+		"The grooves run out from the eye in straight lines, in sets, like the slices of a pie. Each mason cuts them his own way; a miller can tell whose.",
+		"A crack right across this one. Months of work, and it split on the last day. It'll lie here now till the grass takes it.",
+		"Chisel marks round the rim, fresh and pale. On the face, scratched small, a mason's mark: a cross with a hook on one arm.",
+	],
+	"reedstook": [
+		"Bundles of reed as long as a man is tall, tied at the waist, the feathery heads all at the top. Dry, they rattle in the wind.",
+		"A good thatch of water reed lasts sixty years. These bundles will go on the priory barns, and on cottages two counties off.",
+		"The cut ends are clean and square, done with a scythe under the ice in the cold months. Reed cut green won't keep.",
+		"A reed warbler's old nest, woven round three stems, has come in with one bundle. Nobody had the heart to pull it out.",
+	],
 	"cloister": [
 		"Round the cloister walk the arches throw bars of sun and shade. A monk reads at a desk in the north walk, his finger on the line.",
 		"In the west walk the novices sit at their lessons on a stone bench, chanting their Latin after the master.",
@@ -939,6 +967,14 @@ func prompt(near: Array) -> String:
 			return "Q  Listen at the church door"
 		"cloister":
 			return "Q  Walk the cloister"
+		"pageant":
+			return "Q  Look over the pageant wagon"
+		"dressing":
+			return "Q  Look at the well dressing"
+		"millstone":
+			return "Q  Look at the millstone"
+		"reedstook":
+			return "Q  Look at the reed stook"
 	return ""
 
 
@@ -1024,7 +1060,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1044,7 +1080,8 @@ P walks on."
 					"tombaltar": "A ROADSIDE TOMB", "milestone": "A MILESTONE", "bodgertent": "THE BODGERS' SHELTER",
 					"stele": "TOMB STREET", "saffron": "THE SAFFRON CLOSE", "mosaic": "THE DOLPHIN FLOOR", "hawk": "THE HAWKING MEWS",
 					"linen": "THE BLEACH GREEN", "romancoffin": "TOMB STREET", "romantomb": "TOMB STREET", "digtent": "THE MOSAIC FIELD",
-					"priorychurch": "THE PRIORY CHURCH", "cloister": "THE CLOISTER"}
+					"priorychurch": "THE PRIORY CHURCH", "cloister": "THE CLOISTER", "pageant": "THE PAGEANT WAGON",
+					"dressing": "THE WELL DRESSING", "millstone": "A MILLSTONE", "reedstook": "THE REED STOOKS"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
