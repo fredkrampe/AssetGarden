@@ -212,6 +212,14 @@ const EVENT_TALK := {
 	"ore_winding": "There's still one bell pit worked on the rise east of the windpump. Two men on the windlass winding up the ironstone, and a third down the hole with a candle, poor soul.",
 	"nymph_light": "The Romans had a shrine at the spring south of Tomb Street, to the water nymphs. Some clear nights a light comes up out of the water there. I'd not go and look, myself.",
 	"wake_fair": "The parish wake's on the green east of Tomb Street, a whole week of it in high summer. The ox turns on the spit from first light, and there's a pig's tail greased on top of the pole for whoever climbs it.",
+	"pest_lamp": "Nobody's lived in the pest house on the down since the plague, and yet there's a lamp in the window some nights. Don't go up there. They left food at the plague stone and took the coins out of the vinegar, and still they died.",
+	"teasel_cutting": "They're cutting teasels in the field south of the fairy dell, for the fullers. Spiky things; the fullers set them in frames and drag them over the wet cloth to raise the nap. No machine does it as well.",
+	"plough_monday": "It's Plough Monday. The plough boys dress up and drag the plough round the parish from the ox stalls, and if you don't give them a penny they plough up your doorstep.",
+	"lighter_lanterns": "Of an evening the fen lighters come down the lode dyke to the staithe with their lanterns lit, a string of them, bringing peat and corn. You can see them from a long way off, across the fen.",
+	"maidens_dance": "The Nine Maidens were girls who danced on the Sabbath, and the piper with them, and they were all turned to stone. Some clear nights the lights go round the ring as though they're dancing still.",
+	"walnut_beating": "It's Michaelmas, and they're beating the walnuts on the Walnut Walk. A woman, a dog and a walnut tree, the more you beat them the better they be, they say. Well, the tree, anyway.",
+	"danes_gold": "The dene holes on the chalk knoll go down a long way, into rooms in the chalk. The Danes hid in them, and hid their gold too. Some nights there's a glow down the big one. Men have gone down after it and not come up.",
+	"watchman_round": "The watchman goes round the blind house every night with his lantern, east of Wake Green. Anyone drunk on the green spends the night in there, and the watchman sees he doesn't get out.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -311,6 +319,9 @@ const COMING_TALK := {
 	"withy_cutting": "The basket maker cuts his withies %s, when the willows are bare.",
 	"lady_day_candles": "They'll light the candles at the Fen Chapel %s, at Lady Day.",
 	"wake_fair": "The parish wake comes round %s, on the green past Tomb Street.",
+	"teasel_cutting": "They'll be cutting the teasels %s, at the summer's end.",
+	"plough_monday": "Plough Monday comes round %s, after Twelfth Night.",
+	"walnut_beating": "They'll be beating the walnuts %s, at Michaelmas.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

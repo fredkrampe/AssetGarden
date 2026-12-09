@@ -105,6 +105,9 @@ extends Node3D
 ## - Cutting the withies in the Willow Holt in winter, by day when it is dry: the basket makers at the pollards.
 ## - Lady Day at the Fen Chapel early in spring, of an evening: candles in and round the chapel on its hummock.
 ## - The parish wake on Wake Green for a week in high summer, by day when it is dry: booths, a crowd, the ox roast.
+## - Cutting the teasels in the Teasel Field at summer's end, by day when it is dry: the cutters along the rows.
+## - Plough Monday at the Ox Pasture after Twelfth Night, by day when it is dry: the plough boys in the yard.
+## - Beating the walnuts on the Walnut Walk at Michaelmas, by day when it is dry: poles in the trees, nuts gathered.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -152,7 +155,10 @@ extends Node3D
 ## lamp-like eyes coming down the path; and along the south edge below them, a light at the mouth of Hob's cave
 ## every third night in the small hours, and pale lights going over the Nix Mere every other dry night; and in the
 ## far south, market day at the Butter Cross one dry morning a week, the miners winding at the bell pit by day,
-## and a pale light welling up at the Nymphaeum's spring every fourth clear night.
+## and a pale light welling up at the Nymphaeum's spring every fourth clear night; and below them, a lamp at the
+## Pest House every other evening, the lightermen's lanterns coming down to the Staithe every other evening, the
+## Nine Maidens dancing one clear night in seven, a glow in the great dene hole every fifth night, and the watchman
+## going round the Blind House every night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -755,6 +761,39 @@ const EVENTS := [
 	{"id": "wake_fair", "name": "The parish wake", "at": [["wake_green", 8.0, -11.0]],
 		"hours": ["rise+2", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
 		"season": Vector2(1.3, 1.45), "hint": "For a week in high summer, by day when it is dry: the wake on the green east of Tomb Street, booths and a crowd, and the ox roasting."},
+	{"id": "pest_lamp", "name": "The lamp at the pest house", "at": [["pest_house", 12.0, -12.0]],
+		"hours": ["set+0.5", "set+4"], "weather": "", "every": 2, "kind": "candles", "size": 3.0, "see": 90.0,
+		"hint": "Every other evening after dark: a lamp lit at the lonely pest house on the down south of the Lynchets, though nobody has lived there since the plague."},
+	{"id": "teasel_cutting", "name": "Cutting the teasels", "at": [["teasel_field", -11.0, -2.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(1.7, 2.0), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-4.0, -3.0], [2.0, 0.0], [6.0, 3.0]],
+		"hint": "At summer's end, by day when it is dry: the cutters taking the teasel heads for the fullers in the field south of the fairy dell."},
+	{"id": "plough_monday", "name": "Plough Monday", "at": [["ox_pasture", -4.0, -5.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.0, "see": 60.0,
+		"season": Vector2(3.3, 3.45), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "After Twelfth Night, by day when it is dry: the plough boys capering in the yard before the ox stalls, ready to drag the plough round the parish."},
+	{"id": "lighter_lanterns", "name": "The lightermen's lanterns", "at": [["staithe", -6.0, 0.0]],
+		"hours": ["set+0.3", "set+2.5"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 3, "speed": 0.5, "gap": 4.0, "lift": 0.9, "pause": 40.0,
+		"path": [[-12.0, -22.0], [-12.0, -14.0], [-9.0, -4.0], [-6.0, 8.0], [-3.0, 16.0], [0.0, 22.0]],
+		"hint": "Every other evening after dark: the fen lighters coming down the lode dyke to the staithe with their lanterns."},
+	{"id": "maidens_dance", "name": "The maidens dancing", "at": [["nine_maidens", -2.0, -7.0]],
+		"hours": [23.0, 1.0], "weather": "clear", "every": 7, "kind": "dance", "size": 5.0, "see": 50.0,
+		"hint": "One clear night in seven, near midnight: lights going round the ring of the Nine Maidens, as though the girls were dancing still."},
+	{"id": "walnut_beating", "name": "Beating the walnuts", "at": [["walnut_walk", 0.0, -4.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.15, 2.4), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-4.0, -2.0], [4.0, 1.0], [-4.0, 6.0]],
+		"hint": "At Michaelmas, by day when it is dry: the villagers beating the walnut trees with long poles and gathering up the nuts along the walk south of Wake Green."},
+	{"id": "danes_gold", "name": "The Danes' gold", "at": [["dene_holes", -4.0, 6.0]],
+		"hours": [0.0, 2.0], "weather": "", "every": 5, "kind": "pulse", "size": 2.5, "see": 70.0, "lift": 0.3,
+		"hint": "Every fifth night after midnight: a glow down in the great dene hole on the chalk knoll, where the Danes hid their gold."},
+	{"id": "watchman_round", "name": "The watchman's round", "at": [["blind_house", -6.0, 9.0]],
+		"hours": ["set+1", 2.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 0.0,
+		"path": [[-1.5, 9.0], [-2.8, 12.2], [-6.0, 13.5], [-9.2, 12.2], [-10.5, 9.0], [-9.2, 5.8], [-6.0, 4.5], [-2.8, 5.8], [-1.5, 9.0]],
+		"hint": "Every night after dark: the watchman going round the blind house with his lantern, east of Wake Green."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

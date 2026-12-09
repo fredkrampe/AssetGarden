@@ -31,7 +31,9 @@ extends Node
 ## mistletoe in the Mistletoe Orchard and at the green man in his grove (SECTION_KINDS makes the giant head his),
 ## listen at the bee boles, look at a black bog oak in the Bog Oaks and into Hob's cave (SECTION_KINDS makes Hob's
 ## Hole's cave mouth his), sit on the steps of the butter cross, look down the bell pit, look at the nymphs' shrine
-## at the Nymphaeum (its altar, floor and stone) and at the withies drying in the Willow Holt,
+## at the Nymphaeum (its altar, floor and stone) and at the withies drying in the Willow Holt, look at the plague
+## stone, a teasel rack and the blind house, at the Nine Maidens (their standing stones, by SECTION_KINDS) and into
+## the great dene hole (SECTION_KINDS makes the Dene Holes' cave mouth one),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -94,11 +96,14 @@ const KINDS := {
 	"village_stocks": "stocks", "woad_mill": "woadmill", "pig_01": "pig", "staddle_granary": "granary",
 	"mistletoe_ball": "mistletoe", "bee_bole_wall": "beeboles", "bog_oak": "bogoak",
 	"market_cross": "marketcross", "bell_pit_windlass": "bellpit",
+	"plague_stone": "plague", "teasel_rack": "teasel", "blind_house": "blindhouse", "runestone": "_stone",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
 ## milestones, the bodgers' tent is their shelter, the Nymphaeum's altar, floor and stone are the nymphs' shrine,
-## and the Willow Holt's stooks are withies.
+## the Willow Holt's stooks are withies, the Nine Maidens' standing stones are maidens and the Dene Holes' cave
+## mouth is a dene hole. A kind starting with "_" does nothing on its own (runestones stand for many things across
+## the world): only a section that maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -112,6 +117,8 @@ const SECTION_KINDS := {
 	"hob_hole": {"cave": "hobcave"},
 	"nymphaeum": {"altar": "nymph", "mosaic": "nymph", "stele": "nymph"},
 	"willow_holt": {"reedstook": "withies"},
+	"nine_maidens": {"_stone": "maiden"},
+	"dene_holes": {"cave": "denehole"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -132,7 +139,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"digtent": 3.5, "priorychurch": 15.0, "cloister": 5.5, "pageant": 4.5, "dressing": 2.6, "millstone": 2.4,
 		"reedstook": 2.4, "stocks": 2.4, "woadmill": 4.0, "pig": 2.2, "granary": 4.5, "mistletoe": 3.2,
 		"greenman": 5.0, "beeboles": 3.6, "bogoak": 3.6, "hobcave": 7.0, "marketcross": 3.6, "bellpit": 3.0,
-		"nymph": 4.0, "withies": 2.4}
+		"nymph": 4.0, "withies": 2.4, "plague": 2.2, "teasel": 2.6, "blindhouse": 4.0,
+		"maiden": 2.4, "denehole": 7.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -748,6 +756,36 @@ const LINES := {
 		"A half-made eel trap lies by the stook, its ribs woven tight at the mouth and loose at the tail, the way the eels like.",
 		"Each pollard is cut back to its fat knuckle every winter. By August the rods will be higher than your head again.",
 	],
+	"plague": [
+		"A hollow in the top of the stone, stained dark. They filled it with vinegar, and the sick left their coins in it to be cleansed.",
+		"The village left bread and cheese here and went away; the sick came down from the pest house for it after dark. Neither saw the other.",
+		"Somebody has left a penny in the dry basin, green with age. Nobody will touch it, even now.",
+		"The stone marks where the village ended in the plague year. Beyond it, the down and the pest house; nobody crossed it for a summer.",
+	],
+	"teasel": [
+		"The heads are dry and prickly, each hook curved like a cat's claw. The fullers set them in a frame and drag them over the wet cloth.",
+		"Bundles of teasels on their stalks, hung head down to dry. They rattle in the wind like tiny seed rattles.",
+		"A good teasel raises the nap without tearing the cloth. The fullers say no iron comb was ever made to do it as well.",
+		"Rainwater collects in the cups where the leaves meet the stalk, they say, and the birds drink from them. These are cut and dry.",
+	],
+	"blindhouse": [
+		"No windows: that's why they call it blind. Just the heavy door and two little grilles high up, for air.",
+		"Somebody inside snores, then stops, then calls out to ask what the time is. You decide not to answer.",
+		"A drunk spends the night here and goes before the justice in the morning. It is cold in there even in summer, they say, and smells of it.",
+		"Scratched in the stone by the door, initials and a date, and a little gallows. Somebody's idea of a joke, you hope.",
+	],
+	"maiden": [
+		"Nine girls who danced on the Sabbath, turned to stone where they stood, and the piper running off beyond them. That's the tale.",
+		"Count them and you'll never get the same number twice, the children say. You count nine. Then, going round again, ten.",
+		"This one leans a little, as though caught turning in the dance. A daisy chain has been hung over its top.",
+		"The piper stone stands off by itself to the north-east. He fled when the music stopped, they say, but not fast enough.",
+	],
+	"denehole": [
+		"The shaft drops straight into the chalk, white walls going down to dark. A dropped pebble takes a long time to land.",
+		"At the bottom, they say, it opens into rooms like a clover leaf, cut in the chalk by hand. Who cut them, nobody knows: the Danes, the old men say.",
+		"Cold air breathes up out of the hole and smells of wet chalk. Somewhere down there, water drips.",
+		"Footholds are cut in the side of the shaft, worn smooth. Somebody used to go down here often. Nobody does now.",
+	],
 	"greenman": [
 		"The green man's face looks out of the grass, leaves growing from his mouth and twining through his beard, moss on his brow.",
 		"Older than the church, older than the priory, older than anyone knows. The ploughmen leave a crust and some ale at his chin.",
@@ -1094,6 +1132,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the nymphs' shrine"
 		"withies":
 			return "Q  Look at the withies"
+		"plague":
+			return "Q  Look at the plague stone"
+		"teasel":
+			return "Q  Look at the teasels"
+		"blindhouse":
+			return "Q  Look at the blind house"
+		"maiden":
+			return "Q  Look at the maiden stone"
+		"denehole":
+			return "Q  Look down the dene hole"
 	return ""
 
 
@@ -1179,7 +1227,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1204,7 +1252,9 @@ P walks on."
 					"stocks": "THE STOCKS", "woadmill": "THE WOAD MILL", "pig": "A PIG", "granary": "THE GRANARY",
 					"mistletoe": "THE MISTLETOE", "greenman": "THE GREEN MAN", "beeboles": "THE BEE BOLES",
 					"bogoak": "A BOG OAK", "hobcave": "HOB'S HOLE", "marketcross": "THE BUTTER CROSS",
-					"bellpit": "THE BELL PIT", "nymph": "THE NYMPHAEUM", "withies": "THE WITHIES"}
+					"bellpit": "THE BELL PIT", "nymph": "THE NYMPHAEUM", "withies": "THE WITHIES",
+					"plague": "THE PLAGUE STONE", "teasel": "THE TEASELS", "blindhouse": "THE BLIND HOUSE",
+					"maiden": "THE NINE MAIDENS", "denehole": "THE DENE HOLES"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
@@ -1365,6 +1415,8 @@ func _props_of(sec: Node3D) -> Array:
 				var id: String = prop.scene_file_path.get_file().get_basename()
 				if KINDS.has(id):
 					var kind: String = KINDS[id]
-					list.append([SECTION_KINDS.get(name, {}).get(kind, kind), prop])
+					kind = SECTION_KINDS.get(name, {}).get(kind, kind)
+					if not kind.begins_with("_"):  # "_" kinds are used only where SECTION_KINDS names them
+						list.append([kind, prop])
 	_props[name] = [sec.get_instance_id(), list]
 	return list

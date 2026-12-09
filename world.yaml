@@ -550,7 +550,7 @@ terrain:
     - [12, -17, 3.0, 1.0] # hawking_mews: the open down where the falconer flies his hawks
     - [6, -16, 1.2, 0.4] # priory_gate: the gatehouse and almonry east of the priory
     - [10, -18, 0.8, 0.3] # wake_green: the level green east of Tomb Street
-    - [11, -18, 1.2, 1.0] # the low ground along the world's south edge: no sections yet
+    - [11, -18, 1.2, 0.3] # blind_house: the lane end east of Wake Green
     - [12, -18, 1.5, 1.0] # the low ground along the world's south edge: no sections yet
     - [13, -17, 2.0, 1.5] # the rises along the world's east edge: no sections yet
     - [13, -16, 2.5, 1.5] # the rises along the world's east edge: no sections yet
@@ -598,6 +598,14 @@ terrain:
     - [7, -20, 0.2, 0.3] # fen_chapel: the fen south of the windpump, the chapel on its hummock
     - [8, -19, 1.4, 0.8] # bell_pits: the sandy rise south of the Millstone Delph, pocked with old bell pits
     - [9, -19, 1.0, 0.6] # nymphaeum: the little dell south of Tomb Street where the Roman spring rises
+    # further south still, below the Lynchets, the fairy dell, the Willow Holt, the Fen Chapel and Wake Green: the pest house on the down, the teasel field, the ox pasture, the staithe on the lode dyke, the Nine Maidens, the walnut walk, the dene holes and the blind house: pest_house, teasel_field, ox_pasture, staithe, nine_maidens, walnut_walk, dene_holes, blind_house
+    - [0, -20, 4.0, 0.6] # pest_house: the lonely down south of the Lynchets
+    - [5, -21, 1.2, 0.4] # teasel_field: the fullers' teasel ground south of the fairy dell
+    - [6, -21, 0.8, 0.4] # ox_pasture: the oxen's lea south of the Willow Holt
+    - [8, -20, 0.0, 0.2] # staithe: the fen where the lode dyke comes down to the staithe
+    - [9, -20, 1.6, 0.5] # nine_maidens: the low rise of the Nine Maidens
+    - [10, -19, 0.8, 0.3] # walnut_walk: the level ground of the walnut walk south of Wake Green
+    - [11, -19, 2.0, 0.8] # dene_holes: the chalk knoll of the dene holes
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1001,3 +1009,11 @@ sections:
   - { name: bell_pits, grid: [8, -19], title: "Bell Pits", description: "A sandy rise pocked with old ironstone bell pits, rings of spoil round their mouths, and the one still worked under its windlass" }
   - { name: nymphaeum, grid: [9, -19], description: "A Roman spring shrine in a dell south of Tomb Street, the nymphs' altar and broken columns round the pool where the water comes up" }
   - { name: wake_green, grid: [10, -18], title: "Wake Green", description: "The green east of Tomb Street where the parish keeps its wake each summer, with booths, games and the ox roasted whole" }
+  - { name: pest_house, grid: [0, -20], title: "Pest House", description: "A lonely stone house on the down south of the Lynchets where the sick were kept in the plague years, the plague stone on the track below it where the village left food and took coins from the vinegar" }
+  - { name: teasel_field, grid: [5, -21], title: "Teasel Field", description: "The fullers' teasel ground south of the fairy dell, the spiky heads cut and hung to dry on racks for raising the nap on cloth" }
+  - { name: ox_pasture, grid: [6, -21], title: "Ox Pasture", description: "The lea where the plough oxen graze, their stalls and the great plough, from where the plough boys drag the plough round the parish on Plough Monday" }
+  - { name: staithe, grid: [8, -20], description: "The staithe where the lode dyke comes down off the rise: a timber quay, the fen lighters moored at it and the warehouse" }
+  - { name: nine_maidens, grid: [9, -20], title: "Nine Maidens", description: "Nine standing stones in a ring and the Piper beyond them, girls turned to stone, they say, for dancing on the Sabbath" }
+  - { name: walnut_walk, grid: [10, -19], title: "Walnut Walk", description: "The avenue of old walnut trees south of Wake Green, beaten for their nuts at Michaelmas" }
+  - { name: dene_holes, grid: [11, -19], title: "Dene Holes", description: "A chalk knoll riddled with old dene holes, shafts down into chambers in the chalk where the Danes hid, they say, and their gold with them" }
+  - { name: blind_house, grid: [11, -18], title: "Blind House", description: "The village lock-up east of Wake Green, a round windowless stone cell where drunks and vagrants spend the night, and the watchman's box by it" }
