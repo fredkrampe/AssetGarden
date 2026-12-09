@@ -25,21 +25,75 @@ _base = {}
 
 
 def radius(a):
-    """Half the wider side of the asset's footprint (its GLB). An asset not imported yet takes half its manifest
-    size_m (its longest side, so a generous guess) until it is: re-run the section script once it is imported."""
+    """Half the wider side of the asset's footprint (its GLB). An asset not imported yet is guessed from the best
+    thing its `ag run` has made so far (estimate()), so a section can be laid out while the GPU run goes on:
+    re-run the section script once it is imported."""
     if a not in _base:
         glb = Path(f'godot/assets/{a}.glb')
         if glb.exists():
             b = F.base(glb)
             _base[a] = max(b['bw'], b['bd']) / 2
         else:
-            size = manifest_size(a)
-            if size is None:
-                raise FileNotFoundError(f'{a}: no {glb} and no size_m in assets/*.yaml: give put() an r=')
-            _base[a] = size / 2
-            print(f'gen: {a} is not imported yet: radius {size / 2:g} m from its size_m; '
-                  f're-run once it is imported')
+            _base[a], how = estimate(a)
+            print(f'gen: {a} is not imported yet: radius {_base[a]:.2f} m from {how}; re-run once it is imported')
     return _base[a]
+
+
+def _data_root():
+    import yaml
+    return Path((yaml.safe_load(open('config.yaml', encoding='utf-8')) or {}).get('data_root', 'D:/AssetGarden'))
+
+
+def estimate(a):
+    """(radius, where it came from) for an asset not imported yet, from the first of:
+    - its cleaned GLB in the work folder (`clean/A.glb`: made, but QA or import not done): exact;
+    - its raw mesh (`mesh/raw.glb`, unscaled), scaled so its longest side is size_m: right in proportion;
+    - its concept cutouts (`concept/seed_N_cut.png`, minutes into the run), when they stand taller than wide: the
+      widest of the seeds' bottom-band widths, scaled so the cutout's height is size_m, taken as square;
+    - half its size_m. size_m is the longest side: right for a low, long thing (a log, a cart, a heap), whose
+      longest side lies on the ground and whose depth a picture can't show, but a mast or tower 7 m tall would get
+      a 3.5 m radius: that is why the cutouts are used for tall things."""
+    size = manifest_size(a)
+    work = _data_root() / 'assets' / a
+    clean = work / 'clean' / f'{a}.glb'
+    if clean.exists():
+        b = F.base(clean)
+        return max(b['bw'], b['bd']) / 2, 'its cleaned GLB'
+    if size is None:
+        raise FileNotFoundError(f'{a}: no godot/assets/{a}.glb and no size_m in assets/*.yaml: give put() an r=')
+    raw = work / 'mesh' / 'raw.glb'
+    if raw.exists():
+        pts = F.points(raw)
+        long = max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
+        b = F.base(raw)
+        return max(b['bw'], b['bd']) / 2 * size / long, f'its raw mesh scaled to size_m {size:g}'
+    cuts = sorted((work / 'concept').glob('seed_*_cut.png'))
+    widths = [w for w in (_cut_base(p) for p in cuts) if w]
+    if widths:
+        return max(widths) * size / 2, f'its concept cutouts scaled to size_m {size:g}'
+    if cuts:
+        return size / 2, f'half its size_m {size:g} (its concept is not tall, so its longest side lies on the ground)'
+    return size / 2, f'half its size_m {size:g} (nothing made yet: a generous guess for a tall thing)'
+
+
+def _cut_base(path):
+    """The bottom-band width of a concept cutout's opaque part (10% of its height, like footprint.base), as a share
+    of the part's height; None if the cutout has no alpha, nothing opaque, or is not clearly taller than wide (a
+    low thing's depth can't be seen in a picture, so it is left to size_m)."""
+    from PIL import Image
+    im = Image.open(path)
+    if im.mode != 'RGBA':
+        return None
+    al = im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
+    box = al.getbbox()
+    if not box:
+        return None
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    if h < 1.2 * w:
+        return None
+    band = al.crop((x0, y1 - max(1, h // 10), x1, y1)).getbbox()
+    return (band[2] - band[0]) / h if band else None
 
 
 def manifest_size(a):

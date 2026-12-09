@@ -94,8 +94,11 @@ background while you shape the land and lay out.
    `uv run ag import --only X`. If clean fails, read `D:/AssetGarden/assets/X/clean/clean.log`. Then change the
    prompt and run again, or use `uv run ag reroll ASSET PART` for one part of a multi-part asset.
 5. Read the imported size (the `[clean]` line gives it) before placing the asset. `gen.py`'s `radius()` reads the
-   GLB; for an asset not imported yet it takes half the manifest's `size_m` (a generous guess, and it says so), so
-   you can lay out while the GPU run goes on. Re-run the section script once the asset is imported.
+   GLB; for an asset not imported yet it guesses from the best thing the run has made so far, and says which: the
+   cleaned GLB (exact), the raw mesh scaled to `size_m` (right in proportion), the concept cutouts when they stand
+   taller than wide (a mast, a tower), else half the manifest's `size_m` (right for low, long things; far too big
+   for a tall one before its concept exists). So you can lay out while the GPU run goes on, best once the concept
+   stage is done (a few minutes in). Re-run the section script once the asset is imported.
    For anything with a front (a building's door, a portico, a bench, a shrine), `uv run python $K/facing.py A`
    and read `<data_root>/qa/facing/A_sides.png`: generated meshes often face +x or -z, not +z. If the front is on
    side A (+z 0, +x 90, -z 180, -x -90), place it with `turn = face(frm, to) - A`. The mausoleum faced the wrong
