@@ -20,6 +20,7 @@ scratchpad, where the batch's own files go):
 | `probe.py C,R ... [--step 6] [--lake C,R --levels L ...]` | height grids of cells; flood-tests a lake at several levels (extent, size, depth, leaves its tile?) |
 | `gen.py` | `Layout` (skeleton, ground heights, placement with clearance, save) and set pieces: `crag`, `skirt`, `bridge`, `stones_across`, `boardwalk`, `ring`, `reeds_along`, `along` |
 | `batch.py $SCRATCH NAME ...` | generates the sections in order, then connectors, `ag world --check`, slopes vs base, steepest walk points |
+| `wire.py SPEC.yaml [--dry-run]` | events, photos, villager talk and interactions into the four `godot/world/` scripts from one spec, then a parse check of each; refuses ids already there |
 | `docs.py SPEC.yaml [--dry-run]` | section rows (grid and connectors filled in), lake entries, "to NAME" links on neighbours' rows |
 | `sheet.py NAME ...` | one contact sheet per section of its `--shots` pictures, flagging stale ones |
 | `fill.py NAME ... [--cell 8]` | tall/low props per 8 m square; flags bare squares (open land with nothing on it) before you render |
@@ -32,10 +33,11 @@ scratchpad, where the batch's own files go):
 | `match.py [new ...]` | connector check on its own (batch.py runs it) |
 | `slopes.py OUT.json [BASE.json]` | steepest walk stretch per section and lake sizes; prints what changed vs BASE |
 | `examples/*.py` | real section scripts to copy: reed_lough (lake, jetty, boat, bridge, building), manor_garden (buildings, boundaries, rows), fairy_ring (ring, hovering props), grey_crags (crags, dark woods) |
+| `examples/wire_b03.yaml` | a real `wire.py` spec: eight events (a lamp, folk at work and play, processions, a dance, a pulse), three album props, five new interaction kinds and two section kinds |
 
 Write files with the Write tool, and edit them with Edit, not shell heredocs or `python -c`: shell quoting has
 broken scripts before and silently turned `\b` in a regex into a backspace character. Keep each batch's files in
-their own folder (`$SCRATCH/bNN/`: register.yaml, s_*.py, docs.yaml, base.json).
+their own folder (`$SCRATCH/bNN/`: register.yaml, s_*.py, wire.yaml, docs.yaml, base.json).
 Python's text mode on Windows writes CRLF; the scripts here all write LF.
 
 ## 1. Pick the cells
@@ -220,41 +222,55 @@ background while you shape the land and lay out.
 
 ## 5. Events and interactions
 
-Every batch gives its new places something to happen and something to do. Wire each one into four scripts in
-`godot/world/`, and keep each script's doc comment at the top in step with what you add.
+Every batch gives its new places something to happen and something to do. Each one goes into four scripts in
+`godot/world/`, and each script's doc comment at the top stays in step with what is added. Write it all in one
+spec, `$SCRATCH/bNN/wire.yaml` (the format is in `wire.py`'s docstring; `examples/wire_b03.yaml` is a whole batch),
+then `uv run python $K/wire.py $SCRATCH/bNN/wire.yaml`:
 
-1. **`events.gd` `EVENTS`**: `{"id", "name", "at": [[section, x, z], ...], "hours": [from, to], "weather",
-   "every", "kind", "size", "see", "hint"}`. The comment above `EVENTS` documents every field.
+- It adds each event to `EVENTS`, its line to the seasonal list in the top comment (or `all_year` to the all-year
+  paragraph), its album row, its villager talk and its coming talk; each landmark prop to the album with its
+  `AIM_UP`; and each new interaction kind to `KINDS`, `SECTION_KINDS`, `REACH`, `LINES`, `prompt()` and the shared
+  branch of `act()` with its card head, with the top comment and the comment above `SECTION_KINDS`.
+- `!!` lines are warnings: an event with no talk or photo, a seasonal one with no coming talk, a section not in
+  `world.yaml`, a kind with no lines, an asset not imported.
+- It refuses an id or kind already there and writes nothing, so to redo it, `git checkout` the four scripts and
+  run it again. `--dry-run` shows what it would add.
+- It ends by checking that each changed script parses, and prints the album count for the docs.
+
+What goes in the spec:
+
+1. **Events** (`events.gd` `EVENTS`): `id`, `name`, `at: [[section, x, z], ...]`, `hours: [from, to]`, `weather`,
+   `every`, `kind`, `size`, `see`, `hint`, and the kind's own fields. The comment above `EVENTS` documents every
+   field.
    - **Hours** are a clock hour or `"rise+1.5"` / `"set-0.5"` (hours from today's sunrise or sunset).
    - **`every`** is every how many days or nights (1 is every one).
    - **`weather`** is `""` (any), `"dry"` or `"clear"`.
-   - **`"season": Vector2(a, b)`** limits it to a time of year. The year runs 0 spring, 1 summer, 2 autumn,
+   - **`season: [a, b]`** (written as `Vector2(a, b)`) limits it to a time of year. The year runs 0 spring, 1 summer, 2 autumn,
      3 winter: midsummer 1.5, midwinter 3.5, Christmas about 3.45-3.62, Twelfth Night 3.62-3.72, Easter
      0.38-0.52. A range may wrap past 4.
    - **Kinds used most:**
      - `fire`
      - `forge` (fires with smoke; `"smoke": [x, y, z]` sets where the smoke rises)
-     - `folk`: `"count"` and `"scale"` people. `"mode": "work"` puts them at `"spots"`, `[x, z]` off the middle;
-       `"mode": "play"` has them running about within `size` m.
-     - `procession`: lanterns along a `"path"`, with `count`, `speed`, `gap`, `lift`, `pause`
+     - `folk`: `count` and `scale` people. `mode: work` puts them at `spots`, `[x, z]` off the middle;
+       `mode: play` has them running about within `size` m.
+     - `procession`: lanterns along a `path`, with `count`, `speed`, `gap`, `lift`, `pause`
      - `wisps`
 
-     Others are `pulse`, `dance`, `maypole`, `drove`, `bounds` and `cheeses`. Copy the nearest existing event.
-   - Add the event to the list in the file's top comment: the seasonal list, or the all-year paragraph.
-2. **`photos.gd` `SHOTS`**: one row per event, and one for a new landmark prop:
-   `["id", page, "Name", "event:ID" or "prop:asset_id", near_m, count, Vector2.ZERO (any hour), "" (any weather),
-   "Hint."]`. Give a tall prop an `AIM_UP` height.
-3. **`talk.gd`**: `EVENT_TALK[id]` is a villager telling of the event when it has not been seen. A seasonal
-   event also gets `COMING_TALK[id]`, with `%s` for how many days off it is.
-4. **`interactions.gd`**: for a new prop worth a look:
-   - `KINDS`: asset id -> kind
-   - `REACH`: kind -> metres, if not 3.5
-   - `LINES`: kind -> four lines, taken in turn
-   - the prompt (`"Q  Lift the eel trap"`) in `prompt()`'s match
-   - the card in the do-it match: add the kind to the shared branch with its `heads` entry
-5. **Check that each changed script parses**:
-   `"$G" --headless --path godot --check-only --script res://world/events.gd` (and the others), where `G` is the
-   `godot:` path in `config.yaml`.
+     Others are `candles`, `pulse`, `dance`, `maypole`, `drove`, `bounds` and `cheeses`. Copy the nearest existing
+     event's fields.
+   - **`doc`** (seasonal) is its line in the top comment's seasonal list; an all-year event goes into the
+     batch's `all_year` text, which joins the end of the all-year paragraph.
+2. **`photo`**: each event's album row (`page` 5, `near` m, `hint`). Each new landmark prop goes under `photos:`
+   with `prop`, `name`, `near`, `hint` and, for a tall one, `aim_up` (how far above its base to aim, m).
+3. **`talk`**: a villager telling of the event when it has not been seen (`EVENT_TALK`). A seasonal event also
+   gets **`coming`** (`COMING_TALK`), with `%s` for how many days off it is.
+4. **`interactions`**: for a new prop worth a look, `kinds` (asset id -> kind) and under `things` the kind's
+   `reach` (if not 3.5 m), `prompt` (shown as `"Q  Lift the eel trap"`), card `head` and four `lines`, taken in
+   turn. An asset that is something else in one section goes in `section_kinds`, described by `section_doc`. `doc`
+   is the batch's piece of the top comment's list of things to do, ending with a comma.
+5. **Check a hand edit**: wire.py checks its own edits. After changing one of these scripts by hand, check it
+   parses: `"$G" --headless --path godot --check-only --script res://world/events.gd`, where `G` is the `godot:`
+   path in `config.yaml`.
 
 ## 6. Document and commit
 
@@ -274,7 +290,7 @@ Every batch gives its new places something to happen and something to do. Wire e
    - the `events.gd` row in the table of pieces (near the top): add the new events
    - the `interactions.gd` row: add the new things to do
    - the Seasons paragraph that lists the seasonal events
-   - the album count in the `photos.gd` row (the number of rows in `photos.gd` `SHOTS`)
+   - the album count in the `photos.gd` row (the number of rows in `photos.gd` `SHOTS`; wire.py prints it)
 3. Only commit when the user asks. Previous batches used one commit titled like
    "Add eight wild sections: a tor, a black pool, the wildwood and a boulder field", with a body saying where they
    are, what each is, the new events and assets, and any changes to existing sections or terrain. `.tscn` files are build output and gitignored.

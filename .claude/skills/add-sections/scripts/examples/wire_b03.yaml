@@ -1,0 +1,178 @@
+events:
+  - id: pest_lamp
+    name: The lamp at the pest house
+    at: [[pest_house, 12, -12]]
+    hours: [set+0.5, set+4]
+    every: 2
+    kind: candles
+    size: 3
+    see: 90
+    hint: "Every other evening after dark: a lamp lit at the lonely pest house on the down south of the Lynchets, though nobody has lived there since the plague."
+    photo: {near: 60, hint: "At the Pest House, some evenings."}
+    talk: "Nobody's lived in the pest house on the down since the plague, and yet there's a lamp in the window some nights. Don't go up there. They left food at the plague stone and took the coins out of the vinegar, and still they died."
+  - id: teasel_cutting
+    name: Cutting the teasels
+    at: [[teasel_field, -11, -2]]
+    hours: [rise+2, set-1.5]
+    weather: dry
+    kind: folk
+    see: 50
+    season: [1.7, 2.0]
+    count: 3
+    scale: 1
+    mode: work
+    spots: [[-4, -3], [2, 0], [6, 3]]
+    hint: "At summer's end, by day when it is dry: the cutters taking the teasel heads for the fullers in the field south of the fairy dell."
+    doc: "Cutting the teasels in the Teasel Field at summer's end, by day when it is dry: the cutters along the rows."
+    photo: {near: 45, hint: "In the Teasel Field, summer's end."}
+    talk: "They're cutting teasels in the field south of the fairy dell, for the fullers. Spiky things; the fullers set them in frames and drag them over the wet cloth to raise the nap. No machine does it as well."
+    coming: "They'll be cutting the teasels %s, at the summer's end."
+  - id: plough_monday
+    name: Plough Monday
+    at: [[ox_pasture, -4, -5]]
+    hours: [rise+1.5, set-1]
+    weather: dry
+    kind: folk
+    size: 4
+    see: 60
+    season: [3.3, 3.45]
+    count: 6
+    scale: 1
+    mode: play
+    hint: "After Twelfth Night, by day when it is dry: the plough boys capering in the yard before the ox stalls, ready to drag the plough round the parish."
+    doc: "Plough Monday at the Ox Pasture after Twelfth Night, by day when it is dry: the plough boys in the yard."
+    photo: {near: 45, hint: "At the Ox Pasture, after Twelfth Night."}
+    talk: "It's Plough Monday. The plough boys dress up and drag the plough round the parish from the ox stalls, and if you don't give them a penny they plough up your doorstep."
+    coming: "Plough Monday comes round %s, after Twelfth Night."
+  - id: lighter_lanterns
+    name: The lightermen's lanterns
+    at: [[staithe, -6, 0]]
+    hours: [set+0.3, set+2.5]
+    every: 2
+    kind: procession
+    see: 60
+    count: 3
+    speed: 0.5
+    gap: 4
+    lift: 0.9
+    pause: 40
+    path: [[-12, -22], [-12, -14], [-9, -4], [-6, 8], [-3, 16], [0, 22]]
+    hint: "Every other evening after dark: the fen lighters coming down the lode dyke to the staithe with their lanterns."
+    photo: {near: 50, hint: "At the Staithe, some evenings."}
+    talk: "Of an evening the fen lighters come down the lode dyke to the staithe with their lanterns lit, a string of them, bringing peat and corn. You can see them from a long way off, across the fen."
+  - id: maidens_dance
+    name: The maidens dancing
+    at: [[nine_maidens, -2, -7]]
+    hours: [23, 1]
+    weather: clear
+    every: 7
+    kind: dance
+    size: 5
+    see: 50
+    hint: "One clear night in seven, near midnight: lights going round the ring of the Nine Maidens, as though the girls were dancing still."
+    photo: {near: 45, hint: "At the Nine Maidens, a clear night."}
+    talk: "The Nine Maidens were girls who danced on the Sabbath, and the piper with them, and they were all turned to stone. Some clear nights the lights go round the ring as though they're dancing still."
+  - id: walnut_beating
+    name: Beating the walnuts
+    at: [[walnut_walk, 0, -4]]
+    hours: [rise+2, set-1.5]
+    weather: dry
+    kind: folk
+    see: 50
+    season: [2.15, 2.4]
+    count: 3
+    scale: 1
+    mode: work
+    spots: [[-4, -2], [4, 1], [-4, 6]]
+    hint: "At Michaelmas, by day when it is dry: the villagers beating the walnut trees with long poles and gathering up the nuts along the walk south of Wake Green."
+    doc: "Beating the walnuts on the Walnut Walk at Michaelmas, by day when it is dry: poles in the trees, nuts gathered."
+    photo: {near: 45, hint: "On the Walnut Walk, at Michaelmas."}
+    talk: "It's Michaelmas, and they're beating the walnuts on the Walnut Walk. A woman, a dog and a walnut tree, the more you beat them the better they be, they say. Well, the tree, anyway."
+    coming: "They'll be beating the walnuts %s, at Michaelmas."
+  - id: danes_gold
+    name: The Danes' gold
+    at: [[dene_holes, -4, 6]]
+    hours: [0, 2]
+    every: 5
+    kind: pulse
+    size: 2.5
+    see: 70
+    lift: 0.3
+    hint: "Every fifth night after midnight: a glow down in the great dene hole on the chalk knoll, where the Danes hid their gold."
+    photo: {near: 45, hint: "At the Dene Holes, some nights."}
+    talk: "The dene holes on the chalk knoll go down a long way, into rooms in the chalk. The Danes hid in them, and hid their gold too. Some nights there's a glow down the big one. Men have gone down after it and not come up."
+  - id: watchman_round
+    name: The watchman's round
+    at: [[blind_house, -6, 9]]
+    hours: [set+1, 2]
+    kind: procession
+    see: 60
+    count: 1
+    speed: 0.4
+    lift: 1
+    pause: 0
+    path: [[-1.5, 9], [-2.8, 12.2], [-6, 13.5], [-9.2, 12.2], [-10.5, 9], [-9.2, 5.8], [-6, 4.5], [-2.8, 5.8], [-1.5, 9]]
+    hint: "Every night after dark: the watchman going round the blind house with his lantern, east of Wake Green."
+    photo: {near: 40, hint: "At the Blind House, by night."}
+    talk: "The watchman goes round the blind house every night with his lantern, east of Wake Green. Anyone drunk on the green spends the night in there, and the watchman sees he doesn't get out."
+
+all_year: "and below them, a lamp at the Pest House every other evening, the lightermen's lanterns coming down to the Staithe every other evening, the Nine Maidens dancing one clear night in seven, a glow in the great dene hole every fifth night, and the watchman going round the Blind House every night"
+
+photos:
+  - {prop: plague_stone, name: The plague stone, near: 10, hint: "At the Pest House.", aim_up: 0.3}
+  - {prop: teasel_rack, name: A teasel rack, near: 14, hint: "In the Teasel Field.", aim_up: 1.0}
+  - {prop: blind_house, name: The blind house, near: 20, hint: "At the Blind House.", aim_up: 1.6}
+
+interactions:
+  doc: "look at the plague stone, a teasel rack and the blind house, at the Nine Maidens (their standing stones, by SECTION_KINDS) and into the great dene hole (SECTION_KINDS makes the Dene Holes' cave mouth one),"
+  kinds: {plague_stone: plague, teasel_rack: teasel, blind_house: blindhouse, runestone: _stone}
+  section_kinds:
+    nine_maidens: {_stone: maiden}
+    dene_holes: {cave: denehole}
+  section_doc: "the Nine Maidens' standing stones are maidens and the Dene Holes' cave mouth is a dene hole"
+  things:
+    - kind: plague
+      reach: 2.2
+      prompt: Look at the plague stone
+      head: THE PLAGUE STONE
+      lines:
+        - "A hollow in the top of the stone, stained dark. They filled it with vinegar, and the sick left their coins in it to be cleansed."
+        - "The village left bread and cheese here and went away; the sick came down from the pest house for it after dark. Neither saw the other."
+        - "Somebody has left a penny in the dry basin, green with age. Nobody will touch it, even now."
+        - "The stone marks where the village ended in the plague year. Beyond it, the down and the pest house; nobody crossed it for a summer."
+    - kind: teasel
+      reach: 2.6
+      prompt: Look at the teasels
+      head: THE TEASELS
+      lines:
+        - "The heads are dry and prickly, each hook curved like a cat's claw. The fullers set them in a frame and drag them over the wet cloth."
+        - "Bundles of teasels on their stalks, hung head down to dry. They rattle in the wind like tiny seed rattles."
+        - "A good teasel raises the nap without tearing the cloth. The fullers say no iron comb was ever made to do it as well."
+        - "Rainwater collects in the cups where the leaves meet the stalk, they say, and the birds drink from them. These are cut and dry."
+    - kind: blindhouse
+      reach: 4.0
+      prompt: Look at the blind house
+      head: THE BLIND HOUSE
+      lines:
+        - "No windows: that's why they call it blind. Just the heavy door and two little grilles high up, for air."
+        - "Somebody inside snores, then stops, then calls out to ask what the time is. You decide not to answer."
+        - "A drunk spends the night here and goes before the justice in the morning. It is cold in there even in summer, they say, and smells of it."
+        - "Scratched in the stone by the door, initials and a date, and a little gallows. Somebody's idea of a joke, you hope."
+    - kind: maiden
+      reach: 2.4
+      prompt: Look at the maiden stone
+      head: THE NINE MAIDENS
+      lines:
+        - "Nine girls who danced on the Sabbath, turned to stone where they stood, and the piper running off beyond them. That's the tale."
+        - "Count them and you'll never get the same number twice, the children say. You count nine. Then, going round again, ten."
+        - "This one leans a little, as though caught turning in the dance. A daisy chain has been hung over its top."
+        - "The piper stone stands off by itself to the north-east. He fled when the music stopped, they say, but not fast enough."
+    - kind: denehole
+      reach: 7.0
+      prompt: Look down the dene hole
+      head: THE DENE HOLES
+      lines:
+        - "The shaft drops straight into the chalk, white walls going down to dark. A dropped pebble takes a long time to land."
+        - "At the bottom, they say, it opens into rooms like a clover leaf, cut in the chalk by hand. Who cut them, nobody knows: the Danes, the old men say."
+        - "Cold air breathes up out of the hole and smells of wet chalk. Somewhere down there, water drips."
+        - "Footholds are cut in the side of the shaft, worn smooth. Somebody used to go down here often. Nobody does now."
