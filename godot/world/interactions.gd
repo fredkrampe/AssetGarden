@@ -113,7 +113,7 @@ const KINDS := {
 	"sluice_gate": "sluice", "goose_gaggle": "geese",
 	"net_rack": "nets", "ship_wreck": "wreck", "chapel": "_chapel", "shepherds_hut": "_hut",
 	"watermill": "wheel", "tree_oak_ancient": "_oak",
-	"lighthouse": "light", "flowers_parsley_01": "_parsley",
+	"lighthouse": "light", "flowers_parsley_01": "_parsley", "barrow_mound": "barrow",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -123,8 +123,8 @@ const KINDS := {
 ## Dragon Hill's standing stone is the dragon stone, the Elf Hill's is the elves' door, Chapel Holm's chapel is the
 ## holm chapel, and the shepherd's huts at the Looker's Hut and the Dune Links are the looker's, the warrener's, the
 ## Perry Orchard's trees are pears, the old oak in Smugglers' Lane is the hollow oak, Kettle Cove's cave is where the
-## tubs are hidden, Gull Ness's cairn is the huer's, the Tolmen's holed stone is the cure stone, the Tumulus's cairns
-## crown the barrows, the Fossil Beach's flint heaps are the curiosity hunters', the Samphire Cliffs' parsley is rock
+## tubs are hidden, Gull Ness's cairn is the huer's, the Tolmen's holed stone is the cure stone, the Fossil
+## Beach's flint heaps are the curiosity hunters', the Samphire Cliffs' parsley is rock
 ## samphire and the Skylark Down's hut is the shepherd's. A kind starting with "_" does nothing on its own
 ## (runestones stand for many things across the world): only a section that maps it to a real kind makes it something
 ## to look at.
@@ -155,7 +155,6 @@ const SECTION_KINDS := {
 	"kettle_cove": {"cave": "tubcave"},
 	"gull_ness": {"cairn": "huer"},
 	"tolmen": {"hagstone": "tolmen"},
-	"tumulus": {"cairn": "barrow"},
 	"fossil_beach": {"flints": "fossils"},
 	"samphire_cliffs": {"_parsley": "samphire"},
 	"skylark_down": {"_hut": "shepherd"},
@@ -183,7 +182,7 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"maiden": 2.4, "denehole": 7.0, "popinjay": 4.0, "coins": 3.0, "flints": 2.6, "scarecrow": 2.2, "lantern": 9.0,
 		"quintain": 3.0, "saltpan": 3.0, "hounds": 2.4, "herbs": 2.6, "dragonstone": 3.0, "elfdoor": 3.0, "sluice": 4.0,
 		"geese": 2.6, "nets": 2.6, "wreck": 9.0, "holmchapel": 6.0, "wheel": 6.0, "pear": 3.0, "hollowoak": 3.0,
-		"tubcave": 6.0, "huer": 3.0, "light": 6.0, "tolmen": 3.0, "barrow": 4.0, "fossils": 3.0, "samphire": 3.0,
+		"tubcave": 6.0, "huer": 3.0, "light": 6.0, "tolmen": 3.0, "barrow": 6.5, "fossils": 3.0, "samphire": 3.0,
 		"shepherd": 3.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]

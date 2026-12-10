@@ -230,8 +230,9 @@ const NOTE_S := 5.0
 ## it looks like, how far off it can be seen, and the journal's hint. Optional: "season" (the year's positions,
 ## seasons.gd, it runs between; it may wrap round past 4), "not_season" (when it does not), "need" ("ice": only
 ## while still water is frozen hard). A procession may set "count" (lanterns, 7), "speed" (m/s, 0.9), "gap"
-## (metres between them, 3.2), "lift" (how high they are carried, 1.15) and "pause" (metres of nothing before
-## they come round again, 30). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
+## (metres between them, 3.2), "lift" (how high they are carried, 1.15), "pause" (metres of nothing before
+## they come round again, 30), "glow" (how big and bright each lantern is, 1) and "warm" (true: candle-yellow
+## lanterns, not pale ghost ones). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
 ## A "pulse" may set "lift" (metres up: over water, where the ground is the lake's bed). A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
 ## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
 ## their "spots", [x, z] off the middle) or "play" (running about within `size` metres). "drove" takes "count" cattle
@@ -1004,10 +1005,10 @@ const EVENTS := [
 		"season": Vector2(2.0, 2.4), "count": 3, "scale": 1.0, "mode": "work",
 		"spots": [[2.0, -1.0], [3.0, 2.0], [-1.0, -3.0]],
 		"hint": "After harvest, by day when it is dry: sacks of corn carried up to the post mill on its rise above the cove."},
-	{"id": "ebb_milling", "name": "The miller going down at the ebb", "at": [["tide_mill", -2.0, -3.0]],
+	{"id": "ebb_milling", "name": "The miller going down at the ebb", "at": [["tide_mill", 14.0, -1.0]],
 		"hours": ["set+1", "set+4"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 50.0,
-		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 20.0,
-		"path": [[-12.0, -10.5], [-6.0, -6.0], [0.0, -2.0], [6.0, 0.0], [12.0, 2.0], [16.0, 4.0], [17.0, 10.0]],
+		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 20.0, "glow": 1.8, "warm": true,
+		"path": [[-12.0, -10.5], [-6.0, -6.0], [0.0, -4.0], [6.0, -3.5], [12.0, -3.0], [17.0, 1.0], [18.5, 10.0]],
 		"hint": "Every other evening after dark: the tide miller going down with his lantern to open the sluice and grind on the ebb."},
 	{"id": "cave_lamp", "name": "The lamp in the cave", "at": [["kettle_cove", -17.4, -6.6]],
 		"hours": [0.0, 3.0], "weather": "", "every": 3, "kind": "pulse", "size": 1.5, "see": 70.0,
@@ -1039,7 +1040,7 @@ const EVENTS := [
 		"hint": "On winter nights now and then, late: pale lights moving over the old barrows on the crown of the down."},
 	{"id": "coastguard_patrol", "name": "The coastguard on his rounds", "at": [["coastguard_row", -6.0, -4.0]],
 		"hours": [22.0, 4.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
-		"count": 1, "speed": 0.6, "lift": 1.0, "pause": 40.0,
+		"count": 1, "speed": 0.35, "lift": 1.0, "pause": 10.0, "glow": 1.8, "warm": true,
 		"path": [[-12.0, -24.0], [-10.0, -12.0], [-6.0, -4.0], [-4.0, 8.0], [-4.0, 24.0]],
 		"hint": "Every night, late: the coastguard's lantern going along the cliff-top lane from the row to the light and back."},
 	{"id": "fossil_hunting", "name": "Hunting for snakestones", "at": [["fossil_beach", -2.0, 8.0]],
@@ -1048,9 +1049,12 @@ const EVENTS := [
 		"hint": "Every other day, by day: the curiosity hunters on the shingle under the clay slips, splitting stones for snakestones and thunderbolts."},
 	{"id": "lighthouse_lamp", "name": "The light on the point", "at": [["lighthouse", 5.0, 13.0]],
 		"hours": ["set", "rise"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 300.0,
-		"count": 2, "speed": 0.5, "gap": 2.2, "lift": 11.8, "pause": 0.0,
+		"count": 2, "speed": 0.5, "gap": 2.2, "lift": 11.8, "pause": 0.0, "glow": 2.5, "warm": true,
 		"path": [[6.8, 13.0], [6.27, 14.27], [5.0, 14.8], [3.73, 14.27], [3.2, 13.0], [3.73, 11.73], [5.0, 11.2], [6.27, 11.73], [6.8, 13.0]],
 		"hint": "Every night from sunset to sunrise: the lamp turning at the top of the lighthouse on the point below Coastguard Row."},
+	{"id": "lighthouse_beam", "name": "The light seen from afar", "at": [["lighthouse", 5.0, 13.0]],
+		"hours": ["set", "rise"], "weather": "", "every": 1, "kind": "pulse", "size": 3.0, "see": 400.0, "lift": 11.8,
+		"hint": "Every night from sunset to sunrise: the lighthouse on the point, seen from all along the shore."},
 	{"id": "samphire_gathering", "name": "Gathering the samphire", "at": [["samphire_cliffs", -2.0, -8.0]],
 		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
 		"season": Vector2(1.3, 1.7), "count": 3, "scale": 1.0, "mode": "work",
@@ -1321,11 +1325,13 @@ func _build(e: Dictionary, sec: Node3D, local: Vector2, on_ice := Vector3.INF) -
 				p["path"].append(sec.to_global(Vector3(q[0], sec.height_at(q[0], q[1]) + float(e.get("lift", 1.15)), q[1])))
 			for i in p["path"].size() - 1:
 				p["length"] += p["path"][i].distance_to(p["path"][i + 1])
+			var glow := float(e.get("glow", 1.0))
+			var tint: Color = CANDLE if e.get("warm", false) else GHOST
 			for i in int(e.get("count", 7)):  # each lantern lights the way round it a little
-				var lantern := _sprite(node, GHOST, 0.7)
+				var lantern := _sprite(node, tint, 0.7 * glow)
 				p["sprites"].append(lantern)
-				var l := _light(lantern, Vector3.ZERO, GHOST, 6.0)
-				p["lights"].append([l, 0.8])
+				var l := _light(lantern, Vector3.ZERO, tint, 6.0 * glow)
+				p["lights"].append([l, 0.8 * glow])
 		"dawn":
 			p["lights"].append([_light(node, at + Vector3.UP * 2.5, GOLD, 22.0), 3.0])
 			p["parts"].append(_motes(node, at + Vector3.UP * 0.3, s, GOLD, 130, 0.9))

@@ -668,6 +668,11 @@ terrain:
     - [0, -24, 0.0, 0.2] # fossil_beach: the shingle and the fallen clay below the down
     - [1, -24, 2.5, 0.5] # lighthouse: the low point the light stands on
     - [2, -24, 3.5, 1.0] # samphire_cliffs: the broken cliff foot below gull ness
+    # the foreshore below the south shore (no sections): the land falls away to the sea below the fossil beach, the lighthouse and the samphire cliffs
+    - [-1, -25, -1.2, 0.15] # foreshore below the west end (no section)
+    - [0, -25, -1.8, 0.15] # foreshore below the fossil beach (no section)
+    - [1, -25, -1.5, 0.15] # foreshore below the lighthouse (no section)
+    - [2, -25, -1.2, 0.2] # foreshore below the samphire cliffs (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
