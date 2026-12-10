@@ -251,9 +251,13 @@ const NOTE_S := 5.0
 ## they come round again, 30), "glow" (how big and bright each lantern is, 1) and "warm" (true: candle-yellow
 ## lanterns, not pale ghost ones). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
 ## A "pulse" may set "lift" (metres up: over water, where the ground is the lake's bed). A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
-## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
-## their "spots", [x, z] off the middle) or "play" (running about within `size` metres; "kites" of them fly kites). "drove" takes "count" cattle
+## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale" (the rigged villagers, in turn,
+## or plain figures where they are not imported), "mode" "work" (at their "spots", [x, z] off the middle, turned to it,
+## playing "anim", default "Farm_Harvest", with a basket each unless "basket" is false) or "play" (jogging about within
+## `size` metres; "kites" of them fly kites). "drove" takes "count" cattle
 ## and two drovers along its "path" (section frame), "gap" metres apart at "speed", "pause" metres between droves.
+## Every kind's people (folk, supper, carols, fair, bounds, cheeses, maypole, drove) are the rigged villagers, in turn,
+## each looping an animation that fits what it does (`_body`), or plain figures where they are not imported.
 ## The way the kites fly (down the wind, world frame).
 const KITE_WIND := Vector3(0.8, 0.0, 0.6)
 
@@ -1119,11 +1123,11 @@ const EVENTS := [
 		"hint": "One evening in seven, at dusk: candles lit in the little flint chapel on its knoll, for the shepherds' evensong."},
 	{"id": "telegraph_signalling", "name": "Signalling from the telegraph", "at": [["telegraph_hill", -2.0, -2.0]],
 		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
-		"count": 2, "scale": 1.0, "mode": "work", "spots": [[-1.5, 1.5], [2.5, 0.5]],
+		"count": 2, "scale": 1.0, "basket": false, "anim": "Interact", "mode": "work", "spots": [[-1.5, 1.5], [2.5, 0.5]],
 		"hint": "By day when it is clear enough to see the next hill: the signalmen at the telegraph on the crown, working the shutters and watching through the glass."},
 	{"id": "barn_threshing", "name": "Threshing in the barn", "at": [["coombe_farm", 11.0, -3.0]],
 		"hours": ["rise+1.5", "set-1"], "weather": "", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
-		"season": Vector2(2.0, 2.6), "count": 4, "scale": 1.0, "mode": "work",
+		"season": Vector2(2.0, 2.6), "count": 4, "scale": 1.0, "basket": false, "mode": "work",
 		"spots": [[-2.0, 0.0], [0.0, -1.5], [2.0, 0.5], [-1.0, 2.0]],
 		"hint": "In autumn, by day: the threshers with their flails on the floor in the doorway of the tithe barn at the Coombe Farm."},
 	{"id": "wheatear_catching", "name": "The shepherd boys at the wheatear traps",
@@ -1153,6 +1157,10 @@ const EVENTS := [
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
 const COW_SCENE := "res://assets/cow_01.glb"
+## The rigged villagers an event's folk are made from, taken in turn (folk.gd walks the same four).
+const SEAT_FRONT_M := 0.12  # a sitter's feet this far in front of the bench's middle (as folk.gd)
+const PEOPLE_SCENES := ["res://assets/villager_farmer.glb", "res://assets/villager_farmwife.glb",
+		"res://assets/villager_shepherd.glb", "res://assets/villager_traveller.glb"]
 const SOUNDS := preload("res://world/sounds.gd")
 const SEASONS := preload("res://world/seasons.gd")
 const DAYLIGHT := preload("res://world/daylight.gd")
@@ -1487,6 +1495,50 @@ func _mesh(parent: Node3D, mesh: Mesh, mat: Material, at: Vector3, rot_y := 0.0)
 
 
 ## A cloaked figure (a villager seen at a distance, or after dark): a dark body and a head. Its feet at `at`.
+## One of the rigged villagers (the `i`th of PEOPLE_SCENES, in turn) under `parent`, without its collision:
+## {"node", "ap"}, or {} when that villager is not imported.
+func _person(parent: Node3D, i: int) -> Dictionary:
+	var path: String = PEOPLE_SCENES[i % PEOPLE_SCENES.size()]
+	if not ResourceLoader.exists(path):
+		return {}
+	var root := Node3D.new()
+	parent.add_child(root)
+	var model := (load(path) as PackedScene).instantiate() as Node3D
+	for c in model.find_children("*", "CollisionObject3D", true, false):
+		c.queue_free()  # no collision: it must not trip the walker or catch rays
+	root.add_child(model)
+	var aps := model.find_children("*", "AnimationPlayer", true, false)
+	return {"node": root, "ap": aps[0] if not aps.is_empty() else null}
+
+
+## Plays `anim` on `ap` over and over (Interact and Farm_Harvest import as one-offs), started `phase` seconds in so
+## a group does not move as one; "Idle" where the model has no such animation.
+func _loop(ap: AnimationPlayer, anim: String, phase: float) -> void:
+	if ap == null:
+		return
+	if not ap.has_animation(anim):
+		anim = "Idle"
+		if not ap.has_animation(anim):
+			return
+	var a := ap.get_animation(anim)
+	a.loop_mode = Animation.LOOP_LINEAR
+	ap.play(anim)
+	ap.seek(fposmod(phase, a.length), true)
+
+
+## A body for an event: the `i`th villager at `at` (in `parent`'s frame) playing `anim` over and over, marked with
+## the "rigged" meta; or, where the villagers are not imported, a plain figure in `colour`.
+func _body(parent: Node3D, at: Vector3, colour: Color, i: int, anim: String) -> Node3D:
+	var person := _person(parent, i)
+	if person.is_empty():
+		return _figure(parent, at, colour)
+	var f: Node3D = person["node"]
+	f.position = at
+	f.set_meta("rigged", true)
+	_loop(person["ap"], anim, i * 1.37)
+	return f
+
+
 func _figure(parent: Node3D, at: Vector3, colour: Color) -> Node3D:
 	var root := Node3D.new()
 	root.position = at
@@ -1588,10 +1640,14 @@ func _build_supper(p: Dictionary, length: float) -> void:
 		_mesh(node, bench, wood, at + Vector3(0, 0.22, sz * 0.85))
 	var coats := [Color(0.3, 0.22, 0.16), Color(0.42, 0.18, 0.14), Color(0.22, 0.28, 0.2), Color(0.32, 0.3, 0.38),
 			Color(0.5, 0.38, 0.22), Color(0.25, 0.2, 0.25)]
-	for i in 6:  # sat at the table (low: only the top half shows above the bench)
+	for i in 6:  # sat at the table (a plain figure sits low: only its top half shows above the bench)
 		var x := (float(i % 3) - 1.0) * length * 0.3 + (0.4 if i >= 3 else -0.4)
-		var f := _figure(node, at + Vector3(x, 0.0, 0.85 if i >= 3 else -0.85), coats[i])
-		f.scale = Vector3(1.0, 0.72, 1.0)
+		var f := _body(node, at + Vector3(x, 0.0, 0.85 if i >= 3 else -0.85), coats[i], i, "Sitting_Idle")
+		if f.has_meta("rigged"):  # feet just in front of the bench, facing the table (the model faces +z)
+			f.position.z = at.z + (0.85 - SEAT_FRONT_M if i >= 3 else -0.85 + SEAT_FRONT_M)
+			f.rotation.y = PI if i >= 3 else 0.0
+		else:
+			f.scale = Vector3(1.0, 0.72, 1.0)
 		p["things"].append({"node": f, "phase": i * 1.3})
 	for i in 4:
 		var x := (float(i) - 1.5) * length / 4.0
@@ -1636,7 +1692,7 @@ func _build_carols(p: Dictionary, r: float) -> void:
 			Color(0.16, 0.13, 0.12)]
 	for i in 5:
 		var a := PI * (0.15 + 0.7 * i / 4.0)
-		var f := _figure(node, _ground_off(p, cos(a) * r, sin(a) * r) - node.global_position, cloaks[i])
+		var f := _body(node, _ground_off(p, cos(a) * r, sin(a) * r) - node.global_position, cloaks[i], i, "Idle")
 		f.rotation.y = atan2(cos(a), sin(a))  # facing the middle
 		var lantern := _sprite(f, GOLD, 0.35)
 		lantern.position = Vector3(0.28, 1.75, -0.1)
@@ -1696,7 +1752,7 @@ func _build_fair(p: Dictionary, r: float) -> void:
 		_mesh(node, tent, _material(stripes[i % 3]), t_at)
 	var coats := [Color(0.4, 0.15, 0.12), Color(0.2, 0.24, 0.35), Color(0.3, 0.3, 0.2), Color(0.45, 0.35, 0.25)]
 	for i in 4:
-		var f := _figure(node, at - node.global_position, coats[i])
+		var f := _body(node, at - node.global_position, coats[i], i, "Walk")
 		p["things"].append({"node": f, "phase": i * TAU / 4.0, "r": r * (0.45 + 0.12 * i), "speed": 0.35 + 0.05 * i})
 
 
@@ -1740,7 +1796,7 @@ func _build_bounds(p: Dictionary, e: Dictionary) -> void:
 	wand.bottom_radius = 0.025
 	wand.height = 1.9
 	for i in coats.size():
-		var f := _figure(p["node"], p["at"] - p["node"].global_position, coats[i])
+		var f := _body(p["node"], p["at"] - p["node"].global_position, coats[i], i, "Walk")
 		if i == 0 or i % 2 == 1:  # the parson goes first; every other one carries a wand
 			var w := _mesh(f, wand, wood, Vector3(0.3, 1.25, 0.1))
 			w.rotation.x = -0.35
@@ -1768,7 +1824,7 @@ func _build_cheeses(p: Dictionary, e: Dictionary) -> void:
 			at = a - dir * 1.0 + side * [-4.2, -2.8, 2.8, 4.2, 5.6][i]
 		else:  # behind the bales, looking up the hill
 			at = b + dir * 2.2 + side * ((i - 8) * 1.4) + dir * (0.6 if i % 2 else -0.4)
-		var f := _figure(node, _sec_ground(p, at.x, at.y) - node.global_position, coats[i % coats.size()])
+		var f := _body(node, _sec_ground(p, at.x, at.y) - node.global_position, coats[i % coats.size()], i, "Idle_Talking")
 		f.rotation.y = p["heading"] + (0.0 if i < 5 else PI)
 		p["things"].append({"node": f, "role": "crowd", "phase": i * 1.1})
 	var cheese := CylinderMesh.new()
@@ -1786,7 +1842,7 @@ func _build_cheeses(p: Dictionary, e: Dictionary) -> void:
 		m.rotation.z = PI / 2.0  # its axis across the slope, so it rolls down it
 		p["things"].append({"node": pivot, "spin": spin, "role": "cheese", "lag": k * 0.06, "off": (k - 0.5) * 1.2})
 	for k in 3:
-		var f := _figure(node, Vector3.ZERO, coats[(k + 3) % coats.size()])
+		var f := _body(node, Vector3.ZERO, coats[(k + 3) % coats.size()], k + 1, "Jog_Fwd")
 		p["things"].append({"node": f, "role": "runner", "lag": 0.1 + k * 0.05, "off": (k - 1) * 1.4, "tumble": k == 1})
 
 
@@ -1829,7 +1885,7 @@ func _build_maypole(p: Dictionary, e: Dictionary) -> void:
 	var tape := BoxMesh.new()
 	tape.size = Vector3(0.06, 0.012, 1.0)
 	for i in int(e.get("count", 8)):
-		var f := _figure(node, Vector3.ZERO, frocks[i % frocks.size()])
+		var f := _body(node, Vector3.ZERO, frocks[i % frocks.size()], i, "Walk")
 		f.scale = Vector3.ONE * (0.85 if i % 2 else 0.92)
 		var hold := Node3D.new()
 		node.add_child(hold)
@@ -1870,16 +1926,23 @@ func _build_folk(p: Dictionary, e: Dictionary) -> void:
 	basket.height = 0.38
 	var wicker := _material(Color(0.62, 0.48, 0.28))
 	var spots: Array = e.get("spots", [])
+	var work: bool = e.get("mode", "work") == "work"
 	for i in int(e.get("count", 6)):
-		var f := _figure(node, Vector3.ZERO, coats[(i * 3) % coats.size()])
+		var person := _person(node, i)
+		var f: Node3D = person["node"] if person else _figure(node, Vector3.ZERO, coats[(i * 3) % coats.size()])
 		f.scale = Vector3.ONE * float(e.get("scale", 1.0))
 		var th := {"node": f, "phase": i * 1.37, "speed": 0.9 + 0.17 * (i % 4), "r": e["size"] * (0.4 + 0.12 * (i % 5))}
-		if e.get("mode", "work") == "work" and i < spots.size():
+		if work and i < spots.size():
 			th["spot"] = Vector2(spots[i][0], spots[i][1])
 			var g := _ground_off(p, th["spot"].x, th["spot"].y)
 			f.global_position = g
-			f.rotation.y = i * 2.1
-			_mesh(node, basket, wicker, g - node.global_position + Vector3(0.55, 0.19, 0.25))
+			# turned in to the work in the middle (a worker on the middle itself faces any way)
+			f.rotation.y = atan2(-th["spot"].x, -th["spot"].y) if th["spot"].length() > 0.3 else i * 2.1
+			if e.get("basket", true):
+				_mesh(node, basket, wicker, g - node.global_position + Vector3(0.55, 0.19, 0.25))
+		if person:
+			th["ap"] = person["ap"]
+			_loop(person["ap"], str(e.get("anim", "Farm_Harvest")) if th.has("spot") else "Jog_Fwd", th["phase"])
 		p["things"].append(th)
 	var kites := mini(int(e.get("kites", 0)), p["things"].size())
 	if kites > 0:  # each of the first few runs with a kite on a string: a diamond sail and a tail of rag bows
@@ -1914,13 +1977,15 @@ func _folk(p: Dictionary, e: Dictionary) -> void:
 	for th in p["things"]:
 		var f: Node3D = th["node"]
 		if th.has("spot"):  # bent to it a while, then up to drop an armful in the basket
+			if th.has("ap"):
+				continue  # a villager works by its own animation
 			var u := fposmod(_t * 0.2 + th["phase"], 1.0)
 			f.rotation.x = 0.85 * smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.75, 0.85, u))
 		else:  # running round in loops about the yard, now one way, now the other
 			var a: float = _t * th["speed"] * (1.0 if int(th["phase"]) % 2 == 0 else -1.0) + th["phase"]
 			var r: float = th["r"] * (0.75 + 0.25 * sin(_t * 0.5 + th["phase"]))
 			var g := _ground_off(p, cos(a) * r * 1.4, sin(a) * r * 0.6)
-			f.global_position = g + Vector3.UP * 0.12 * absf(sin(_t * 8.0 + th["phase"]))
+			f.global_position = g + (Vector3.ZERO if th.has("ap") else Vector3.UP * 0.12 * absf(sin(_t * 8.0 + th["phase"])))
 			var ahead := Vector2(-sin(a) * 1.4, cos(a) * 0.6) * signf(th["speed"] * (1.0 if int(th["phase"]) % 2 == 0 else -1.0))
 			f.rotation.y = atan2(ahead.x, ahead.y)
 			if th.has("kite"):  # flying down the wind above the runner, dipping and swinging
@@ -1955,7 +2020,7 @@ func _build_drove(p: Dictionary, e: Dictionary) -> void:
 	for i in n + 2:
 		var thing: Node3D
 		if i == 0 or i == n + 1:
-			thing = _figure(p["node"], Vector3.ZERO, Color(0.3, 0.26, 0.2) if i == 0 else Color(0.42, 0.2, 0.15))
+			thing = _body(p["node"], Vector3.ZERO, Color(0.3, 0.26, 0.2) if i == 0 else Color(0.42, 0.2, 0.15), 2 if i == 0 else 0, "Walk")
 			var w := _mesh(thing, stick, wood, Vector3(0.3, 0.95, 0.15))
 			w.rotation.x = -0.3
 		else:

@@ -283,8 +283,9 @@ What goes in the spec:
    - **Kinds used most:**
      - `fire`
      - `forge` (fires with smoke; `"smoke": [x, y, z]` sets where the smoke rises)
-     - `folk`: `count` and `scale` people. `mode: work` puts them at `spots`, `[x, z]` off the middle;
-       `mode: play` has them running about within `size` m.
+     - `folk`: `count` and `scale` people, the rigged villagers in turn. `mode: work` puts them at `spots`,
+       `[x, z]` off the middle, turned to it and playing `anim` (default `Farm_Harvest`; `Interact` for handling
+       a thing), each with a basket unless `basket: false`; `mode: play` has them jogging about within `size` m.
      - `procession`: lanterns along a `path`, with `count`, `speed`, `gap`, `lift`, `pause`
      - `wisps`
 
