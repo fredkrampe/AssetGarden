@@ -340,6 +340,15 @@ const SHOTS := [
 	["ebb_milling", 5, "The miller going down at the ebb", "event:ebb_milling", 40.0, 1, Vector2.ZERO, "", "At the Tide Mill, some evenings."],
 	["cave_lamp", 5, "The lamp in the cave", "event:cave_lamp", 45.0, 1, Vector2.ZERO, "", "At Kettle Cove, after midnight."],
 	["huers_cry", 5, "The huer watching for the shoals", "event:huers_cry", 45.0, 1, Vector2.ZERO, "", "On Gull Ness, late summer."],
+	["tolmen_passing", 5, "Passing through the holed stone", "event:tolmen_passing", 40.0, 1, Vector2.ZERO, "", "At the Tolmen, at sunrise in May."],
+	["furze_swaling", 5, "Swaling the furze", "event:furze_swaling", 45.0, 1, Vector2.ZERO, "", "On the Furze Down, at winter's end."],
+	["sheep_shearing", 5, "Shearing on the down", "event:sheep_shearing", 45.0, 1, Vector2.ZERO, "", "On the Skylark Down, in early summer."],
+	["barrow_lights", 5, "Lights over the barrows", "event:barrow_lights", 45.0, 1, Vector2.ZERO, "", "At the Tumulus, on a winter night."],
+	["coastguard_patrol", 5, "The coastguard on his rounds", "event:coastguard_patrol", 40.0, 1, Vector2.ZERO, "", "At Coastguard Row, late at night."],
+	["fossil_hunting", 5, "Hunting for snakestones", "event:fossil_hunting", 40.0, 1, Vector2.ZERO, "", "On the Fossil Beach, by day."],
+	["lighthouse_lamp", 5, "The light on the point", "event:lighthouse_lamp", 60.0, 1, Vector2.ZERO, "", "At the Lighthouse, by night."],
+	["samphire_gathering", 5, "Gathering the samphire", "event:samphire_gathering", 45.0, 1, Vector2.ZERO, "", "Under the Samphire Cliffs, at midsummer."],
+	["lighthouse", 3, "The lighthouse", "prop:lighthouse", 60.0, 1, Vector2.ZERO, "", "On the point below Coastguard Row."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -358,7 +367,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"reed_stook": 1.0, "village_stocks": 0.5, "woad_mill": 0.8, "pig_01": 0.4, "staddle_granary": 2.0,
 		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
-		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2}
+		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2, "lighthouse": 7.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

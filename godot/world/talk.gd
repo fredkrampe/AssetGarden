@@ -260,6 +260,14 @@ const EVENT_TALK := {
 	"ebb_milling": "The tide miller keeps sea hours, not sun hours. When the ebb starts he goes down with his lantern and lets the water out under the wheel, and grinds till the pond's empty, middle of the night or not.",
 	"cave_lamp": "There's a cave under the ness at Kettle Cove that floods at high water. Some nights there's a light in it after midnight. The excise men say it's smugglers; the fishers say it's the drowned ones, and they don't go and look.",
 	"huers_cry": "In late summer the huer is up on Gull Ness all day, watching the water. When the sea goes dark and red with pilchards he shouts Hevva! through his trumpet and waves his bushes to steer the boats round the shoal.",
+	"tolmen_passing": "Up at the Tolmen in May the mothers pass their babies through the holed stone at sunrise, nine times against the sun, to cure the rickets and the croup. My mother put me through. I've never had a day's croup since, so there.",
+	"furze_swaling": "End of winter they swale the furze on the down: burn off the old stuff in patches so the young shoots come up green for the beasts. You'll smell it for miles. Mind your washing.",
+	"sheep_shearing": "The shearing gang comes over the downs in early summer and does the Skylark Down flock at the fold by the hut. A good man takes a fleece off in the time it takes to sing a verse. The shepherd gives them a can of beer for every score.",
+	"barrow_lights": "On winter nights there's lights go over the barrows up on the crown of the down. Old kings, they say, buried with their gold, walking round to count it. Men have dug for it. None of them dug twice.",
+	"coastguard_patrol": "There's always a coastguard out on the cliff path at night, lantern and all, from the row down to the light and back. Wreckers, smugglers, a ship in trouble; he's looking for all three. They don't drink in our alehouse, the coastguards.",
+	"fossil_hunting": "The clay slips down onto the beach every winter and the curiosity hunters are down there splitting stones. Snakestones, coiled up like a sleeping adder; thunderbolts like a bullet. The gentry pay a shilling for a good one.",
+	"lighthouse_lamp": "The keeper lights the lamp at the light on the point at sunset and sits up with it all night, winding the clockwork that turns it. Twenty years and he's never once let it go out. He says he can't sleep in the dark any more.",
+	"samphire_gathering": "Midsummer the samphire men go up the cliffs below Gull Ness on ropes and ladders for the rock samphire. Pickled, it is, and sent up to London in barrels. Half way up the cliff, hanging by a rope; a dreadful trade.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -389,6 +397,11 @@ const COMING_TALK := {
 	"belt_wrestling": "They'll be wrestling for the belt %s, at midsummer.",
 	"corn_carting": "They'll be carting the corn up to the post mill %s, after the harvest.",
 	"huers_cry": "The huer will be up on Gull Ness %s, when the pilchards come in late summer.",
+	"tolmen_passing": "They'll be passing the children through the holed stone %s, in May.",
+	"furze_swaling": "They'll be swaling the furze on the down %s, at winter's end.",
+	"sheep_shearing": "The shearers will be on the Skylark Down %s, in early summer.",
+	"barrow_lights": "The lights will be over the barrows %s, when the winter nights come.",
+	"samphire_gathering": "The samphire men will be on the cliffs %s, at midsummer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

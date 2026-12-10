@@ -141,6 +141,13 @@ extends Node3D
 ## - Wrestling for the belt on the Wrestling Green at midsummer, by day when it is dry: the young men in the ring.
 ## - Carting the corn to the Post Mill after harvest, by day when it is dry: sacks carried up the steps.
 ## - The huer on Gull Ness in late summer, by day when it is dry: watching the sea for the shoals.
+## - Passing through the holed stone at the Tolmen in May, at sunrise when it is dry: children passed through for a
+##   cure.
+## - Swaling the furze on the Furze Down at winter's end, by day when it is dry: patches of old gorse burnt off.
+## - Shearing on the Skylark Down in early summer, by day when it is dry: the shearers at the fold by the hut.
+## - Lights over the barrows at the Tumulus on winter nights now and then, late: the old dead walking.
+## - Gathering the samphire under the Samphire Cliffs at midsummer, by day when it is dry: the gatherers on their
+##   ladders.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -199,7 +206,9 @@ extends Node3D
 ## every evening and the sluice keeper's lantern on his round at the Fen Sluice every other night; and along the
 ## coast, the cocklers on the Cockle Sands every other dry morning and the lamp in the chapel at Chapel Holm every
 ## night; and west of the Hythe, the smugglers coming up Smugglers' Lane every third night, the tide miller going
-## down at the ebb every other evening and the lamp in the cave at Kettle Cove every third night.
+## down at the ebb every other evening and the lamp in the cave at Kettle Cove every third night; and on the south
+## shore, the coastguard on his rounds every night, the curiosity hunters on the Fossil Beach every other day and the
+## light on the point every night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1008,6 +1017,45 @@ const EVENTS := [
 		"hours": ["rise+1", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
 		"season": Vector2(1.6, 2.2), "count": 2, "scale": 1.0, "mode": "work", "spots": [[0.0, 0.0], [-1.5, 1.5]],
 		"hint": "In late summer, by day when it is dry: the huer and his boy on the headland, watching the sea for the pilchard shoals."},
+	{"id": "tolmen_passing", "name": "Passing through the holed stone", "at": [["tolmen", 6.0, -3.0]],
+		"hours": ["rise", "rise+3"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(0.4, 0.6), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[0.0, 1.6], [0.0, -1.6], [1.8, 2.2]],
+		"hint": "In May, at sunrise when it is dry: mothers on the knoll west of the winterbourne, passing their children through the holed stone."},
+	{"id": "furze_swaling", "name": "Swaling the furze",
+		"at": [["furze_down", 14.0, -14.0], ["furze_down", 19.0, -7.0], ["furze_down", -6.0, -18.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "fire", "size": 1.6, "see": 120.0,
+		"season": Vector2(3.75, 4.05),
+		"hint": "At winter's end, by day when it is dry: the cottagers burning off the old furze on the slope west of the down, to bring on the young shoots."},
+	{"id": "sheep_shearing", "name": "Shearing on the down", "at": [["skylark_down", 10.0, -8.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.05, 1.3), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, 1.0], [2.0, -1.5], [-6.0, -6.0]],
+		"hint": "In early summer, by day when it is dry: the shearers at the fold by the shepherd's hut on the down south of the winterbourne."},
+	{"id": "barrow_lights", "name": "Lights over the barrows",
+		"at": [["tumulus", -12.0, -12.0], ["tumulus", -4.0, -16.0], ["tumulus", 14.0, 10.0]],
+		"hours": [23.0, 3.0], "weather": "", "every": 2, "kind": "wisps", "size": 4.0, "see": 70.0,
+		"season": Vector2(3.0, 4.0),
+		"hint": "On winter nights now and then, late: pale lights moving over the old barrows on the crown of the down."},
+	{"id": "coastguard_patrol", "name": "The coastguard on his rounds", "at": [["coastguard_row", -6.0, -4.0]],
+		"hours": [22.0, 4.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 1, "speed": 0.6, "lift": 1.0, "pause": 40.0,
+		"path": [[-12.0, -24.0], [-10.0, -12.0], [-6.0, -4.0], [-4.0, 8.0], [-4.0, 24.0]],
+		"hint": "Every night, late: the coastguard's lantern going along the cliff-top lane from the row to the light and back."},
+	{"id": "fossil_hunting", "name": "Hunting for snakestones", "at": [["fossil_beach", -2.0, 8.0]],
+		"hours": ["rise+2", "set-2"], "weather": "", "every": 2, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 3, "scale": 1.0, "mode": "work", "spots": [[-3.0, -1.5], [2.0, 1.0], [6.0, 4.0]],
+		"hint": "Every other day, by day: the curiosity hunters on the shingle under the clay slips, splitting stones for snakestones and thunderbolts."},
+	{"id": "lighthouse_lamp", "name": "The light on the point", "at": [["lighthouse", 5.0, 13.0]],
+		"hours": ["set", "rise"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 300.0,
+		"count": 2, "speed": 0.5, "gap": 2.2, "lift": 11.8, "pause": 0.0,
+		"path": [[6.8, 13.0], [6.27, 14.27], [5.0, 14.8], [3.73, 14.27], [3.2, 13.0], [3.73, 11.73], [5.0, 11.2], [6.27, 11.73], [6.8, 13.0]],
+		"hint": "Every night from sunset to sunrise: the lamp turning at the top of the lighthouse on the point below Coastguard Row."},
+	{"id": "samphire_gathering", "name": "Gathering the samphire", "at": [["samphire_cliffs", -2.0, -8.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.3, 1.7), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-7.6, -3.2], [7.4, -3.6], [-5.2, 1.2]],
+		"hint": "In midsummer, by day when it is dry: the samphire gatherers on their ladders under the cliffs below Gull Ness."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

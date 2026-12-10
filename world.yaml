@@ -659,6 +659,15 @@ terrain:
     - [3, -23, -2.2, 0.3] # kettle_cove: the hollow holding the cove
     - [2, -23, 8.0, 1.5] # gull_ness: the headland west of the cove
     - [3, -24, 1.5, 0.5] # the cove's seaward rim (no section)
+    # the high down west of the winterbourne and the south shore below gull ness: the tolmen, the furze down, the skylark down, the tumulus, the coastguard row, the fossil beach, the lighthouse and the samphire cliffs: tolmen, furze_down, skylark_down, tumulus, coastguard_row, fossil_beach, lighthouse, samphire_cliffs
+    - [-1, -21, 3.5, 0.8] # tolmen: the moorish knoll with the holed stone
+    - [-1, -22, 2.5, 0.6] # furze_down: the gorse slope west of the down
+    - [0, -22, 3.0, 0.6] # skylark_down: the open sheep down south of the winterbourne
+    - [0, -23, 4.0, 0.5] # tumulus: the barrows on the crown of the down
+    - [1, -23, 2.0, 0.4] # coastguard_row: the cottages on the cliff top below gull ness
+    - [0, -24, 0.0, 0.2] # fossil_beach: the shingle and the fallen clay below the down
+    - [1, -24, 2.5, 0.5] # lighthouse: the low point the light stands on
+    - [2, -24, 3.5, 1.0] # samphire_cliffs: the broken cliff foot below gull ness
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1110,3 +1119,11 @@ sections:
   - { name: tide_mill, grid: [3, -22], title: "Tide Mill", description: "The mill on the leat above the cove, the leat running past the wheel and down to the sea, and the miller's sacks on the quay" }
   - { name: kettle_cove, grid: [3, -23], title: "Kettle Cove", description: "A cove under the headland where the fishers keep their boats, a cave in the crag at its west end where the tubs are hidden" }
   - { name: gull_ness, grid: [2, -23], title: "Gull Ness", description: "The headland west of the cove, crags and gorse over the sea, the huer's hut where he watches for the pilchard shoals" }
+  - { name: tolmen, grid: [-1, -21], title: "Tolmen", description: "A moorish knoll west of the winterbourne where a holed stone stands between two upright stones, and children are passed through it to cure them" }
+  - { name: furze_down, grid: [-1, -22], title: "Furze Down", description: "A gorse slope west of the down where the cottagers cut furze for their ovens, the faggots stacked and the bake oven by the track" }
+  - { name: skylark_down, grid: [0, -22], title: "Skylark Down", description: "Open sheep down south of the winterbourne, short turf and harebells, the shepherd's hut and his hurdles, and the larks over it all" }
+  - { name: tumulus, grid: [0, -23], title: "Tumulus", description: "The crown of the down where the old barrows lie in a row, a dolmen at the end of them, and lights seen over them on winter nights" }
+  - { name: coastguard_row, grid: [1, -23], title: "Coastguard Row", description: "A row of whitewashed cottages on the cliff top below Gull Ness, the coastguards' lookout and their boat on its carriage" }
+  - { name: fossil_beach, grid: [0, -24], title: "Fossil Beach", description: "Shingle under the clay slips of the down where the curiosity hunters split stones for snakestones and thunderbolts" }
+  - { name: lighthouse, grid: [1, -24], title: "Lighthouse", description: "The old light on the low point below the coastguards, the keeper's cottage and the oil store, and the lamp lit every night" }
+  - { name: samphire_cliffs, grid: [2, -24], title: "Samphire Cliffs", description: "The broken cliff foot below Gull Ness where the samphire gatherers climb on ropes for the rock samphire" }
