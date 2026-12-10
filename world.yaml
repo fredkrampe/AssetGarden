@@ -58,6 +58,7 @@ terrain:
     - { name: washland, at: [10, -22], level: -1.8 }
     - { name: oyster_creek, at: [9, -23], level: -1.8 }
     - { name: chapel_holm, at: [11, -23], level: -2.2 }
+    - { name: kettle_cove, at: [3, -23], level: -1.6 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -648,6 +649,16 @@ terrain:
     - [11, -22, 0.4, 0.3] # lookers_hut: the marsh grazing east of the washland
     # the coast south of the fen, beyond the sea bank: the dune links, the cockle sands, the net lofts, the saltern, the oyster creek, the wreck strand, the chapel holm and the looker's hut: dune_links, cockle_sands, net_lofts, saltern, oyster_creek, wreck_strand, chapel_holm, lookers_hut
     - [12, -23, 1.8, 0.4] # the holm's rise at the coast's east end (no section)
+    # the downs' foot between the pest house and the coast, west of the hythe: the winterbourne, the smugglers' lane, the perry orchard, the wrestling green, the post mill, the tide mill, the kettle cove and the gull ness: winterbourne, smugglers_lane, perry_orchard, wrestling_green, post_mill, tide_mill, kettle_cove, gull_ness
+    - [0, -21, 1.2, 0.4] # winterbourne: the chalk valley below the pest house down
+    - [1, -21, 2.5, 0.6] # smugglers_lane: the sunken lane over the low ridge
+    - [2, -21, 3.0, 0.6] # perry_orchard: the orchard on the south-facing rise
+    - [1, -22, 1.5, 0.3] # wrestling_green: the level green below the lane
+    - [2, -22, 5.0, 0.6] # post_mill: the rise the post mill stands on
+    - [3, -22, 1.5, 0.3] # tide_mill: the leat's valley above the cove
+    - [3, -23, -2.2, 0.3] # kettle_cove: the hollow holding the cove
+    - [2, -23, 8.0, 1.5] # gull_ness: the headland west of the cove
+    - [3, -24, 1.5, 0.5] # the cove's seaward rim (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1091,3 +1102,11 @@ sections:
   - { name: wreck_strand, grid: [10, -23], title: "Wreck Strand", description: "The strand where the ribs of an old ship lie in the sand, where the corpse lights are seen over the wreck on winter nights" }
   - { name: chapel_holm, grid: [11, -23], title: "Chapel Holm", description: "A little chapel on a holm above the pilgrims' pool at the coast's east end, reached by stepping stones, its lamp lit for the boats" }
   - { name: lookers_hut, grid: [11, -22], title: "Looker's Hut", description: "The marsh grazing east of the washland where the looker keeps the marsh sheep from his hut, the folds and the sheep wash" }
+  - { name: winterbourne, grid: [0, -21], title: "Winterbourne", description: "A flint hamlet along a chalk stream that only runs in winter, below the pest house down, the ford and the cottages by the bourne" }
+  - { name: smugglers_lane, grid: [1, -21], title: "Smugglers' Lane", description: "A sunken lane between high hedge banks, dark under the oaks, where the smugglers bring the tubs up from the cove by night" }
+  - { name: perry_orchard, grid: [2, -21], title: "Perry Orchard", description: "Old pear trees on the south-facing rise, the perry press under its shelter, and the orchard wassailed at Twelfth Night" }
+  - { name: wrestling_green, grid: [1, -22], title: "Wrestling Green", description: "A level green below the lane with the wrestling ring marked out in stones, where the young men wrestle for a belt at midsummer" }
+  - { name: post_mill, grid: [2, -22], title: "Post Mill", description: "A windmill on its post on the rise above the cove, turning in the sea wind, the miller's cottage and the carts of corn" }
+  - { name: tide_mill, grid: [3, -22], title: "Tide Mill", description: "The mill on the leat above the cove, the leat running past the wheel and down to the sea, and the miller's sacks on the quay" }
+  - { name: kettle_cove, grid: [3, -23], title: "Kettle Cove", description: "A cove under the headland where the fishers keep their boats, a cave in the crag at its west end where the tubs are hidden" }
+  - { name: gull_ness, grid: [2, -23], title: "Gull Ness", description: "The headland west of the cove, crags and gorse over the sea, the huer's hut where he watches for the pilchard shoals" }

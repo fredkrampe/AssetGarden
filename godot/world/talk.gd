@@ -252,6 +252,14 @@ const EVENT_TALK := {
 	"corpse_lights": "Don't walk the wreck strand on a winter night. The ship came ashore in a gale with all her crew, and they're buried in the sand by her. Some nights there are lights going over her ribs, looking for the way home.",
 	"holm_lamp": "There's a lamp lit in the chapel on the holm every night, dusk to dawn, and has been since before the sea bank was built. The boats steer by it round the end of the sands. The pilgrims leave oil for it.",
 	"sheep_wash": "They're washing the marsh sheep down at the looker's hut, through the dyke a few at a time before the shearing. The sheep hate it and so do the lookers. Wet to the waist all day.",
+	"bourne_lights": "The bourne at Winterbourne runs dry all summer and comes back in the dead of winter. At Candlemas, when it's running full, they set candles along it all through the hamlet to welcome it home. A good bourne, a good year.",
+	"smugglers_run": "If you're in the sunken lane late at night and you see lanterns coming up from the cove, turn your face to the wall. Watch the wall, my dear, while the gentlemen go by. Them as watches see nothing, and keep their teeth.",
+	"orchard_wassail": "Twelfth Night they wassail the perry orchard. Round the old tree with lanterns, toast in the branches for the robins, perry poured on the roots and a lot of shouting to wake the trees up. Hats full, caps full, three-bushel bags full.",
+	"belt_wrestling": "Midsummer they wrestle for the belt on the green below the lane. Three falls, no kicking above the knee. The alehouse keeps the belt behind the bar the rest of the year, with the names of every man that's won it.",
+	"corn_carting": "The post mill's going hard now the harvest's in. Every farm on the downs brings its corn up the rise. The miller turns the whole mill round on its post to face the wind; I've seen him do it on his own with the tail pole.",
+	"ebb_milling": "The tide miller keeps sea hours, not sun hours. When the ebb starts he goes down with his lantern and lets the water out under the wheel, and grinds till the pond's empty, middle of the night or not.",
+	"cave_lamp": "There's a cave under the ness at Kettle Cove that floods at high water. Some nights there's a light in it after midnight. The excise men say it's smugglers; the fishers say it's the drowned ones, and they don't go and look.",
+	"huers_cry": "In late summer the huer is up on Gull Ness all day, watching the water. When the sea goes dark and red with pilchards he shouts Hevva! through his trumpet and waves his bushes to steer the boats round the shoal.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -376,6 +384,11 @@ const COMING_TALK := {
 	"oyster_dredgers": "The dredgers will be going out on the oyster creek %s, when the months have an R in them.",
 	"corpse_lights": "The lights will be on the wreck strand %s, once winter comes.",
 	"sheep_wash": "They'll be washing the marsh sheep %s, before the shearing at the start of summer.",
+	"bourne_lights": "They'll be setting the candles on the bourne %s, at Candlemas.",
+	"orchard_wassail": "They'll be wassailing the perry orchard %s, at Twelfth Night.",
+	"belt_wrestling": "They'll be wrestling for the belt %s, at midsummer.",
+	"corn_carting": "They'll be carting the corn up to the post mill %s, after the harvest.",
+	"huers_cry": "The huer will be up on Gull Ness %s, when the pilchards come in late summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

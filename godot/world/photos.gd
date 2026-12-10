@@ -332,6 +332,14 @@ const SHOTS := [
 	["sheep_wash", 5, "Washing the marsh sheep", "event:sheep_wash", 45.0, 1, Vector2.ZERO, "", "At the Looker's Hut, early summer."],
 	["ship_wreck", 3, "The wreck on the strand", "prop:ship_wreck", 26.0, 1, Vector2.ZERO, "", "On the Wreck Strand."],
 	["net_rack", 3, "A net rack", "prop:net_rack", 14.0, 1, Vector2.ZERO, "", "At the Net Lofts."],
+	["bourne_lights", 5, "Candles on the bourne", "event:bourne_lights", 40.0, 1, Vector2.ZERO, "", "At Winterbourne, at Candlemas."],
+	["smugglers_run", 5, "The smugglers' run", "event:smugglers_run", 40.0, 1, Vector2.ZERO, "", "In Smugglers' Lane, late at night."],
+	["orchard_wassail", 5, "Wassailing the orchard", "event:orchard_wassail", 40.0, 1, Vector2.ZERO, "", "In the Perry Orchard, at Twelfth Night."],
+	["belt_wrestling", 5, "Wrestling for the belt", "event:belt_wrestling", 45.0, 1, Vector2.ZERO, "", "On the Wrestling Green, at midsummer."],
+	["corn_carting", 5, "Carting the corn to the mill", "event:corn_carting", 45.0, 1, Vector2.ZERO, "", "At the Post Mill, after harvest."],
+	["ebb_milling", 5, "The miller going down at the ebb", "event:ebb_milling", 40.0, 1, Vector2.ZERO, "", "At the Tide Mill, some evenings."],
+	["cave_lamp", 5, "The lamp in the cave", "event:cave_lamp", 45.0, 1, Vector2.ZERO, "", "At Kettle Cove, after midnight."],
+	["huers_cry", 5, "The huer watching for the shoals", "event:huers_cry", 45.0, 1, Vector2.ZERO, "", "On Gull Ness, late summer."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,

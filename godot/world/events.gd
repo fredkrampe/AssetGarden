@@ -136,6 +136,11 @@ extends Node3D
 ## - The corpse lights over the Wreck Strand every other winter night: pale lights over the wreck.
 ## - Washing the marsh sheep at the Looker's Hut at the start of summer, by day when it is dry: the sheep through the
 ##   dyke.
+## - Candles on the bourne at Winterbourne at Candlemas, of an evening: the hamlet greets the stream's return.
+## - Wassailing the Perry Orchard at Twelfth Night, of an evening: lanterns round the old tree.
+## - Wrestling for the belt on the Wrestling Green at midsummer, by day when it is dry: the young men in the ring.
+## - Carting the corn to the Post Mill after harvest, by day when it is dry: sacks carried up the steps.
+## - The huer on Gull Ness in late summer, by day when it is dry: watching the sea for the shoals.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -193,7 +198,8 @@ extends Node3D
 ## wise woman's candles in her porch every evening; and down in the far fen, the lamps on the lighters at the Hythe
 ## every evening and the sluice keeper's lantern on his round at the Fen Sluice every other night; and along the
 ## coast, the cocklers on the Cockle Sands every other dry morning and the lamp in the chapel at Chapel Holm every
-## night.
+## night; and west of the Hythe, the smugglers coming up Smugglers' Lane every third night, the tide miller going
+## down at the ebb every other evening and the lamp in the cave at Kettle Cove every third night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -965,6 +971,43 @@ const EVENTS := [
 		"season": Vector2(0.85, 1.1), "count": 3, "scale": 1.0, "mode": "work",
 		"spots": [[-3.0, -1.0], [1.0, 0.0], [-1.0, 3.0]],
 		"hint": "At the start of summer, by day when it is dry: the lookers washing the marsh sheep in the dyke before the shearing."},
+	{"id": "bourne_lights", "name": "Candles on the bourne",
+		"at": [["winterbourne", 2.0, -7.0], ["winterbourne", -5.0, 3.0], ["winterbourne", -12.0, 11.0]],
+		"hours": ["set-0.3", "set+3"], "weather": "", "every": 1, "kind": "candles", "size": 3.0, "see": 50.0,
+		"season": Vector2(3.85, 4.05),
+		"hint": "At Candlemas, when the winter bourne rises, of an evening: candles set along the stream through the flint hamlet below the pest house down."},
+	{"id": "smugglers_run", "name": "The smugglers' run", "at": [["smugglers_lane", 0.0, -3.0]],
+		"hours": [23.0, 3.0], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 4, "speed": 0.6, "gap": 3.0, "lift": 0.9, "pause": 0.0,
+		"path": [[-6.0, 24.0], [-4.0, 10.0], [0.0, -2.0], [12.0, -4.0], [24.0, -6.0]],
+		"hint": "Every third night, late: shaded lanterns coming up the sunken lane from the cove with the tubs."},
+	{"id": "orchard_wassail", "name": "Wassailing the orchard", "at": [["perry_orchard", 1.6, -2.0]],
+		"hours": ["set", "set+3"], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 50.0,
+		"season": Vector2(3.62, 3.72), "count": 6, "speed": 0.4, "gap": 2.2, "lift": 1.0, "pause": 0.0,
+		"path": [[5.6, -2.0], [4.4, 0.8], [1.6, 2.0], [-1.2, 0.8], [-2.4, -2.0], [-1.2, -4.8], [1.6, -6.0], [4.4, -4.8], [5.6, -2.0]],
+		"hint": "At Twelfth Night, of an evening: lanterns going round the old tree in the perry orchard, singing to the trees for a good crop."},
+	{"id": "belt_wrestling", "name": "Wrestling for the belt", "at": [["wrestling_green", -14.0, 2.0]],
+		"hours": ["rise+3", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 4.0, "see": 60.0,
+		"season": Vector2(1.4, 1.6), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "At midsummer, by day when it is dry: the young men wrestling in the ring on the green below the lane, for a belt and a purse."},
+	{"id": "corn_carting", "name": "Carting the corn to the mill", "at": [["post_mill", 0.0, 6.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(2.0, 2.4), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[2.0, -1.0], [3.0, 2.0], [-1.0, -3.0]],
+		"hint": "After harvest, by day when it is dry: sacks of corn carried up to the post mill on its rise above the cove."},
+	{"id": "ebb_milling", "name": "The miller going down at the ebb", "at": [["tide_mill", -2.0, -3.0]],
+		"hours": ["set+1", "set+4"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 50.0,
+		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 20.0,
+		"path": [[-12.0, -10.5], [-6.0, -6.0], [0.0, -2.0], [6.0, 0.0], [12.0, 2.0], [16.0, 4.0], [17.0, 10.0]],
+		"hint": "Every other evening after dark: the tide miller going down with his lantern to open the sluice and grind on the ebb."},
+	{"id": "cave_lamp", "name": "The lamp in the cave", "at": [["kettle_cove", -17.4, -6.6]],
+		"hours": [0.0, 3.0], "weather": "", "every": 3, "kind": "pulse", "size": 1.5, "see": 70.0,
+		"lift": 0.8,
+		"hint": "Every third night after midnight: a light in the cave under the headland at Kettle Cove, where nobody should be."},
+	{"id": "huers_cry", "name": "The huer watching for the shoals", "at": [["gull_ness", -4.0, 1.0]],
+		"hours": ["rise+1", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"season": Vector2(1.6, 2.2), "count": 2, "scale": 1.0, "mode": "work", "spots": [[0.0, 0.0], [-1.5, 1.5]],
+		"hint": "In late summer, by day when it is dry: the huer and his boy on the headland, watching the sea for the pilchard shoals."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

@@ -40,7 +40,9 @@ extends Node
 ## touch the stones on Dragon Hill and at the Elf Hill's door (by SECTION_KINDS), wind the sluice gate in the Sea
 ## Bank, shoo the geese on Goose Green, mend the nets on a net rack, look at the wreck on the strand, into the holm
 ## chapel (SECTION_KINDS makes Chapel Holm's chapel one) and in at the looker's hut and the warrener's
-## (SECTION_KINDS, from the shepherd's huts),
+## (SECTION_KINDS, from the shepherd's huts), look at the mill wheel on a watermill, pick a pear in the Perry Orchard
+## (SECTION_KINDS), look into the hollow oak in Smugglers' Lane and the cave at Kettle Cove, and stand on the huer's
+## cairn on Gull Ness (SECTION_KINDS),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -108,6 +110,7 @@ const KINDS := {
 	"quintain": "quintain", "salt_pan": "saltpan", "hound_couple": "hounds",
 	"sluice_gate": "sluice", "goose_gaggle": "geese",
 	"net_rack": "nets", "ship_wreck": "wreck", "chapel": "_chapel", "shepherds_hut": "_hut",
+	"watermill": "wheel", "tree_oak_ancient": "_oak",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -115,9 +118,10 @@ const KINDS := {
 ## the Willow Holt's stooks are withies, the Nine Maidens' standing stones are maidens, the Dene Holes' cave mouth is
 ## a dene hole, the Lantern Tower's ruined church tower is the lantern, the Wise Woman's teasel racks are her herbs,
 ## Dragon Hill's standing stone is the dragon stone, the Elf Hill's is the elves' door, Chapel Holm's chapel is the
-## holm chapel, and the shepherd's huts at the Looker's Hut and the Dune Links are the looker's and the warrener's. A
-## kind starting with "_" does nothing on its own (runestones stand for many things across the world): only a section
-## that maps it to a real kind makes it something to look at.
+## holm chapel, and the shepherd's huts at the Looker's Hut and the Dune Links are the looker's, the warrener's, the
+## Perry Orchard's trees are pears, the old oak in Smugglers' Lane is the hollow oak, Kettle Cove's cave is where the
+## tubs are hidden and Gull Ness's cairn is the huer's. A kind starting with "_" does nothing on its own (runestones
+## stand for many things across the world): only a section that maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -140,6 +144,10 @@ const SECTION_KINDS := {
 	"chapel_holm": {"_chapel": "holmchapel"},
 	"lookers_hut": {"_hut": "looker"},
 	"dune_links": {"_hut": "warren"},
+	"perry_orchard": {"apple": "pear"},
+	"smugglers_lane": {"_oak": "hollowoak"},
+	"kettle_cove": {"cave": "tubcave"},
+	"gull_ness": {"cairn": "huer"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -163,7 +171,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"nymph": 4.0, "withies": 2.4, "plague": 2.2, "teasel": 2.6, "blindhouse": 4.0,
 		"maiden": 2.4, "denehole": 7.0, "popinjay": 4.0, "coins": 3.0, "flints": 2.6, "scarecrow": 2.2, "lantern": 9.0,
 		"quintain": 3.0, "saltpan": 3.0, "hounds": 2.4, "herbs": 2.6, "dragonstone": 3.0, "elfdoor": 3.0, "sluice": 4.0,
-		"geese": 2.6, "nets": 2.6, "wreck": 9.0, "holmchapel": 6.0}
+		"geese": 2.6, "nets": 2.6, "wreck": 9.0, "holmchapel": 6.0, "wheel": 6.0, "pear": 3.0, "hollowoak": 3.0,
+		"tubcave": 6.0, "huer": 3.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -959,6 +968,36 @@ const LINES := {
 		"A row of traps on a nail, a spade, a dog's lead, and a tally stick with notches for every dozen taken this winter.",
 		"The hut smells of rabbit and woodsmoke. Outside, the dunes are full of burrows; you can feel the ground is hollow underfoot.",
 	],
+	"wheel": [
+		"The wheel turns slow and heavy, water spilling off each paddle in a sheet. Inside the mill the stones rumble like far-off thunder.",
+		"Green weed trails from the paddles, and the timber is black with wet. The whole mill trembles faintly in time with it.",
+		"A wagtail runs along the wheel-race, picking at whatever the water brings down. The noise doesn't trouble it at all.",
+		"The miller greases the axle with tallow every morning. You can smell it, warm, under the smell of wet flour.",
+	],
+	"pear": [
+		"Hard little perry pears, too sharp to eat. Bite one and your mouth turns inside out; press it and it makes the best drink in the shire.",
+		"Pears for your heirs, they say: a perry pear tree takes a lifetime to bear well, and then bears for two more.",
+		"This tree is older than the cottage. Its bark is cracked into squares like a chessboard, and mistletoe hangs in its top.",
+		"Wasps are drunk on the windfalls in the grass. The whole orchard smells of fermenting fruit.",
+	],
+	"hollowoak": [
+		"The oak is hollow right down to the roots, a room inside it big enough for a man to stand in. The floor is trodden smooth.",
+		"Someone has stacked bracken in the hollow, and under the bracken the wood is marked with rings, as though barrels have stood there.",
+		"A tub stands half in the roots, its rope sling still on it. It smells of brandy. Best not to ask whose it is.",
+		"Scratched into the bark inside, low down where nobody would see: a tally of marks, and a date, and a little drawing of a ship.",
+	],
+	"tubcave": [
+		"The cave goes back further than the light reaches. The floor is wet sand, and the high-water line is above your head.",
+		"Iron rings are set in the rock at the back, where a boat could be tied. Somebody has used them, and not long ago.",
+		"A heap of old nets and a tarpaulin, and under the tarpaulin the round shapes of tubs. They didn't wash up here on their own.",
+		"Your voice comes back from the dark three times over. The fishers say the cave runs right under the ness to the other side.",
+	],
+	"huer": [
+		"From the cairn you can see the whole bay. The huer watches here for the water to darken where a shoal of pilchards rises.",
+		"Two bushes lie by the cairn, worn smooth at the handles. The huer waves them to steer the seine boats round the shoal.",
+		"A long tin trumpet hangs on a nail by the hut door. Hevva! the huer shouts through it, and the whole village runs for the boats.",
+		"The wind up here never stops. The gorse is clipped flat by it, and the sheep stand with their tails to the sea.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1309,6 +1348,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look in at the looker's hut"
 		"warren":
 			return "Q  Look in at the warrener's hut"
+		"wheel":
+			return "Q  Look at the mill wheel"
+		"pear":
+			return "Q  Pick a pear"
+		"hollowoak":
+			return "Q  Look into the hollow oak"
+		"tubcave":
+			return "Q  Look into the cave"
+		"huer":
+			return "Q  Stand on the huer's cairn"
 	return ""
 
 
@@ -1394,7 +1443,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1427,7 +1476,8 @@ P walks on."
 					"hounds": "THE HOUNDS", "herbs": "THE WISE WOMAN'S HERBS", "dragonstone": "THE DRAGON STONE",
 					"elfdoor": "THE ELVES' DOOR", "sluice": "THE SLUICE GATE", "geese": "THE GEESE", "nets": "THE NETS",
 					"wreck": "THE WRECK", "holmchapel": "THE HOLM CHAPEL", "looker": "THE LOOKER'S HUT",
-					"warren": "THE WARRENER'S HUT"}
+					"warren": "THE WARRENER'S HUT", "wheel": "THE MILL WHEEL", "pear": "THE PEARS",
+					"hollowoak": "THE HOLLOW OAK", "tubcave": "THE CAVE", "huer": "THE HUER'S CAIRN"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
