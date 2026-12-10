@@ -245,8 +245,11 @@ const NOTE_S := 5.0
 ## lanterns, not pale ghost ones). "bounds" and "cheeses" walk or roll along their "path" (section frame) on the ground.
 ## A "pulse" may set "lift" (metres up: over water, where the ground is the lake's bed). A "forge" may set "smoke" ([x, y, z] off the fire, section frame, that its smoke rises from: a chimney). "maypole" takes "count" dancers round a
 ## pole whose ribbons hang from "top" metres; "folk" takes "count" people at "scale", "mode" "work" (bending to it at
-## their "spots", [x, z] off the middle) or "play" (running about within `size` metres). "drove" takes "count" cattle
+## their "spots", [x, z] off the middle) or "play" (running about within `size` metres; "kites" of them fly kites). "drove" takes "count" cattle
 ## and two drovers along its "path" (section frame), "gap" metres apart at "speed", "pause" metres between droves.
+## The way the kites fly (down the wind, world frame).
+const KITE_WIND := Vector3(0.8, 0.0, 0.6)
+
 const EVENTS := [
 	{"id": "bonfire", "name": "The bonfire on Bonfire Hill", "at": [["bonfire_hill", -2.0, -5.0]],
 		"hours": ["set+0.8", 1.5], "weather": "dry", "every": 3, "kind": "fire", "size": 2.2, "see": 160.0,
@@ -1072,7 +1075,7 @@ const EVENTS := [
 		"hint": "In midsummer, by day when it is dry: the samphire gatherers on their ladders under the cliffs below Gull Ness."},
 	{"id": "kite_flying", "name": "Flying the kites", "at": [["kite_field", 2.0, 2.0]],
 		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 9.0, "see": 70.0,
-		"season": Vector2(0.1, 0.6), "count": 6, "scale": 0.75, "mode": "play",
+		"season": Vector2(0.1, 0.6), "count": 6, "scale": 0.75, "mode": "play", "kites": 4,
 		"hint": "In spring, by day when it is dry: the children running with their kites on the open field west of the wishing well."},
 	{"id": "well_lamp", "name": "The lamp at the wishing well", "at": [["wishing_well", 6.0, -2.0]],
 		"hours": ["set+0.3", "set+3"], "weather": "", "every": 3, "kind": "candles", "size": 2.0, "see": 60.0,
@@ -1083,13 +1086,13 @@ const EVENTS := [
 		"hint": "Now and then on autumn and early winter nights, late: little lights over the hole where the stream goes into the chalk."},
 	{"id": "wethers_drinking", "name": "The grey wethers going down to drink", "at": [["grey_wethers", 0.0, 0.0]],
 		"hours": [23.0, 1.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 70.0,
-		"season": Vector2(3.44, 3.5), "count": 7, "speed": 0.3, "gap": 3.0, "lift": 0.8, "glow": 1.8, "pause": 20.0,
+		"season": Vector2(3.44, 3.5), "count": 7, "speed": 0.3, "gap": 5.0, "lift": 0.8, "glow": 1.8, "pause": 4.0,
 		"path": [[-12.0, -10.0], [-6.0, -6.0], [0.0, -2.0], [6.0, 2.0], [12.0, 4.0], [18.0, 5.0], [23.0, 6.0]],
 		"hint": "On Christmas Eve, around midnight: pale lights going down off the stone-strewn slope towards the swallet, as the old stones go to drink."},
 	{"id": "sand_digging", "name": "Digging the sand", "at": [["sand_pit", -10.0, -10.0]],
 		"hours": ["rise+1.5", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
 		"season": Vector2(0.2, 2.6), "count": 3, "scale": 1.0, "mode": "work",
-		"spots": [[-2.0, -4.0], [3.0, -2.0], [6.0, 1.0]],
+		"spots": [[-2.0, -4.0], [3.0, -2.0], [7.0, -4.0]],
 		"hint": "From spring to autumn, by day when it is dry: the sand diggers at the face of the old pit, filling the barrows and the cart."},
 	{"id": "orchid_hunting", "name": "Looking for the orchids", "at": [["orchid_bank", 0.0, 10.0]],
 		"hours": ["rise+2.5", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
@@ -1836,6 +1839,33 @@ func _build_folk(p: Dictionary, e: Dictionary) -> void:
 			f.rotation.y = i * 2.1
 			_mesh(node, basket, wicker, g - node.global_position + Vector3(0.55, 0.19, 0.25))
 		p["things"].append(th)
+	var kites := mini(int(e.get("kites", 0)), p["things"].size())
+	if kites > 0:  # each of the first few runs with a kite on a string: a diamond sail and a tail of rag bows
+		var cloth := [Color(0.85, 0.22, 0.16), Color(0.95, 0.8, 0.22), Color(0.22, 0.4, 0.8), Color(0.92, 0.9, 0.84)]
+		var sail := QuadMesh.new()
+		sail.size = Vector2(0.95, 0.95)
+		var bow := QuadMesh.new()
+		bow.size = Vector2(0.22, 0.14)
+		var line := CylinderMesh.new()
+		line.top_radius = 0.01
+		line.bottom_radius = 0.01
+		line.height = 1.0
+		line.radial_segments = 4
+		line.rings = 1
+		var twine := _material(Color(0.86, 0.83, 0.74))
+		for i in kites:
+			var mat := _material(cloth[i % cloth.size()], 0.7)
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			var kite := Node3D.new()
+			node.add_child(kite)
+			var s := _mesh(kite, sail, mat, Vector3.ZERO)
+			s.rotation.z = PI / 4.0
+			for k in 5:
+				_mesh(kite, bow, mat, Vector3(0.0, -0.8 - 0.32 * k, 0.0)).rotation.z = 0.5 * (k % 2 * 2 - 1)
+			var string := _mesh(node, line, twine, Vector3.ZERO)
+			string.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			p["things"][i]["kite"] = kite
+			p["things"][i]["string"] = string
 
 
 func _folk(p: Dictionary, e: Dictionary) -> void:
@@ -1851,6 +1881,18 @@ func _folk(p: Dictionary, e: Dictionary) -> void:
 			f.global_position = g + Vector3.UP * 0.12 * absf(sin(_t * 8.0 + th["phase"]))
 			var ahead := Vector2(-sin(a) * 1.4, cos(a) * 0.6) * signf(th["speed"] * (1.0 if int(th["phase"]) % 2 == 0 else -1.0))
 			f.rotation.y = atan2(ahead.x, ahead.y)
+			if th.has("kite"):  # flying down the wind above the runner, dipping and swinging
+				var hand := f.global_position + Vector3.UP * 1.1 * f.scale.y
+				var ph: float = th["phase"]
+				var top := hand + KITE_WIND * (6.5 + ph) + Vector3(0.9 * sin(_t * 0.8 + ph), 7.5 + 0.7 * sin(_t * 1.3 + ph), 0.0)
+				var kite: Node3D = th["kite"]
+				kite.global_position = top
+				kite.look_at(hand, Vector3.UP)
+				kite.rotate_object_local(Vector3.FORWARD, 0.3 * sin(_t * 1.7 + ph))
+				var run := top - hand
+				var string: MeshInstance3D = th["string"]
+				string.global_basis = Basis(Quaternion(Vector3.UP, run.normalized())) * Basis.from_scale(Vector3(1.0, run.length(), 1.0))
+				string.global_position = (hand + top) / 2.0
 
 
 ## A drove: "count" cattle walking the "path" (section frame) nose to tail, a drover before them and one behind

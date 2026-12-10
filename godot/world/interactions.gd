@@ -46,7 +46,7 @@ extends Node
 ## at a barrow on the Tumulus, split a stone for a snakestone on the Fossil Beach, pick rock samphire under the
 ## Samphire Cliffs and look in at the shepherd's hut on the Skylark Down (SECTION_KINDS), make a wish at the Wishing
 ## Well (its well-head, by SECTION_KINDS), look into the Swallet (its cave mouth), lay a hand on a grey wether (the
-## Grey Wethers' boulders), look at the orchids on the Orchid Bank (its foxgloves) and at the sand face in the Sand
+## Grey Wethers' boulders), look at the orchids on the Orchid Bank (`flowers_orchid_01`) and at the sand face in the Sand
 ## Pit (its crag slabs),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
@@ -117,7 +117,7 @@ const KINDS := {
 	"net_rack": "nets", "ship_wreck": "wreck", "chapel": "_chapel", "shepherds_hut": "_hut",
 	"watermill": "wheel", "tree_oak_ancient": "_oak",
 	"lighthouse": "light", "flowers_parsley_01": "_parsley", "barrow_mound": "barrow",
-	"boulder_02": "_sarsen", "flowers_foxglove_01": "_foxglove", "crag_face_01": "_slab",
+	"boulder_02": "_sarsen", "flowers_orchid_01": "orchid", "crag_face_01": "_slab",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -130,7 +130,7 @@ const KINDS := {
 ## tubs are hidden, Gull Ness's cairn is the huer's, the Tolmen's holed stone is the cure stone, the Fossil
 ## Beach's flint heaps are the curiosity hunters', the Samphire Cliffs' parsley is rock
 ## samphire, the Skylark Down's hut is the shepherd's, the Wishing Well's well-head takes wishes, the Swallet's cave
-## mouth is the swallow hole, the Grey Wethers' boulders are the wethers, the Orchid Bank's foxgloves are orchids and
+## mouth is the swallow hole, the Grey Wethers' boulders are the wethers and
 ## the Sand Pit's crag slabs are the sand face. A kind starting with "_" does nothing on its own (runestones stand
 ## for many things across the world): only a section that maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
@@ -166,7 +166,6 @@ const SECTION_KINDS := {
 	"wishing_well": {"well": "wish"},
 	"swallet": {"cave": "swallet"},
 	"grey_wethers": {"_sarsen": "wether"},
-	"orchid_bank": {"_foxglove": "orchid"},
 	"sand_pit": {"_slab": "sandface"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,

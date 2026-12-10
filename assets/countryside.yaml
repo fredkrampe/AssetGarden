@@ -66,6 +66,14 @@ assets:
         { name: flowers, kind: foliage, cards: 45, card_size_m: 0.13, rng_seed: 53, lobe_units: m,
           lobes: [[0, 0, 0.2, 0.12, 0.12, 0.14, 1.0]],
           prompt: "single thin hairy poppy stem with one bright scarlet red poppy flower with a black centre, seen from the side" } ] }
+  # the Orchid Bank: wild orchids in the short chalk turf
+  - { id: flowers_orchid_01, category: prop_small, size_m: 0.35, status: pending, prompt: "small clump of wild purple orchids",
+      parts: [
+        { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
+          prompt: "small rosette of glossy green lance-shaped leaves spotted with dark purple blotches, lying on short turf, plain background" },
+        { name: flowers, kind: foliage, cards: 30, card_size_m: 0.14, rng_seed: 71, lobe_units: m,
+          lobes: [[0, 0, 0.16, 0.08, 0.08, 0.12, 1.0]],
+          prompt: "single upright wild orchid stem with a dense cone-shaped spike of small pinkish-purple orchid flowers at the top, seen from the side" } ] }
   - { id: flowers_clover_01, category: prop_small, size_m: 0.2, prompt: "low patch of flowering red clover",
       parts: [
         { name: base, kind: mesh, category: prop_small, size_m: 0.16, tri_budget: 300,
