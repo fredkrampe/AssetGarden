@@ -49,7 +49,9 @@ extends Node
 ## Grey Wethers' boulders), look at the orchids on the Orchid Bank (`flowers_orchid_01`) and at the sand face in the Sand
 ## Pit (its crag slabs), look up at the shutter telegraph, look in at the Down Chapel (its chapel, by SECTION_KINDS),
 ## look into the shepherd's hut at the Lambing Fold, look at the Hangman's Stone (its runestone) and read the
-## waystone on the Ridgeway (its lifting stone),
+## waystone on the Ridgeway (its lifting stone), look in a bathing machine, the crab pots and a beached fishing boat,
+## at the lifeboat and the driftwood, push a capstan bar, look in a rock pool (SECTION_KINDS makes the Rock Pools'
+## limestone ledges pools) and at a kelp pit (the Kelp Shore's fire pits),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -121,6 +123,8 @@ const KINDS := {
 	"lighthouse": "light", "flowers_parsley_01": "_parsley", "barrow_mound": "barrow",
 	"boulder_02": "_sarsen", "flowers_orchid_01": "orchid", "crag_face_01": "_slab",
 	"shutter_telegraph": "telegraph",
+	"bathing_machine": "bathing", "crab_pots": "crabpots", "capstan_wooden": "capstan", "lifeboat_carriage": "lifeboat",
+	"driftwood_01": "driftwood", "fishing_boat_beached": "fishingboat", "fire_pit": "_firepit",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -135,9 +139,10 @@ const KINDS := {
 ## samphire, the Skylark Down's hut is the shepherd's, the Wishing Well's well-head takes wishes, the Swallet's cave
 ## mouth is the swallow hole, the Grey Wethers' boulders are the wethers, the Sand Pit's crag slabs are the sand
 ## face, the Down Chapel's chapel is the shepherds' chapel, the Lambing Fold's hut is the lambing shepherd's, the
-## Hangman's Stone's runestone is the hangman's stone and the Ridgeway's lifting stone is the waystone. A kind
-## starting with "_" does nothing on its own (runestones stand for many things across the world): only a section that
-## maps it to a real kind makes it something to look at.
+## Hangman's Stone's runestone is the hangman's stone, the Ridgeway's lifting stone is the waystone, the Rock Pools'
+## limestone ledges are rock pools and the Kelp Shore's fire pits are kelp pits. A kind starting with "_" does
+## nothing on its own (runestones stand for many things across the world): only a section that maps it to a real kind
+## makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -176,6 +181,8 @@ const SECTION_KINDS := {
 	"lambing_fold": {"_hut": "lambinghut"},
 	"hangmans_stone": {"_stone": "hangman"},
 	"ridgeway": {"lift": "waystone"},
+	"rock_pools": {"clints": "rockpool"},
+	"kelp_shore": {"_firepit": "kelppit"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -202,7 +209,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"geese": 2.6, "nets": 2.6, "wreck": 9.0, "holmchapel": 6.0, "wheel": 6.0, "pear": 3.0, "hollowoak": 3.0,
 		"tubcave": 6.0, "huer": 3.0, "light": 6.0, "tolmen": 3.0, "barrow": 6.5, "fossils": 3.0, "samphire": 3.0,
 		"shepherd": 3.0, "swallet": 6.0, "wether": 3.0, "orchid": 2.4, "sandface": 4.5, "telegraph": 6.0,
-		"downchapel": 6.5, "lambinghut": 3.5, "hangman": 3.0, "waystone": 3.0}
+		"downchapel": 6.5, "lambinghut": 3.5, "hangman": 3.0, "waystone": 3.0, "bathing": 3.0, "crabpots": 2.2,
+		"capstan": 2.6, "lifeboat": 4.5, "driftwood": 3.0, "fishingboat": 4.0, "rockpool": 3.2, "kelppit": 2.8}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -1118,6 +1126,54 @@ const LINES := {
 		"Ruts in the turf, and hoofprints, and the marks of the drovers' dogs. The road is wide because the beasts spread out to graze as they walk.",
 		"A tinker has scratched his mark on the stone: a circle with a cross in it. Good for a meal here, it means, or bad. You can't remember which.",
 	],
+	"bathing": [
+		"A narrow bench, two pegs for clothes and a scrap of looking-glass. The floor is gritty with sand and it smells of wet wool.",
+		"The horse draws it down into the water with you inside, changing; then you step off the back into the sea, and nobody on the beach sees a thing.",
+		"Someone has scratched a name and a heart into the boards by the door, and a date, long ago.",
+		"The canvas hood at the front comes down to the water, so a lady can go in without being looked at. The stripes have faded pink in the sun.",
+	],
+	"crabpots": [
+		"Willow pots, woven round, with a funnel in the top: the crab climbs in after the bait and can't find the way out.",
+		"Empty, and smelling powerfully of old bait. A strand of weed is caught in the weave.",
+		"One pot has a hole patched with tarred twine. They mend them all winter, by the fire.",
+		"A small green crab sidles out of the bottom one and away under the shingle.",
+	],
+	"capstan": [
+		"You lean on the bar and the drum creaks round a little way, the rope tightening down the shingle to the boat.",
+		"It won't budge: it takes four men walking round to bring a boat up the beach.",
+		"The bar is worn smooth and pale where hands have pushed it for years.",
+		"The pawl clacks on the iron ring as the drum turns, so it can't run back if the men let go.",
+	],
+	"lifeboat": [
+		"Ten oars stowed along the thwarts, and cork belts hung on the pegs ready. On the carriage she can be run down the slip and off in a minute.",
+		"The boat is painted white and blue, and cork-fendered all round. Her name is on the bow in gold.",
+		"A board on the house wall lists the rescues: ships, dates and how many saved, the oldest ones faded nearly away.",
+		"They launch her into seas that would sink any other boat on the coast. She rights herself if she goes over.",
+	],
+	"driftwood": [
+		"Silver-grey and smooth as bone, worn by the sea. It might have come from anywhere.",
+		"There are old nail holes in it: a ship's timber, once.",
+		"It is dry and light. It would burn well, with blue and green flames from the salt.",
+		"A little crab has made its home in a crack in the root.",
+	],
+	"fishingboat": [
+		"Nets heaped in the bottom, still wet, with weed and a few silver scales caught in the mesh.",
+		"Her strakes overlap like a roof, tarred black. The sail is furled and tied along the yard.",
+		"A wicker basket of mackerel under a wet sack, and a tin mug on the thwart.",
+		"Her name and number are painted on the bow, and a blue eye on each side so she can see her way home.",
+	],
+	"rockpool": [
+		"Red anemones closed up like jellies on the rock, and a shrimp, clear as glass, flicking away from your shadow.",
+		"A crab backs into a crack under the weed, its claws up.",
+		"Limpets clamped tight to the stone, and periwinkles, and a starfish in the deepest corner.",
+		"The water is so clear you can see every pebble, until a breeze wrinkles the top.",
+	],
+	"kelppit": [
+		"A pit lined with stones, black and glassy inside where the kelp has been burned down to a hard grey lump.",
+		"The weed is laid out beside it to dry for a week first, turned every day.",
+		"The lump of kelp ash is broken up with iron bars and sold to the glassworks and the soap boilers.",
+		"It smells of smoke and iodine, sharp in the nose.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1508,6 +1564,22 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the stone"
 		"waystone":
 			return "Q  Read the waystone"
+		"bathing":
+			return "Q  Look in the bathing machine"
+		"crabpots":
+			return "Q  Look in the crab pots"
+		"capstan":
+			return "Q  Push on the capstan bar"
+		"lifeboat":
+			return "Q  Look at the lifeboat"
+		"driftwood":
+			return "Q  Pick over the driftwood"
+		"fishingboat":
+			return "Q  Look in the boat"
+		"rockpool":
+			return "Q  Look in the rock pool"
+		"kelppit":
+			return "Q  Look at the kelp pit"
 	return ""
 
 
@@ -1593,7 +1665,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1632,7 +1704,10 @@ P walks on."
 					"fossils": "THE SNAKESTONES", "samphire": "THE SAMPHIRE", "shepherd": "THE SHEPHERD'S HUT",
 					"swallet": "THE SWALLET", "wether": "THE GREY WETHERS", "orchid": "THE ORCHID BANK",
 					"sandface": "THE SAND PIT", "telegraph": "THE SHUTTER TELEGRAPH", "downchapel": "THE DOWN CHAPEL",
-					"lambinghut": "THE LAMBING FOLD", "hangman": "THE HANGMAN'S STONE", "waystone": "THE RIDGEWAY"}
+					"lambinghut": "THE LAMBING FOLD", "hangman": "THE HANGMAN'S STONE", "waystone": "THE RIDGEWAY",
+					"bathing": "THE BATHING MACHINE", "crabpots": "THE CRAB POTS", "capstan": "THE CAPSTAN",
+					"lifeboat": "THE LIFEBOAT", "driftwood": "DRIFTWOOD", "fishingboat": "THE FISHING BOAT",
+					"rockpool": "THE ROCK POOL", "kelppit": "THE KELP PIT"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

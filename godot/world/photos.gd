@@ -366,6 +366,17 @@ const SHOTS := [
 	["ridgeway_drove", 5, "The drove on the Ridgeway", "event:ridgeway_drove", 50.0, 1, Vector2.ZERO, "", "On the Ridgeway, in autumn."],
 	["bostal_carter", 5, "The carter on the bostal", "event:bostal_carter", 50.0, 1, Vector2.ZERO, "", "On the Bostal, some evenings."],
 	["shutter_telegraph", 3, "The shutter telegraph", "prop:shutter_telegraph", 22.0, 1, Vector2.ZERO, "", "On Telegraph Hill."],
+	["kelp_burning", 5, "Burning the kelp", "event:kelp_burning", 60.0, 1, Vector2.ZERO, "", "On the Kelp Shore, summer days."],
+	["rock_pooling", 5, "Children at the rock pools", "event:rock_pooling", 45.0, 1, Vector2.ZERO, "", "At the Rock Pools, summer days."],
+	["lifeboat_practice", 5, "The lifeboat crew at practice", "event:lifeboat_practice", 50.0, 1, Vector2.ZERO, "", "At the Lifeboat Slip, some mornings."],
+	["boats_coming_in", 5, "Hauling up the boats", "event:boats_coming_in", 50.0, 1, Vector2.ZERO, "", "On the Capstan Beach, of an evening."],
+	["shrimping", 5, "Shrimping between the groynes", "event:shrimping", 45.0, 1, Vector2.ZERO, "", "On the Groyne Sands, early mornings."],
+	["point_fire", 5, "The fire on the point", "event:point_fire", 60.0, 1, Vector2.ZERO, "", "On the Skerry Point, some nights."],
+	["sea_bathing", 5, "Bathing from the machines", "event:sea_bathing", 50.0, 1, Vector2.ZERO, "", "On the Bathing Sands, high summer."],
+	["pier_lamps", 5, "The anglers' lamps on the pier", "event:pier_lamps", 50.0, 1, Vector2.ZERO, "", "At the Fishing Pier, some evenings."],
+	["lifeboat_carriage", 3, "The lifeboat", "prop:lifeboat_carriage", 22.0, 1, Vector2.ZERO, "", "At the Lifeboat Slip."],
+	["bathing_machine", 3, "A bathing machine", "prop:bathing_machine", 16.0, 1, Vector2.ZERO, "", "On the Bathing Sands."],
+	["fishing_boat_beached", 3, "A fishing boat drawn up", "prop:fishing_boat_beached", 20.0, 1, Vector2.ZERO, "", "On the Capstan Beach."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -385,7 +396,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
 		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2, "lighthouse": 7.0,
-		"shutter_telegraph": 4.0}
+		"shutter_telegraph": 4.0, "lifeboat_carriage": 1.2, "bathing_machine": 1.4, "fishing_boat_beached": 1.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

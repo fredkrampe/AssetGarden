@@ -162,6 +162,12 @@ extends Node3D
 ## - The shepherd boys at the wheatear traps on the Wheatear Down in late summer, by day when it is dry.
 ## - The shepherd's lantern at the Lambing Fold all night through the lambing, at the end of winter.
 ## - The drove on the Ridgeway in autumn, by day when it is dry: cattle driven west along the green road.
+## - Burning the kelp on the Kelp Shore in summer, by day when it is dry: smoke from the stone pits above the tide
+##   line.
+## - Children at the Rock Pools in summer, by day when it is dry: running over the ledges after crabs.
+## - Shrimping on the Groyne Sands from late spring to autumn, early on dry mornings: the shrimpers in the shallows
+##   between the groynes.
+## - Bathing from the machines on the Bathing Sands in high summer, on clear days: bathers at the water's edge.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -225,7 +231,10 @@ extends Node3D
 ## light on the point every night; lights at the wishing well every third evening (`well_lamp`); the shepherds'
 ## evensong in the Down Chapel one evening in seven (`down_evensong`), the signalmen at the telegraph on Telegraph
 ## Hill by day (`telegraph_signalling`), a pale light at the Hangman's Stone now and then (`hangman_ghost`) and a
-## carter's lantern climbing the Bostal every other evening (`bostal_carter`).
+## carter's lantern climbing the Bostal every other evening (`bostal_carter`); and on the sea beach below the
+## lighthouse, the lifeboat crew at practice one morning in seven, the boats hauled up the Capstan Beach every
+## evening, a fire on the Skerry Point one night in four, and the anglers' lamps at the Fishing Pier every other
+## evening.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1153,6 +1162,39 @@ const EVENTS := [
 		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 10.0, "glow": 1.8, "warm": true,
 		"path": [[-23.5, 8.0], [-10.0, 11.0], [6.0, 9.0], [10.0, 5.0], [-4.0, 1.0], [-8.0, -3.0], [6.0, -7.0], [23.5, -6.0]],
 		"hint": "Every other evening after dark: a carter's lantern climbing the bostal in its hairpin bends, from the vale up to the Ridgeway."},
+	{"id": "kelp_burning", "name": "Burning the kelp", "at": [["kelp_shore", -2.0, -9.5]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "forge", "size": 0.8, "see": 160.0,
+		"season": Vector2(1.0, 1.9), "smoke": [0.0, 0.6, 0.0],
+		"hint": "In summer, by day when it is dry: the kelp burning in the stone pits above the tide line at the sea's west end, the smoke drifting along the shore."},
+	{"id": "rock_pooling", "name": "Children at the rock pools", "at": [["rock_pools", -1.0, 6.0]],
+		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 7.0, "see": 50.0,
+		"season": Vector2(0.9, 2.0), "count": 5, "scale": 0.8, "mode": "play",
+		"hint": "In summer, by day when it is dry: the children running over the ledges below the Fossil Beach, looking in the pools for crabs and blennies."},
+	{"id": "lifeboat_practice", "name": "The lifeboat crew at practice", "at": [["lifeboat_slip", 4.0, 1.5]],
+		"hours": ["rise+2", "rise+5"], "weather": "dry", "every": 7, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 6, "scale": 1.0, "mode": "work", "basket": false, "anim": "Interact",
+		"spots": [[-2.6, -2.5], [2.6, -2.5], [-2.6, 0.5], [2.6, 0.5], [-2.4, 3.2], [2.4, 3.2]],
+		"hint": "One morning in seven when it is dry: the lifeboat crew round the boat at the head of the slip below the lighthouse, practising the launch."},
+	{"id": "boats_coming_in", "name": "Hauling up the boats", "at": [["capstan_beach", -1.0, 1.0]],
+		"hours": ["set-2", "set"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 4, "scale": 1.0, "mode": "work", "basket": false, "anim": "Interact",
+		"spots": [[-11.5, -3.0], [-10.5, -1.4], [1.5, -2.6], [12.5, -3.2]],
+		"hint": "Every evening before sunset when it is dry: the fishermen walking the capstans round to haul the boats up the shingle."},
+	{"id": "shrimping", "name": "Shrimping between the groynes", "at": [["groyne_sands", -6.0, 7.0]],
+		"hours": ["rise+1", "rise+4"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.7, 2.3), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-8.0, 0.0], [0.0, 1.5], [7.0, 0.5]],
+		"hint": "From late spring to autumn, early on dry mornings: the shrimpers pushing their nets through the shallows between the groynes."},
+	{"id": "point_fire", "name": "The fire on the point", "at": [["skerry_point", 11.5, -4.5]],
+		"hours": ["set+0.3", "set+3"], "weather": "", "every": 4, "kind": "fire", "size": 1.4, "see": 300.0,
+		"hint": "One night in four, after dark: a fire lit by the cairn on the Skerry Point, for boats still out on the sea."},
+	{"id": "sea_bathing", "name": "Bathing from the machines", "at": [["bathing_sands", -3.0, 9.0]],
+		"hours": [10.0, 16.0], "weather": "clear", "every": 1, "kind": "folk", "size": 9.0, "see": 60.0,
+		"season": Vector2(1.1, 1.9), "count": 6, "scale": 1.0, "mode": "play",
+		"hint": "In high summer, on clear days: the bathers on the sands below the dunes, in and out of the bathing machines at the water's edge."},
+	{"id": "pier_lamps", "name": "The anglers' lamps on the pier", "at": [["fishing_pier", 3.6, 1.0]],
+		"hours": ["set", "set+3"], "weather": "dry", "every": 2, "kind": "candles", "size": 2.5, "see": 90.0,
+		"hint": "Every other evening when it is dry: the anglers' lamps at the foot of the pier, as they go out for the night's bass."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

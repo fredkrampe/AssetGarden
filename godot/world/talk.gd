@@ -284,6 +284,14 @@ const EVENT_TALK := {
 	"hangman_ghost": "A man stole a sheep and tied its legs round his neck to carry it, and sat down to rest against that stone. The sheep kicked and slipped off behind it, and the rope strangled him. They found them both in the morning. Some nights he's there still.",
 	"ridgeway_drove": "The drovers come along the Ridgeway every autumn with the cattle from the west, keeping to the top where there's no tolls to pay. They've done it since before there were roads, and before there were tolls.",
 	"bostal_carter": "Of an evening you'll see the carter's lantern going up the bostal, back and forth across the face of the hill like a needle. He gets down and walks the horses up the steep bends; you don't ride up the bostal.",
+	"kelp_burning": "They're burning kelp at the west end of the beach. They gather the weed after the storms, dry it and burn it in the stone pits for days, and the lump that's left goes to the glassworks. You can smell it from the lighthouse.",
+	"rock_pooling": "The children are all down at the rock pools below the fossil beach, turning stones for crabs. Mind the weed on the ledges, it's like soap. And mind the tide; it comes in round the back of them.",
+	"lifeboat_practice": "The lifeboat crew are out at the slip below the lighthouse, practising. Every man of them a fisherman, and when the maroon goes they drop whatever they're doing and run, nets or supper or bed.",
+	"boats_coming_in": "Of an evening the boats come in at the capstan beach and they haul them up the shingle with the capstans, walking round and round with the bars. Get your fish off the beach then, before the dealers take it all.",
+	"shrimping": "The shrimpers go out between the groynes first thing, pushing their nets through the shallows up to their knees. Boiled on the beach, with bread and butter: there's nothing better.",
+	"point_fire": "When a boat's late they light a fire by the cairn on the point, so the men can find the gap between the skerries. The lighthouse shows them the coast, but only the fire shows them home.",
+	"sea_bathing": "In high summer the town comes out to bathe at the sands below the dunes. They change in the machines and the dipper ducks the timid ones under. Good for the blood, they say.",
+	"pier_lamps": "The anglers go out on the pier of an evening with their lamps, for bass and whiting. They sit out there half the night. You'll see the lamps from the dunes.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -429,6 +437,10 @@ const COMING_TALK := {
 	"wheatear_catching": "The wheatears will be in %s, and the shepherd boys out at their traps.",
 	"lambing_lantern": "The ewes will be lambing %s, and the shepherd out at the fold all night.",
 	"ridgeway_drove": "The drovers will be along the Ridgeway %s, with the cattle for the fairs.",
+	"kelp_burning": "They'll be burning the kelp %s, once the summer's in.",
+	"rock_pooling": "The children will be down at the rock pools %s, when summer comes.",
+	"shrimping": "The shrimpers will be out between the groynes %s.",
+	"sea_bathing": "The bathing machines will be down at the water %s, in high summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

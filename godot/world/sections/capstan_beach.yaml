@@ -1,0 +1,132 @@
+# Section capstan_beach: edit with `ag edit capstan_beach` (or by hand). `ag world` builds capstan_beach.tscn from it.
+# Frame: x east, z south, both -24..24 m. turn: degrees, 0 faces south (+z), 90 east, -90 west, 180 north.
+name: capstan_beach
+theme: countryside, water
+
+surfaces:
+- name: shore_path
+  kind: dirt
+  width: 1.8
+  ruts: false
+  points: [[-24, -2], [-8, -6], [8, -6], [24, -2]]
+- name: shingle_0
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[-20, 1], [-20, 21]]
+- name: shingle_1
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[-12, 1], [-12, 21]]
+- name: shingle_2
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[-4, 1], [-4, 21]]
+- name: shingle_3
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[4, 1], [4, 21]]
+- name: shingle_4
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[12, 1], [12, 21]]
+- name: shingle_5
+  kind: dirt
+  width: 8.4
+  ruts: false
+  points: [[20, 1], [20, 21]]
+
+buildings: []
+
+# [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
+props:
+- [fishing_boat_beached, -13, 5.5, 90]
+- [capstan_wooden, -12.5, -2.2, 64]
+- [fishing_boat_beached, -1, 5.5, 97]
+- [capstan_wooden, -0.5, -1.6, 81.3]
+- [fishing_boat_beached, 11, 5.5, 84]
+- [capstan_wooden, 11.5, -2.2, 25.5]
+- [crab_pots, -6.5, 1, 20]
+- [crab_pots, -5.2, 2.6, 70, 0.9]
+- [crab_pots, 17.5, 2.2, 140]
+- [net_rack, 5.5, -11.5, 0]
+- [net_rack, -9, -12, 0]
+- [crate_01, 3, -0.6, 10]
+- [crate_01, 3.6, 0.2, 60]
+- [barrel_01, 4.6, -1, 0]
+- [table_picnic, 16.5, -9.5, 90, 0.9]
+- [boat_row, -6, 19.5, 110, 1, 0.59]
+- [seaweed_wrack, 5.33, 10.26, 283.9, 0.69]
+- [seaweed_wrack, 11.88, 10.22, 65.4, 0.71]
+- [seaweed_wrack, 18.07, 11.38, 30.5, 0.95]
+- [grass_tuft_01, 20.72, -20.56, 114.4, 0.86]
+- [grass_tuft_02, 13.16, -20.54, 85.2, 0.85]
+- [grass_tuft_01, 7.83, -18.13, -64.5, 1.1]
+- [grass_tuft_02, -1.56, -19.21, 164.3, 0.97]
+- [grass_tuft_02, -8.35, -21.83, 100, 0.75]
+- [grass_tuft_02, 13.42, -19.28, 120.6, 1.06]
+- [grass_tuft_01, -2.96, -11.43, -78.9, 0.83]
+- [grass_tuft_02, -9.09, -14.06, -123.7, 0.74]
+- [grass_tuft_01, -17.96, -18.86, 90.1, 0.84]
+- [grass_tuft_02, 13.96, -11.31, 168.9, 1.1]
+- [grass_tuft_02, 14.38, -14.34, -125.8, 0.73]
+- [grass_tuft_01, 9.79, -19.02, 153.7, 1.07]
+- [grass_tuft_02, -6.12, -16.55, -121.3, 1.18]
+- [grass_tuft_01, -10.13, -17.31, 15.2, 1.12]
+- [grass_tuft_02, -8.71, -19.53, -112.4, 1.06]
+- [grass_tuft_02, -16.1, -19.37, 117.6, 0.99]
+- [grass_tuft_01, -7.97, -10.39, -17.9, 0.86]
+- [grass_tuft_01, -19.46, -10.75, 20.7, 0.71]
+- [grass_tuft_02, 0.18, -14.84, 177.5, 0.8]
+- [grass_tuft_01, 4.36, -16.31, -101.2, 0.72]
+- [grass_tuft_02, 17.06, -14.7, -56.7, 0.9]
+- [grass_tuft_02, -4.77, -13.13, -152.1, 0.86]
+- [grass_tuft_01, 19.93, -18.41, -1.1, 0.97]
+- [grass_tuft_01, 22.04, -12.97, 129, 0.74]
+- [grass_tuft_02, -22.47, -14.82, 43.3, 0.77]
+- [grass_tuft_01, -12.65, -18.6, 69.9, 0.79]
+- [grass_tuft_02, -9.07, -15.59, -163.3, 0.82]
+- [grass_tuft_02, 14.49, -18.33, 75.2, 0.88]
+- [grass_tuft_01, 14.44, -16.38, 52.4, 0.99]
+- [grass_tuft_01, -11.98, -19.64, 125.9, 0.92]
+- [grass_tuft_02, 21.36, -10.66, -141.8, 1.16]
+- [grass_tuft_02, 20.83, -17.83, 150.4, 1.09]
+- [grass_tuft_01, -4.46, -14.01, -67, 1.06]
+- [grass_tuft_01, 10.87, -19.58, 133.4, 1.1]
+- [grass_tuft_01, -0.2, -12.84, 148.2, 0.77]
+- [grass_tuft_01, 16.08, -22.15, 46.7, 1.08]
+- [shrub_01, -20.37, -19.62, -115.5, 0.52]
+- [shrub_01, 10.91, -23.21, -118.3, 0.62]
+- [shrub_01, -17.55, -16.13, -143, 0.52]
+- [shrub_01, 9.13, -13.96, -65.2, 0.74]
+- [shrub_01, -22.31, -22.7, -129.4, 0.72]
+- [shrub_01, 7.12, -13.12, 123.5, 0.62]
+- [shrub_01, 22.54, -20.89, -119, 0.73]
+- [shrub_01, 19.83, -15.66, 52.2, 0.54]
+- [shrub_01, 13.71, -19.26, -77.5, 0.79]
+- [bush_02, 14.22, -16.52, 163.2, 0.61]
+- [bush_01, 21, -22.99, -173.2, 0.77]
+- [bush_01, 10.37, -16.99, 162.8, 0.87]
+- [bush_01, -3.9, -16.15, 133.2, 0.85]
+- [bush_01, -1.1, -18.58, -130.9, 0.62]
+- [bush_01, 1.73, -19.42, 130.4, 0.84]
+- [bush_01, -16.1, -18.34, 23.1, 0.7]
+- [bush_01, -17.71, -20.36, 85.3, 0.79]
+- [bush_02, -16.74, -23.03, 131.1, 0.95]
+- [bush_02, -1.7, -20.98, 161.3, 0.91]
+- [bush_02, 21.83, -16.93, 27.5, 0.99]
+- [bush_02, -18.77, -17.95, -49.8, 0.85]
+- [bush_01, -18.62, -22.8, 41.4, 0.82]
+- [bush_01, -7.35, -21.43, -0.9, 0.66]
+- [bush_01, -10.39, -23.18, -176.2, 0.95]
+- [bush_01, 7, -20.63, 123.1, 0.97]
+
+connectors:
+- {name: West, at: [-24, -2], width: 2, kind: path}
+- {name: East, at: [24, -2], width: 2, kind: path}
+
+walk: [[-24, -2], [-8, -6], [8, -6], [24, -2]]

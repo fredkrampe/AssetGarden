@@ -60,6 +60,7 @@ terrain:
     - { name: chapel_holm, at: [11, -23], level: -2.2 }
     - { name: kettle_cove, at: [3, -23], level: -1.6 }
     - { name: blind_pool, at: [-2, -23], level: -0.4 }
+    - { name: sea, at: [2, -28], level: -1.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -659,7 +660,7 @@ terrain:
     - [3, -22, 1.5, 0.3] # tide_mill: the leat's valley above the cove
     - [3, -23, -2.2, 0.3] # kettle_cove: the hollow holding the cove
     - [2, -23, 8.0, 1.5] # gull_ness: the headland west of the cove
-    - [3, -24, 1.5, 0.5] # the cove's seaward rim (no section)
+    - [3, -24, 1.5, 0.5] # skerry_point: the rocky point east of the cliffs (and the cove's seaward rim)
     # the high down west of the winterbourne and the south shore below gull ness: the tolmen, the furze down, the skylark down, the tumulus, the coastguard row, the fossil beach, the lighthouse and the samphire cliffs: tolmen, furze_down, skylark_down, tumulus, coastguard_row, fossil_beach, lighthouse, samphire_cliffs
     - [-1, -21, 3.5, 0.8] # tolmen: the moorish knoll with the holed stone
     - [-1, -22, 2.5, 0.6] # furze_down: the gorse slope west of the down
@@ -670,10 +671,10 @@ terrain:
     - [1, -24, 2.5, 0.5] # lighthouse: the low point the light stands on
     - [2, -24, 3.5, 1.0] # samphire_cliffs: the broken cliff foot below gull ness
     # the foreshore below the south shore (no sections): the land falls away to the sea below the fossil beach, the lighthouse and the samphire cliffs
-    - [-1, -25, -1.2, 0.15] # foreshore below the west end (no section)
-    - [0, -25, -1.8, 0.15] # foreshore below the fossil beach (no section)
-    - [1, -25, -1.5, 0.15] # foreshore below the lighthouse (no section)
-    - [2, -25, -1.2, 0.2] # foreshore below the samphire cliffs (no section)
+    - [-1, -25, 0.2, 0.2] # kelp_shore: the wrack-strewn beach at the west end
+    - [0, -25, 0.1, 0.3] # rock_pools: the rock ledges below the fossil beach
+    - [1, -25, 0.3, 0.2] # lifeboat_slip: the beach below the lighthouse
+    - [2, -25, 0.3, 0.2] # capstan_beach: the shingle where the boats are drawn up
     # the downs west of the tolmen: the kite field, the wishing well, the swallet, the grey wethers, the sand pit, the orchid bank, the blind pool and the white horse: kite_field, wishing_well, swallet, grey_wethers, sand_pit, orchid_bank, blind_pool, white_horse
     - [-2, -20, 2.2, 0.4] # kite_field: the open field on the down west of the well
     - [-1, -20, 2.8, 0.5] # wishing_well: the spring under the pest house down
@@ -696,6 +697,99 @@ terrain:
     - [-5, -22, 1.5, 0.6] # bostal: the lane down the scarp
     - [-6, -22, -2.0, 0.3] # the vale under the scarp (no section)
     - [-6, -21, -1.0, 0.3] # the vale under the scarp (no section)
+    # the sea beach below the lighthouse, and the sea: kelp_shore, rock_pools, lifeboat_slip, capstan_beach, groyne_sands, skerry_point, bathing_sands, fishing_pier, and the sea south of them
+    - [3, -25, 0.2, 0.2] # groyne_sands: the sands between the groynes
+    - [4, -24, 0.3, 0.2] # bathing_sands: the sands below the dunes
+    - [5, -24, 0.3, 0.2] # fishing_pier: the beach below the cockle sands
+    - [-2, -25, 1.0, 0.3] # the sea's west shore (no section)
+    - [-3, -25, 1.2, 0.3] # the sea's west shore (no section)
+    - [6, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
+    - [7, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
+    - [-3, -26, -5.0, 0.3] # the sea (no section)
+    - [-3, -27, -5.0, 0.3] # the sea (no section)
+    - [-3, -28, -5.0, 0.3] # the sea (no section)
+    - [-3, -29, -5.0, 0.3] # the sea (no section)
+    - [-3, -30, -5.0, 0.3] # the sea (no section)
+    - [-2, -26, -5.0, 0.3] # the sea (no section)
+    - [-2, -27, -5.0, 0.3] # the sea (no section)
+    - [-2, -28, -5.0, 0.3] # the sea (no section)
+    - [-2, -29, -5.0, 0.3] # the sea (no section)
+    - [-2, -30, -5.0, 0.3] # the sea (no section)
+    - [-1, -26, -5.0, 0.3] # the sea (no section)
+    - [-1, -27, -5.0, 0.3] # the sea (no section)
+    - [-1, -28, -5.0, 0.3] # the sea (no section)
+    - [-1, -29, -5.0, 0.3] # the sea (no section)
+    - [-1, -30, -5.0, 0.3] # the sea (no section)
+    - [0, -26, -5.0, 0.3] # the sea (no section)
+    - [0, -27, -5.0, 0.3] # the sea (no section)
+    - [0, -28, -5.0, 0.3] # the sea (no section)
+    - [0, -29, -5.0, 0.3] # the sea (no section)
+    - [0, -30, -5.0, 0.3] # the sea (no section)
+    - [1, -26, -5.0, 0.3] # the sea (no section)
+    - [1, -27, -5.0, 0.3] # the sea (no section)
+    - [1, -28, -5.0, 0.3] # the sea (no section)
+    - [1, -29, -5.0, 0.3] # the sea (no section)
+    - [1, -30, -5.0, 0.3] # the sea (no section)
+    - [2, -26, -5.0, 0.3] # the sea (no section)
+    - [2, -27, -5.0, 0.3] # the sea (no section)
+    - [2, -28, -5.0, 0.3] # the sea (no section)
+    - [2, -29, -5.0, 0.3] # the sea (no section)
+    - [2, -30, -5.0, 0.3] # the sea (no section)
+    - [3, -26, -5.0, 0.3] # the sea (no section)
+    - [3, -27, -5.0, 0.3] # the sea (no section)
+    - [3, -28, -5.0, 0.3] # the sea (no section)
+    - [3, -29, -5.0, 0.3] # the sea (no section)
+    - [3, -30, -5.0, 0.3] # the sea (no section)
+    - [4, -26, -5.0, 0.3] # the sea (no section)
+    - [4, -27, -5.0, 0.3] # the sea (no section)
+    - [4, -28, -5.0, 0.3] # the sea (no section)
+    - [4, -29, -5.0, 0.3] # the sea (no section)
+    - [4, -30, -5.0, 0.3] # the sea (no section)
+    - [5, -26, -5.0, 0.3] # the sea (no section)
+    - [5, -27, -5.0, 0.3] # the sea (no section)
+    - [5, -28, -5.0, 0.3] # the sea (no section)
+    - [5, -29, -5.0, 0.3] # the sea (no section)
+    - [5, -30, -5.0, 0.3] # the sea (no section)
+    - [6, -26, -5.0, 0.3] # the sea (no section)
+    - [6, -27, -5.0, 0.3] # the sea (no section)
+    - [6, -28, -5.0, 0.3] # the sea (no section)
+    - [6, -29, -5.0, 0.3] # the sea (no section)
+    - [6, -30, -5.0, 0.3] # the sea (no section)
+    - [7, -26, -5.0, 0.3] # the sea (no section)
+    - [7, -27, -5.0, 0.3] # the sea (no section)
+    - [7, -28, -5.0, 0.3] # the sea (no section)
+    - [7, -29, -5.0, 0.3] # the sea (no section)
+    - [7, -30, -5.0, 0.3] # the sea (no section)
+    - [4, -25, -4.0, 0.3] # the sea (no section)
+    - [5, -25, -4.0, 0.3] # the sea (no section)
+    - [6, -25, -4.0, 0.3] # the sea (no section)
+    - [7, -25, -4.0, 0.3] # the sea (no section)
+    - [-4, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [-3, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [-2, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [-1, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [0, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [1, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [2, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [3, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [4, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [5, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [6, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [7, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [8, -31, 2.5, 0.5] # the sea's far shore (no section)
+    - [-4, -25, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -25, 2.0, 0.5] # the sea's east shore (no section)
+    - [-4, -26, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -26, 2.0, 0.5] # the sea's east shore (no section)
+    - [-4, -27, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -27, 2.0, 0.5] # the sea's east shore (no section)
+    - [-4, -28, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -28, 2.0, 0.5] # the sea's east shore (no section)
+    - [-4, -29, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -29, 2.0, 0.5] # the sea's east shore (no section)
+    - [-4, -30, 2.0, 0.5] # the sea's west shore (no section)
+    - [8, -30, 2.0, 0.5] # the sea's east shore (no section)
+    - [8, -24, 1.5, 0.4] # the sea's east shore (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1171,3 +1265,11 @@ sections:
   - { name: hangmans_stone, grid: [-5, -21], title: "Hangman's Stone", description: "A lone standing stone on the open down where a sheep stealer, resting with a stolen sheep tied on his back, was strangled by its rope" }
   - { name: ridgeway, grid: [-4, -22], title: "Ridgeway", description: "The old green road along the top of the down, wide and rutted between its banks, marked by sarsens and a waystone" }
   - { name: bostal, grid: [-5, -22], title: "Bostal", description: "A chalk lane that climbs the scarp of the down in hairpin bends, under thorn and yew, from the vale to the ridgeway" }
+  - { name: kelp_shore, grid: [-1, -25], title: "Kelp Shore", description: "The beach at the sea's west end, heaped with wrack after the storms, where the kelp is gathered and burned in stone pits for its ash" }
+  - { name: rock_pools, grid: [0, -25], title: "Rock Pools", description: "Flat ledges of rock running out into the sea below the fossil beach, full of pools at low water" }
+  - { name: lifeboat_slip, grid: [1, -25], title: "Lifeboat Slip", description: "The lifeboat house below the lighthouse, its boat on its carriage and a cobbled slip running down into the sea" }
+  - { name: capstan_beach, grid: [2, -25], title: "Capstan Beach", description: "The steep shingle where the fishing boats are drawn up by capstan, with crab pots, nets and the fish sold off the beach" }
+  - { name: groyne_sands, grid: [3, -25], title: "Groyne Sands", description: "A sandy beach cut into bays by old timber groynes running down into the sea, where the shrimpers push their nets" }
+  - { name: skerry_point, grid: [3, -24], title: "Skerry Point", description: "A rocky point between the cliffs and the sands, crags and skerries running out into the sea, the gulls' rock offshore" }
+  - { name: bathing_sands, grid: [4, -24], title: "Bathing Sands", description: "Clean sands below the dunes where the bathing machines are drawn down to the water's edge in summer" }
+  - { name: fishing_pier, grid: [5, -24], title: "Fishing Pier", description: "A long timber pier running out from the beach into the sea, where the anglers sit and the boats come in at evening" }
