@@ -236,6 +236,14 @@ const EVENT_TALK := {
 	"wise_lamp": "The wise woman east of the guildhall keeps candles lit in her porch every evening, so folk know they can knock. She set my boy's arm when it was broke, and charmed the warts off my hands.",
 	"boxing_day_meet": "Boxing Day the hunt meets at the kennels past the wise woman's. The hounds go mad with it, and half the parish comes out to see them off. The fox mostly gets away, they say.",
 	"elf_music": "On midsummer night you can hear music inside the Elf Hill, and see their lights on top. Don't go into the ring of thorns round it. A man who did came out a hundred years later and nobody knew him.",
+	"lighter_lamps": "Evenings the lighters tie up at the Hythe with their lamps lit, in from the turf fens. The lightermen sleep aboard and play cards by lamplight. You can hear them laughing right across the water.",
+	"sedge_mowing": "Early summer the cutters are out mowing the sedge below the teasel field. It cuts your hands to ribbons if you grab it wrong, but it thatches a roof that lasts longer than the man who made it.",
+	"goose_drive": "Before Michaelmas the goose-herds on Goose Green round up the geese to walk them to market. They tar the birds' feet so they last the road. The geese have other ideas about it, mostly.",
+	"eel_fair": "Etheldreda's fair at the Eel Market, that's when the fen pays its dues in eels. Thousands of them, in tubs, in baskets, still wriggling. The abbey used to take its rent in eels, they say.",
+	"sluice_round": "The sluice keeper walks the dyke with his lantern every other night, watching the water. If the sea comes over the bank the whole fen drowns, so he doesn't sleep much in the spring tides.",
+	"stilt_race": "At the summer feast they race on stilts at the drove. Fen folk walk on them over the floods all winter, so they're quicker on stilts than you or I are on foot. Someone always goes in the dyke.",
+	"wildfowlers": "Winter mornings the wildfowlers go out on the Washland before it's light, after the duck coming in off the sea. You see their lanterns go out and then go dark when they settle in the reeds to wait.",
+	"samphire": "Late summer the women go out on the marsh past the sea bank for the samphire. Pickled, it keeps all winter. Mind the creeks, though: the tide comes in quicker than you can run.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -348,6 +356,12 @@ const COMING_TALK := {
 	"george_fire": "Saint George's fire is lit on Dragon Hill %s.",
 	"boxing_day_meet": "The hunt meets at the kennels %s, on Boxing Day.",
 	"elf_music": "Midsummer night is %s off; there'll be music in the Elf Hill.",
+	"sedge_mowing": "They'll be mowing the sedge %s, in early summer.",
+	"goose_drive": "The goose drive on Goose Green is %s, before Michaelmas.",
+	"eel_fair": "The eel fair is %s, at Saint Etheldreda's.",
+	"stilt_race": "The stilt race at the drove is %s, at the summer feast.",
+	"wildfowlers": "The wildfowlers will be going out on the washes %s, when winter comes.",
+	"samphire": "They'll be gathering samphire past the sea bank %s, in late summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

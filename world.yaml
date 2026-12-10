@@ -54,6 +54,8 @@ terrain:
     - { name: retting_pond, at: [1, -17], level: -0.6 }
     - { name: nix_mere, at: [4, -19], level: -1.6 }
     - { name: sallow_mere, at: [12, -21], level: -1.2 }
+    - { name: hythe, at: [4, -22], level: -2.4 }
+    - { name: washland, at: [10, -22], level: -1.8 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -624,6 +626,15 @@ terrain:
     - [13, -18, 2.2, 0.4] # wise_womans: the lane end east of the guildhall
     - [14, -18, 2.0, 0.3] # hunt_kennels: the level ground of the kennels and paddock
     - [14, -19, 3.5, 1.0] # elf_hill: the round green hill
+    # the far fen south of the teasel field, the lantern tower and the causeway, down to the sea bank: the hythe, the sedge fen, the goose green, the eel market, the fen sluice, the stilt drove, the washland and the sea bank: hythe, sedge_fen, goose_green, eel_market, fen_sluice, stilt_drove, washland, sea_bank
+    - [4, -22, -3.0, 0.3] # hythe: the hollow holding the hythe pool
+    - [5, -22, 0.0, 0.2] # sedge_fen: the open sedge fen
+    - [6, -22, 0.4, 0.2] # goose_green: a low rise of grass in the fen
+    - [7, -22, 0.3, 0.2] # eel_market: the fen crossroads south of the lantern tower
+    - [8, -22, -0.2, 0.2] # fen_sluice: the lode dyke's lower reach
+    - [9, -22, 0.0, 0.2] # stilt_drove: the wet fen the drove crosses
+    - [10, -22, -2.4, 0.3] # washland: the hollow the nymph's brook floods
+    - [8, -23, 0.6, 0.8] # sea_bank: the sea bank at the fen's end
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1051,3 +1062,11 @@ sections:
   - { name: wise_womans, grid: [13, -18], title: "Wise Woman's", description: "The cunning woman's cottage at the lane end east of the guildhall, her herb garden, drying racks, beehives and well, where folk come for cures and charms" }
   - { name: hunt_kennels, grid: [14, -18], title: "Hunt Kennels", description: "The hunt's kennels and stables east of the wise woman's, the hound yard and paddock, where the hunt meets on Boxing Day" }
   - { name: elf_hill, grid: [14, -19], title: "Elf Hill", description: "A round green hill below the kennels where music is heard from inside on midsummer night, a ring of thorns round its foot and a stone said to be the elves' door" }
+  - { name: hythe, grid: [4, -22], title: "Hythe", description: "A pool at the fen's western edge where the fen lighters tie up to unload turf and reed, the hythe-reeve's hut and the turf and reed stacked on the staithe" }
+  - { name: sedge_fen, grid: [5, -22], title: "Sedge Fen", description: "Open fen below the teasel field where the sedge is mown for thatch and stacked in ricks to dry, the cutters' hut with their punt drawn up by it" }
+  - { name: goose_green, grid: [6, -22], title: "Goose Green", description: "A low rise of grass in the fen where the fen geese graze, the goose-herd's cottage and pens, and the geese driven off to Michaelmas" }
+  - { name: eel_market, grid: [7, -22], title: "Eel Market", description: "The fen crossroads south of the lantern tower where the eel men bring their catch to sell on market days, stalls, tubs and traps by the market cross" }
+  - { name: fen_sluice, grid: [8, -22], title: "Fen Sluice", description: "The lode dyke's lower reach south of the causeway, the sluice gate where the dyke runs out through the sea bank, and the sluice keeper's house" }
+  - { name: stilt_drove, grid: [9, -22], title: "Stilt Drove", description: "A wet fen track where the fen folk walk on stilts over the flood, and race on them at the summer feast" }
+  - { name: washland, grid: [10, -22], title: "Washland", description: "The broad washes where the nymph's brook floods out into shallow water among willows, where the wildfowlers go out before dawn in winter" }
+  - { name: sea_bank, grid: [8, -23], title: "Sea Bank", description: "The great earth bank at the fen's end that keeps the sea out, the sluice outfall through it, and the samphire gatherers on the salt marsh beyond" }

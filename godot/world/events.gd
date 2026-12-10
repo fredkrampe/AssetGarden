@@ -119,6 +119,15 @@ extends Node3D
 ## - Saint George's fire on Dragon Hill in spring, after dark when it is dry: the bonfire beside the dragon's scar.
 ## - The Boxing Day meet at the Hunt Kennels on Boxing Day morning: the hunt gathering in the kennel yard.
 ## - The music in the Elf Hill on midsummer nights near midnight: lights dancing on its crown.
+## - Mowing the sedge in the Sedge Fen in early summer, by day when it is dry: the cutters at work among the ricks.
+## - The goose drive on Goose Green before Michaelmas, of a dry morning: the goose-herds rounding up the flock.
+## - The eel fair at the Eel Market at Saint Etheldreda's in autumn, by day when it is dry: stalls and a crowd round
+##   the cross.
+## - The stilt race on the Stilt Drove at the summer feast, by day when it is dry: the fen folk racing on stilts.
+## - The wildfowlers on the Washland in winter, every other dry morning before dawn: their lanterns going out from
+##   the bothy.
+## - Gathering samphire beyond the Sea Bank in late summer, by day when it is dry: the gatherers out on the salt
+##   marsh.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -173,7 +182,8 @@ extends Node3D
 ## every night from dusk to dawn, a glint going over the coins in the coin tree's log every third clear night, and
 ## the knappers at work in the Knappers' Yard by day when it is dry; and below the guildhall, the salt boilers' fires
 ## under the pans at the Salt Springs by day, the carrier's lantern down the Holloway every other evening, and the
-## wise woman's candles in her porch every evening.
+## wise woman's candles in her porch every evening; and down in the far fen, the lamps on the lighters at the Hythe
+## every evening and the sluice keeper's lantern on his round at the Fen Sluice every other night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -876,6 +886,41 @@ const EVENTS := [
 		"hours": [23.0, 1.0], "weather": "", "every": 1, "kind": "dance", "size": 6.0, "see": 60.0,
 		"season": Vector2(1.45, 1.55),
 		"hint": "On midsummer nights near midnight: lights dancing on the crown of the Elf Hill below the kennels, and music from inside the hill."},
+	{"id": "lighter_lamps", "name": "The lighters' lamps", "at": [["hythe", 1.5, 16.0]],
+		"hours": ["set-0.3", "set+3"], "weather": "", "every": 1, "kind": "candles", "size": 3.0, "see": 60.0,
+		"hint": "Every evening: the lamps lit on the lighters moored at the Hythe, the fen boats in from the turf fens tied up at the jetty for the night."},
+	{"id": "sedge_mowing", "name": "Mowing the sedge", "at": [["sedge_fen", 14.0, -14.0]],
+		"hours": ["rise+1", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 6.0, "see": 60.0,
+		"season": Vector2(1.15, 1.45), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-6.0, -4.0], [-2.0, 2.0], [3.0, -3.0], [6.0, 3.0]],
+		"hint": "In early summer, by day when it is dry: the sedge cutters mowing in the Sedge Fen below the teasel field and stacking the sedge in ricks for thatch."},
+	{"id": "goose_drive", "name": "The goose drive", "at": [["goose_green", 0.0, 10.0]],
+		"hours": ["rise+1", "rise+5"], "weather": "dry", "every": 1, "kind": "folk", "size": 9.0, "see": 60.0,
+		"season": Vector2(2.05, 2.15), "count": 3, "scale": 0.9, "mode": "play",
+		"hint": "Before Michaelmas, of a dry morning: the goose-herds rounding up the geese on Goose Green to drive them to the Michaelmas market, the geese scattering every way."},
+	{"id": "eel_fair", "name": "The eel fair", "at": [["eel_market", 1.0, 0.0]],
+		"hours": ["rise+1.5", "set-0.5"], "weather": "dry", "every": 1, "kind": "fair", "size": 7.0, "see": 120.0,
+		"season": Vector2(2.45, 2.6),
+		"hint": "At Saint Etheldreda's in autumn, by day when it is dry: the eel fair at the crossroads south of the Lantern Tower, the eel men's stalls and the crowd round the market cross."},
+	{"id": "sluice_round", "name": "The sluice keeper's round", "at": [["fen_sluice", -5.0, 0.0]],
+		"hours": [22.0, 4.0], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"count": 1, "speed": 0.8, "lift": 1.3, "pause": 120.0,
+		"path": [[4.0, -24.0], [4.0, -8.0], [4.0, 1.0], [-12.0, 2.0], [-24.0, 2.0]],
+		"hint": "Every other night: the sluice keeper's lantern going along the causeway and the dyke bank at the Fen Sluice, watching the water."},
+	{"id": "stilt_race", "name": "The stilt race", "at": [["stilt_drove", -9.0, 8.0]],
+		"hours": ["rise+3", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 7.0, "see": 60.0,
+		"season": Vector2(1.3, 1.4), "count": 5, "scale": 1.1, "mode": "play",
+		"hint": "At the summer feast, by day when it is dry: the fen folk racing on their stilts on the feast ground by the Stilt Drove."},
+	{"id": "wildfowlers", "name": "The wildfowlers", "at": [["washland", -16.0, 4.0]],
+		"hours": ["rise-2", "rise"], "weather": "dry", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"season": Vector2(3.0, 3.95), "count": 3, "speed": 0.5, "gap": 5.0, "lift": 1.0, "pause": 30.0,
+		"path": [[-21.0, 6.0], [-16.0, 2.0], [-14.0, -8.0], [-12.0, -16.0], [-12.0, -20.0], [0.0, -20.0]],
+		"hint": "In winter, every other dry morning before dawn: the wildfowlers' lanterns going out from their bothy on the Washland to wait for the duck."},
+	{"id": "samphire", "name": "Gathering samphire", "at": [["sea_bank", 4.0, 14.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 8.0, "see": 60.0,
+		"season": Vector2(1.55, 1.85), "count": 4, "scale": 0.9, "mode": "work",
+		"spots": [[-6.0, -3.0], [-2.0, 3.0], [3.0, -2.0], [7.0, 4.0]],
+		"hint": "In late summer, by day when it is dry: the samphire gatherers out on the salt marsh beyond the Sea Bank, bent over with their baskets."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

@@ -37,7 +37,8 @@ extends Node
 ## into the coin tree, pick up a flint at the Knappers' Yard, look at a scarecrow and up at the fen lantern (the
 ## Lantern Tower's ruined church tower, by SECTION_KINDS), tilt at the quintain, look into a salt pan at the Salt
 ## Springs, pat the hounds at the Hunt Kennels, smell the wise woman's herbs (her drying racks, by SECTION_KINDS) and
-## touch the stones on Dragon Hill and at the Elf Hill's door (by SECTION_KINDS),
+## touch the stones on Dragon Hill and at the Elf Hill's door (by SECTION_KINDS), wind the sluice gate in the Sea
+## Bank, shoo the geese on Goose Green,
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -103,6 +104,7 @@ const KINDS := {
 	"plague_stone": "plague", "teasel_rack": "teasel", "blind_house": "blindhouse", "runestone": "_stone",
 	"popinjay_pole": "popinjay", "coin_log": "coins", "flint_pile": "flints", "scarecrow": "scarecrow",
 	"quintain": "quintain", "salt_pan": "saltpan", "hound_couple": "hounds",
+	"sluice_gate": "sluice", "goose_gaggle": "geese",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -153,7 +155,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"greenman": 5.0, "beeboles": 3.6, "bogoak": 3.6, "hobcave": 7.0, "marketcross": 3.6, "bellpit": 3.0,
 		"nymph": 4.0, "withies": 2.4, "plague": 2.2, "teasel": 2.6, "blindhouse": 4.0,
 		"maiden": 2.4, "denehole": 7.0, "popinjay": 4.0, "coins": 3.0, "flints": 2.6, "scarecrow": 2.2, "lantern": 9.0,
-		"quintain": 3.0, "saltpan": 3.0, "hounds": 2.4, "herbs": 2.6, "dragonstone": 3.0, "elfdoor": 3.0}
+		"quintain": 3.0, "saltpan": 3.0, "hounds": 2.4, "herbs": 2.6, "dragonstone": 3.0, "elfdoor": 3.0, "sluice": 4.0,
+		"geese": 2.6}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -907,6 +910,18 @@ const LINES := {
 		"Run round the hill seven times widdershins and the door opens, they say. Nobody says what happens next.",
 		"Someone has left a bowl of milk at the foot of the stone. It is empty, and the bowl is clean.",
 	],
+	"sluice": [
+		"You lean on the winding wheel. It does not move an inch. The keeper winds it at low tide, when the sea is not pushing back.",
+		"Below the gate the outfall runs out across the marsh to the sea. Above it the whole fen drains down to this one door.",
+		"The gate's timbers are black and green with weed up to a line. That line is where the sea reached in the great flood.",
+		"Someone has carved a date into the crossbeam and a little boat beside it. Nobody remembers who.",
+	],
+	"geese": [
+		"You flap your arms at the geese. The gander lowers his head, hisses, and comes straight at you. You leave.",
+		"The geese waddle off a few yards, complaining loudly, and start grazing again exactly as before.",
+		"One goose looks at you with a hard blue eye, as if it knows your name and does not think much of it.",
+		"Their feathers go to the fletchers for arrows and their down into the squire's pillows. The geese are not consulted.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1243,6 +1258,10 @@ func prompt(near: Array) -> String:
 			return "Q  Touch the dragon stone"
 		"elfdoor":
 			return "Q  Knock on the elves' door"
+		"sluice":
+			return "Q  Wind the sluice gate"
+		"geese":
+			return "Q  Shoo the geese"
 	return ""
 
 
@@ -1328,7 +1347,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1359,7 +1378,7 @@ P walks on."
 					"coins": "THE COIN TREE", "flints": "THE FLINTS", "scarecrow": "A SCARECROW",
 					"lantern": "THE LANTERN TOWER", "quintain": "THE QUINTAIN", "saltpan": "THE SALT PAN",
 					"hounds": "THE HOUNDS", "herbs": "THE WISE WOMAN'S HERBS", "dragonstone": "THE DRAGON STONE",
-					"elfdoor": "THE ELVES' DOOR"}
+					"elfdoor": "THE ELVES' DOOR", "sluice": "THE SLUICE GATE", "geese": "THE GEESE"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

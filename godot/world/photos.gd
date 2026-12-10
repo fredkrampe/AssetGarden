@@ -313,6 +313,15 @@ const SHOTS := [
 	["boxing_day_meet", 5, "The Boxing Day meet", "event:boxing_day_meet", 50.0, 1, Vector2.ZERO, "", "At the Hunt Kennels, Boxing Day."],
 	["elf_music", 5, "The music in the hill", "event:elf_music", 50.0, 1, Vector2.ZERO, "", "On the Elf Hill, midsummer night."],
 	["quintain", 3, "The quintain", "prop:quintain", 20.0, 1, Vector2.ZERO, "", "On the Quintain Green."],
+	["lighter_lamps", 5, "The lighters' lamps", "event:lighter_lamps", 50.0, 1, Vector2.ZERO, "", "At the Hythe, of an evening."],
+	["sedge_mowing", 5, "Mowing the sedge", "event:sedge_mowing", 50.0, 1, Vector2.ZERO, "", "In the Sedge Fen, early summer."],
+	["goose_drive", 5, "The goose drive", "event:goose_drive", 50.0, 1, Vector2.ZERO, "", "On Goose Green, before Michaelmas."],
+	["eel_fair", 5, "The eel fair", "event:eel_fair", 70.0, 1, Vector2.ZERO, "", "At the Eel Market, Saint Etheldreda's."],
+	["sluice_round", 5, "The sluice keeper's round", "event:sluice_round", 60.0, 1, Vector2.ZERO, "", "At the Fen Sluice, by night."],
+	["stilt_race", 5, "The stilt race", "event:stilt_race", 50.0, 1, Vector2.ZERO, "", "At the Stilt Drove, the summer feast."],
+	["wildfowlers", 5, "The wildfowlers", "event:wildfowlers", 60.0, 1, Vector2.ZERO, "", "At the Washland, a winter dawn."],
+	["samphire", 5, "Gathering samphire", "event:samphire", 50.0, 1, Vector2.ZERO, "", "Beyond the Sea Bank, late summer."],
+	["sluice_gate", 3, "The sluice gate", "prop:sluice_gate", 25.0, 1, Vector2.ZERO, "", "In the Sea Bank."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -331,7 +340,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"reed_stook": 1.0, "village_stocks": 0.5, "woad_mill": 0.8, "pig_01": 0.4, "staddle_granary": 2.0,
 		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
-		"coin_log": 0.4, "quintain": 1.8}
+		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree
