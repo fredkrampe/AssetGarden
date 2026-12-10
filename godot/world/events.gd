@@ -1141,7 +1141,7 @@ const EVENTS := [
 		"hint": "Now and then, late at night: a pale light at the hangman's stone on the open down, where the sheep stealer was found."},
 	{"id": "ridgeway_drove", "name": "The drove on the Ridgeway", "at": [["ridgeway", 0.0, -3.0]],
 		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "drove", "size": 1.0, "see": 80.0,
-		"season": Vector2(2.2, 2.5), "count": 6, "gap": 3.2, "speed": 0.8, "pause": 30.0,
+		"season": Vector2(2.2, 2.5), "count": 6, "gap": 3.2, "speed": 0.8, "pause": 8.0,
 		"path": [[23.5, 0.0], [8.0, -2.0], [-8.0, -4.0], [-23.5, -6.0]],
 		"hint": "In autumn, by day when it is dry: cattle driven west along the old green road on the top of the down, to the fairs beyond the vale."},
 	{"id": "bostal_carter", "name": "The carter on the bostal", "at": [["bostal", 0.0, 2.0]],
