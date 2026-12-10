@@ -106,7 +106,7 @@ def main():
             lines = p.stdout.strip().splitlines() or [n]
             print('  ' + lines[-1])
             for ln in lines[:-1]:
-                if ln.strip().startswith('scatter:'):
+                if ln.strip().startswith(('scatter:', 'lake:')):
                     print('    ' + ln.strip())
 
     print('== connectors')

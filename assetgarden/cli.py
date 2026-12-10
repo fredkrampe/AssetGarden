@@ -415,7 +415,7 @@ def _build_world(project, sections: list[str]):
     built = worldmap.build_scenes(w, ground=ground)
     console.print(f"world: {len(names)} section(s): {', '.join(names)}"
                   + (f"; rebuilt {', '.join(f.stem for f in built)}" if built else ""))
-    for msg in worldmap.warnings(w):
+    for msg in worldmap.warnings(w, ground=ground):
         console.print(f"[yellow]{msg}[/]")
     return w
 

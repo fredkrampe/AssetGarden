@@ -96,13 +96,28 @@ def problems(world: World, imported: set[str], known: set[str], sections_dir: Pa
     return out
 
 
-def warnings(world: World, sections_dir: Path = SECTIONS_DIR) -> list[str]:
-    """Things worth fixing that do not stop the world opening (connector off the edge, no walk path)."""
+def warnings(world: World, sections_dir: Path = SECTIONS_DIR, ground: terrain.World | None = None) -> list[str]:
+    """Things worth fixing that do not stop the world opening (connector off the edge, no walk path, a stream
+    running on into a lake). `ground`: terrain_world's result, if the caller has it (the stream check needs it)."""
     out = []
     for s in world.sections:
         f = section_file(s.name, sections_dir)
         if f.exists():
             out += [f"{s.name}: {msg}" for msg in sections.load(f).problems()]
+    if ground is not None:
+        try:
+            lakes = lake_areas(world, ground)
+        except ValueError:
+            lakes = []  # a dry or spilling lake: problems() reports it
+        for stream, lake, m, (x, z) in terrain.streams_into_lakes(ground, lakes):
+            col, row = round(x / sections.TILE_M), round(-z / sections.TILE_M)
+            entry = next((s for s in world.sections if tuple(s.grid) == (col, row)), None)
+            where = (f"{entry.name}: " if entry else "") + f"stream {stream}"
+            if entry:
+                ox, oz = origin(entry)
+                where += f" (ends at {x - ox:.0f}, {z - oz:.0f})"
+            out.append(f"{where} runs {m:.0f} m on under lake {lake}: it shows as a dark tongue in the water; "
+                       "end it at the shore")
     hover_file = sections_dir / HOVERING_FILE
     if hover_file.exists():  # written by the last build_scenes
         for name, props in sorted(json.loads(hover_file.read_text("utf-8")).items()):

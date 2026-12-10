@@ -447,6 +447,31 @@ def flood(world: World, lake: Lake) -> LakeArea:
                                            sx + max(xs) * LAKE_STEP_M + pad, sz + max(zs) * LAKE_STEP_M + pad))
 
 
+STREAM_INTO_LAKE_M = 2.0  # a stream line running further than this under a lake's surface gets a warning
+
+
+def streams_into_lakes(world: World, lakes: list[LakeArea],
+                       limit: float = STREAM_INTO_LAKE_M) -> list[tuple[str, str, float, tuple[float, float]]]:
+    """(stream, lake, metres, its end (world frame)) for each stream line that runs more than `limit` m on where
+    the ground (levelled under roads, but not cut by the streams) lies under a lake's level. Out in the lake it shows as a dark tongue in the water
+    (Kingfisher Pool, the Washland until its brook was cut back): end the line at the shore."""
+    out = []
+    dry = World(world.terrain, world.levellers, [])  # the shore as it lies without the stream beds
+    for b in world.beds:
+        under: dict[str, float] = {}
+        for k in range(1, len(b.xs)):
+            (x0, z0), (x1, z1) = (b.xs[k - 1], b.zs[k - 1]), (b.xs[k], b.zs[k])
+            for lk in lakes:
+                if not lk.covers(x1, z1):
+                    continue
+                d0, d1 = dry.height(x0, z0) - lk.level, dry.height(x1, z1) - lk.level
+                if d1 < 0:  # from the shore crossing, where it lies between the two samples
+                    wet = 1.0 if d0 < 0 else -d1 / (d0 - d1)
+                    under[lk.name] = under.get(lk.name, 0.0) + wet * math.dist((x0, z0), (x1, z1))
+        out += [(b.name, name, m, (b.xs[-1], b.zs[-1])) for name, m in under.items() if m > limit]
+    return out
+
+
 def water_level(lakes: list[LakeArea], x: float, z: float) -> float | None:
     """The water surface over (x, z) in the world frame (if any lake's box covers it), else None.
     Whether it is wet there is ground < level."""

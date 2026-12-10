@@ -518,7 +518,9 @@ streams:
 - **The water** (`stream_water.gd`) is a ribbon `STREAM_WATER_M` (0.3 m) above the bed, reaching out under the
   banks, with the lake shader's ripples carried downstream. It stops where the stream runs into a lake, just
   under the lake's surface. The bed under it is a mud patch, below any road. You can wade through it: the
-  collision floor is the cut ground.
+  collision floor is the cut ground. End the stream's line at the lake's shore: one that runs on more than
+  2 m under the lake shows as a dark tongue in the water (Kingfisher Pool), and `ag world` warns of it
+  (`terrain.streams_into_lakes`).
 - **Cover**: grass and flowers keep out of the water, and reeds grow in clumps along its edges, as at a lake
   shore (`stream_level` gives cover the water level within 1.5 m of the bed's edge). The middle of the bed
   passes for 0.55 m deep (`cover.MID_STREAM_DEPTH_M`), too deep for reeds: otherwise, at 0.3 m, they fill it.

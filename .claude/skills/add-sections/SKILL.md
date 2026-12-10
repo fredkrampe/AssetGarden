@@ -145,7 +145,9 @@ background while you shape the land and lay out.
    - `surfaces` (paths: dirt, width 1.6-1.8, `ruts=False`; roads 4-6 m with ruts), `connectors`, `walk`
      (connector to connector), `walks` (each starts and ends on a connector or another walk, within 1.5 m: no
      dead-end spurs; a jetty or yard can have a surface with no walk), `streams`, `buildings`, `boundaries`,
-     `lake` level. Where a walk meets a hedge, wall or fence, end that boundary and start another past the path
+     `lake` level (it only tells placement where the water is: the water comes from the lake in world.yaml,
+     and `L.ground()` stops if there is none at that level over the tile, or warns `lake:` when a lake lies
+     over a tile whose Layout has no `lake=`). Where a walk meets a hedge, wall or fence, end that boundary and start another past the path
      (a gap of 2.5 m or so): a gate is closed and solid, and `ag world --check` flags a walk through one.
    - `L.ground()` saves the skeleton and loads the ground **with this section's levelling**, so heights for
      jetties, boats and bridges are right. Then `put` the set pieces by hand and `scatter`/`cluster` the
@@ -154,7 +156,8 @@ background while you shape the land and lay out.
      at a point; `turn_along(a, b)` lays a long prop (bridge, jetty, boardwalk) along a line.
 2. A stream that runs from one new section into another chains when its start is within 0.5 m of the other's
    end (same name); the upstream section must be generated first, because the downstream bed (and a bridge's `y`)
-   depends on it. A stream may end in a lake.
+   depends on it. A stream may end in a lake: end its line at the shore, or the world check warns that it runs
+   on under the lake (it shows there as a dark tongue in the water).
 
 ### Placement rules worth remembering
 
@@ -209,7 +212,7 @@ background while you shape the land and lay out.
    yards may stay thin on purpose. `uv run python $K/fillin.py $SCRATCH/bNN/s_NAME.py --trees A,B --bushes C,D`
    finds the `!` squares itself and adds a scatter loop for them before the script's `L.save()`; regenerate and
    run fill.py again (a square with a path or pond in it, or inside a fence, may need a hand-placed set piece).
-   `--skip "X,Z;X,Z"` leaves the squares centred there open (a green, a fair ground, a yard, flint pits): without
+   `--skip "X,Z;X,Z"` (a value starting with a minus is fine) leaves the squares centred there open (a green, a fair ground, a yard, flint pits): without
    it fillin plants trees on them. fill.py counts an asset not imported yet as 0 m tall, so run it after import.
    `scatter` never plants inside a closed wall or fence, so a walled churchyard or yard is planted by hand.
 3. **Never run plain `ag world` in a script**: it opens an interactive walker window and waits.

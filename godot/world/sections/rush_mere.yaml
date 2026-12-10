@@ -18,7 +18,7 @@ surfaces:
 streams:
 - name: carr_brook
   width: 1.2
-  points: [[-12, -24], [-11, -19], [-9, -14], [-8, -11]]
+  points: [[-12, -24], [-11, -19], [-9, -14], [-8.5, -12.4]]
 
 buildings:
 - name: BoatShed

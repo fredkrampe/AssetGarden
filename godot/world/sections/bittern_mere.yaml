@@ -23,7 +23,7 @@ surfaces:
 streams:
 - name: lyde
   width: 1.6
-  points: [[-2, -24], [-1, -16]]
+  points: [[-2, -24], [-1.2, -17.8]]
 
 buildings:
 - name: BirdHide

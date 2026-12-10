@@ -24,6 +24,16 @@ import fill  # noqa: E402
 from assetgarden import world as W  # noqa: E402
 
 
+def join_skip(argv):
+    """`--skip -4,-4;...` as `--skip=-4,-4;...`: argparse takes a value starting with '-' for an option."""
+    out = list(argv)
+    for i, arg in enumerate(out[:-1]):
+        if arg == '--skip':
+            out[i:i + 2] = [f'--skip={out[i + 1]}']
+            break
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('script', type=Path)
@@ -33,7 +43,7 @@ def main():
     ap.add_argument('--cell', type=float, default=8.0)
     ap.add_argument('--skip', default='', help='bare squares to leave open, by the centre fill.py prints: "4,12;12,12"')
     ap.add_argument('--dry-run', action='store_true')
-    a = ap.parse_args()
+    a = ap.parse_args(join_skip(sys.argv[1:]))
 
     m = re.fullmatch(r's_(\w+)\.py', a.script.name)
     if not m:

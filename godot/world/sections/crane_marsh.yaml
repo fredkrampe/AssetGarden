@@ -13,7 +13,7 @@ surfaces:
 streams:
 - name: mill_brook
   width: 1.6
-  points: [[-24, 6], [-18, 4], [-13, 2]]
+  points: [[-24, 6], [-18, 4], [-16.4, 3.4]]
 
 buildings:
 - name: WildfowlersHut

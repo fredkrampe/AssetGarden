@@ -130,6 +130,29 @@ class Layout:
         self.g = W.terrain_world(wd, W.load_sections(wd))
         e = next(s for s in wd.sections if s.name == self.name)
         self.ox, self.oz = W.origin(e)
+        self._check_lake(wd)
+
+    def _check_lake(self, wd):
+        """`lake=` only tells placement where the water is: the water itself comes from a lake in world.yaml
+        (register.yaml `lakes:`). Stop if none at this level lies over the tile; warn of one it has not been told."""
+        here = []
+        for lk in wd.terrain.lakes:
+            try:
+                area = T.flood(self.g, lk)
+            except ValueError:
+                continue  # dry or spilling: the world check says so
+            m = T.LAKE_STEP_M * 1.5  # the box's pad past the last wet sample
+            x0, z0, x1, z1 = area.rect
+            if x0 + m < self.ox + 24 and x1 - m > self.ox - 24 and z0 + m < self.oz + 24 and z1 - m > self.oz - 24:
+                here.append(area)
+        if self.lake is not None and not any(abs(a.level - self.lake) < 0.05 for a in here):
+            have = ', '.join(f'{a.name} at {a.level:g} m' for a in here) or 'none'
+            sys.exit(f'{self.name}: lake={self.lake:g}, but no lake in world.yaml lies over this tile at that level '
+                     f'(over it: {have}). Add it under `lakes:` in register.yaml and run register.py, or the '
+                     'section gets no water')
+        if self.lake is None and here:
+            print(f'  lake: {", ".join(a.name for a in here)} ({here[0].level:g} m) lies over this tile, but the '
+                  'Layout has no lake=: props may be placed in the water')
 
     def h(self, x, z):
         return self.g.height(self.ox + x, self.oz + z)

@@ -23,7 +23,7 @@ surfaces:
 streams:
 - name: springhead_beck
   width: 1.3
-  points: [[24, 0], [18, 0.5], [12, 0]]
+  points: [[24, 0], [18, 0.5], [16.5, 0.4]]
 
 buildings: []
 

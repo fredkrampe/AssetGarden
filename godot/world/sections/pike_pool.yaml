@@ -28,7 +28,7 @@ surfaces:
 streams:
 - name: pike_brook
   width: 1.2
-  points: [[-24, 0], [-19, 0], [-15, 0]]
+  points: [[-24, 0], [-19, 0], [-18, 0]]
 
 buildings:
 - name: FishHouse

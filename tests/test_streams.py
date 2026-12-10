@@ -78,6 +78,17 @@ class StreamFileAndSceneTest(unittest.TestCase):
         pts = text.split("points = PackedVector3Array(")[1].split(")")[0].split(", ")
         self.assertLessEqual(len(pts) // 3, 22)  # from the source to just inside the lake
 
+    def test_a_stream_running_on_into_a_lake_is_found(self):
+        w = bumpy(terrain.streams_for(Section(name="a", streams=[brook(points=((20, 0), (-20, 0)))]), (0, 0)))
+        under = [x for x in w.beds[0].xs if w.natural(x, 0) < w.natural(-12, 0)]
+        self.assertGreater(len(under), 3)  # the west end lies below the level picked
+        lake = terrain.LakeArea("pond", w.natural(-12, 0), (-30, -10, 30, 10))
+        ((stream, name, metres, end),) = terrain.streams_into_lakes(w, [lake])
+        self.assertEqual((stream, name, end), ("brook", "pond", (-20, 0)))
+        self.assertGreater(metres, terrain.STREAM_INTO_LAKE_M)
+        far = terrain.LakeArea("far", lake.level, (100, 100, 120, 120))  # its box covers none of the stream
+        self.assertEqual(terrain.streams_into_lakes(w, [far]), [])
+
     def test_land_cover_keeps_out_and_reeds_line_it(self):
         sec = Section(name="a", theme="countryside", walk=[(-24, 20), (24, 20)],
                       streams=[brook(points=((24, 0), (-24, 0)), width=3)])
