@@ -148,6 +148,16 @@ extends Node3D
 ## - Lights over the barrows at the Tumulus on winter nights now and then, late: the old dead walking.
 ## - Gathering the samphire under the Samphire Cliffs at midsummer, by day when it is dry: the gatherers on their
 ##   ladders.
+## - Flying the kites on the Kite Field in spring, by day when it is dry: the children running about the field.
+## - Lights over the Swallet now and then on autumn and early winter nights, late.
+## - The grey wethers going down to drink on Christmas Eve, around midnight: pale lights off the slope towards the
+##   Swallet.
+## - Digging the sand in the Sand Pit from spring to autumn, by day when it is dry: the diggers at the face.
+## - Looking for the orchids on the Orchid Bank in early summer, by day when it is dry: the parson and his daughter
+##   on the bank.
+## - Skating on the Blind Pool in deep winter, by day when it has frozen hard ("need": "ice"): skaters and a brazier
+##   on the ice.
+## - Scouring the White Horse at summer's end, by day when it is dry: the village along the horse's lines.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -208,7 +218,7 @@ extends Node3D
 ## night; and west of the Hythe, the smugglers coming up Smugglers' Lane every third night, the tide miller going
 ## down at the ebb every other evening and the lamp in the cave at Kettle Cove every third night; and on the south
 ## shore, the coastguard on his rounds every night, the curiosity hunters on the Fossil Beach every other day and the
-## light on the point every night.
+## light on the point every night; lights at the wishing well every third evening (`well_lamp`).
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1060,6 +1070,40 @@ const EVENTS := [
 		"season": Vector2(1.3, 1.7), "count": 3, "scale": 1.0, "mode": "work",
 		"spots": [[-7.6, -3.2], [7.4, -3.6], [-5.2, 1.2]],
 		"hint": "In midsummer, by day when it is dry: the samphire gatherers on their ladders under the cliffs below Gull Ness."},
+	{"id": "kite_flying", "name": "Flying the kites", "at": [["kite_field", 2.0, 2.0]],
+		"hours": ["rise+2", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 9.0, "see": 70.0,
+		"season": Vector2(0.1, 0.6), "count": 6, "scale": 0.75, "mode": "play",
+		"hint": "In spring, by day when it is dry: the children running with their kites on the open field west of the wishing well."},
+	{"id": "well_lamp", "name": "The lamp at the wishing well", "at": [["wishing_well", 6.0, -2.0]],
+		"hours": ["set+0.3", "set+3"], "weather": "", "every": 3, "kind": "candles", "size": 2.0, "see": 60.0,
+		"hint": "Every third evening after dark: candles left burning on the well-head in the hazel grove under the pest house down."},
+	{"id": "swallet_lights", "name": "The lights at the swallet", "at": [["swallet", -1.5, -6.0]],
+		"hours": [22.0, 2.0], "weather": "", "every": 5, "kind": "wisps", "size": 5.0, "see": 50.0,
+		"season": Vector2(2.3, 3.3),
+		"hint": "Now and then on autumn and early winter nights, late: little lights over the hole where the stream goes into the chalk."},
+	{"id": "wethers_drinking", "name": "The grey wethers going down to drink", "at": [["grey_wethers", 0.0, 0.0]],
+		"hours": [23.0, 1.0], "weather": "", "every": 1, "kind": "procession", "size": 1.0, "see": 70.0,
+		"season": Vector2(3.44, 3.5), "count": 7, "speed": 0.3, "gap": 3.0, "lift": 0.8, "glow": 1.8, "pause": 20.0,
+		"path": [[-12.0, -10.0], [-6.0, -6.0], [0.0, -2.0], [6.0, 2.0], [12.0, 4.0], [18.0, 5.0], [23.0, 6.0]],
+		"hint": "On Christmas Eve, around midnight: pale lights going down off the stone-strewn slope towards the swallet, as the old stones go to drink."},
+	{"id": "sand_digging", "name": "Digging the sand", "at": [["sand_pit", -10.0, -10.0]],
+		"hours": ["rise+1.5", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.2, 2.6), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, -4.0], [3.0, -2.0], [6.0, 1.0]],
+		"hint": "From spring to autumn, by day when it is dry: the sand diggers at the face of the old pit, filling the barrows and the cart."},
+	{"id": "orchid_hunting", "name": "Looking for the orchids", "at": [["orchid_bank", 0.0, 10.0]],
+		"hours": ["rise+2.5", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.85, 1.2), "count": 2, "scale": 1.0, "mode": "work", "spots": [[-4.0, -1.0], [3.0, 2.0]],
+		"hint": "In early summer, by day when it is dry: the parson and his daughter bent over the turf of the chalk bank, looking for the orchids."},
+	{"id": "pool_skating", "name": "Skating on the Blind Pool", "at": [["lake:blind_pool", 0.0, 0.0]],
+		"hours": ["rise+1.75", "set-0.5"], "weather": "", "every": 1, "kind": "fair", "size": 6.0, "see": 100.0,
+		"season": Vector2(3.1, 3.95), "need": "ice",
+		"hint": "In deep winter, when the pool in the hollow of the down freezes hard, by day: the village out skating, with a brazier on the ice."},
+	{"id": "horse_scouring", "name": "Scouring the white horse", "at": [["white_horse", 0.0, 0.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(1.7, 1.9), "count": 8, "scale": 1.0, "mode": "work",
+		"spots": [[-10.0, 3.0], [-3.0, 1.0], [5.0, 1.0], [11.0, 3.0], [-7.0, 8.0], [1.0, 8.5], [9.0, 8.0], [-16.0, -1.5]],
+		"hint": "At summer's end, by day when it is dry: the village along the lines of the white horse, weeding and scouring the chalk clean."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

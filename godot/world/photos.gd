@@ -349,6 +349,14 @@ const SHOTS := [
 	["lighthouse_lamp", 5, "The light on the point", "event:lighthouse_lamp", 60.0, 1, Vector2.ZERO, "", "At the Lighthouse, by night."],
 	["samphire_gathering", 5, "Gathering the samphire", "event:samphire_gathering", 45.0, 1, Vector2.ZERO, "", "Under the Samphire Cliffs, at midsummer."],
 	["lighthouse", 3, "The lighthouse", "prop:lighthouse", 60.0, 1, Vector2.ZERO, "", "On the point below Coastguard Row."],
+	["kite_flying", 5, "Flying the kites", "event:kite_flying", 50.0, 1, Vector2.ZERO, "", "On the Kite Field, in spring."],
+	["well_lamp", 5, "The lamp at the wishing well", "event:well_lamp", 40.0, 1, Vector2.ZERO, "", "At the Wishing Well, some evenings."],
+	["swallet_lights", 5, "The lights at the swallet", "event:swallet_lights", 40.0, 1, Vector2.ZERO, "", "At the Swallet, autumn nights."],
+	["wethers_drinking", 5, "The grey wethers going down to drink", "event:wethers_drinking", 45.0, 1, Vector2.ZERO, "", "At the Grey Wethers, Christmas Eve."],
+	["sand_digging", 5, "Digging the sand", "event:sand_digging", 45.0, 1, Vector2.ZERO, "", "In the Sand Pit, spring to autumn."],
+	["orchid_hunting", 5, "Looking for the orchids", "event:orchid_hunting", 45.0, 1, Vector2.ZERO, "", "On the Orchid Bank, early summer."],
+	["pool_skating", 5, "Skating on the Blind Pool", "event:pool_skating", 50.0, 1, Vector2.ZERO, "", "On the Blind Pool, when it freezes."],
+	["horse_scouring", 5, "Scouring the white horse", "event:horse_scouring", 60.0, 1, Vector2.ZERO, "", "At the White Horse, summer's end."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,

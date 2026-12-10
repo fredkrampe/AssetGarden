@@ -59,6 +59,7 @@ terrain:
     - { name: oyster_creek, at: [9, -23], level: -1.8 }
     - { name: chapel_holm, at: [11, -23], level: -2.2 }
     - { name: kettle_cove, at: [3, -23], level: -1.6 }
+    - { name: blind_pool, at: [-2, -23], level: -0.4 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -673,6 +674,17 @@ terrain:
     - [0, -25, -1.8, 0.15] # foreshore below the fossil beach (no section)
     - [1, -25, -1.5, 0.15] # foreshore below the lighthouse (no section)
     - [2, -25, -1.2, 0.2] # foreshore below the samphire cliffs (no section)
+    # the downs west of the tolmen: the kite field, the wishing well, the swallet, the grey wethers, the sand pit, the orchid bank, the blind pool and the white horse: kite_field, wishing_well, swallet, grey_wethers, sand_pit, orchid_bank, blind_pool, white_horse
+    - [-2, -20, 2.2, 0.4] # kite_field: the open field on the down west of the well
+    - [-1, -20, 2.8, 0.5] # wishing_well: the spring under the pest house down
+    - [-2, -21, 0.8, 0.4] # swallet: the dip where the well stream sinks into the chalk
+    - [-3, -21, 3.0, 0.8] # grey_wethers: the sarsen-strewn slope
+    - [-3, -22, 0.6, 0.3] # sand_pit: the floor of the sand diggings
+    - [-2, -22, 3.2, 0.7] # orchid_bank: the steep south-facing chalk bank
+    - [-2, -23, -0.8, 0.2] # blind_pool: the hollow holding the pool
+    - [-1, -23, 3.5, 0.4] # white_horse: the down the horse is cut in, falling south
+    - [-3, -23, 1.6, 0.4] # the blind pool's west rim (no section)
+    - [-2, -24, 1.2, 0.3] # the blind pool's south rim (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1132,3 +1144,11 @@ sections:
   - { name: fossil_beach, grid: [0, -24], title: "Fossil Beach", description: "Shingle under the clay slips of the down where the curiosity hunters split stones for snakestones and thunderbolts" }
   - { name: lighthouse, grid: [1, -24], title: "Lighthouse", description: "The old light on the low point below the coastguards, the keeper's cottage and the oil store, and the lamp lit every night" }
   - { name: samphire_cliffs, grid: [2, -24], title: "Samphire Cliffs", description: "The broken cliff foot below Gull Ness where the samphire gatherers climb on ropes for the rock samphire" }
+  - { name: kite_field, grid: [-2, -20], title: "Kite Field", description: "An open field on the down west of the wishing well where the children fly their kites in the spring wind" }
+  - { name: wishing_well, grid: [-1, -20], title: "Wishing Well", description: "A spring in a hazel grove under the pest house down, its stone well-head hung with rags and the coins of wishers in its water" }
+  - { name: swallet, grid: [-2, -21], title: "Swallet", description: "A dip in the down where the stream from the wishing well runs into a hole in the chalk and is gone" }
+  - { name: grey_wethers, grid: [-3, -21], title: "Grey Wethers", description: "A slope strewn with sarsen stones lying in the turf like a flock of grey sheep, said to go down to drink on Christmas Eve" }
+  - { name: sand_pit, grid: [-3, -22], title: "Sand Pit", description: "Old sand diggings in the side of the down, yellow faces and spoil heaps, the carts that take the sand away" }
+  - { name: orchid_bank, grid: [-2, -22], title: "Orchid Bank", description: "A steep south-facing chalk bank of short turf where the orchids come up in early summer" }
+  - { name: blind_pool, grid: [-2, -23], title: "Blind Pool", description: "A still pool in a hollow of the down with no stream in or out, where the village skates when it freezes hard" }
+  - { name: white_horse, grid: [-1, -23], title: "White Horse", description: "A great white horse cut through the turf into the chalk of the down, scoured clean by the village in late summer" }

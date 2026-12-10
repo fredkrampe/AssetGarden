@@ -268,6 +268,14 @@ const EVENT_TALK := {
 	"fossil_hunting": "The clay slips down onto the beach every winter and the curiosity hunters are down there splitting stones. Snakestones, coiled up like a sleeping adder; thunderbolts like a bullet. The gentry pay a shilling for a good one.",
 	"lighthouse_lamp": "The keeper lights the lamp at the light on the point at sunset and sits up with it all night, winding the clockwork that turns it. Twenty years and he's never once let it go out. He says he can't sleep in the dark any more.",
 	"samphire_gathering": "Midsummer the samphire men go up the cliffs below Gull Ness on ropes and ladders for the rock samphire. Pickled, it is, and sent up to London in barrels. Half way up the cliff, hanging by a rope; a dreadful trade.",
+	"kite_flying": "When the spring winds get up the children are all out on the Kite Field with their kites, paper and lath and a tail of rag bows. Half of them end up in the thorn hedge.",
+	"well_lamp": "Somebody lights candles at the wishing well of an evening, now and then. A girl wanting a sweetheart, or a mother with a sick child. You don't ask, and you don't blow them out.",
+	"swallet_lights": "The stream goes into the hole at the Swallet and comes out again, they say, at a spring three miles off. A duck went in once and came out the other end with its feathers all gone. And some nights there's lights over the hole.",
+	"wethers_drinking": "The grey wethers are sheep turned to stone, and on Christmas Eve at midnight they go down to the swallet to drink. Don't be on the slope then. Anything in their way gets crushed, and they're back in their places by the time the clock's done striking.",
+	"sand_digging": "They're digging in the sand pit again. Builders' sand, and sand for the floors, scattered fresh on the flags and swept out on Saturday. The children slide down the faces when the diggers aren't looking.",
+	"orchid_hunting": "The parson's on the orchid bank every fine day this time of year, with his little book. Bee orchids, fly orchids, the lady's tresses. He presses them, poor things. Says he's found one that looks like a monkey.",
+	"pool_skating": "Nothing runs in or out of the blind pool, so it's the first to freeze and the last to thaw. When it bears, the whole village is out skating on it, bones strapped to their boots, and a brazier for the chestnuts.",
+	"horse_scouring": "Every summer's end the whole village goes up and scours the white horse, pulling the weeds out of the chalk and raking it clean. Let it go a few years and the turf takes it back, and then where would we be? There's beer afterwards, and cheese rolling.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -402,6 +410,13 @@ const COMING_TALK := {
 	"sheep_shearing": "The shearers will be on the Skylark Down %s, in early summer.",
 	"barrow_lights": "The lights will be over the barrows %s, when the winter nights come.",
 	"samphire_gathering": "The samphire men will be on the cliffs %s, at midsummer.",
+	"kite_flying": "The children will be out flying their kites %s, when the spring winds come.",
+	"swallet_lights": "The nights are drawing in; they'll be seeing lights at the swallet again %s.",
+	"wethers_drinking": "It'll be Christmas Eve %s, when the grey wethers go down to drink.",
+	"sand_digging": "They'll open the sand pit again %s, once the ground's dried out.",
+	"orchid_hunting": "The orchids will be up on the bank %s, and the parson with them.",
+	"pool_skating": "If the frost holds, the blind pool will bear %s, and we'll all be skating.",
+	"horse_scouring": "We'll be scouring the white horse %s, at the end of the summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
