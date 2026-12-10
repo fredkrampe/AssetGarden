@@ -128,6 +128,14 @@ extends Node3D
 ##   the bothy.
 ## - Gathering samphire beyond the Sea Bank in late summer, by day when it is dry: the gatherers out on the salt
 ##   marsh.
+## - Games on the Dune Links in summer, by day when it is dry: the fisher children running on the dunes.
+## - The herring smoking at the Net Lofts through the autumn herring season, by day: the smokehouse fires.
+## - Boiling the salt at the Saltern from late spring to autumn, by day when it is dry: fires under the pans.
+## - The oyster dredgers going out at Oyster Creek from autumn to spring, every other morning before dawn: lanterns
+##   down to the jetty.
+## - The corpse lights over the Wreck Strand every other winter night: pale lights over the wreck.
+## - Washing the marsh sheep at the Looker's Hut at the start of summer, by day when it is dry: the sheep through the
+##   dyke.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -183,7 +191,9 @@ extends Node3D
 ## the knappers at work in the Knappers' Yard by day when it is dry; and below the guildhall, the salt boilers' fires
 ## under the pans at the Salt Springs by day, the carrier's lantern down the Holloway every other evening, and the
 ## wise woman's candles in her porch every evening; and down in the far fen, the lamps on the lighters at the Hythe
-## every evening and the sluice keeper's lantern on his round at the Fen Sluice every other night.
+## every evening and the sluice keeper's lantern on his round at the Fen Sluice every other night; and along the
+## coast, the cocklers on the Cockle Sands every other dry morning and the lamp in the chapel at Chapel Holm every
+## night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -921,6 +931,40 @@ const EVENTS := [
 		"season": Vector2(1.55, 1.85), "count": 4, "scale": 0.9, "mode": "work",
 		"spots": [[-6.0, -3.0], [-2.0, 3.0], [3.0, -2.0], [7.0, 4.0]],
 		"hint": "In late summer, by day when it is dry: the samphire gatherers out on the salt marsh beyond the Sea Bank, bent over with their baskets."},
+	{"id": "dune_games", "name": "Games on the dunes", "at": [["dune_links", 4.0, 10.0]],
+		"hours": ["rise+3", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 6.0, "see": 60.0,
+		"season": Vector2(1.0, 1.9), "count": 5, "scale": 0.7, "mode": "play",
+		"hint": "In summer, by day when it is dry: the fisher children running and sliding on the dunes at the coast's west end."},
+	{"id": "cocklers", "name": "The cocklers on the sands", "at": [["cockle_sands", 4.0, 13.0]],
+		"hours": ["rise+1.5", "rise+5"], "weather": "dry", "every": 2, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 4, "scale": 1.0, "mode": "work", "spots": [[-10.0, 5.0], [-4.0, 7.0], [6.0, 6.0], [12.0, 3.0]],
+		"hint": "Every other dry morning, when the tide is out: the cocklers raking on the sands below the dunes."},
+	{"id": "herring_smoke", "name": "The herring smoking", "at": [["net_lofts", 5.4, 5.0]],
+		"hours": ["rise+1", "set"], "weather": "", "every": 1, "kind": "forge", "size": 0.7, "see": 70.0,
+		"season": Vector2(2.0, 2.9), "smoke": [2.6, 7.2, 0.0],
+		"hint": "Through the herring season in autumn, by day: the smokehouse fires lit in the fishers' hamlet on the shingle."},
+	{"id": "saltern_pans", "name": "Boiling the salt",
+		"at": [["saltern", -12.0, 4.2], ["saltern", -6.5, 4.0], ["saltern", 5.4, 8.6]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "fire", "size": 0.6, "see": 60.0,
+		"season": Vector2(0.8, 2.3),
+		"hint": "From late spring to autumn, by day when it is dry: fires under the brine pans before the salt cotes on the marsh."},
+	{"id": "oyster_dredgers", "name": "The oyster dredgers going out", "at": [["oyster_creek", 10.0, 18.0]],
+		"hours": ["rise-1.5", "rise+0.3"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 60.0,
+		"season": Vector2(2.0, 4.6), "count": 3, "speed": 0.5, "gap": 4.0, "lift": 0.9, "pause": 30.0,
+		"path": [[17.0, 17.0], [12.0, 18.0], [6.0, 19.2], [3.0, 19.4], [2.0, 17.0]],
+		"hint": "Every other morning before dawn, from autumn to spring: the dredgers' lanterns going down from the oyster house to the jetty on the creek."},
+	{"id": "corpse_lights", "name": "The corpse lights on the strand", "at": [["wreck_strand", 0.0, 12.0]],
+		"hours": ["set+1.5", 3.0], "weather": "", "every": 2, "kind": "wisps", "size": 7.0, "see": 70.0,
+		"season": Vector2(3.0, 3.95),
+		"hint": "Every other winter night: pale lights going over the wreck on the strand, where the drowned crew lie."},
+	{"id": "holm_lamp", "name": "The lamp at the holm chapel", "at": [["chapel_holm", 15.4, 1.0]],
+		"hours": ["set-0.3", "rise+0.2"], "weather": "", "every": 1, "kind": "candles", "size": 2.5, "see": 70.0,
+		"hint": "Every night, dusk to dawn: the lamp lit in the chapel on the holm above the pilgrims' pool, for the boats."},
+	{"id": "sheep_wash", "name": "Washing the marsh sheep", "at": [["lookers_hut", -1.0, 17.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(0.85, 1.1), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[-3.0, -1.0], [1.0, 0.0], [-1.0, 3.0]],
+		"hint": "At the start of summer, by day when it is dry: the lookers washing the marsh sheep in the dyke before the shearing."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

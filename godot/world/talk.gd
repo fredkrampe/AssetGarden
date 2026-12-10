@@ -244,6 +244,14 @@ const EVENT_TALK := {
 	"stilt_race": "At the summer feast they race on stilts at the drove. Fen folk walk on them over the floods all winter, so they're quicker on stilts than you or I are on foot. Someone always goes in the dyke.",
 	"wildfowlers": "Winter mornings the wildfowlers go out on the Washland before it's light, after the duck coming in off the sea. You see their lanterns go out and then go dark when they settle in the reeds to wait.",
 	"samphire": "Late summer the women go out on the marsh past the sea bank for the samphire. Pickled, it keeps all winter. Mind the creeks, though: the tide comes in quicker than you can run.",
+	"dune_games": "In summer the fisher children are out on the dunes all day, rolling down them and digging in the sand. The warrener shouts at them for frightening his rabbits, and they shout back.",
+	"cocklers": "When the tide's out of a morning the cocklers go down on the sands with their rakes and riddles. You keep to the poles out there; the sand in the hollows will take a cart and a horse.",
+	"herring_smoke": "The herring are in, and the smokehouse at the net lofts is going day and night. Oak chips, slow. You'll smell it from the sea bank. My clothes have smelt of it since I was a boy.",
+	"saltern_pans": "They're boiling at the saltern, down below the eel market. They let the sea in at high tide, let it lie, and boil what's left in the pans over a turf fire till it's all salt. The eel men buy it by the basket.",
+	"oyster_dredgers": "The dredgers at the oyster creek are out before light, while there's an R in the month. You'll see their lanterns going down to the jetty. They lay the young oysters on the beds and dredge the grown ones.",
+	"corpse_lights": "Don't walk the wreck strand on a winter night. The ship came ashore in a gale with all her crew, and they're buried in the sand by her. Some nights there are lights going over her ribs, looking for the way home.",
+	"holm_lamp": "There's a lamp lit in the chapel on the holm every night, dusk to dawn, and has been since before the sea bank was built. The boats steer by it round the end of the sands. The pilgrims leave oil for it.",
+	"sheep_wash": "They're washing the marsh sheep down at the looker's hut, through the dyke a few at a time before the shearing. The sheep hate it and so do the lookers. Wet to the waist all day.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -362,6 +370,12 @@ const COMING_TALK := {
 	"stilt_race": "The stilt race at the drove is %s, at the summer feast.",
 	"wildfowlers": "The wildfowlers will be going out on the washes %s, when winter comes.",
 	"samphire": "They'll be gathering samphire past the sea bank %s, in late summer.",
+	"dune_games": "The children will be out on the dunes %s, once summer comes.",
+	"herring_smoke": "The herring will be in %s, and the smokehouse going, once autumn comes.",
+	"saltern_pans": "They'll be boiling the salt at the saltern %s, once the weather's warm.",
+	"oyster_dredgers": "The dredgers will be going out on the oyster creek %s, when the months have an R in them.",
+	"corpse_lights": "The lights will be on the wreck strand %s, once winter comes.",
+	"sheep_wash": "They'll be washing the marsh sheep %s, before the shearing at the start of summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

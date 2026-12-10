@@ -56,6 +56,8 @@ terrain:
     - { name: sallow_mere, at: [12, -21], level: -1.2 }
     - { name: hythe, at: [4, -22], level: -2.4 }
     - { name: washland, at: [10, -22], level: -1.8 }
+    - { name: oyster_creek, at: [9, -23], level: -1.8 }
+    - { name: chapel_holm, at: [11, -23], level: -2.2 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -635,6 +637,17 @@ terrain:
     - [9, -22, 0.0, 0.2] # stilt_drove: the wet fen the drove crosses
     - [10, -22, -2.4, 0.3] # washland: the hollow the nymph's brook floods
     - [8, -23, 0.6, 0.8] # sea_bank: the sea bank at the fen's end
+    # the coast south of the fen, beyond the sea bank: the dune links, the cockle sands, the net lofts, the saltern, the oyster creek, the wreck strand, the chapel holm and the looker's hut: dune_links, cockle_sands, net_lofts, saltern, oyster_creek, wreck_strand, chapel_holm, lookers_hut
+    - [4, -23, 1.6, 1.0] # dune_links: the sand dunes at the coast's west end
+    - [5, -23, -0.4, 0.15] # cockle_sands: the flat cockle sands
+    - [6, -23, 0.3, 0.2] # net_lofts: the fishers' hamlet on the shingle
+    - [7, -23, 0.1, 0.2] # saltern: the salt cotes on the marsh
+    - [9, -23, -2.2, 0.3] # oyster_creek: the hollow holding the oyster creek
+    - [10, -23, 0.2, 0.3] # wreck_strand: the strand where the wreck lies
+    - [11, -23, -2.4, 0.3] # chapel_holm: the hollow holding the pilgrims' pool below the holm
+    - [11, -22, 0.4, 0.3] # lookers_hut: the marsh grazing east of the washland
+    # the coast south of the fen, beyond the sea bank: the dune links, the cockle sands, the net lofts, the saltern, the oyster creek, the wreck strand, the chapel holm and the looker's hut: dune_links, cockle_sands, net_lofts, saltern, oyster_creek, wreck_strand, chapel_holm, lookers_hut
+    - [12, -23, 1.8, 0.4] # the holm's rise at the coast's east end (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1070,3 +1083,11 @@ sections:
   - { name: stilt_drove, grid: [9, -22], title: "Stilt Drove", description: "A wet fen track where the fen folk walk on stilts over the flood, and race on them at the summer feast" }
   - { name: washland, grid: [10, -22], title: "Washland", description: "The broad washes where the nymph's brook floods out into shallow water among willows, where the wildfowlers go out before dawn in winter" }
   - { name: sea_bank, grid: [8, -23], title: "Sea Bank", description: "The great earth bank at the fen's end that keeps the sea out, the sluice outfall through it, and the samphire gatherers on the salt marsh beyond" }
+  - { name: dune_links, grid: [4, -23], title: "Dune Links", description: "Sand dunes at the coast's west end, grown with marram, where the warrener keeps his rabbits and the children run on the dunes" }
+  - { name: cockle_sands, grid: [5, -23], title: "Cockle Sands", description: "The flat sands below the dunes where the cocklers rake for cockles when the tide is out, their baskets and carts on the sand" }
+  - { name: net_lofts, grid: [6, -23], title: "Net Lofts", description: "The fishers' hamlet on the shingle, the nets hung to dry on their racks, the boats drawn up and the smokehouse where the herring are cured" }
+  - { name: saltern, grid: [7, -23], title: "Saltern", description: "The salt cotes on the marsh below the eel market, where the brine is boiled in pans over the fire and the salt heaped to dry" }
+  - { name: oyster_creek, grid: [9, -23], title: "Oyster Creek", description: "A creek pool on the marsh east of the sea bank where the oyster beds are laid, marked with poles, and the dredgers' boats tie up" }
+  - { name: wreck_strand, grid: [10, -23], title: "Wreck Strand", description: "The strand where the ribs of an old ship lie in the sand, where the corpse lights are seen over the wreck on winter nights" }
+  - { name: chapel_holm, grid: [11, -23], title: "Chapel Holm", description: "A little chapel on a holm above the pilgrims' pool at the coast's east end, reached by stepping stones, its lamp lit for the boats" }
+  - { name: lookers_hut, grid: [11, -22], title: "Looker's Hut", description: "The marsh grazing east of the washland where the looker keeps the marsh sheep from his hut, the folds and the sheep wash" }
