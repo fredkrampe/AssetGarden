@@ -685,6 +685,17 @@ terrain:
     - [-1, -23, 3.5, 0.4] # white_horse: the down the horse is cut in, falling south
     - [-3, -23, 1.6, 0.4] # the blind pool's west rim (no section)
     - [-2, -24, 1.2, 0.3] # the blind pool's south rim (no section)
+    # the high down west of the kite field: the down chapel, telegraph hill, the coombe farm, the wheatear down, the lambing fold, the hangman's stone, the ridgeway and the bostal: down_chapel, telegraph_hill, coombe_farm, wheatear_down, lambing_fold, hangmans_stone, ridgeway, bostal
+    - [-2, -19, 3.5, 0.5] # down_chapel: the chapel's knoll north of the kite field
+    - [-3, -19, 7.0, 1.0] # telegraph_hill: the crown of the down
+    - [-3, -20, 1.2, 0.3] # coombe_farm: the floor of the dry valley
+    - [-4, -20, 4.0, 0.4] # wheatear_down: the turf on the shoulder of the down
+    - [-4, -21, 2.4, 0.5] # lambing_fold: the sheltered slope
+    - [-5, -21, 4.5, 0.6] # hangmans_stone: the open down
+    - [-4, -22, 4.0, 0.3] # ridgeway: the ridge track
+    - [-5, -22, 1.5, 0.6] # bostal: the lane down the scarp
+    - [-6, -22, -2.0, 0.3] # the vale under the scarp (no section)
+    - [-6, -21, -1.0, 0.3] # the vale under the scarp (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1152,3 +1163,11 @@ sections:
   - { name: orchid_bank, grid: [-2, -22], title: "Orchid Bank", description: "A steep south-facing chalk bank of short turf where the orchids come up in early summer" }
   - { name: blind_pool, grid: [-2, -23], title: "Blind Pool", description: "A still pool in a hollow of the down with no stream in or out, where the village skates when it freezes hard" }
   - { name: white_horse, grid: [-1, -23], title: "White Horse", description: "A great white horse cut through the turf into the chalk of the down, scoured clean by the village in late summer" }
+  - { name: down_chapel, grid: [-2, -19], title: "Down Chapel", description: "A little flint chapel alone on a knoll of the down, with a few graves of shepherds in its turf and a lantern kept in its porch" }
+  - { name: telegraph_hill, grid: [-3, -19], title: "Telegraph Hill", description: "The crown of the down with the old shutter telegraph on its signal hut, passing messages hill to hill to the coast" }
+  - { name: coombe_farm, grid: [-3, -20], title: "Coombe Farm", description: "A downland farm in the floor of a dry valley: the flint barn, the granary on its staddles, the rickyard and the dew trough" }
+  - { name: wheatear_down, grid: [-4, -20], title: "Wheatear Down", description: "A high open slope of short turf where the shepherd boys cut their little T-shaped traps for the wheatears in late summer" }
+  - { name: lambing_fold, grid: [-4, -21], title: "Lambing Fold", description: "A fold of wattle hurdles on a sheltered slope where the ewes are brought in to lamb, the shepherd's lantern burning through the spring nights" }
+  - { name: hangmans_stone, grid: [-5, -21], title: "Hangman's Stone", description: "A lone standing stone on the open down where a sheep stealer, resting with a stolen sheep tied on his back, was strangled by its rope" }
+  - { name: ridgeway, grid: [-4, -22], title: "Ridgeway", description: "The old green road along the top of the down, wide and rutted between its banks, marked by sarsens and a waystone" }
+  - { name: bostal, grid: [-5, -22], title: "Bostal", description: "A chalk lane that climbs the scarp of the down in hairpin bends, under thorn and yew, from the vale to the ridgeway" }

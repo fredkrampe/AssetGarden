@@ -158,6 +158,10 @@ extends Node3D
 ## - Skating on the Blind Pool in deep winter, by day when it has frozen hard ("need": "ice"): skaters and a brazier
 ##   on the ice.
 ## - Scouring the White Horse at summer's end, by day when it is dry: the village along the horse's lines.
+## - Threshing in the barn at the Coombe Farm in autumn, by day: the threshers with their flails in the doorway.
+## - The shepherd boys at the wheatear traps on the Wheatear Down in late summer, by day when it is dry.
+## - The shepherd's lantern at the Lambing Fold all night through the lambing, at the end of winter.
+## - The drove on the Ridgeway in autumn, by day when it is dry: cattle driven west along the green road.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -218,7 +222,10 @@ extends Node3D
 ## night; and west of the Hythe, the smugglers coming up Smugglers' Lane every third night, the tide miller going
 ## down at the ebb every other evening and the lamp in the cave at Kettle Cove every third night; and on the south
 ## shore, the coastguard on his rounds every night, the curiosity hunters on the Fossil Beach every other day and the
-## light on the point every night; lights at the wishing well every third evening (`well_lamp`).
+## light on the point every night; lights at the wishing well every third evening (`well_lamp`); the shepherds'
+## evensong in the Down Chapel one evening in seven (`down_evensong`), the signalmen at the telegraph on Telegraph
+## Hill by day (`telegraph_signalling`), a pale light at the Hangman's Stone now and then (`hangman_ghost`) and a
+## carter's lantern climbing the Bostal every other evening (`bostal_carter`).
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1107,6 +1114,41 @@ const EVENTS := [
 		"season": Vector2(1.7, 1.9), "count": 8, "scale": 1.0, "mode": "work",
 		"spots": [[-10.0, 3.0], [-3.0, 1.0], [5.0, 1.0], [11.0, 3.0], [-7.0, 8.0], [1.0, 8.5], [9.0, 8.0], [-16.0, -1.5]],
 		"hint": "At summer's end, by day when it is dry: the village along the lines of the white horse, weeding and scouring the chalk clean."},
+	{"id": "down_evensong", "name": "Evensong at the down chapel", "at": [["down_chapel", -8.5, -3.5]],
+		"hours": ["set-0.5", "set+1.5"], "weather": "", "every": 7, "kind": "candles", "size": 2.5, "see": 80.0,
+		"hint": "One evening in seven, at dusk: candles lit in the little flint chapel on its knoll, for the shepherds' evensong."},
+	{"id": "telegraph_signalling", "name": "Signalling from the telegraph", "at": [["telegraph_hill", -2.0, -2.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 2, "scale": 1.0, "mode": "work", "spots": [[-1.5, 1.5], [2.5, 0.5]],
+		"hint": "By day when it is clear enough to see the next hill: the signalmen at the telegraph on the crown, working the shutters and watching through the glass."},
+	{"id": "barn_threshing", "name": "Threshing in the barn", "at": [["coombe_farm", 11.0, -3.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "", "every": 1, "kind": "folk", "size": 1.0, "see": 50.0,
+		"season": Vector2(2.0, 2.6), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-2.0, 0.0], [0.0, -1.5], [2.0, 0.5], [-1.0, 2.0]],
+		"hint": "In autumn, by day: the threshers with their flails on the floor in the doorway of the tithe barn at the Coombe Farm."},
+	{"id": "wheatear_catching", "name": "The shepherd boys at the wheatear traps",
+		"at": [["wheatear_down", -8.0, -2.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 55.0,
+		"season": Vector2(1.6, 1.95), "count": 3, "scale": 0.75, "mode": "work",
+		"spots": [[-8.5, -7.0], [5.5, 0.0], [-3.0, 7.0]],
+		"hint": "In late summer, by day when it is dry: the shepherd boys going round their little turf traps on the Wheatear Down, taking out the birds."},
+	{"id": "lambing_lantern", "name": "The shepherd's lantern at the lambing fold", "at": [["lambing_fold", 7.6, 1.4]],
+		"hours": ["set+0.3", "rise-0.5"], "weather": "", "every": 1, "kind": "candles", "size": 2.0, "see": 90.0,
+		"season": Vector2(3.85, 4.35),
+		"hint": "Through the lambing at the end of winter, all night: the shepherd's lantern burning by his hut at the fold of hurdles."},
+	{"id": "hangman_ghost", "name": "The sheep stealer at the stone", "at": [["hangmans_stone", 4.0, -5.0]],
+		"hours": [23.0, 2.0], "weather": "", "every": 6, "kind": "wisps", "size": 3.0, "see": 50.0,
+		"hint": "Now and then, late at night: a pale light at the hangman's stone on the open down, where the sheep stealer was found."},
+	{"id": "ridgeway_drove", "name": "The drove on the Ridgeway", "at": [["ridgeway", 0.0, -3.0]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 1, "kind": "drove", "size": 1.0, "see": 80.0,
+		"season": Vector2(2.2, 2.5), "count": 6, "gap": 3.2, "speed": 0.8, "pause": 30.0,
+		"path": [[23.5, 0.0], [8.0, -2.0], [-8.0, -4.0], [-23.5, -6.0]],
+		"hint": "In autumn, by day when it is dry: cattle driven west along the old green road on the top of the down, to the fairs beyond the vale."},
+	{"id": "bostal_carter", "name": "The carter on the bostal", "at": [["bostal", 0.0, 2.0]],
+		"hours": ["set+0.2", "set+2.5"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"count": 1, "speed": 0.4, "lift": 1.0, "pause": 10.0, "glow": 1.8, "warm": true,
+		"path": [[-23.5, 8.0], [-10.0, 11.0], [6.0, 9.0], [10.0, 5.0], [-4.0, 1.0], [-8.0, -3.0], [6.0, -7.0], [23.5, -6.0]],
+		"hint": "Every other evening after dark: a carter's lantern climbing the bostal in its hairpin bends, from the vale up to the Ridgeway."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

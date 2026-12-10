@@ -47,7 +47,9 @@ extends Node
 ## Samphire Cliffs and look in at the shepherd's hut on the Skylark Down (SECTION_KINDS), make a wish at the Wishing
 ## Well (its well-head, by SECTION_KINDS), look into the Swallet (its cave mouth), lay a hand on a grey wether (the
 ## Grey Wethers' boulders), look at the orchids on the Orchid Bank (`flowers_orchid_01`) and at the sand face in the Sand
-## Pit (its crag slabs),
+## Pit (its crag slabs), look up at the shutter telegraph, look in at the Down Chapel (its chapel, by SECTION_KINDS),
+## look into the shepherd's hut at the Lambing Fold, look at the Hangman's Stone (its runestone) and read the
+## waystone on the Ridgeway (its lifting stone),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -118,6 +120,7 @@ const KINDS := {
 	"watermill": "wheel", "tree_oak_ancient": "_oak",
 	"lighthouse": "light", "flowers_parsley_01": "_parsley", "barrow_mound": "barrow",
 	"boulder_02": "_sarsen", "flowers_orchid_01": "orchid", "crag_face_01": "_slab",
+	"shutter_telegraph": "telegraph",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -130,9 +133,11 @@ const KINDS := {
 ## tubs are hidden, Gull Ness's cairn is the huer's, the Tolmen's holed stone is the cure stone, the Fossil
 ## Beach's flint heaps are the curiosity hunters', the Samphire Cliffs' parsley is rock
 ## samphire, the Skylark Down's hut is the shepherd's, the Wishing Well's well-head takes wishes, the Swallet's cave
-## mouth is the swallow hole, the Grey Wethers' boulders are the wethers and
-## the Sand Pit's crag slabs are the sand face. A kind starting with "_" does nothing on its own (runestones stand
-## for many things across the world): only a section that maps it to a real kind makes it something to look at.
+## mouth is the swallow hole, the Grey Wethers' boulders are the wethers, the Sand Pit's crag slabs are the sand
+## face, the Down Chapel's chapel is the shepherds' chapel, the Lambing Fold's hut is the lambing shepherd's, the
+## Hangman's Stone's runestone is the hangman's stone and the Ridgeway's lifting stone is the waystone. A kind
+## starting with "_" does nothing on its own (runestones stand for many things across the world): only a section that
+## maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -167,6 +172,10 @@ const SECTION_KINDS := {
 	"swallet": {"cave": "swallet"},
 	"grey_wethers": {"_sarsen": "wether"},
 	"sand_pit": {"_slab": "sandface"},
+	"down_chapel": {"_chapel": "downchapel"},
+	"lambing_fold": {"_hut": "lambinghut"},
+	"hangmans_stone": {"_stone": "hangman"},
+	"ridgeway": {"lift": "waystone"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -192,7 +201,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"quintain": 3.0, "saltpan": 3.0, "hounds": 2.4, "herbs": 2.6, "dragonstone": 3.0, "elfdoor": 3.0, "sluice": 4.0,
 		"geese": 2.6, "nets": 2.6, "wreck": 9.0, "holmchapel": 6.0, "wheel": 6.0, "pear": 3.0, "hollowoak": 3.0,
 		"tubcave": 6.0, "huer": 3.0, "light": 6.0, "tolmen": 3.0, "barrow": 6.5, "fossils": 3.0, "samphire": 3.0,
-		"shepherd": 3.0, "swallet": 6.0, "wether": 3.0, "orchid": 2.4, "sandface": 4.5}
+		"shepherd": 3.0, "swallet": 6.0, "wether": 3.0, "orchid": 2.4, "sandface": 4.5, "telegraph": 6.0,
+		"downchapel": 6.5, "lambinghut": 3.5, "hangman": 3.0, "waystone": 3.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -1078,6 +1088,36 @@ const LINES := {
 		"In the bottom of the face, a layer of round pebbles, smooth as eggs. The sea was here once, they say. You look south, and it's not far off still.",
 		"The children have dug a cave into the soft face, with a shelf for a candle. The diggers will fill it in. They always do.",
 	],
+	"telegraph": [
+		"Six black shutters in a frame on the roof of the hut, each turned open or shut by a rope. Sixty-three ways to set them: a letter, a number, a whole word.",
+		"The next station is a speck on the far hill. On a clear day the signalmen read it through the glass as easily as a page.",
+		"A message came through once from the coast, they say, in nine minutes: a ship sighted. By noon the whole county knew, and half of it had gone to look.",
+		"The ropes are worn shiny where hands have pulled them. Scratched on the door frame, tallies of days of fog: rows and rows of them.",
+	],
+	"downchapel": [
+		"Flint walls a yard thick and a floor of beaten chalk. Six pews, a plain table and a window looking out over the down.",
+		"The shepherds are buried with a tuft of wool in their hands, so that on the Judgment Day they can show why they so seldom came to church.",
+		"A crook leans by the door, left by somebody who came in for evensong and went home without it. It has been there a long time.",
+		"The bell in the turret is rung by a rope through the roof. You can hear it in three parishes, and the sheep lift their heads in all of them.",
+	],
+	"lambinghut": [
+		"A stove the size of a hatbox, a bunk, a shelf of bottles and tins: tar, turpentine, salve, gin. The gin is for the lambs, he says.",
+		"A box by the stove with straw in it, for the weak lambs to warm. One is in it now, asleep, with its legs out stiff.",
+		"On a nail by the door, a lantern, a crook and a smock. On the floor, a dog, who opens one eye at you and closes it again.",
+		"Tally marks chalked on the wall: the lambs born, the ewes lost. More marks on the first side than the second, this year.",
+	],
+	"hangman": [
+		"A tall grey stone, leaning a little. One side is worn smooth at about the height of a man's back, as if somebody leant against it, often.",
+		"He stole a sheep and carried it with its legs tied round his neck, and sat down here to rest. The sheep slipped behind the stone, and the rope hanged him.",
+		"Nobody grazes their sheep close to the stone, though nobody will say why. The grass round it is long.",
+		"Somebody has left a coin on top of the stone. For the hangman or for the sheep, you can't tell.",
+	],
+	"waystone": [
+		"Letters cut in the stone and worn nearly away: a hand pointing west, and a word that might be a town, or might be a name.",
+		"The green road runs east and west as far as you can see, along the very top of the down, out of the mud of the vale. It was old when the Romans came.",
+		"Ruts in the turf, and hoofprints, and the marks of the drovers' dogs. The road is wide because the beasts spread out to graze as they walk.",
+		"A tinker has scratched his mark on the stone: a circle with a cross in it. Good for a meal here, it means, or bad. You can't remember which.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1458,6 +1498,16 @@ func prompt(near: Array) -> String:
 			return "Q  Look at the orchids"
 		"sandface":
 			return "Q  Look at the sand face"
+		"telegraph":
+			return "Q  Look up at the telegraph"
+		"downchapel":
+			return "Q  Look in at the chapel"
+		"lambinghut":
+			return "Q  Look into the shepherd's hut"
+		"hangman":
+			return "Q  Look at the stone"
+		"waystone":
+			return "Q  Read the waystone"
 	return ""
 
 
@@ -1543,7 +1593,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1581,7 +1631,8 @@ P walks on."
 					"light": "THE LIGHTHOUSE", "tolmen": "THE TOLMEN", "barrow": "THE BARROW",
 					"fossils": "THE SNAKESTONES", "samphire": "THE SAMPHIRE", "shepherd": "THE SHEPHERD'S HUT",
 					"swallet": "THE SWALLET", "wether": "THE GREY WETHERS", "orchid": "THE ORCHID BANK",
-					"sandface": "THE SAND PIT"}
+					"sandface": "THE SAND PIT", "telegraph": "THE SHUTTER TELEGRAPH", "downchapel": "THE DOWN CHAPEL",
+					"lambinghut": "THE LAMBING FOLD", "hangman": "THE HANGMAN'S STONE", "waystone": "THE RIDGEWAY"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

@@ -276,6 +276,14 @@ const EVENT_TALK := {
 	"orchid_hunting": "The parson's on the orchid bank every fine day this time of year, with his little book. Bee orchids, fly orchids, the lady's tresses. He presses them, poor things. Says he's found one that looks like a monkey.",
 	"pool_skating": "Nothing runs in or out of the blind pool, so it's the first to freeze and the last to thaw. When it bears, the whole village is out skating on it, bones strapped to their boots, and a brazier for the chestnuts.",
 	"horse_scouring": "Every summer's end the whole village goes up and scours the white horse, pulling the weeds out of the chalk and raking it clean. Let it go a few years and the turf takes it back, and then where would we be? There's beer afterwards, and cheese rolling.",
+	"down_evensong": "Once a week the parson walks up to the little chapel on the down and says evensong for the shepherds. Half a dozen come, and their dogs, and the dogs behave better than the shepherds.",
+	"telegraph_signalling": "The signalmen on Telegraph Hill can send a word from the coast to London in a quarter of an hour, hill to hill, if it's clear. They sit up there all day with a spyglass. In a fog they sit up there all day with nothing.",
+	"barn_threshing": "They're threshing at the Coombe Farm. You hear the flails from the top of the down, thump and thump all day, and the chaff blows out of the barn doors like snow.",
+	"wheatear_catching": "The shepherd boys cut hundreds of little traps in the turf up on the Wheatear Down, like the letter T. A wheatear runs into the dark when a cloud goes over the sun, and in it falls. They sell them for a penny a dozen to the coach for the London inns. Fat as butter, they say.",
+	"lambing_lantern": "The shepherd's living out at the lambing fold now, in his hut on wheels, and up every hour of the night with his lantern. He'll not see his own bed till the last ewe's lambed.",
+	"hangman_ghost": "A man stole a sheep and tied its legs round his neck to carry it, and sat down to rest against that stone. The sheep kicked and slipped off behind it, and the rope strangled him. They found them both in the morning. Some nights he's there still.",
+	"ridgeway_drove": "The drovers come along the Ridgeway every autumn with the cattle from the west, keeping to the top where there's no tolls to pay. They've done it since before there were roads, and before there were tolls.",
+	"bostal_carter": "Of an evening you'll see the carter's lantern going up the bostal, back and forth across the face of the hill like a needle. He gets down and walks the horses up the steep bends; you don't ride up the bostal.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -417,6 +425,10 @@ const COMING_TALK := {
 	"orchid_hunting": "The orchids will be up on the bank %s, and the parson with them.",
 	"pool_skating": "If the frost holds, the blind pool will bear %s, and we'll all be skating.",
 	"horse_scouring": "We'll be scouring the white horse %s, at the end of the summer.",
+	"barn_threshing": "They'll be threshing at the Coombe Farm %s, once the harvest's in.",
+	"wheatear_catching": "The wheatears will be in %s, and the shepherd boys out at their traps.",
+	"lambing_lantern": "The ewes will be lambing %s, and the shepherd out at the fold all night.",
+	"ridgeway_drove": "The drovers will be along the Ridgeway %s, with the cattle for the fairs.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).
