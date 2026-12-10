@@ -16,34 +16,64 @@ surfaces:
   points: [[-4, -24], [-4, -14], [-4, -4]]
 - name: sand_0
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[-20, 3], [-20, 21]]
+  points: [[-22, 3], [-22, 21]]
 - name: sand_1
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[-12, 3], [-12, 21]]
+  points: [[-18, 3], [-18, 21]]
 - name: sand_2
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[-4, 3], [-4, 21]]
+  points: [[-14, 3], [-14, 21]]
 - name: sand_3
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[4, 3], [4, 21]]
+  points: [[-10, 3], [-10, 21]]
 - name: sand_4
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[12, 3], [12, 21]]
+  points: [[-6, 3], [-6, 21]]
 - name: sand_5
   kind: dirt
-  width: 8.4
+  width: 4.3
   ruts: false
-  points: [[20, 3], [20, 21]]
+  points: [[-2, 3], [-2, 21]]
+- name: sand_6
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[2, 3], [2, 21]]
+- name: sand_7
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[6, 3], [6, 21]]
+- name: sand_8
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[10, 3], [10, 21]]
+- name: sand_9
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[14, 3], [14, 21]]
+- name: sand_10
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[18, 3], [18, 21]]
+- name: sand_11
+  kind: dirt
+  width: 4.3
+  ruts: false
+  points: [[22, 3], [22, 21]]
 - name: slipway
   kind: cobbles
   width: 4
@@ -70,7 +100,7 @@ props:
 - [crate_01, 0.6, -7.2, 40, 1, 0.34]
 - [bench_park, 12, -7.2, -24.9, 0.9]
 - [signpost_crossroads, -6.4, -1.2, 0]
-- [boat_row, 9, 19, 70, 1, 0.55]
+- [boat_row, 9, 19, 70, 1, 0.56]
 - [seaweed_wrack, -21.41, 9.99, 104.5, 0.67]
 - [seaweed_wrack, -16.48, 9.18, 29.5, 0.7]
 - [seaweed_wrack, -7.07, 8.19, 266.3, 0.72]

@@ -588,7 +588,10 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
             stream = max(stream, y(x, z) + cover.MID_STREAM_DEPTH_M)
         return stream if lake is None else lake if stream is None else max(lake, stream)
 
-    scatter = cover.scatter(s, sizes, ground=y, water=water)
+    def salt(x, z):  # the sea: no reeds or lilies (a stream's water over it is fresh)
+        return terrain.stream_level(brooks, ox + x, oz + z) is None and terrain.salt_water(near, ox + x, oz + z)
+
+    scatter = cover.scatter(s, sizes, ground=y, water=water, salt=salt)
     ids = sorted(s.asset_ids() | set(scatter))
     out = ["[gd_scene format=3]", "",
            f"; Built by `ag world` from {s.name}.yaml. Do not edit: change the YAML (or `ag edit {s.name}`).", "",

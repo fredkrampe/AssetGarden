@@ -6,8 +6,8 @@ drawn as MultiMeshes (godot/world/ground_cover.gd), a few thousand instances in 
 Cover keeps off roads and paths, hedges, walls and fences, buildings, and out from under the props, gathers into clearings (grass needs light),
 wildflowers grow in drifts rather than evenly, and taller plants (cow parsley, foxgloves) line the verges of
 the roads and paths and grow at the foot of hedges, walls and fences. Wherever a lake reaches into a section, whatever its theme,
-reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX); the other
-cover stays out of the water.
+reeds grow along the edge of the water and water lilies float on the deeper water (WATER_MIX), except in the
+sea (a lake with `salt: true`); the other cover stays out of the water.
 """
 from __future__ import annotations
 
@@ -106,14 +106,16 @@ def _seg_dist(x: float, z: float, a, b) -> float:
 
 
 def scatter(section, sizes: dict[str, float] | None = None, available: set[str] | None = None,
-            ground=None, water=None) -> dict[str, list[tuple[float, float, float, float, float]]]:
+            ground=None, water=None, salt=None) -> dict[str, list[tuple[float, float, float, float, float]]]:
     """{asset id: [(x, z, turn, scale, lift), ...]} for the section's theme and its water; {} if none.
     `lift` raises an instance above the ground (lilies float at the surface). `ground(x, z)` and `water(x, z)`
     (the water level there, or None) are in the section's frame; without them the section is flat and dry.
+    `salt(x, z)` is true where that water is the sea: no reeds or lilies there.
     Only assets in `available` (default: those imported into Godot) are scattered."""
     available = imported() if available is None else available
     ground = ground or (lambda x, z: 0.0)
     water = water or (lambda x, z: None)
+    salt = salt or (lambda x, z: False)
 
     def depth(x: float, z: float) -> float | None:
         lv = water(x, z)
@@ -189,7 +191,8 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
             centres = [(rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)) for _ in range(max(1, want // 12))]
         if spread == "shore":  # reeds in clumps along the edge, gaps between them to see the water through
             band = [(x, z) for x, z in ((rnd.uniform(-HALF, HALF), rnd.uniform(-HALF, HALF)) for _ in range(4000))
-                    if (d := depth(x, z)) is not None and SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1]]
+                    if (d := depth(x, z)) is not None and SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1]
+                    and not salt(x, z)]
             centres = band[:max(1, want // 25)]
         for _ in range(want):
             if spread == "shore" and centres:
@@ -211,10 +214,10 @@ def scatter(section, sizes: dict[str, float] | None = None, available: set[str] 
             d = depth(x, z)
             lift = 0.0
             if spread == "shore":
-                if d is None or not SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1]:
+                if d is None or not SHORE_DEPTH_M[0] <= d <= SHORE_DEPTH_M[1] or salt(x, z):
                     continue
             elif spread == "water":
-                if d is None or not LILY_DEPTH_M[0] <= d <= LILY_DEPTH_M[1]:
+                if d is None or not LILY_DEPTH_M[0] <= d <= LILY_DEPTH_M[1] or salt(x, z):
                     continue
                 lift = d
             elif d is not None and d > -DRY_M:

@@ -60,7 +60,7 @@ terrain:
     - { name: chapel_holm, at: [11, -23], level: -2.2 }
     - { name: kettle_cove, at: [3, -23], level: -1.6 }
     - { name: blind_pool, at: [-2, -23], level: -0.4 }
-    - { name: sea, at: [2, -28], level: -1.0 }
+    - { name: sea, at: [2, -28], level: -1.0, salt: true }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -700,7 +700,7 @@ terrain:
     # the sea beach below the lighthouse, and the sea: kelp_shore, rock_pools, lifeboat_slip, capstan_beach, groyne_sands, skerry_point, bathing_sands, fishing_pier, and the sea south of them
     - [3, -25, 0.2, 0.2] # groyne_sands: the sands between the groynes
     - [4, -24, 0.3, 0.2] # bathing_sands: the sands below the dunes
-    - [5, -24, 0.3, 0.2] # fishing_pier: the beach below the cockle sands
+    - [5, -24, -0.3, 0.2] # fishing_pier: the beach below the cockle sands
     - [-2, -25, 1.0, 0.3] # the sea's west shore (no section)
     - [-3, -25, 1.2, 0.3] # the sea's west shore (no section)
     - [6, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)

@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from assetgarden import cover, sections
+from assetgarden import cover, sections, terrain
 from assetgarden.sections import Prop, Section, Surface
 
 ALL = {"grass_tuft_01", "grass_tuft_02", "moss_01", "flowers_wild_01", "tree_oak_01", "boulder_01"}
@@ -65,6 +65,23 @@ class WaterCoverTest(unittest.TestCase):
             self.assertAlmostEqual(ground(x, z) + lift, 0.0, places=2)  # floats at the surface
         for x, z, *_ in out["grass_tuft_01"]:
             self.assertGreater(ground(x, z), cover.DRY_M - 0.01)
+
+    def test_sea_has_no_reeds_or_lilies_and_land_cover_stays_dry(self):
+        sec = woods(surfaces=[], props=[])
+        ground = lambda x, z: x / 4
+        out = cover.scatter(sec, SIZES, ALL | {"reeds_01", "water_lily_01"}, ground=ground,
+                            water=lambda x, z: 0.0, salt=lambda x, z: True)
+        self.assertFalse(out.get("reeds_01"))
+        self.assertFalse(out.get("water_lily_01"))
+        for x, z, *_ in out["grass_tuft_01"]:
+            self.assertGreater(ground(x, z), cover.DRY_M - 0.01)
+
+    def test_salt_water_is_the_highest_lake_over_a_point(self):
+        sea = terrain.LakeArea("sea", -1.0, (-10, -10, 10, 10), True)
+        pond = terrain.LakeArea("pond", 0.5, (0, 0, 5, 5))
+        self.assertTrue(terrain.salt_water([sea, pond], -5, -5))
+        self.assertFalse(terrain.salt_water([sea, pond], 2, 2))
+        self.assertFalse(terrain.salt_water([sea], 20, 20))
 
     def test_no_water_no_water_plants(self):
         out = cover.scatter(woods(), SIZES, ALL | {"reeds_01", "water_lily_01"})

@@ -54,10 +54,12 @@ STREAM_MIDDLE_M = 0.3    # in_stream_bed: inside the bed by at least this much (
 
 
 class Lake(BaseModel):
-    """A body of water: `level` (metres) and `at`, a grid cell [column, row] whose centre is under water."""
+    """A body of water: `level` (metres) and `at`, a grid cell [column, row] whose centre is under water.
+    `salt`: the sea, where no reeds grow along the edge and no lilies float (sections' ground cover)."""
     name: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     at: tuple[int, int]
     level: float
+    salt: bool = False
 
 
 class Terrain(BaseModel):
@@ -408,10 +410,12 @@ def sample_tile(world: World, origin: tuple[float, float]) -> TileGround:
 
 @dataclass
 class LakeArea:
-    """Where a lake lies: its level and the box (world frame, x0, z0, x1, z1) round everything it floods."""
+    """Where a lake lies: its level and the box (world frame, x0, z0, x1, z1) round everything it floods;
+    `salt` for the sea (no reeds or lilies)."""
     name: str
     level: float
     rect: tuple[float, float, float, float]
+    salt: bool = False
 
     def covers(self, x: float, z: float) -> bool:
         x0, z0, x1, z1 = self.rect
@@ -444,7 +448,8 @@ def flood(world: World, lake: Lake) -> LakeArea:
     zs = [j for _, j in seen]
     pad = LAKE_STEP_M * 1.5  # the shore lies between the last wet and the first dry sample
     return LakeArea(lake.name, lake.level, (sx + min(xs) * LAKE_STEP_M - pad, sz + min(zs) * LAKE_STEP_M - pad,
-                                           sx + max(xs) * LAKE_STEP_M + pad, sz + max(zs) * LAKE_STEP_M + pad))
+                                           sx + max(xs) * LAKE_STEP_M + pad, sz + max(zs) * LAKE_STEP_M + pad),
+                    lake.salt)
 
 
 STREAM_INTO_LAKE_M = 2.0  # a stream line running further than this under a lake's surface gets a warning
@@ -477,3 +482,9 @@ def water_level(lakes: list[LakeArea], x: float, z: float) -> float | None:
     Whether it is wet there is ground < level."""
     levels = [lk.level for lk in lakes if lk.covers(x, z)]
     return max(levels) if levels else None
+
+
+def salt_water(lakes: list[LakeArea], x: float, z: float) -> bool:
+    """Whether the highest water over (x, z) (the one water_level gives) is the sea."""
+    over = [lk for lk in lakes if lk.covers(x, z)]
+    return bool(over) and max(over, key=lambda lk: lk.level).salt
