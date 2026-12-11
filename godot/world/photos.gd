@@ -390,6 +390,18 @@ const SHOTS := [
 	["bandstand", 3, "The bandstand", "prop:bandstand", 22.0, 1, Vector2.ZERO, "", "On the Promenade."],
 	["chalk_arch", 3, "The sea arch", "prop:chalk_arch", 45.0, 1, Vector2.ZERO, "", "Off the Sea Arch beach."],
 	["seal_grey", 3, "A grey seal", "prop:seal_grey", 12.0, 1, Vector2.ZERO, "", "At Mermaid's Rock."],
+	["drowned_crew", 5, "The drowned at the whale", "event:drowned_crew", 50.0, 1, Vector2.ZERO, "", "At Whale Bones, some nights."],
+	["hurrying_lights", 5, "The hurrying lights", "event:hurrying_lights", 50.0, 1, Vector2.ZERO, "", "At Crooked Thorns, after midnight."],
+	["punchbowl_light", 5, "The light in the Punchbowl", "event:punchbowl_light", 45.0, 1, Vector2.ZERO, "", "At the Punchbowl, in the small hours."],
+	["foxfire", 5, "The foxfire", "event:foxfire", 30.0, 1, Vector2.ZERO, "", "In the Foxfire Wood, any night."],
+	["stone_frost", 5, "The stone forest wakes", "event:stone_frost", 60.0, 1, Vector2.ZERO, "", "At the Stone Forest, midwinter."],
+	["carr_wisps", 5, "Will-o'-the-wisps", "event:carr_wisps", 40.0, 1, Vector2.ZERO, "", "In the Pale Carr, any night."],
+	["white_lady", 5, "The white lady", "event:white_lady", 50.0, 1, Vector2.ZERO, "", "At Mist Mere, an autumn dusk."],
+	["willow_follower", 5, "The follower in the willows", "event:willow_follower", 40.0, 1, Vector2.ZERO, "", "In the Walking Willows, late at night."],
+	["whale_skeleton", 3, "The whale's bones", "prop:whale_skeleton", 30.0, 1, Vector2.ZERO, "", "On the shingle at the sea's west end."],
+	["thorn_windswept", 3, "A crooked thorn", "prop:thorn_windswept", 15.0, 1, Vector2.ZERO, "", "On the slope above the whale."],
+	["birch_dead", 3, "A dead birch", "prop:birch_dead", 15.0, 1, Vector2.ZERO, "", "In the bog of the Pale Carr."],
+	["stone_stump", 3, "A stone stump", "prop:stone_stump", 12.0, 1, Vector2.ZERO, "", "On the chalk shelf of the Stone Forest."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -410,7 +422,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
 		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2, "lighthouse": 7.0,
 		"shutter_telegraph": 4.0, "lifeboat_carriage": 1.2, "bathing_machine": 1.4, "fishing_boat_beached": 1.0,
-		"martello_tower": 3.5, "bandstand": 2.5, "chalk_arch": 4.0, "seal_grey": 0.3}
+		"martello_tower": 3.5, "bandstand": 2.5, "chalk_arch": 4.0, "seal_grey": 0.3, "whale_skeleton": 2.0,
+		"thorn_windswept": 1.5, "birch_dead": 3.0, "stone_stump": 0.4}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

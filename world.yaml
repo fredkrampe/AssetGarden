@@ -61,6 +61,8 @@ terrain:
     - { name: kettle_cove, at: [3, -23], level: -1.6 }
     - { name: blind_pool, at: [-2, -23], level: -0.4 }
     - { name: sea, at: [2, -28], level: -1.0, salt: true }
+    - { name: punchbowl, at: [-4, -24], level: -1.7 }
+    - { name: mist_mere, at: [-6, -22], level: -2.0 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -695,14 +697,14 @@ terrain:
     - [-5, -21, 4.5, 0.6] # hangmans_stone: the open down
     - [-4, -22, 4.0, 0.3] # ridgeway: the ridge track
     - [-5, -22, 1.5, 0.6] # bostal: the lane down the scarp
-    - [-6, -22, -2.0, 0.3] # the vale under the scarp (no section)
-    - [-6, -21, -1.0, 0.3] # the vale under the scarp (no section)
+    - [-6, -22, -2.8, 0.3] # mist_mere: the vale under the scarp holding a pale mere
+    - [-6, -21, 0.2, 0.3] # walking_willows: wet ground under the scarp, willows and ditches
     # the sea beach below the lighthouse, and the sea: kelp_shore, rock_pools, lifeboat_slip, capstan_beach, groyne_sands, skerry_point, bathing_sands, fishing_pier, and the sea south of them
     - [3, -25, 0.2, 0.2] # groyne_sands: the sands between the groynes
     - [4, -24, 0.3, 0.2] # bathing_sands: the sands below the dunes
     - [5, -24, -0.3, 0.2] # fishing_pier: the beach below the cockle sands
     - [-2, -25, 1.0, 0.3] # sea_arch: the beach under the cliff church, the sea's west shore
-    - [-3, -25, 1.2, 0.3] # the sea's west shore (no section)
+    - [-3, -25, 1.2, 0.3] # whale_bones: the sea's west shore, the whale on the shingle
     - [6, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
     - [7, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
     - [-3, -26, -5.0, 0.3] # the sea (no section)
@@ -793,6 +795,14 @@ terrain:
     # the sea's two ends: a ship setting, a hob's barrow, a cliff church and an arch west; a promenade, a mermaid's rock, a Martello tower and a militia camp east
     - [-4, -23, 5, 1.0] # ship_stones: a spur of the down above the sea, south of the ridgeway
     - [9, -24, 1.0, 0.4] # militia_camp: level ground behind the headland, south of Oyster Creek
+    # the lonely west under the down: a whale on the shingle, crooked thorns, a punchbowl, a foxfire wood, a stone forest, a pale carr, a misty mere and the walking willows
+    - [-3, -24, 3, 1.0] # crooked_thorns: a slope of wind-bent thorns above the shore
+    - [-4, -24, -2.5, 0.6] # punchbowl: a deep round hollow in the down holding a black pool
+    - [-5, -24, 2, 1.5] # foxfire_wood: an old wood on rough ground
+    - [-5, -23, 3, 1.0] # stone_forest: a chalk shelf with the stone stumps
+    - [-6, -23, 0.4, 0.4] # pale_carr: a bog of dead birches
+    # the lonely west under the down: a whale on the shingle, crooked thorns, a punchbowl, a foxfire wood, a stone forest, a pale carr, a misty mere and the walking willows
+    - [-7, -22, 1.5, 0.5] # the vale's west side, holding Mist Mere (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1284,3 +1294,11 @@ sections:
   - { name: mermaid_rock, grid: [7, -24], title: "Mermaid's Rock", description: "Rocks at the sea's east end where the seals haul out, and where a mermaid is said to sit combing her hair and singing on moonlit nights" }
   - { name: martello, grid: [8, -24], title: "Martello Tower", description: "A squat round gun tower on the low headland at the sea's east end, built against invasion, with its ditch and the gunners' store" }
   - { name: militia_camp, grid: [9, -24], title: "Militia Camp", description: "The militia's summer camp behind the Martello tower: rows of bell tents, the drill ground, the cook fires and the colours, and the drum beating at dawn" }
+  - { name: whale_bones, grid: [-3, -25], title: "Whale Bones", description: "The bleached bones of a great whale stranded long ago on the shingle at the sea's west end, its ribs standing like the frame of a boat, and the drowned said to walk out of the sea to shelter in them" }
+  - { name: crooked_thorns, grid: [-3, -24], title: "Crooked Thorns", description: "A slope above the shore where the hawthorns are blown flat by the sea wind, all bent one way like people hurrying from something, and nobody walks there after dark" }
+  - { name: punchbowl, grid: [-4, -24], title: "Punchbowl", description: "A deep round hollow in the down with a black pool at its bottom that has no floor, the yews hanging over it and the mist lying in it long after the morning" }
+  - { name: foxfire_wood, grid: [-5, -24], title: "Foxfire Wood", description: "An old wood of rotting oaks where the fallen logs glow a cold green at night, the foxfire, and the owls call all night long" }
+  - { name: stone_forest, grid: [-5, -23], title: "Stone Forest", description: "A bare chalk shelf where the stumps of a forest older than the world stand turned to stone, ringed and hollow, in the short turf" }
+  - { name: pale_carr, grid: [-6, -23], title: "Pale Carr", description: "A bog in the vale where the birches have died standing in the black water, white as bones, and the will-o'-the-wisps lead walkers off the path" }
+  - { name: mist_mere, grid: [-6, -22], title: "Mist Mere", description: "A pale still mere in the vale under the scarp where the mist never quite lifts, drowned oaks standing in it, and a white lady seen walking on the water at dusk" }
+  - { name: walking_willows, grid: [-6, -21], title: "Walking Willows", description: "Old pollard willows along black ditches under the scarp, said to pull up their roots on dark nights and follow anyone walking alone" }

@@ -301,6 +301,14 @@ const EVENT_TALK := {
 	"gun_drill": "The gunners at the Martello tower drill every few days, hauling at the ropes and running the shot about, though the gun's not been fired since the old king's day. In case the French come, they say. They've been coming a long while.",
 	"camp_fires": "The militia are camped behind the Martello tower all summer, and you can see their cook fires from the down of an evening. Stew and more stew. Half of them are ploughboys and the other half are worse.",
 	"militia_drill": "The militia drill on the turf south of their tents of a morning, marching and wheeling about, and the sergeant roaring at them. You'd laugh, but don't let him see you.",
+	"drowned_crew": "There's a dead whale on the shingle at the sea's west end, nothing left of it but the bones. They say the drowned come up out of the sea some nights and go in under its ribs, out of the cold. You see their lights. Leave them be.",
+	"hurrying_lights": "The thorns on the slope over the whale are all blown one way, like folk running uphill from the sea. Some nights there's lights running up through them the same way. My grandmother said, don't look back the way they're running from.",
+	"punchbowl_light": "The pool down in the Punchbowl has no bottom. A carter sounded it with all his rope tied together and never touched. Some nights a light comes up out of it, and goes down again. Like somebody looking up to see who's there.",
+	"foxfire": "The old logs in the Foxfire Wood shine at night, a cold green light like a glow-worm's. Foxfire, it is, the rot in the wood. Don't take a piece home: it's the wood's, and the wood comes looking for it.",
+	"stone_frost": "The stone stumps up on the shelf were a forest once, before Noah. On midwinter night, if it's clear, the big one in the middle lights up blue, and you hear the old trees creak in a wind that isn't blowing.",
+	"carr_wisps": "Keep to the boards through the Pale Carr after dark. There's lights out among the white birches, and they'll seem to be a lantern going home just ahead of you. They're not. A drover followed one, and his dog came home alone.",
+	"white_lady": "There's a lady walks on Mist Mere at dusk in the back end of the year, all in white, out over the water among the dead oaks and back. A girl drowned herself there for a soldier. Don't speak to her. She'll think you're him.",
+	"willow_follower": "Walk through the willows under the scarp at night and you'll hear them coming after you, the old pollards, creaking. Stop, and they stop. Look round, and there's only a little light back along the path. Keep walking.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -454,6 +462,8 @@ const COMING_TALK := {
 	"band_plays": "The band will be playing on the Promenade %s, when the summer comes.",
 	"camp_fires": "The militia will be in camp %s, for the summer.",
 	"militia_drill": "The militia come into camp %s, and drill all summer.",
+	"stone_frost": "The stone forest will wake %s, at midwinter.",
+	"white_lady": "The white lady will walk on Mist Mere %s, in the autumn.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

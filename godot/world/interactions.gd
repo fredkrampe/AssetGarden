@@ -54,7 +54,10 @@ extends Node
 ## limestone ledges pools) and at a kelp pit (the Kelp Shore's fire pits), look up at the Martello tower, listen at
 ## the bandstand, look out at the sea arch and at a grey seal, lay a hand on a stone of the Ship Stones (its
 ## runestones, by SECTION_KINDS), look under the capstone at Hob's Forge (its dolmen), look over the Cliff Church
-## (its ruined tower) and into a militiaman's tent (the Militia Camp's tents),
+## (its ruined tower) and into a militiaman's tent (the Militia Camp's tents), walk under the whale's ribs, look
+## along a crooked thorn, knock on a dead birch, sit on a stone stump, read the stone at Crooked Thorns (its
+## runestone, by SECTION_KINDS), look at the foxfire on a log in the Foxfire Wood (its fallen logs), look down into
+## the Punchbowl's pool and out over Mist Mere (their bog oaks), and look at the scarecrow in the Walking Willows,
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -130,6 +133,8 @@ const KINDS := {
 	"driftwood_01": "driftwood", "fishing_boat_beached": "fishingboat", "fire_pit": "_firepit",
 	"martello_tower": "martello", "bandstand": "bandstand", "chalk_arch": "seaarch", "seal_grey": "seal",
 	"dolmen": "_dolmen",
+	"whale_skeleton": "whalebones", "thorn_windswept": "crookedthorn", "birch_dead": "palebirch",
+	"stone_stump": "stonestump", "log_fallen": "_log",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -146,9 +151,11 @@ const KINDS := {
 ## face, the Down Chapel's chapel is the shepherds' chapel, the Lambing Fold's hut is the lambing shepherd's, the
 ## Hangman's Stone's runestone is the hangman's stone, the Ridgeway's lifting stone is the waystone, the Rock Pools'
 ## limestone ledges are rock pools, the Kelp Shore's fire pits are kelp pits, the Ship Stones' runestones are the
-## ship's stones, Hob's Forge's dolmen is the hob's forge, the Cliff Church's ruined tower is the cliff church and
-## the Militia Camp's tents are militiamen's. A kind starting with "_" does nothing on its own (runestones stand for
-## many things across the world): only a section that maps it to a real kind makes it something to look at.
+## ship's stones, Hob's Forge's dolmen is the hob's forge, the Cliff Church's ruined tower is the cliff church, the
+## Militia Camp's tents are militiamen's, Crooked Thorns' runestone is the thorn stone, the Foxfire Wood's fallen
+## logs carry the foxfire, the Punchbowl's and Mist Mere's bog oaks look out over their water and the Walking
+## Willows' scarecrow is the willow man. A kind starting with "_" does nothing on its own (runestones stand for many
+## things across the world): only a section that maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -193,6 +200,11 @@ const SECTION_KINDS := {
 	"hobs_forge": {"_dolmen": "hobforge"},
 	"cliff_church": {"drowned": "cliffchurch"},
 	"militia_camp": {"tent": "militiatent"},
+	"crooked_thorns": {"_stone": "thornstone"},
+	"foxfire_wood": {"_log": "foxfire"},
+	"punchbowl": {"bogoak": "punchpool"},
+	"mist_mere": {"bogoak": "merewater"},
+	"walking_willows": {"scarecrow": "willowman"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -222,7 +234,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"downchapel": 6.5, "lambinghut": 3.5, "hangman": 3.0, "waystone": 3.0, "bathing": 3.0, "crabpots": 2.2,
 		"capstan": 2.6, "lifeboat": 4.5, "driftwood": 3.0, "fishingboat": 4.0, "rockpool": 3.2, "kelppit": 2.8,
 		"martello": 9.0, "bandstand": 6.0, "seaarch": 24.0, "seal": 4.0, "shipstone": 3.0, "hobforge": 4.0,
-		"cliffchurch": 8.0, "militiatent": 3.5}
+		"cliffchurch": 8.0, "militiatent": 3.5, "whalebones": 9.0, "crookedthorn": 3.0, "palebirch": 3.0,
+		"stonestump": 2.5, "thornstone": 3.0, "foxfire": 3.5, "punchpool": 10.0, "merewater": 10.0, "willowman": 2.4}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -1234,6 +1247,60 @@ const LINES := {
 		"A red coat hung up with care, its buttons polished to gold. Its owner is out at drill in his shirt.",
 		"Straw on the ground and a smell of wet canvas. A tin cup with initials scratched in it: J.H., his cup, keep off.",
 	],
+	"whalebones": [
+		"The ribs arch over you like the beams of a church roof, grey and pitted, and the wind makes a low note going through them.",
+		"It came ashore in a great storm before anybody's grandfather. The village lived on its oil for a winter, and then nobody would touch it.",
+		"Inside the ribs the shingle is dry and swept smooth, as if somebody sleeps here. There are no footprints going in.",
+		"The skull lies open-jawed toward the sea, as though it were still calling to the others out there.",
+	],
+	"crookedthorn": [
+		"Every branch streams one way, inland, combed by a hundred years of wind off the sea. It looks like somebody running with their hair flying.",
+		"The bark is black and knotted, and caught on the thorns are tufts of grey wool. Not sheep's wool, by the feel of it.",
+		"Look down the slope the way the thorns are fleeing, and there is only the sea, and the bones on the shingle.",
+		"A few haws left on it, dark red, that no bird will take. The birds don't come up here much.",
+	],
+	"palebirch": [
+		"It sounds hollow, and something inside goes quiet.",
+		"White as a bone, peeling in strips like paper. They all died standing when the water came up, and never fell down.",
+		"Bracket fungus climbs the trunk in shelves. On the lowest one someone has left a ring of pebbles, carefully.",
+		"Its top is snapped off jagged. Out here in the carr, nothing grows back.",
+	],
+	"stonestump": [
+		"The stone still has the rings in it, hundreds of them, close as the pages of a book. The tree was old before it turned to stone.",
+		"Cold, even in the sun. Put your ear to it and you might hear wind in leaves, a long way off.",
+		"The bark is there in stone, every crack of it, and a beetle's tunnel running under it, older than the hills.",
+		"Hollow in the middle, where the heart rotted out before the stone came. Rainwater stands in it, perfectly still.",
+	],
+	"thornstone": [
+		"Letters cut in it, worn almost away. You can make out a name, and a word that might be 'return'. Or 'returned'.",
+		"Someone has stacked little stones on it as a cairn, the way they do on graves. Fresh ones, today.",
+		"It stands where the paths meet, leaning inland like the thorns. Even the stone is trying to get away from the sea.",
+		"The sheep won't graze near it. The turf round it is long and grey and never cropped.",
+	],
+	"foxfire": [
+		"The rotten wood shines green along the log, cold to the touch. Close to, you can read your hand by it.",
+		"It brightens as you lean in, and dims as you lean back. As if it were breathing. As if it knew.",
+		"Fungus threads through the punk wood like veins, and wherever they run, the light runs too.",
+		"The old people say foxfire marks the road the fairies take. This one runs straight off into the dark.",
+	],
+	"punchpool": [
+		"The water is black and so still the yews stand in it upside down, every needle. Nothing moves on it, not even a fly.",
+		"A carter once tied all his ropes together and let a stone down in the middle. He never felt it touch, and he never drove this way again.",
+		"Mist lies in the bottom of the bowl long after the sun is on the down above, as if it were poured in and left.",
+		"Drop a pebble and listen. The rings go out across the water, and come back to the middle, which they should not.",
+	],
+	"merewater": [
+		"The drowned oaks stand grey in the pale water, all their branches reaching the same way, toward the far shore.",
+		"No wind on the mere, though the reeds are moving. The mist lies on the water like breath on a glass.",
+		"There's a ring of stones under the water near the edge, a hearth maybe. There was a village here before the mere.",
+		"A heron stands in the shallows, quite still, watching the water. It has been watching it all day.",
+	],
+	"willowman": [
+		"There is no field here to keep the crows off. Nobody knows who put him up, or why he faces the path.",
+		"His coat is green with age and his head is a sack stuffed with willow leaves. Fresh leaves. Somebody changes them.",
+		"His arms are willow withies, and they have put out shoots. He is growing.",
+		"You could swear he stood nearer the ditch yesterday.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1656,6 +1723,24 @@ func prompt(near: Array) -> String:
 			return "Q  Look over the Cliff Church"
 		"militiatent":
 			return "Q  Look into the tent"
+		"whalebones":
+			return "Q  Walk under the whale's ribs"
+		"crookedthorn":
+			return "Q  Look along the crooked thorn"
+		"palebirch":
+			return "Q  Knock on the dead birch"
+		"stonestump":
+			return "Q  Sit on the stone stump"
+		"thornstone":
+			return "Q  Read the stone"
+		"foxfire":
+			return "Q  Look at the foxfire"
+		"punchpool":
+			return "Q  Look down into the pool"
+		"merewater":
+			return "Q  Look out over the mere"
+		"willowman":
+			return "Q  Look at the scarecrow"
 	return ""
 
 
@@ -1741,7 +1826,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit", "martello", "bandstand", "seaarch", "seal", "shipstone", "hobforge", "cliffchurch", "militiatent":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit", "martello", "bandstand", "seaarch", "seal", "shipstone", "hobforge", "cliffchurch", "militiatent", "whalebones", "crookedthorn", "palebirch", "stonestump", "thornstone", "foxfire", "punchpool", "merewater", "willowman":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1786,7 +1871,10 @@ P walks on."
 					"rockpool": "THE ROCK POOL", "kelppit": "THE KELP PIT", "martello": "THE MARTELLO TOWER",
 					"bandstand": "THE BANDSTAND", "seaarch": "THE SEA ARCH", "seal": "A GREY SEAL",
 					"shipstone": "THE SHIP STONES", "hobforge": "HOB'S FORGE", "cliffchurch": "THE CLIFF CHURCH",
-					"militiatent": "THE MILITIA CAMP"}
+					"militiatent": "THE MILITIA CAMP", "whalebones": "THE WHALE'S BONES",
+					"crookedthorn": "A CROOKED THORN", "palebirch": "A DEAD BIRCH", "stonestump": "A STONE STUMP",
+					"thornstone": "THE THORN STONE", "foxfire": "THE FOXFIRE", "punchpool": "THE PUNCHBOWL",
+					"merewater": "MIST MERE", "willowman": "THE WILLOW MAN"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

@@ -175,6 +175,10 @@ extends Node3D
 ## - The militia's cook fires in the Militia Camp in summer, every evening: two fires at the end of the tent lines.
 ## - The militia drilling in the Militia Camp in summer, every other morning when it is dry: the men on the drill
 ##   ground.
+## - The stone forest wakes at the Stone Forest at midwinter, near midnight on a clear night: a blue light in the
+##   great stone stump.
+## - The white lady on Mist Mere in autumn, at dusk every other evening: a pale shape going slowly out over the water
+##   among the drowned oaks.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -244,7 +248,11 @@ extends Node3D
 ## evening; and at the sea's two ends, the sea-king's crew at the Ship Stones one clear night in three, the hob's
 ## fire under the stones at Hob's Forge every fourth night, the wreckers' lantern along the brink below the Cliff
 ## Church every fifth night, the mermaid on her rock at Mermaid's Rock one clear night in six, and the gunners at
-## drill before the Martello tower every third day.
+## drill before the Martello tower every third day; and in the lonely west under the down, the drowned coming up out
+## of the sea to the whale's ribs at Whale Bones every fourth night, the hurrying lights up through Crooked Thorns
+## every third, the light in the Punchbowl's pool every fifth, the foxfire on the fallen logs of the Foxfire Wood and
+## the will-o'-the-wisps over the Pale Carr every night, and the follower on the path through the Walking Willows
+## every third night.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1244,6 +1252,42 @@ const EVENTS := [
 		"hours": ["rise+1.5", "rise+5"], "weather": "dry", "every": 2, "kind": "folk", "size": 7.0, "see": 60.0,
 		"season": Vector2(1.0, 2.0), "count": 8, "scale": 1.0, "mode": "play",
 		"hint": "In summer, of a morning when it is dry, every other one: the militia drilling on the turf south of their tents in the Militia Camp."},
+	{"id": "drowned_crew", "name": "The drowned at the whale", "at": [["whale_bones", -5.0, 10.0]],
+		"hours": [23.5, 3.0], "weather": "", "every": 4, "kind": "procession", "size": 1.0, "see": 80.0,
+		"count": 4, "speed": 0.35, "gap": 3.5, "lift": 1.6, "pause": 8.0, "glow": 1.5,
+		"path": [[4.0, 16.5], [2.0, 14.0], [-1.0, 12.0], [-4.0, 10.5], [-8.0, 9.5]],
+		"hint": "Every fourth night in the small hours: pale lights coming up out of the sea at Whale Bones, one behind another, and going in among the whale's ribs."},
+	{"id": "hurrying_lights", "name": "The hurrying lights", "at": [["crooked_thorns", 0.0, 0.0]],
+		"hours": [0.0, 3.0], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 70.0,
+		"count": 3, "speed": 1.4, "gap": 5.0, "lift": 1.2, "pause": 6.0, "glow": 1.2,
+		"path": [[-18.0, 20.0], [-12.0, 12.0], [-8.0, 2.0], [-2.0, -6.0], [6.0, -12.0], [14.0, -18.0]],
+		"hint": "Every third night after midnight: small lights going fast up the slope at Crooked Thorns, the way the thorns lean, as though something were after them."},
+	{"id": "punchbowl_light", "name": "The light in the Punchbowl", "at": [["punchbowl", -3.0, 3.0]],
+		"hours": [1.0, 4.0], "weather": "", "every": 5, "kind": "pulse", "size": 1.6, "see": 70.0,
+		"lift": 1.2,
+		"hint": "Every fifth night in the small hours: a pale light rising out of the black pool at the bottom of the Punchbowl and sinking back."},
+	{"id": "foxfire", "name": "The foxfire",
+		"at": [["foxfire_wood", 4.0, -2.0], ["foxfire_wood", -12.0, 10.0], ["foxfire_wood", 12.0, 6.0], ["foxfire_wood", -2.0, 14.0]],
+		"hours": ["set+1", 4.0], "weather": "", "every": 1, "kind": "pulse", "size": 0.7, "see": 50.0,
+		"lift": 0.3,
+		"hint": "Every night after dark: the fallen logs in the Foxfire Wood glowing a cold green, the foxfire, brighter and dimmer as though breathing."},
+	{"id": "stone_frost", "name": "The stone forest wakes", "at": [["stone_forest", 4.0, -6.0]],
+		"hours": [23.5, 1.5], "weather": "clear", "every": 1, "kind": "pulse", "size": 2.2, "see": 100.0,
+		"season": Vector2(3.4, 3.6), "lift": 1.0,
+		"hint": "At midwinter, near midnight on a clear night: a blue light in the great stone stump in the middle of the Stone Forest."},
+	{"id": "carr_wisps", "name": "Will-o'-the-wisps", "at": [["pale_carr", -8.0, -2.0]],
+		"hours": ["set+1", 3.0], "weather": "", "every": 1, "kind": "wisps", "size": 11.0, "see": 60.0,
+		"hint": "Every night after dark: lights wandering out over the bog among the dead birches of the Pale Carr, away from the boardwalk."},
+	{"id": "white_lady", "name": "The white lady", "at": [["mist_mere", 2.0, -2.0]],
+		"hours": ["set-0.3", "set+1.5"], "weather": "", "every": 2, "kind": "procession", "size": 1.0, "see": 70.0,
+		"season": Vector2(2.0, 3.0), "count": 1, "speed": 0.25, "lift": 2.1, "pause": 0.0, "glow": 2.0,
+		"path": [[12.0, -8.0], [4.0, -4.0], [-4.0, 2.0], [-8.0, 8.0], [-4.0, 2.0], [4.0, -4.0]],
+		"hint": "In autumn, at dusk, every other evening: a pale shape going slowly out over the water of Mist Mere among the drowned oaks, the white lady."},
+	{"id": "willow_follower", "name": "The follower in the willows", "at": [["walking_willows", 13.0, 10.0]],
+		"hours": [22.0, 2.0], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 60.0,
+		"count": 1, "speed": 0.5, "lift": 1.4, "pause": 6.0, "glow": 1.4,
+		"path": [[14.0, 22.0], [12.5, 14.0], [13.0, 8.0], [16.0, 3.0], [22.0, 0.5]],
+		"hint": "Every third night, late: a dim light coming along the path through the Walking Willows behind anyone on it, keeping its distance."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
