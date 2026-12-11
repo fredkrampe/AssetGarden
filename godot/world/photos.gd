@@ -377,6 +377,19 @@ const SHOTS := [
 	["lifeboat_carriage", 3, "The lifeboat", "prop:lifeboat_carriage", 22.0, 1, Vector2.ZERO, "", "At the Lifeboat Slip."],
 	["bathing_machine", 3, "A bathing machine", "prop:bathing_machine", 16.0, 1, Vector2.ZERO, "", "On the Bathing Sands."],
 	["fishing_boat_beached", 3, "A fishing boat drawn up", "prop:fishing_boat_beached", 20.0, 1, Vector2.ZERO, "", "On the Capstan Beach."],
+	["ship_crew", 5, "The sea-king's crew", "event:ship_crew", 50.0, 1, Vector2.ZERO, "", "At the Ship Stones, a clear night."],
+	["hob_forge_glow", 5, "The hob at his forge", "event:hob_forge_glow", 40.0, 1, Vector2.ZERO, "", "At Hob's Forge, some nights."],
+	["wreckers_lantern", 5, "The wreckers' lantern", "event:wreckers_lantern", 60.0, 1, Vector2.ZERO, "", "At the Cliff Church, some nights."],
+	["arch_sunrise", 5, "Sunrise through the arch", "event:arch_sunrise", 70.0, 1, Vector2.ZERO, "", "At the Sea Arch, midsummer sunrise."],
+	["band_plays", 5, "The band on the bandstand", "event:band_plays", 45.0, 1, Vector2.ZERO, "", "On the Promenade, a summer evening."],
+	["mermaid_song", 5, "The mermaid on her rock", "event:mermaid_song", 60.0, 1, Vector2.ZERO, "", "At Mermaid's Rock, a clear night."],
+	["gun_drill", 5, "The gunners at drill", "event:gun_drill", 40.0, 1, Vector2.ZERO, "", "At the Martello Tower, some days."],
+	["camp_fires", 5, "The militia's cook fires", "event:camp_fires", 60.0, 1, Vector2.ZERO, "", "At the Militia Camp, a summer evening."],
+	["militia_drill", 5, "The militia drilling", "event:militia_drill", 45.0, 1, Vector2.ZERO, "", "At the Militia Camp, a summer morning."],
+	["martello_tower", 3, "The Martello tower", "prop:martello_tower", 30.0, 1, Vector2.ZERO, "", "On the headland at the sea's east end."],
+	["bandstand", 3, "The bandstand", "prop:bandstand", 22.0, 1, Vector2.ZERO, "", "On the Promenade."],
+	["chalk_arch", 3, "The sea arch", "prop:chalk_arch", 45.0, 1, Vector2.ZERO, "", "Off the Sea Arch beach."],
+	["seal_grey", 3, "A grey seal", "prop:seal_grey", 12.0, 1, Vector2.ZERO, "", "At Mermaid's Rock."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -396,7 +409,8 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"mistletoe_ball": 0.3, "bee_bole_wall": 0.9, "bog_oak": 0.4, "market_cross": 2.0,
 		"bell_pit_windlass": 1.0, "plague_stone": 0.3, "teasel_rack": 1.0, "blind_house": 1.6, "popinjay_pole": 6.0,
 		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2, "lighthouse": 7.0,
-		"shutter_telegraph": 4.0, "lifeboat_carriage": 1.2, "bathing_machine": 1.4, "fishing_boat_beached": 1.0}
+		"shutter_telegraph": 4.0, "lifeboat_carriage": 1.2, "bathing_machine": 1.4, "fishing_boat_beached": 1.0,
+		"martello_tower": 3.5, "bandstand": 2.5, "chalk_arch": 4.0, "seal_grey": 0.3}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

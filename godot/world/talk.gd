@@ -292,6 +292,15 @@ const EVENT_TALK := {
 	"point_fire": "When a boat's late they light a fire by the cairn on the point, so the men can find the gap between the skerries. The lighthouse shows them the coast, but only the fire shows them home.",
 	"sea_bathing": "In high summer the town comes out to bathe at the sands below the dunes. They change in the machines and the dipper ducks the timid ones under. Good for the blood, they say.",
 	"pier_lamps": "The anglers go out on the pier of an evening with their lamps, for bass and whiting. They sit out there half the night. You'll see the lamps from the dunes.",
+	"ship_crew": "The Ship Stones on the spur above the sea are a ship, a king's ship, set out in stones round his grave. Some clear nights his crew are seen aboard her, lights moving about the stones. Waiting for a wind, my father said.",
+	"hob_forge_glow": "Leave a horse tied by the stones at the end of the long barrow, with a silver penny on the capstone, and in the morning the penny's gone and the horse is shod. The hob does it. Some nights you see his fire under the stones. Don't watch him at it.",
+	"wreckers_lantern": "The wreckers used to walk a lantern along the cliff by the old church on wild nights, so a ship would take it for a light in harbour and run in on the rocks. They're long hanged. The lantern still goes along there some nights.",
+	"arch_sunrise": "Get down to the Sea Arch at sunrise near midsummer, if it's clear, and the sun comes up right through the hole in the chalk. The fishermen take it for luck, the whole summer's catch.",
+	"band_plays": "There's a band on the bandstand along the Promenade some summer evenings. Brass, mostly, and a drum. The whole beach comes up to listen, and the bathing women stand about in their good hats.",
+	"mermaid_song": "On clear nights there's a mermaid sits on the big rock off the sea's east end, where the seals lie, combing her hair and singing. A lad swam out to her once. They found his clothes on the shingle.",
+	"gun_drill": "The gunners at the Martello tower drill every few days, hauling at the ropes and running the shot about, though the gun's not been fired since the old king's day. In case the French come, they say. They've been coming a long while.",
+	"camp_fires": "The militia are camped behind the Martello tower all summer, and you can see their cook fires from the down of an evening. Stew and more stew. Half of them are ploughboys and the other half are worse.",
+	"militia_drill": "The militia drill on the turf south of their tents of a morning, marching and wheeling about, and the sergeant roaring at them. You'd laugh, but don't let him see you.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -441,6 +450,10 @@ const COMING_TALK := {
 	"rock_pooling": "The children will be down at the rock pools %s, when summer comes.",
 	"shrimping": "The shrimpers will be out between the groynes %s.",
 	"sea_bathing": "The bathing machines will be down at the water %s, in high summer.",
+	"arch_sunrise": "The sun will come up through the sea arch %s, at midsummer.",
+	"band_plays": "The band will be playing on the Promenade %s, when the summer comes.",
+	"camp_fires": "The militia will be in camp %s, for the summer.",
+	"militia_drill": "The militia come into camp %s, and drill all summer.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

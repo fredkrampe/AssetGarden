@@ -51,7 +51,10 @@ extends Node
 ## look into the shepherd's hut at the Lambing Fold, look at the Hangman's Stone (its runestone) and read the
 ## waystone on the Ridgeway (its lifting stone), look in a bathing machine, the crab pots and a beached fishing boat,
 ## at the lifeboat and the driftwood, push a capstan bar, look in a rock pool (SECTION_KINDS makes the Rock Pools'
-## limestone ledges pools) and at a kelp pit (the Kelp Shore's fire pits),
+## limestone ledges pools) and at a kelp pit (the Kelp Shore's fire pits), look up at the Martello tower, listen at
+## the bandstand, look out at the sea arch and at a grey seal, lay a hand on a stone of the Ship Stones (its
+## runestones, by SECTION_KINDS), look under the capstone at Hob's Forge (its dolmen), look over the Cliff Church
+## (its ruined tower) and into a militiaman's tent (the Militia Camp's tents),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -125,6 +128,8 @@ const KINDS := {
 	"shutter_telegraph": "telegraph",
 	"bathing_machine": "bathing", "crab_pots": "crabpots", "capstan_wooden": "capstan", "lifeboat_carriage": "lifeboat",
 	"driftwood_01": "driftwood", "fishing_boat_beached": "fishingboat", "fire_pit": "_firepit",
+	"martello_tower": "martello", "bandstand": "bandstand", "chalk_arch": "seaarch", "seal_grey": "seal",
+	"dolmen": "_dolmen",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -140,9 +145,10 @@ const KINDS := {
 ## mouth is the swallow hole, the Grey Wethers' boulders are the wethers, the Sand Pit's crag slabs are the sand
 ## face, the Down Chapel's chapel is the shepherds' chapel, the Lambing Fold's hut is the lambing shepherd's, the
 ## Hangman's Stone's runestone is the hangman's stone, the Ridgeway's lifting stone is the waystone, the Rock Pools'
-## limestone ledges are rock pools and the Kelp Shore's fire pits are kelp pits. A kind starting with "_" does
-## nothing on its own (runestones stand for many things across the world): only a section that maps it to a real kind
-## makes it something to look at.
+## limestone ledges are rock pools, the Kelp Shore's fire pits are kelp pits, the Ship Stones' runestones are the
+## ship's stones, Hob's Forge's dolmen is the hob's forge, the Cliff Church's ruined tower is the cliff church and
+## the Militia Camp's tents are militiamen's. A kind starting with "_" does nothing on its own (runestones stand for
+## many things across the world): only a section that maps it to a real kind makes it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -183,6 +189,10 @@ const SECTION_KINDS := {
 	"ridgeway": {"lift": "waystone"},
 	"rock_pools": {"clints": "rockpool"},
 	"kelp_shore": {"_firepit": "kelppit"},
+	"ship_stones": {"_stone": "shipstone"},
+	"hobs_forge": {"_dolmen": "hobforge"},
+	"cliff_church": {"drowned": "cliffchurch"},
+	"militia_camp": {"tent": "militiatent"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -210,7 +220,9 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"tubcave": 6.0, "huer": 3.0, "light": 6.0, "tolmen": 3.0, "barrow": 6.5, "fossils": 3.0, "samphire": 3.0,
 		"shepherd": 3.0, "swallet": 6.0, "wether": 3.0, "orchid": 2.4, "sandface": 4.5, "telegraph": 6.0,
 		"downchapel": 6.5, "lambinghut": 3.5, "hangman": 3.0, "waystone": 3.0, "bathing": 3.0, "crabpots": 2.2,
-		"capstan": 2.6, "lifeboat": 4.5, "driftwood": 3.0, "fishingboat": 4.0, "rockpool": 3.2, "kelppit": 2.8}
+		"capstan": 2.6, "lifeboat": 4.5, "driftwood": 3.0, "fishingboat": 4.0, "rockpool": 3.2, "kelppit": 2.8,
+		"martello": 9.0, "bandstand": 6.0, "seaarch": 24.0, "seal": 4.0, "shipstone": 3.0, "hobforge": 4.0,
+		"cliffchurch": 8.0, "militiatent": 3.5}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -1174,6 +1186,54 @@ const LINES := {
 		"The lump of kelp ash is broken up with iron bars and sold to the glassworks and the soap boilers.",
 		"It smells of smoke and iodine, sharp in the nose.",
 	],
+	"martello": [
+		"Walls as thick as a man is tall, and the door halfway up the side, with a ladder they can pull in after them. Nobody walks in uninvited.",
+		"There is one great gun on the roof that turns all the way round. It has been fired twice: once to try it, and once at a whale.",
+		"They built a string of these along the coast against the French. The French never came, and the gunners grew old waiting.",
+		"Round, so a cannon ball glances off. Squat, so a ship can barely see it over the brow. Somebody thought hard about this.",
+	],
+	"bandstand": [
+		"Empty music stands in a ring and a cigar end on the boards. The band has gone home to tea.",
+		"The iron is painted green and the roof striped like a tent at a fair. On a still evening you can hear it from the pier.",
+		"A notice on the post: the band will play on fine evenings through the season, collection for the lifeboat.",
+		"Under the boards the children have hidden a hoard of pebbles and a dead crab. Generations of children, by the look of it.",
+	],
+	"seaarch": [
+		"The sea has worn a door right through the chalk. When the tide runs, the waves go through it and boom inside.",
+		"One day the top will fall and leave two stacks standing in the sea. The fishermen's grandfathers said the same.",
+		"At midsummer the sun comes up through the hole. The fishermen row out to see it, for luck with the catch.",
+		"Gulls along the top of it, and the turf there never trodden. Nobody has ever got up to it, though plenty have tried.",
+	],
+	"seal": [
+		"It lifts its head and looks at you with great wet eyes, then lies down again, unimpressed.",
+		"A seal hauled out on the shingle, plump as a sack of meal. They lie here at low water and sing to each other.",
+		"The fishermen grumble at the seals for the fish they take. The fishermen's wives leave them alone: a seal may be somebody's drowned son.",
+		"It scratches its belly with a flipper and sighs like an old man by the fire.",
+	],
+	"shipstone": [
+		"The stones are set in the shape of a ship, tallest at stem and stern. She points east, to the sunrise, and the sea below.",
+		"A king lies amidships, they say, under the little cairn, with his sword and his gold, waiting for a wind.",
+		"The stone is cold even in the sun. Someone has scratched a little boat on it, a long time ago.",
+		"Count the stones and you never get the same number twice. Everyone tries it; everyone gets a different answer.",
+	],
+	"hobforge": [
+		"A little stone chamber at the end of the long barrow, black inside, smelling of soot and iron.",
+		"There's a worn hollow on top of the capstone, the size of a penny. Leave one there with your horse tied by, and come back in the morning.",
+		"A bent horseshoe nail lies on the floor of the chamber, bright as if it were made yesterday.",
+		"They say a smith who watched the hob at work went blind in one eye. Look away while there's time.",
+	],
+	"cliffchurch": [
+		"The tower still stands, but the chancel went over the cliff in the great storm, and half the churchyard with it.",
+		"Bones come out of the cliff face after the rains, and the curate goes down with a sack to bury them again, further in.",
+		"On stormy nights the old bells are heard ringing under the sea, out where the rest of the parish lies.",
+		"The last service was held here with the sea coming in under the door. The parson preached on Noah, and kept it short.",
+	],
+	"militiatent": [
+		"Six men's packs round the pole, a pair of boots drying, a fiddle wrapped in a shirt.",
+		"A letter half written by a candle stub: 'Dear Mother, the food is bad but there is a great deal of it.'",
+		"A red coat hung up with care, its buttons polished to gold. Its owner is out at drill in his shirt.",
+		"Straw on the ground and a smell of wet canvas. A tin cup with initials scratched in it: J.H., his cup, keep off.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1580,6 +1640,22 @@ func prompt(near: Array) -> String:
 			return "Q  Look in the rock pool"
 		"kelppit":
 			return "Q  Look at the kelp pit"
+		"martello":
+			return "Q  Look up at the Martello tower"
+		"bandstand":
+			return "Q  Listen at the bandstand"
+		"seaarch":
+			return "Q  Look out at the sea arch"
+		"seal":
+			return "Q  Watch the seal"
+		"shipstone":
+			return "Q  Lay a hand on the stone"
+		"hobforge":
+			return "Q  Look under the capstone"
+		"cliffchurch":
+			return "Q  Look over the Cliff Church"
+		"militiatent":
+			return "Q  Look into the tent"
 	return ""
 
 
@@ -1665,7 +1741,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit", "martello", "bandstand", "seaarch", "seal", "shipstone", "hobforge", "cliffchurch", "militiatent":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1707,7 +1783,10 @@ P walks on."
 					"lambinghut": "THE LAMBING FOLD", "hangman": "THE HANGMAN'S STONE", "waystone": "THE RIDGEWAY",
 					"bathing": "THE BATHING MACHINE", "crabpots": "THE CRAB POTS", "capstan": "THE CAPSTAN",
 					"lifeboat": "THE LIFEBOAT", "driftwood": "DRIFTWOOD", "fishingboat": "THE FISHING BOAT",
-					"rockpool": "THE ROCK POOL", "kelppit": "THE KELP PIT"}
+					"rockpool": "THE ROCK POOL", "kelppit": "THE KELP PIT", "martello": "THE MARTELLO TOWER",
+					"bandstand": "THE BANDSTAND", "seaarch": "THE SEA ARCH", "seal": "A GREY SEAL",
+					"shipstone": "THE SHIP STONES", "hobforge": "HOB'S FORGE", "cliffchurch": "THE CLIFF CHURCH",
+					"militiatent": "THE MILITIA CAMP"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour

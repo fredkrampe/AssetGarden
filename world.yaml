@@ -684,8 +684,8 @@ terrain:
     - [-2, -22, 3.2, 0.7] # orchid_bank: the steep south-facing chalk bank
     - [-2, -23, -0.8, 0.2] # blind_pool: the hollow holding the pool
     - [-1, -23, 3.5, 0.4] # white_horse: the down the horse is cut in, falling south
-    - [-3, -23, 1.6, 0.4] # the blind pool's west rim (no section)
-    - [-2, -24, 1.2, 0.3] # the blind pool's south rim (no section)
+    - [-3, -23, 1.6, 0.4] # hobs_forge: the blind pool's west rim, a hollow of the down with the hob's barrow
+    - [-2, -24, 3.2, 0.6] # cliff_church: the blind pool's south rim raised into a cliff top over the sea
     # the high down west of the kite field: the down chapel, telegraph hill, the coombe farm, the wheatear down, the lambing fold, the hangman's stone, the ridgeway and the bostal: down_chapel, telegraph_hill, coombe_farm, wheatear_down, lambing_fold, hangmans_stone, ridgeway, bostal
     - [-2, -19, 3.5, 0.5] # down_chapel: the chapel's knoll north of the kite field
     - [-3, -19, 7.0, 1.0] # telegraph_hill: the crown of the down
@@ -701,7 +701,7 @@ terrain:
     - [3, -25, 0.2, 0.2] # groyne_sands: the sands between the groynes
     - [4, -24, 0.3, 0.2] # bathing_sands: the sands below the dunes
     - [5, -24, -0.3, 0.2] # fishing_pier: the beach below the cockle sands
-    - [-2, -25, 1.0, 0.3] # the sea's west shore (no section)
+    - [-2, -25, 1.0, 0.3] # sea_arch: the beach under the cliff church, the sea's west shore
     - [-3, -25, 1.2, 0.3] # the sea's west shore (no section)
     - [6, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
     - [7, -24, 0.8, 0.2] # the shingle below the net lofts and the saltern (no section)
@@ -789,7 +789,10 @@ terrain:
     - [8, -29, 2.0, 0.5] # the sea's east shore (no section)
     - [-4, -30, 2.0, 0.5] # the sea's west shore (no section)
     - [8, -30, 2.0, 0.5] # the sea's east shore (no section)
-    - [8, -24, 1.5, 0.4] # the sea's east shore (no section)
+    - [8, -24, 4, 0.6]  # martello: a low headland at the sea's east end (was 1.5, the sea's east shore)
+    # the sea's two ends: a ship setting, a hob's barrow, a cliff church and an arch west; a promenade, a mermaid's rock, a Martello tower and a militia camp east
+    - [-4, -23, 5, 1.0] # ship_stones: a spur of the down above the sea, south of the ridgeway
+    - [9, -24, 1.0, 0.4] # militia_camp: level ground behind the headland, south of Oyster Creek
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1273,3 +1276,11 @@ sections:
   - { name: skerry_point, grid: [3, -24], title: "Skerry Point", description: "A rocky point between the cliffs and the sands, crags and skerries running out into the sea, the gulls' rock offshore" }
   - { name: bathing_sands, grid: [4, -24], title: "Bathing Sands", description: "Clean sands below the dunes where the bathing machines are drawn down to the water's edge in summer" }
   - { name: fishing_pier, grid: [5, -24], title: "Fishing Pier", description: "A long timber pier running out from the beach into the sea, where the anglers sit and the boats come in at evening" }
+  - { name: ship_stones, grid: [-4, -23], title: "Ship Stones", description: "A ship of standing stones set out in the turf of a spur above the sea, where a sea-king was laid in his grave, and his crew's lights are seen aboard on clear nights" }
+  - { name: hobs_forge, grid: [-3, -23], title: "Hob's Forge", description: "A long barrow in a fold of the down with a stone chamber at its end, where a horse left overnight with a coin on the capstone is found shod by the hob in the morning" }
+  - { name: cliff_church, grid: [-2, -24], title: "Cliff Church", description: "A ruined church on the crumbling cliff top above the sea, half its graveyard gone over the edge, and its bells heard ringing under the water on stormy nights" }
+  - { name: sea_arch, grid: [-2, -25], title: "Sea Arch", description: "The beach under the cliff church at the sea's west end, where a great chalk arch stands out in the water with the waves running through it" }
+  - { name: promenade, grid: [6, -24], title: "Promenade", description: "The sea front east of the pier: a railed walk along the shore with benches and lamps, and the bandstand where the band plays on summer evenings" }
+  - { name: mermaid_rock, grid: [7, -24], title: "Mermaid's Rock", description: "Rocks at the sea's east end where the seals haul out, and where a mermaid is said to sit combing her hair and singing on moonlit nights" }
+  - { name: martello, grid: [8, -24], title: "Martello Tower", description: "A squat round gun tower on the low headland at the sea's east end, built against invasion, with its ditch and the gunners' store" }
+  - { name: militia_camp, grid: [9, -24], title: "Militia Camp", description: "The militia's summer camp behind the Martello tower: rows of bell tents, the drill ground, the cook fires and the colours, and the drum beating at dawn" }

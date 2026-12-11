@@ -168,6 +168,13 @@ extends Node3D
 ## - Shrimping on the Groyne Sands from late spring to autumn, early on dry mornings: the shrimpers in the shallows
 ##   between the groynes.
 ## - Bathing from the machines on the Bathing Sands in high summer, on clear days: bathers at the water's edge.
+## - Sunrise through the arch at the Sea Arch at midsummer, on a clear morning: the first sun through the hole in the
+##   chalk.
+## - The band on the Promenade's bandstand on summer evenings, every other one when it is dry: folk round it
+##   listening.
+## - The militia's cook fires in the Militia Camp in summer, every evening: two fires at the end of the tent lines.
+## - The militia drilling in the Militia Camp in summer, every other morning when it is dry: the men on the drill
+##   ground.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -234,7 +241,10 @@ extends Node3D
 ## carter's lantern climbing the Bostal every other evening (`bostal_carter`); and on the sea beach below the
 ## lighthouse, the lifeboat crew at practice one morning in seven, the boats hauled up the Capstan Beach every
 ## evening, a fire on the Skerry Point one night in four, and the anglers' lamps at the Fishing Pier every other
-## evening.
+## evening; and at the sea's two ends, the sea-king's crew at the Ship Stones one clear night in three, the hob's
+## fire under the stones at Hob's Forge every fourth night, the wreckers' lantern along the brink below the Cliff
+## Church every fifth night, the mermaid on her rock at Mermaid's Rock one clear night in six, and the gunners at
+## drill before the Martello tower every third day.
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1195,6 +1205,45 @@ const EVENTS := [
 	{"id": "pier_lamps", "name": "The anglers' lamps on the pier", "at": [["fishing_pier", 3.6, 1.0]],
 		"hours": ["set", "set+3"], "weather": "dry", "every": 2, "kind": "candles", "size": 2.5, "see": 90.0,
 		"hint": "Every other evening when it is dry: the anglers' lamps at the foot of the pier, as they go out for the night's bass."},
+	{"id": "ship_crew", "name": "The sea-king's crew", "at": [["ship_stones", -9.0, -9.5]],
+		"hours": [23.0, 2.0], "weather": "clear", "every": 3, "kind": "wisps", "size": 8.0, "see": 70.0,
+		"hint": "One clear night in three, round midnight: pale lights moving among the standing stones of the Ship Stones, as though the sea-king's crew were at their oars."},
+	{"id": "hob_forge_glow", "name": "The hob at his forge", "at": [["hobs_forge", 14.6, 1.5]],
+		"hours": [0.0, 3.0], "weather": "", "every": 4, "kind": "pulse", "size": 1.8, "see": 60.0,
+		"lift": 0.8,
+		"hint": "Every fourth night after midnight: a red glow under the capstone at the end of the long barrow at Hob's Forge, as though a fire were blown up in there."},
+	{"id": "wreckers_lantern", "name": "The wreckers' lantern", "at": [["cliff_church", 0.0, 19.0]],
+		"hours": [23.0, 3.0], "weather": "", "every": 5, "kind": "procession", "size": 1.0, "see": 90.0,
+		"count": 1, "speed": 0.45, "lift": 1.2, "pause": 0.0, "glow": 1.8, "warm": true,
+		"path": [[-20.0, 17.0], [-12.0, 18.5], [-4.0, 19.5], [4.0, 19.6], [10.0, 18.6], [4.0, 19.6], [-4.0, 19.5], [-12.0, 18.5], [-20.0, 17.0]],
+		"hint": "Every fifth night in the small hours: a lantern going slowly along the brink below the Cliff Church, as the wreckers once carried one to bring ships in on the rocks."},
+	{"id": "arch_sunrise", "name": "Sunrise through the arch", "at": [["sea_arch", -12.0, 19.5]],
+		"hours": ["rise-0.3", "rise+0.7"], "weather": "clear", "every": 1, "kind": "pulse", "size": 3.0, "see": 120.0,
+		"season": Vector2(1.4, 1.6), "lift": 4.5,
+		"hint": "At midsummer, at sunrise on a clear morning: the first sun blazing through the hole in the chalk arch off the Sea Arch beach."},
+	{"id": "band_plays", "name": "The band on the bandstand", "at": [["promenade", 0.0, -10.0]],
+		"hours": ["set-2", "set+0.5"], "weather": "dry", "every": 2, "kind": "folk", "size": 6.0, "see": 60.0,
+		"season": Vector2(1.0, 2.0), "count": 5, "scale": 1.0, "mode": "work", "anim": "Idle", "basket": false,
+		"spots": [[-5.0, 2.5], [5.0, 2.5], [-3.5, -4.5], [3.5, -4.5], [0.0, 5.4]],
+		"hint": "On summer evenings when it is dry, every other one: the folk standing round the bandstand on the Promenade to hear the band."},
+	{"id": "mermaid_song", "name": "The mermaid on her rock", "at": [["mermaid_rock", -6.0, 21.0]],
+		"hours": [23.5, 1.5], "weather": "clear", "every": 6, "kind": "pulse", "size": 2.0, "see": 90.0,
+		"lift": 6.0,
+		"hint": "One clear night in six, near midnight: a pale light on the great rock off the sea's east end at Mermaid's Rock, where the mermaid sits combing her hair."},
+	{"id": "gun_drill", "name": "The gunners at drill", "at": [["martello", 0.0, -7.2]],
+		"hours": ["rise+2", "set-2"], "weather": "dry", "every": 3, "kind": "folk", "size": 4.0, "see": 50.0,
+		"count": 4, "scale": 1.0, "mode": "work", "anim": "Interact", "basket": false,
+		"spots": [[-4.0, 0.0], [-1.5, 0.6], [1.5, 0.6], [4.0, 0.0]],
+		"hint": "Every third day when it is dry: the gunners at their drill before the gate of the Martello tower on the headland."},
+	{"id": "camp_fires", "name": "The militia's cook fires",
+		"at": [["militia_camp", 19.0, -12.0], ["militia_camp", 19.0, -6.0]],
+		"hours": ["set-0.5", "set+3"], "weather": "", "every": 1, "kind": "fire", "size": 1.2, "see": 120.0,
+		"season": Vector2(1.0, 2.0),
+		"hint": "In summer, every evening: the cook fires burning at the end of the tent lines in the Militia Camp behind the Martello tower."},
+	{"id": "militia_drill", "name": "The militia drilling", "at": [["militia_camp", 0.0, 13.0]],
+		"hours": ["rise+1.5", "rise+5"], "weather": "dry", "every": 2, "kind": "folk", "size": 7.0, "see": 60.0,
+		"season": Vector2(1.0, 2.0), "count": 8, "scale": 1.0, "mode": "play",
+		"hint": "In summer, of a morning when it is dry, every other one: the militia drilling on the turf south of their tents in the Militia Camp."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"
