@@ -4,7 +4,7 @@
     uv run python .claude/skills/add-sections/scripts/saves.py check   DIR   # what changed since, and how
     uv run python .claude/skills/add-sections/scripts/saves.py restore DIR [--only F.json ...] [--yes]
 
-The saves are the `*.json` files in the game's user folder (AppData/Roaming/Godot/app_userdata/AssetGarden Zoo).
+The saves are the `*.json` files in the game's user folder (AppData/Roaming/Godot/app_userdata/<config/name in godot/project.godot>).
 
 backup  refuses while Godot is running (the player may be in the middle of a walk), copies every save to DIR
         and writes DIR/md5.txt.
@@ -19,7 +19,15 @@ only the files your own runs changed (a render that meets a new asset rewrites b
 import argparse, datetime, hashlib, shutil, subprocess, sys
 from pathlib import Path
 
-SAVES = Path.home() / 'AppData' / 'Roaming' / 'Godot' / 'app_userdata' / 'AssetGarden Zoo'
+def project_name(project_godot=Path('godot') / 'project.godot'):
+    """The Godot project's `config/name`, which names its user folder (each world has its own)."""
+    for line in project_godot.read_text(encoding='utf-8').splitlines():
+        if line.startswith('config/name='):
+            return line.split('=', 1)[1].strip().strip('"')
+    sys.exit(f'no config/name in {project_godot}')
+
+
+SAVES = Path.home() / 'AppData' / 'Roaming' / 'Godot' / 'app_userdata' / project_name()
 
 
 def md5(p):

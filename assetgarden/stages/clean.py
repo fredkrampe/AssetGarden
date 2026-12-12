@@ -129,7 +129,7 @@ def run(project, state, assets) -> None:
             "despeckle": a.despeckle.model_dump() if a.despeckle else None, "tri_budget": a.tri_budget or cat.tri_budget, "texture": cat.texture,
             "emissive": ([r.model_dump() for r in a.emissive] if a.emissive is not None
                          else [{"match": c, "tolerance": 0.06, "emit": None, "strength": 2.0}
-                               for c in project.style.magic.get("auto_emissive", [])]),
+                               for c in project.style.accent.get("auto_emissive", [])]),
         }, indent=2), "utf-8")
         with open(out_dir / "clean.log", "w", encoding="utf-8") as log:
             res = run_capped(

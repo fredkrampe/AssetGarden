@@ -303,7 +303,7 @@ What goes in the spec:
    is the batch's piece of the top comment's list of things to do, ending with a comma.
 5. **Check a hand edit**: wire.py checks its own edits. After changing one of these scripts by hand, check it
    parses: `"$G" --headless --path godot --check-only --script res://world/events.gd`, where `G` is the `godot:`
-   path in `config.yaml`.
+   path in `~/.assetgarden/machine.yaml` (or `config.yaml`).
 
 ## 6. Document and commit
 

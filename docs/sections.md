@@ -572,6 +572,23 @@ streams:
 - **Beyond the built world** the hills are not cut: a stream should rise and end inside built sections (at a
   spring, in a lake).
 
+## Optional systems and the environment
+
+`world.yaml` may say which optional game systems run and how the light differs from AssetGarden's; both are for
+worlds started from this one (`scripts/new_world.py`), and AssetGarden leaves them out (all systems, its own light).
+
+- **`systems:`** lists the optional systems this world runs (`assetgarden/world.py` `OPTIONAL_SYSTEMS`, the same
+  list as `world.gd` `OPTIONAL_SYSTEMS`): `night_lights`, `signposts`, `birds`, `critters`, `folk`, `smoke`,
+  `tracks`, `season_life`, `storm`, `shelter`, `field_guide`, `progress`, `year`, `flight`. `[]` is core only;
+  no key, every one. The core always runs: walker, sections, terrain, water, daylight, weather, map, info panel,
+  photos, the picker, Q interactions and finds, events, ambience and local sounds, the editor link. Systems find
+  each other through `world._life` and null checks, so a left-out one is simply absent. `world.gd` `has_system`.
+- **`environment:`** (`assetgarden/world.py` `Environment`): `sun_tint`, `sky_tint`, `fog_tint`, `cloud_tint`
+  multiply the daylight's colours after the weather (`#ffffff` = unchanged); `haze`, `clouds`, `stars` scale the
+  fog density, cloud cover and stars; `gravity` and `jump_speed` are the walker's (m/s2, m/s). Applied in
+  `world.gd` `_environment_light` and `walker.gd` `_ready`. The ground's own colours (grass, paths) are the ground
+  shader's and do not change with it.
+
 ## Sky and light
 
 Set up in `world.gd` (`_build_environment`), the same for every section, and changing through the day:

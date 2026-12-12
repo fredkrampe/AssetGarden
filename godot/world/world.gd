@@ -197,10 +197,18 @@ var tracks: Node3D  # tracks.gd: prints in the snow (the wildlife and your foots
 var _link: Node  # editor_link.gd: E, and notes on the screen
 var _watch := {}  # section name -> [modified time loaded, modified time last seen] (_watch_sections)
 var _watch_wait := WATCH_EVERY_S
+## world.yaml `systems:` (via world.json): the optional systems this world runs (has_system); all without one.
+var systems: Array = OPTIONAL_SYSTEMS.duplicate()
+const OPTIONAL_SYSTEMS := ["night_lights", "signposts", "birds", "critters", "folk", "smoke", "tracks", "season_life",
+		"storm", "shelter", "field_guide", "progress", "year", "flight"]
+## world.yaml `environment:` (via world.json): tints and scales on the daylight, and the walker's gravity
+## (assetgarden/world.py Environment). Empty = AssetGarden's own look.
+var environment := {}
 
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_usec()
+	_read_world_settings()
 	var only := ""
 	var shots_dir := ""
 	var scene := ""
@@ -374,20 +382,22 @@ func _ready() -> void:
 	walker.world = self
 	add_child(walker)
 	_add_life(true, true)
-	var storm := Node3D.new()  # lightning and thunder in heavy rain (never in screenshots: it flashes at random)
-	storm.set_script(STORM)
-	storm.world = self
-	add_child(storm)
+	if has_system("storm"):
+		var storm := Node3D.new()  # lightning and thunder in heavy rain (never in screenshots: it flashes at random)
+		storm.set_script(STORM)
+		storm.world = self
+		add_child(storm)
 	var info := CanvasLayer.new()  # I: where you are, the time, the weather...
 	info.set_script(INFO_PANEL)
 	info.world = self
 	info.walker = walker
 	add_child(info)
-	var guide := CanvasLayer.new()  # J: the wildlife you have seen
-	guide.set_script(FIELD_GUIDE)
-	guide.world = self
-	guide.walker = walker
-	add_child(guide)
+	if has_system("field_guide"):
+		var guide := CanvasLayer.new()  # J: the wildlife you have seen
+		guide.set_script(FIELD_GUIDE)
+		guide.world = self
+		guide.walker = walker
+		add_child(guide)
 	var map := CanvasLayer.new()  # M: the sections you have explored
 	map.set_script(MAP)
 	map.world = self
@@ -403,27 +413,30 @@ func _ready() -> void:
 	photos.world = self
 	photos.walker = walker
 	add_child(photos)
-	var progress := CanvasLayer.new()  # the journal's last page; the gathering on Fair Green (gathering.gd)
-	progress.set_script(PROGRESS)
-	progress.world = self
-	progress.walker = walker
-	add_child(progress)
-	var year := Node.new()  # the journal's Year page: what each season brought and what you saw in it
-	year.set_script(YEAR)
-	year.world = self
-	add_child(year)
+	if has_system("progress"):
+		var progress := CanvasLayer.new()  # the journal's last page; the gathering on Fair Green (gathering.gd)
+		progress.set_script(PROGRESS)
+		progress.world = self
+		progress.walker = walker
+		add_child(progress)
+	if has_system("year"):
+		var year := Node.new()  # the journal's Year page: what each season brought and what you saw in it
+		year.set_script(YEAR)
+		year.world = self
+		add_child(year)
 	var picker := CanvasLayer.new()  # F: walk, fly or jump to a section
 	picker.set_script(PICKER)
 	picker.world = self
 	add_child(picker)
-	flight = Node3D.new()
-	flight.set_script(FLIGHT)
-	flight.world = self
-	flight.walker = walker
-	flight.shots_dir = fly_shots
-	if fly_way in FLIGHT.WAYS:  # --fly-way: bird or carpet
-		flight.way = fly_way
-	add_child(flight)
+	if has_system("flight"):
+		flight = Node3D.new()
+		flight.set_script(FLIGHT)
+		flight.world = self
+		flight.walker = walker
+		flight.shots_dir = fly_shots
+		if fly_way in FLIGHT.WAYS:  # --fly-way: bird or carpet
+			flight.way = fly_way
+		add_child(flight)
 	if fly != "":  # --fly: take off for it once the world has settled
 		_fly_soon.call_deferred(fly)
 	_link = CanvasLayer.new()  # E: edit the section you are in
@@ -815,39 +828,64 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		var lights := Node.new()  # lit windows and lamps
 		lights.set_script(NIGHT_LIGHTS)
 		lights.world = self
-		made.append(lights)
+		if has_system("night_lights"):
+			made.append(lights)
+		else:
+			lights.free()
 		var signs := Node.new()  # the signposts' arms, pointing to the places round about, and street signs
 		signs.set_script(SIGNPOSTS)
 		signs.world = self
-		made.append(signs)
+		if has_system("signposts"):
+			made.append(signs)
+		else:
+			signs.free()
 		var birds := Node3D.new()  # the birds and bats you see
 		birds.set_script(BIRDS)
 		birds.world = self
 		birds.lakes = lakes
-		made.append(birds)
+		if has_system("birds"):
+			made.append(birds)
+		else:
+			birds.free()
 		var critters := Node3D.new()  # small wildlife, critters.gd and beasts.gd
 		critters.set_script(CRITTERS)
 		critters.world = self
 		critters.lakes = lakes
 		critters.far = _far
-		made.append(critters)
+		if has_system("critters"):
+			made.append(critters)
+		else:
+			critters.free()
 		var folk := Node3D.new()  # villagers walking the paths, sheep grazing
 		folk.set_script(FOLK)
 		folk.world = self
 		folk.lakes = lakes
-		made.append(folk)
+		if has_system("folk"):
+			made.append(folk)
+		else:
+			folk.free()
 		var smoke := Node3D.new()  # chimney smoke
 		smoke.set_script(SMOKE)
 		smoke.world = self
-		made.append(smoke)
+		if has_system("smoke"):
+			made.append(smoke)
+		else:
+			smoke.free()
 		tracks = Node3D.new()  # prints in the snow (made before the wildlife, which lays them)
 		tracks.set_script(TRACKS)
 		tracks.world = self
-		made.push_front(tracks)
+		if has_system("tracks"):
+			made.push_front(tracks)
+		else:
+			tracks.free()
+			tracks = null
 		var season_life := Node3D.new()  # the seasons in the sections: snow on props, leaf litter, breath
 		season_life.set_script(SEASON_LIFE)
 		season_life.world = self
-		made.append(season_life)
+		if has_system("season_life"):
+			made.append(season_life)
+		else:
+			season_life.free()
 		var events := Node3D.new()  # timed events: the bonfire, the beacons, the fairy dance...
 		events.set_script(EVENTS)
 		events.world = self
@@ -864,7 +902,10 @@ func _add_life(sounds: bool, sounds_only := false) -> void:
 		var shelter := Node3D.new()  # under a roof or a tree: the rain kept off, and how it and the wind sound
 		shelter.set_script(SHELTER)
 		shelter.world = self
-		made.push_front(shelter)  # before the ambience, which reads it
+		if has_system("shelter"):
+			made.push_front(shelter)  # before the ambience, which reads it
+		else:
+			shelter.free()
 	for n in made:
 		add_child(n)
 	_life.append_array(made)
@@ -1035,6 +1076,38 @@ func _check_connections() -> void:
 ## (sky.gdshader) that lights the shade a cooler blue, haze that thickens in the low ground round the pond
 ## and fades the edge of the built world, and AgX tonemapping with a little contrast. What changes with the
 ## time of day is set in _set_light, from daylight.gd.
+## systems: and environment: from world.json (world.yaml); a missing file or key leaves AssetGarden's defaults.
+func _read_world_settings() -> void:
+	if not FileAccess.file_exists("res://world/world.json"):
+		return
+	var w = JSON.parse_string(FileAccess.get_file_as_string("res://world/world.json"))
+	if w is Dictionary:
+		systems = w.get("systems", systems)
+		environment = w.get("environment", {})
+
+
+## Whether this world runs an optional system (OPTIONAL_SYSTEMS); every one when world.yaml has no `systems:`.
+func has_system(name: String) -> bool:
+	return systems.has(name)
+
+
+## The daylight `l` (daylight.gd light, after the weather) with world.yaml's environment: applied: colour tints
+## (multiplied in) on the sun, sky, fog and clouds, and scales on the haze, cloud cover and stars.
+func _environment_light(l: Dictionary) -> Dictionary:
+	if environment.is_empty():
+		return l
+	var tint := func(key: String) -> Color:
+		return Color.html(environment.get(key, "#ffffff"))
+	for k in [["sun_color", "sun_tint"], ["zenith", "sky_tint"], ["horizon", "sky_tint"], ["fog", "fog_tint"],
+			["cloud_lit", "cloud_tint"], ["cloud_shade", "cloud_tint"]]:
+		if l.has(k[0]) and l[k[0]] is Color:
+			l[k[0]] = l[k[0]] * tint.call(k[1])
+	l["haze"] = float(l["haze"]) * float(environment.get("haze", 1.0))
+	l["cloud_cover"] = clampf(float(l["cloud_cover"]) * float(environment.get("clouds", 1.0)), 0.0, 1.0)
+	l["stars"] = float(l["stars"]) * float(environment.get("stars", 1.0))
+	return l
+
+
 func _build_environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
@@ -1658,7 +1731,7 @@ func _set_light() -> void:
 	var w := weather_now()
 	_set_season(w)
 	var age := DAYLIGHT.moon_age(day, hour)
-	var l := WEATHER.apply(DAYLIGHT.light(hour, age), w)
+	var l := _environment_light(WEATHER.apply(DAYLIGHT.light(hour, age), w))
 	var sun_dir: Vector3 = l["sun_dir"]
 	var moon_dir: Vector3 = l["moon_dir"]
 	_sun.basis = Basis.looking_at(-sun_dir, Vector3.UP)  # a directional light shines along its -z

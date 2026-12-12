@@ -194,7 +194,10 @@ def _imported_ids() -> set[str]:
 
     from .stages.godot_import import GODOT_PROJECT
 
-    return {e["id"] for e in json.loads((GODOT_PROJECT / "assets" / "manifest.json").read_text("utf-8"))}
+    f = GODOT_PROJECT / "assets" / "manifest.json"
+    if not f.exists():  # nothing imported yet (a new world)
+        return set()
+    return {e["id"] for e in json.loads(f.read_text("utf-8"))}
 
 
 def _show_zoo(project: Project, chosen: list[Asset], rebuilt: set[str], filtered: bool,

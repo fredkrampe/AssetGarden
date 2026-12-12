@@ -1,20 +1,8 @@
 # Heavy data (models, caches, outputs) lives off C: (77 GB free there).
 data_root: D:/AssetGarden
 
-hf_home: D:/AssetGarden/hf_cache
-
-# Executables; leave null to auto-detect on PATH / default install dirs.
-blender: C:/Program Files/Blender Foundation/Blender 4.5/blender.exe
-godot: C:/Users/user/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe
-
-# The rig stage (assets with `rig:`): SkinTokens auto-rigging (scripts/setup_skintokens_env.sh) and the humanoid
-# animation library it retargets (Quaternius Universal Animation Library 1 and 2, standard, CC0).
-rig:
-  python: D:/AssetGarden/venvs/skintokens/Scripts/python.exe
-  repo: D:/AssetGarden/src/SkinTokens
-  library:
-    - D:/AssetGarden/anim_library/ual1_standard.glb
-    - D:/AssetGarden/anim_library/ual2_standard.glb
+# Machine settings (hf_home, venv_root, blender, godot, rig) live in ~/.assetgarden/machine.yaml, shared by every
+# world on this machine; a key repeated here overrides it.
 
 backends:
   concept: zimage        # zimage | flux2_klein | qwen_image

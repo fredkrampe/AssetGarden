@@ -4,6 +4,7 @@ Each file in assets/ is one group (assets/street.yaml -> group "street"); the gr
 name, so an asset moves to another group by moving its entry to that file. Ids are unique across all files."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -62,11 +63,19 @@ class Config(BaseModel):
     rig: RigCfg | None = None
     data_root: Path
     hf_home: Path
+    # Where the model workers' venvs live (<venv_root>/<backend>); shared by every world on this machine.
+    venv_root: Path | None = None
     blender: str | None = None
     godot: str | None = None
     backends: dict[str, str]
     concept: dict[str, int]
     categories: dict[str, CategoryCfg]
+
+    @model_validator(mode="after")
+    def _default_venv_root(self) -> "Config":
+        if self.venv_root is None:
+            self.venv_root = Path(self.data_root) / "venvs"
+        return self
 
 
 class EmissiveRule(BaseModel):
@@ -299,8 +308,24 @@ class Style(BaseModel):
     prompt_prefix: str
     prompt_suffix: str
     negative_prompt: str
-    magic: dict
+    # The accent palette and motifs (colours, `auto_emissive`...). AssetGarden's style calls it `magic:`; a world
+    # with another theme may call it `accent:` (neon trim, bioluminescence...). Both read as `accent`.
+    accent: dict = {}
     materials: list[str]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _magic_is_accent(cls, data):
+        if isinstance(data, dict) and "magic" in data:
+            if "accent" in data:
+                raise ValueError("style: give `accent:` or `magic:`, not both")
+            data = {**data, "accent": data["magic"]}
+            del data["magic"]
+        return data
+
+    @property
+    def magic(self) -> dict:  # the old name
+        return self.accent
 
 
 class Project(BaseModel):
@@ -372,9 +397,25 @@ def yaml_file_for(asset_id: str, root: Path = ROOT) -> Path | None:
     return None
 
 
+def machine_file() -> Path:
+    """Settings for this machine, shared by every world made from AssetGarden: blender, godot, hf_home, venv_root,
+    rig. Set ASSETGARDEN_MACHINE to use another file."""
+    return Path(os.environ.get("ASSETGARDEN_MACHINE") or Path.home() / ".assetgarden" / "machine.yaml")
+
+
+def load_config(root: Path = ROOT) -> dict:
+    """The machine file (if any) overlaid by the world's config.yaml: a key in config.yaml wins."""
+    m = machine_file()
+    machine = (_load(m) or {}) if m.exists() else {}
+    cfg = {**machine, **(_load(root / "config.yaml") or {})}
+    if "hf_home" not in cfg:
+        raise ValueError(f"no hf_home: write the machine settings to {m} (see AGENTS.md) or put them in config.yaml")
+    return cfg
+
+
 def load_project(root: Path = ROOT) -> Project:
     return Project(
-        config=_load(root / "config.yaml"),
+        config=load_config(root),
         style=_load(root / "style" / "style.yaml"),
         assets=load_assets(root),
     )

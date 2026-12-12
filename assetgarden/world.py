@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from . import sections, terrain
 from .terrain import Terrain
@@ -28,10 +28,44 @@ class SectionEntry(BaseModel):
     description: str = ""
 
 
+# The optional game systems (godot/world/world.gd OPTIONAL_SYSTEMS); the rest (walker, sections, terrain, water,
+# daylight, weather, map, photos, the picker, Q interactions and finds, events, sounds, the editor link) always run.
+OPTIONAL_SYSTEMS = ("night_lights", "signposts", "birds", "critters", "folk", "smoke", "tracks", "season_life",
+                    "storm", "shelter", "field_guide", "progress", "year", "flight")
+HEX_RE = r"^#[0-9a-fA-F]{6}$"
+
+
+class Environment(BaseModel):
+    """world.yaml `environment:`: how this world's light and ground differ from AssetGarden's. Tints multiply the
+    daylight's colours (white = unchanged); the scales multiply its haze, cloud cover and stars (world.gd
+    _environment_light). The defaults are AssetGarden's look."""
+    model_config = ConfigDict(extra="forbid")
+    sun_tint: str = Field(default="#ffffff", pattern=HEX_RE)
+    sky_tint: str = Field(default="#ffffff", pattern=HEX_RE)
+    fog_tint: str = Field(default="#ffffff", pattern=HEX_RE)
+    cloud_tint: str = Field(default="#ffffff", pattern=HEX_RE)
+    haze: float = Field(default=1.0, ge=0)
+    clouds: float = Field(default=1.0, ge=0)
+    stars: float = Field(default=1.0, ge=0)
+    gravity: float = Field(default=9.8, gt=0)  # m/s2 (walker.gd)
+    jump_speed: float = Field(default=4.5, gt=0)  # m/s
+
+
 class World(BaseModel):
     tile_m: float = 48.0
     terrain: Terrain = Terrain()
+    # The optional systems this world runs (OPTIONAL_SYSTEMS); left out = all of them.
+    systems: list[str] | None = None
+    environment: Environment = Environment()
     sections: list[SectionEntry]
+
+    @field_validator("systems")
+    @classmethod
+    def _known_systems(cls, v):
+        bad = sorted(set(v or []) - set(OPTIONAL_SYSTEMS))
+        if bad:
+            raise ValueError(f"unknown systems {bad}; optional systems are: {', '.join(OPTIONAL_SYSTEMS)}")
+        return v
 
     @model_validator(mode="after")
     def _check(self) -> "World":
@@ -278,6 +312,8 @@ def write_json(world: World, dest: Path = GODOT_WORLD / "world.json", sections_d
     data = {"tile_m": world.tile_m,
             "sections": [{"name": s.name, "grid": list(s.grid), "title": s.title, "description": s.description}
                          for s in world.sections],
+            "systems": list(OPTIONAL_SYSTEMS) if world.systems is None else world.systems,
+            "environment": world.environment.model_dump(),
             "far_terrain": far_terrain(world, ground),
             "lakes": [{"name": lk.name, "level": lk.level, "rect": list(lk.rect), "wade_depth": terrain.WADE_DEPTH_M}
                       for lk in lake_areas(world, ground)]}

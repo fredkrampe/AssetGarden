@@ -5,6 +5,8 @@ AssetGarden is two things in one repo:
 1. **An asset pipeline** (`assetgarden/`, the `ag` CLI): text prompt -> concept image -> 3D mesh -> Blender
    cleanup -> QA -> a GLB imported into the Godot project. Manifests are `assets/<group>.yaml`
    (see `assets/README.md`); work files go under `data_root` in `config.yaml` (`D:/AssetGarden`).
+   Machine settings (`blender`, `godot`, `hf_home`, `venv_root`, `rig`) are in `~/.assetgarden/machine.yaml`,
+   shared by every world on this machine; a key in `config.yaml` overrides it.
 2. **A walkable world** in Godot 4 (`godot/`): 48 m tiles laid on a grid by `world.yaml`, each tile a section
    (`godot/world/sections/<name>.yaml`) built from the imported assets, plus the game on top: timed events,
    interactions, photos, villagers' talk, finds, stories, wildlife, seasons and weather (`godot/world/*.gd`).
@@ -34,9 +36,10 @@ Run everything from the repo root. `ag` is not on PATH: use `uv run ag ...`.
 | `uv run ag edit NAME` | top-view section editor in the browser (127.0.0.1:8765) |
 | `uv run ag bench NAME [--world]` | render cost of a section |
 | `uv run python -m unittest discover -s tests` | unit tests; run after changing Python in `assetgarden/` |
+| `uv run python scripts/new_world.py NAME DEST --theme "..."` | start another world from this tooling in its own folder (see "Other worlds") |
 
 Check that a GDScript file parses: `"$G" --headless --path godot --check-only --script res://world/X.gd`, where `G`
-is the `godot:` path in `config.yaml`.
+is the `godot:` path in `~/.assetgarden/machine.yaml` (or `config.yaml`, if it sets one).
 
 ## Hard rules
 
@@ -63,6 +66,16 @@ is the `godot:` path in `config.yaml`.
   Shell heredocs and `python -c` have mangled quoting and regex escapes before.
 - **Commit only when the user asks.** The message is a short title saying what was added, then a body saying
   where, what each piece is, and any changes to existing sections or terrain.
+
+## Other worlds
+
+`scripts/new_world.py` copies the tooling (what git tracks, less this world's assets, sections, world.yaml, style
+and sounds) into a new folder and writes a fresh world there: its own `data_root`, a `style/style.yaml` from
+`--theme`, a `world.yaml` with one `start` section, `systems: []` and an `environment:` block, and a Godot project
+named after it, so its saves live in `app_userdata/<NAME>` apart from AssetGarden's. The copy is a template: the two
+drift apart, and a tooling fix here is carried over by hand. World-specific knobs: `systems:` and `environment:` in
+`world.yaml` (docs/sections.md "Optional systems and the environment"), and the style's `accent:` (AssetGarden's
+style calls it `magic:`; both are read).
 
 ## Layout
 

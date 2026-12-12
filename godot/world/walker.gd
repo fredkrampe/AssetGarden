@@ -56,6 +56,8 @@ const RESCUE_MOVE_M := 2.5    # and it is put back. A dead end costs at most abo
 const RESCUE_ON_M := 3.0  # ...this far on along the way it was going, past whatever held it
 
 var path: Path3D  # set before adding to the tree
+var _gravity := GRAVITY
+var _jump_speed := JUMP_SPEED
 var world: Node   # optional: provides continue_from() and nearest_path() for walking across sections
 var auto := true
 var look_scale := 1.0  # the mouse turns the view this much slower or faster (photos.gd: slower when zoomed in)
@@ -85,6 +87,9 @@ var _corner := {}  # walking out of a corner onto the next piece: {path, from, r
 
 
 func _ready() -> void:
+	if world != null and "environment" in world:  # world.yaml environment: (a low-gravity moon, a heavy planet)
+		_gravity = float(world.environment.get("gravity", GRAVITY))
+		_jump_speed = float(world.environment.get("jump_speed", JUMP_SPEED))
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
 	capsule.height = 1.8
@@ -210,7 +215,7 @@ func _stroll(delta: float) -> void:
 	velocity.x = flat.x
 	velocity.z = flat.y
 	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
+		velocity.y -= _gravity * delta
 	_move(delta)
 	var left := target - global_position
 	if is_on_floor() and Vector2(left.x, left.z).length() > 0.5:
@@ -288,9 +293,9 @@ func _manual(delta: float) -> void:
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
+		velocity.y -= _gravity * delta
 	elif _key(KEY_SPACE):
-		velocity.y = JUMP_SPEED
+		velocity.y = _jump_speed
 	_move(delta)
 	_bob(delta, speed if move != Vector3.ZERO else 0.0)
 

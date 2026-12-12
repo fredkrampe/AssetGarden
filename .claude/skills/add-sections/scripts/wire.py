@@ -49,6 +49,7 @@ SPEC.yaml (every key optional except where marked):
           lines: ["...", "...", "...", "..."]
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -405,10 +406,14 @@ def extend_sentence(s, start_marker, text):
 
 
 def godot_path():
-    for line in Path('config.yaml').read_text(encoding='utf-8').splitlines():
-        if line.startswith('godot:'):
-            return line.split(':', 1)[1].strip()
-    fail('no godot: in config.yaml')
+    machine = Path(os.environ.get('ASSETGARDEN_MACHINE') or Path.home() / '.assetgarden' / 'machine.yaml')
+    for f in (Path('config.yaml'), machine):  # the world's config wins over the machine file
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding='utf-8').splitlines():
+            if line.startswith('godot:'):
+                return line.split(':', 1)[1].strip()
+    fail(f'no godot: in config.yaml or {machine}')
 
 
 def check(names):
