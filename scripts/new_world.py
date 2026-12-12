@@ -162,16 +162,20 @@ def main() -> None:
     if not slug:
         sys.exit("give the world a name with letters or digits in it")
     dest: Path = a.dest.resolve()
-    if dest.exists() and any(dest.iterdir()):
-        sys.exit(f"{dest} is not empty")
     if dest == SRC or SRC in dest.parents:
         sys.exit("put the new world outside AssetGarden")
+    files = tracked()
+    # A folder that already holds things of yours (reference images...) is fine, as long as nothing is overwritten.
+    ours = set(files) | {"config.yaml", "world.yaml", "style/style.yaml", "assets/start.yaml",
+                         "godot/world/sections/start.yaml"}
+    clash = sorted(r for r in ours if (dest / r).exists())
+    if clash:
+        sys.exit(f"{dest} already has {len(clash)} of the files it would write, e.g. {', '.join(clash[:5])}")
     accent = [c.strip() for c in a.accent.split(",") if c.strip()]
     if not all(re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in accent):
         sys.exit("--accent: colours like #33ffcc, comma separated")
     data_root = (a.data_root or f"D:/Worlds/{slug}").replace("\\", "/")
 
-    files = tracked()
     for rel in files:
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)

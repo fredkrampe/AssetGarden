@@ -106,13 +106,24 @@ class NewWorld(unittest.TestCase):
         self.assertTrue((dest / ".claude" / "skills" / "add-sections" / "SKILL.md").exists())
         self.assertFalse(any(b"\r\n" in f.read_bytes() for f in [dest / "world.yaml", dest / "config.yaml"]))
 
-    def test_refuses_a_folder_with_files_in_it(self):
+    def test_keeps_files_already_there(self):
         dest = Path(tempfile.mkdtemp())
-        (dest / "keep.txt").write_text("mine", "utf-8")
+        (dest / "Concepts").mkdir()
+        (dest / "Concepts" / "01.jpg").write_bytes(b"mine")
+        res = subprocess.run([sys.executable, str(ROOT / "scripts" / "new_world.py"), "X", str(dest), "--theme", "t"],
+                             capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual((dest / "Concepts" / "01.jpg").read_bytes(), b"mine")
+        self.assertTrue((dest / "world.yaml").exists())
+
+    def test_refuses_to_overwrite(self):
+        dest = Path(tempfile.mkdtemp())
+        (dest / "world.yaml").write_text("mine", "utf-8")
         res = subprocess.run([sys.executable, str(ROOT / "scripts" / "new_world.py"), "X", str(dest), "--theme", "t"],
                              capture_output=True, text=True)
         self.assertNotEqual(res.returncode, 0)
-        self.assertEqual([p.name for p in dest.iterdir()], ["keep.txt"])
+        self.assertEqual([p.name for p in dest.iterdir()], ["world.yaml"])
+        self.assertEqual((dest / "world.yaml").read_text("utf-8"), "mine")
 
 
 if __name__ == "__main__":
