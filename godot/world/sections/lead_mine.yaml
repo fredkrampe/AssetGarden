@@ -34,6 +34,11 @@ surfaces:
   width: 1.8
   ruts: false
   points: [[21, -7], [4, -24]]
+- name: hush_path
+  kind: dirt
+  width: 1.6
+  ruts: false
+  points: [[24, -6], [21.3, -7]]
 
 buildings:
 - name: Adit
@@ -154,7 +159,9 @@ connectors:
 - {name: West, at: [-24, -6], width: 2, kind: path}
 - {name: South, at: [0, 24], width: 2, kind: path}
 - {name: North, at: [4, -24], width: 2, kind: path}
+- {name: East, at: [24, -6], width: 2, kind: path}
 
 walk: [[-24, -6], [-8, -3], [0, 8], [0, 24]]
 walks:
 - [[-7, -2], [-3, -4], [11, -4], [9, -5], [1, -13], [-3, -15], [5, -15], [21, -7], [4, -24]]
+- [[24, -6], [21.3, -7]]

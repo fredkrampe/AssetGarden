@@ -179,6 +179,14 @@ extends Node3D
 ##   great stone stump.
 ## - The white lady on Mist Mere in autumn, at dusk every other evening: a pale shape going slowly out over the water
 ##   among the drowned oaks.
+## - Panning for gold in Gold Beck from spring to autumn, by day when it is dry: the prospectors bent over their pans
+##   along the beck.
+## - The equinox sunrise on the Cup Marks, in spring on clear mornings: the sun into the carved rings.
+## - Cutting ice on Mirror Lochan in deep winter when it freezes hard, by day: men sawing blocks out on the ice.
+## - Picking the bilberries on Bilberry Brow in late summer, by day when it is dry: pickers among the bushes with
+##   their baskets.
+## - The hunt along Echo Crag on winter nights near midnight, every third one: lights running along the top of the
+##   crag.
 ##
 ## And some all year: the bottle kiln at the Brickfield fired every third night, its mouth glowing and smoke going
 ## up from the neck; break time at the Dame School, the children running about the yard; the still in the
@@ -252,7 +260,9 @@ extends Node3D
 ## of the sea to the whale's ribs at Whale Bones every fourth night, the hurrying lights up through Crooked Thorns
 ## every third, the light in the Punchbowl's pool every fifth, the foxfire on the fallen logs of the Foxfire Wood and
 ## the will-o'-the-wisps over the Pale Carr every night, and the follower on the path through the Walking Willows
-## every third night.
+## every third night; and on the mountain's east flank, the miners letting the Hush go every fourth dry morning (kind
+## `folk`, `work`), the prospectors' fire at Gold Beck on dry evenings (kind `fire`) and the lamp at the Refuge Hut
+## every evening (kind `candles`).
 ##
 ## An event's hours follow the day's: each end is a clock hour (the night ones, round midnight) or an hour from
 ## today's sunrise or sunset ("rise+1.5", "set-0.3": daylight.gd, so shorter days in winter bring the evening
@@ -1288,6 +1298,41 @@ const EVENTS := [
 		"count": 1, "speed": 0.5, "lift": 1.4, "pause": 6.0, "glow": 1.4,
 		"path": [[14.0, 22.0], [12.5, 14.0], [13.0, 8.0], [16.0, 3.0], [22.0, 0.5]],
 		"hint": "Every third night, late: a dim light coming along the path through the Walking Willows behind anyone on it, keeping its distance."},
+	{"id": "hush_let_go", "name": "Letting the hush go", "at": [["the_hush", 1.0, -7.0]],
+		"hours": ["rise+1.5", "rise+4.5"], "weather": "dry", "every": 4, "kind": "folk", "size": 1.0, "see": 60.0,
+		"count": 3, "scale": 1.0, "mode": "work", "anim": "Interact", "basket": false,
+		"spots": [[-2.0, -3.2], [2.5, -2.4], [6.5, -0.8]],
+		"hint": "Every fourth dry morning: the miners at the dam at the head of the Hush, getting ready to open the sluice and let the water scour the gully."},
+	{"id": "gold_panning", "name": "Panning for gold", "at": [["gold_beck", -7.0, -2.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 55.0,
+		"season": Vector2(0.3, 2.7), "count": 3, "scale": 1.0, "mode": "work",
+		"spots": [[1.6, -6.0], [-0.6, 1.8], [-2.4, 10.0]],
+		"hint": "From spring to autumn, by day when it is dry: the prospectors bent over their pans in the beck below the Hush."},
+	{"id": "prospectors_fire", "name": "The prospectors' fire", "at": [["gold_beck", 11.2, 1.6]],
+		"hours": ["set-0.5", "set+3"], "weather": "dry", "every": 1, "kind": "fire", "size": 0.9, "see": 90.0,
+		"hint": "Of a dry evening: the prospectors' fire among their tents at Gold Beck, east of the Lime Kilns."},
+	{"id": "cup_marks_dawn", "name": "The equinox sunrise on the cup marks", "at": [["cup_marks", 11.0, -2.0]],
+		"hours": ["rise-0.2", "rise+1.3"], "weather": "clear", "every": 1, "kind": "dawn", "size": 5.0, "see": 60.0,
+		"season": Vector2(0.42, 0.58),
+		"hint": "At the spring equinox, at sunrise on a clear morning: the sun coming over the mountain's shoulder into the carved cups and rings."},
+	{"id": "lochan_ice", "name": "Cutting ice on the lochan", "at": [["lake:mirror_lochan", 0.0, 0.0]],
+		"hours": ["rise+1.5", "set-1"], "weather": "", "every": 1, "kind": "folk", "size": 1.0, "see": 70.0,
+		"season": Vector2(3.1, 3.95), "need": "ice", "count": 3, "scale": 1.0, "mode": "work", "anim": "Interact",
+		"basket": false, "spots": [[-4.0, -2.0], [1.0, 3.0], [5.0, -3.0]],
+		"hint": "In deep winter when Mirror Lochan freezes hard, by day: the men out on the ice sawing blocks for the ice house."},
+	{"id": "bilberry_picking", "name": "Picking the bilberries", "at": [["bilberry_brow", 4.0, -2.0]],
+		"hours": ["rise+2", "set-1.5"], "weather": "dry", "every": 1, "kind": "folk", "size": 1.0, "see": 55.0,
+		"season": Vector2(1.6, 1.95), "count": 4, "scale": 1.0, "mode": "work",
+		"spots": [[-5.0, -4.0], [3.0, -7.0], [7.0, 4.0], [-3.0, 6.0]],
+		"hint": "In late summer, by day when it is dry: the village out on Bilberry Brow with their baskets, picking."},
+	{"id": "echo_hunt", "name": "The hunt along Echo Crag", "at": [["echo_crag", 12.0, 0.0]],
+		"hours": [23.0, 1.5], "weather": "", "every": 3, "kind": "procession", "size": 1.0, "see": 80.0,
+		"season": Vector2(2.8, 3.9), "count": 5, "speed": 2.4, "gap": 3.0, "lift": 4.5, "pause": 60.0,
+		"path": [[8.4, -16.4], [14.0, -11.0], [17.5, -4.2], [18.0, 3.0], [16.2, 9.4], [11.8, 14.6], [6.0, 17.2]],
+		"hint": "On winter nights, every third one near midnight: lights running along the top of Echo Crag, and a horn, they say, that answers itself."},
+	{"id": "refuge_lamp", "name": "The lamp at the refuge", "at": [["refuge_hut", 0.5, -6.2]],
+		"hours": ["set-0.3", 23.0], "weather": "", "every": 1, "kind": "candles", "size": 1.5, "see": 120.0,
+		"hint": "Every evening: the lamp lit at the refuge hut high on the mountain, for anyone still out on the tops."},
 ]
 const ICE_HARD := 0.8  # seasons.gd ice at which the frost fair goes out onto it
 const SHEEP_SCENE := "res://assets/sheep_01.glb"

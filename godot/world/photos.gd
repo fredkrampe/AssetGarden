@@ -402,6 +402,16 @@ const SHOTS := [
 	["thorn_windswept", 3, "A crooked thorn", "prop:thorn_windswept", 15.0, 1, Vector2.ZERO, "", "On the slope above the whale."],
 	["birch_dead", 3, "A dead birch", "prop:birch_dead", 15.0, 1, Vector2.ZERO, "", "In the bog of the Pale Carr."],
 	["stone_stump", 3, "A stone stump", "prop:stone_stump", 12.0, 1, Vector2.ZERO, "", "On the chalk shelf of the Stone Forest."],
+	["hush_let_go", 5, "Letting the hush go", "event:hush_let_go", 45.0, 1, Vector2.ZERO, "", "At the head of the Hush, some mornings."],
+	["gold_panning", 5, "Panning for gold", "event:gold_panning", 45.0, 1, Vector2.ZERO, "", "In Gold Beck, spring to autumn."],
+	["prospectors_fire", 5, "The prospectors' fire", "event:prospectors_fire", 40.0, 1, Vector2.ZERO, "", "At Gold Beck, of an evening."],
+	["cup_marks_dawn", 5, "The equinox sunrise on the cup marks", "event:cup_marks_dawn", 40.0, 1, Vector2.ZERO, "", "At the Cup Marks, at the spring equinox."],
+	["lochan_ice", 5, "Cutting ice on the lochan", "event:lochan_ice", 50.0, 1, Vector2.ZERO, "", "On Mirror Lochan, when it freezes."],
+	["bilberry_picking", 5, "Picking the bilberries", "event:bilberry_picking", 45.0, 1, Vector2.ZERO, "", "On Bilberry Brow, late summer."],
+	["echo_hunt", 5, "The hunt along Echo Crag", "event:echo_hunt", 50.0, 1, Vector2.ZERO, "", "At Echo Crag, a winter night."],
+	["refuge_lamp", 5, "The lamp at the refuge", "event:refuge_lamp", 40.0, 1, Vector2.ZERO, "", "At the Refuge Hut, of an evening."],
+	["goat_feral", 3, "A wild goat", "prop:goat_feral", 14.0, 1, Vector2.ZERO, "", "On the Goat Crags."],
+	["cup_ring_rock", 3, "The cup-and-ring rock", "prop:cup_ring_rock", 12.0, 1, Vector2.ZERO, "", "At the Cup Marks."],
 ]
 ## How far above a landmark's base to aim at it (m).
 const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_oak_ancient": 5.0, "watermill": 2.5,
@@ -423,7 +433,7 @@ const AIM_UP := {"windmill": 6.0, "windmill_capped": 6.0, "chapel": 4.0, "tree_o
 		"coin_log": 0.4, "quintain": 1.8, "sluice_gate": 2.0, "ship_wreck": 2.0, "net_rack": 1.2, "lighthouse": 7.0,
 		"shutter_telegraph": 4.0, "lifeboat_carriage": 1.2, "bathing_machine": 1.4, "fishing_boat_beached": 1.0,
 		"martello_tower": 3.5, "bandstand": 2.5, "chalk_arch": 4.0, "seal_grey": 0.3, "whale_skeleton": 2.0,
-		"thorn_windswept": 1.5, "birch_dead": 3.0, "stone_stump": 0.4}
+		"thorn_windswept": 1.5, "birch_dead": 3.0, "stone_stump": 0.4, "goat_feral": 0.5, "cup_ring_rock": 0.3}
 const HOUSE_UP := 3.0  # aim this far above a house's base
 
 var world: Node3D  # world.gd: set before adding to the tree

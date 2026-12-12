@@ -63,6 +63,7 @@ terrain:
     - { name: sea, at: [2, -28], level: -1.0, salt: true }
     - { name: punchbowl, at: [-4, -24], level: -1.7 }
     - { name: mist_mere, at: [-6, -22], level: -2.0 }
+    - { name: mirror_lochan, at: [11, -6], level: 5.5 }
   heights:
     # the built world: a flat village, rolling farmland, woods climbing east
     - [0, 0, 0, 0.3]      # market_lane
@@ -180,9 +181,9 @@ terrain:
     - [9, -3, 24, 4]    # lead_mine
     - [5, -6, 1, 1]     # cress_beds: the packhorse beck's valley, under the hill at [4, -6]
     - [6, -6, 3, 1.5]   # potters_yard
-    - [10, -3, 40, 6]   # the mountainside east of the mine (no sections yet)
-    - [10, -4, 26, 4]
-    - [10, -5, 16, 3]
+    - [10, -3, 40, 2]   # the_hush: a raw gully torn down the mountainside by the miners' floods
+    - [10, -4, 26, 2]   # gold_beck: the beck below the hush where the prospectors pan
+    - [10, -5, 16, 3]   # goat_crags: broken crags on the slope where the wild goats climb
     - [10, -6, 12, 2]   # bandits_hold: a rocky shoulder below the mountainside, east of the rookery
     - [-2, 3, 6, 1.0]   # vine_terrace: a slope facing south and east
     - [-3, 3, 10, 2]    # rising ground west of the vines
@@ -803,6 +804,19 @@ terrain:
     - [-6, -23, 0.4, 0.4] # pale_carr: a bog of dead birches
     # the lonely west under the down: a whale on the shingle, crooked thorns, a punchbowl, a foxfire wood, a stone forest, a pale carr, a misty mere and the walking willows
     - [-7, -22, 1.5, 0.5] # the vale's west side, holding Mist Mere (no section)
+    # the mountain's east flank above the lime kilns: the hush, gold beck, goat crags, the cup marks, mirror lochan, bilberry brow, echo crag and the refuge hut
+    - [11, -5, 14, 1.5] # cup_marks: a shelf of bare rock carved with cups and rings
+    - [11, -6, 4.5, 0.4] # mirror_lochan: a hollow holding a still lochan
+    - [11, -7, 10, 1.5] # bilberry_brow: a brow of bilberry and birch at the mountain's foot
+    - [11, -4, 30, 1.5] # echo_crag: a great curved crag face above a hollow
+    - [11, -3, 46, 2]   # refuge_hut: the high refuge on the path to the summit
+    - [11, -2, 20, 4]   # a col between the refuge's knoll and the summit (no section)
+    - [12, -2, 22, 4]   # the mountain's eastern fall (no section)
+    - [12, -3, 48, 4]   # the mountain's eastern fall (no section)
+    - [12, -4, 33, 3]   # the mountain's eastern fall (no section)
+    - [12, -5, 20, 2]   # the mountain's eastern fall (no section)
+    - [12, -6, 12, 2]   # the wooded rises along the world's edge, holding Mirror Lochan (no section)
+    - [12, -7, 10, 2]   # the wooded rises along the world's edge (no section)
 sections:
   - { name: market_lane, grid: [0, 0], description: "Village street with a fountain square; opens south to the countryside, leads north into town" }
   - { name: mill_road, grid: [0, -1], description: "Dirt road through farmland: farmhouse, barn, windmill, hay field; leaves east, a footpath leaves south" }
@@ -1302,3 +1316,11 @@ sections:
   - { name: pale_carr, grid: [-6, -23], title: "Pale Carr", description: "A bog in the vale where the birches have died standing in the black water, white as bones, and the will-o'-the-wisps lead walkers off the path" }
   - { name: mist_mere, grid: [-6, -22], title: "Mist Mere", description: "A pale still mere in the vale under the scarp where the mist never quite lifts, drowned oaks standing in it, and a white lady seen walking on the water at dusk" }
   - { name: walking_willows, grid: [-6, -21], title: "Walking Willows", description: "Old pollard willows along black ditches under the scarp, said to pull up their roots on dark nights and follow anyone walking alone" }
+  - { name: the_hush, grid: [10, -3], title: "The Hush", description: "A raw gully torn down the mountainside by the lead miners' floods: a turf dam and sluice at its head, bare scoured rock and spoil below, a beck running out of it" }
+  - { name: gold_beck, grid: [10, -4], description: "The beck below the hush, where prospectors pan the gravel for gold: their tents and fire, a sluice box, pans and sieves on the bank" }
+  - { name: goat_crags, grid: [10, -5], description: "Broken crags and fallen rocks on the slope above the bandits' hold, where the wild goats graze the ledges and the beck tumbles past" }
+  - { name: cup_marks, grid: [11, -5], description: "A shelf of bare rock on the mountain's flank carved with ancient cups and rings, the beck going down beside it" }
+  - { name: mirror_lochan, grid: [11, -6], description: "A still dark lochan in a hollow under the mountain that holds its reflection: a boathouse, a boat drawn up, and the ice cut from it in deep winter" }
+  - { name: bilberry_brow, grid: [11, -7], description: "A brow of bilberry, heather and birch at the mountain's foot above the tan yard, where the village comes picking in late summer" }
+  - { name: echo_crag, grid: [11, -4], description: "A great curved crag face above a grassy hollow on the mountainside: shout, and it answers back" }
+  - { name: refuge_hut, grid: [11, -3], description: "A stone refuge hut high on the mountain's flank where the path climbs for the summit, with a bell outside to ring for the lost in mist" }

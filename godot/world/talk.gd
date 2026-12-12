@@ -309,6 +309,14 @@ const EVENT_TALK := {
 	"carr_wisps": "Keep to the boards through the Pale Carr after dark. There's lights out among the white birches, and they'll seem to be a lantern going home just ahead of you. They're not. A drover followed one, and his dog came home alone.",
 	"white_lady": "There's a lady walks on Mist Mere at dusk in the back end of the year, all in white, out over the water among the dead oaks and back. A girl drowned herself there for a soldier. Don't speak to her. She'll think you're him.",
 	"willow_follower": "Walk through the willows under the scarp at night and you'll hear them coming after you, the old pollards, creaking. Stop, and they stop. Look round, and there's only a little light back along the path. Keep walking.",
+	"hush_let_go": "The miners up at the Hush dam the beck for days, then knock out the sluice and let it all go at once. It tears the hillside open down to the ore. Don't be in the gully when they do it; they don't always shout first.",
+	"gold_panning": "There's gold in the beck below the Hush, they say: the miners' floods wash it down out of the mountain. The prospectors up there pan all summer. One of them found a nugget the size of a pea, and they've been there ever since.",
+	"prospectors_fire": "Of an evening you can see the prospectors' fire at Gold Beck from the kilns. They sit up there round it weighing their dust, and arguing who found which grain.",
+	"cup_marks_dawn": "The old people who cut the cups and rings on the rock above the lochan knew what they were about. At the spring equinox the sun comes over the shoulder of the mountain and fills them one by one, they say.",
+	"lochan_ice": "When Mirror Lochan freezes hard they go out and saw the ice in blocks and cart it down for the ice house. Clearest ice there is, from that water. They say you can see the mountain in the blocks.",
+	"bilberry_picking": "The bilberries are out on the brow above the tan yard. Everybody goes picking; you can tell who's been by their purple fingers. Bilberry pie on Sunday, if the children don't eat them all on the way down.",
+	"echo_hunt": "Don't go up to Echo Crag on a winter night. There's a hunt runs along the top of it, lights and a horn, and the crag gives the horn back so you can't tell where they are. The refuge keeps its door on the latch for anyone who's heard it.",
+	"refuge_lamp": "There's always a lamp in the refuge window of an evening, up on the mountain above the hush. Somebody walks up to light it every day, and there's dry wood and a blanket inside. If the mist comes down, ring the bell.",
 }
 
 ## The time of year, as folk talk of it (seasons.gd season -> lines), and what is coming up next.
@@ -464,6 +472,11 @@ const COMING_TALK := {
 	"militia_drill": "The militia come into camp %s, and drill all summer.",
 	"stone_frost": "The stone forest will wake %s, at midwinter.",
 	"white_lady": "The white lady will walk on Mist Mere %s, in the autumn.",
+	"gold_panning": "The prospectors will be back at Gold Beck %s, when the beck's not in flood.",
+	"cup_marks_dawn": "The spring equinox is %s; go up to the Cup Marks for the sunrise.",
+	"lochan_ice": "If the frost holds, they'll be cutting ice on Mirror Lochan %s.",
+	"bilberry_picking": "The bilberries on the brow will be ripe %s.",
+	"echo_hunt": "The winter nights are coming %s; keep away from Echo Crag after dark then.",
 }
 
 ## A find not looked at yet (set id -> the talk, %s the section).

@@ -58,6 +58,8 @@ extends Node
 ## along a crooked thorn, knock on a dead birch, sit on a stone stump, read the stone at Crooked Thorns (its
 ## runestone, by SECTION_KINDS), look at the foxfire on a log in the Foxfire Wood (its fallen logs), look down into
 ## the Punchbowl's pool and out over Mist Mere (their bog oaks), and look at the scarecrow in the Walking Willows,
+## watch a wild goat, trace the cups and rings on the marked rocks, and at the new places on the mountain the Hush's
+## sluice, the prospectors' tents, the shouting stone under Echo Crag and the refuge bell (SECTION_KINDS),
 ## talk to the villagers (talk.gd says what they say), and join the gathering by the fire on
 ## Fair Green once the stories are told (gathering.gd). Come within reach of one and look at it, and the prompt
 ## says what Q does; a clue or a find not looked at yet comes first.
@@ -135,6 +137,7 @@ const KINDS := {
 	"dolmen": "_dolmen",
 	"whale_skeleton": "whalebones", "thorn_windswept": "crookedthorn", "birch_dead": "palebirch",
 	"stone_stump": "stonestump", "log_fallen": "_log",
+	"goat_feral": "goat", "cup_ring_rock": "cupmarks",
 }
 ## A section where an asset is something else (section -> {kind -> kind}): the Cherry Garth's trees are cherries,
 ## the Legion Fort's altar, arch and columns are the legion's, the Legion Road's altars are tombs and its columns
@@ -153,9 +156,11 @@ const KINDS := {
 ## limestone ledges are rock pools, the Kelp Shore's fire pits are kelp pits, the Ship Stones' runestones are the
 ## ship's stones, Hob's Forge's dolmen is the hob's forge, the Cliff Church's ruined tower is the cliff church, the
 ## Militia Camp's tents are militiamen's, Crooked Thorns' runestone is the thorn stone, the Foxfire Wood's fallen
-## logs carry the foxfire, the Punchbowl's and Mist Mere's bog oaks look out over their water and the Walking
-## Willows' scarecrow is the willow man. A kind starting with "_" does nothing on its own (runestones stand for many
-## things across the world): only a section that maps it to a real kind makes it something to look at.
+## logs carry the foxfire, the Punchbowl's and Mist Mere's bog oaks look out over their water, the Walking Willows'
+## scarecrow is the willow man, the Hush's sluice is the hush dam, Gold Beck's tents the prospectors', Echo Crag's
+## lifting stone the shouting stone and the Refuge Hut's bell the refuge bell. A kind starting with "_" does nothing
+## on its own (runestones stand for many things across the world): only a section that maps it to a real kind makes
+## it something to look at.
 const SECTION_KINDS := {
 	"cherry_garth": {"apple": "cherry"},
 	"legion_fort": {"altar": "fortaltar", "arch": "fortarch", "column": "fortcolumn"},
@@ -205,6 +210,10 @@ const SECTION_KINDS := {
 	"punchbowl": {"bogoak": "punchpool"},
 	"mist_mere": {"bogoak": "merewater"},
 	"walking_willows": {"scarecrow": "willowman"},
+	"the_hush": {"sluice": "hushdam"},
+	"gold_beck": {"tent": "prospector"},
+	"echo_crag": {"lift": "echostone"},
+	"refuge_hut": {"bell": "refugebell"},
 }
 const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0, "mill": 6.0, "stag": 8.0,
 		"stool": 4.5, "maypole": 4.0, "kiln": 6.5, "oast": 8.0, "topiary": 3.0, "lavender": 2.0,
@@ -235,7 +244,8 @@ const REACH := {"bell": 6.0, "well": 4.0, "crypt": 5.5, "wish": 4.0, "deer": 6.0
 		"capstan": 2.6, "lifeboat": 4.5, "driftwood": 3.0, "fishingboat": 4.0, "rockpool": 3.2, "kelppit": 2.8,
 		"martello": 9.0, "bandstand": 6.0, "seaarch": 24.0, "seal": 4.0, "shipstone": 3.0, "hobforge": 4.0,
 		"cliffchurch": 8.0, "militiatent": 3.5, "whalebones": 9.0, "crookedthorn": 3.0, "palebirch": 3.0,
-		"stonestump": 2.5, "thornstone": 3.0, "foxfire": 3.5, "punchpool": 10.0, "merewater": 10.0, "willowman": 2.4}
+		"stonestump": 2.5, "thornstone": 3.0, "foxfire": 3.5, "punchpool": 10.0, "merewater": 10.0, "willowman": 2.4,
+		"goat": 4.0, "cupmarks": 3.2, "hushdam": 3.5, "prospector": 3.5, "echostone": 3.0, "refugebell": 3.0}
 ## Kinds whose reach grows with the prop's scale (the great stag on Stag Summit is 17 m long), never under REACH_M.
 const REACH_SCALES := ["stag"]
 const SHELTER_LINES := {
@@ -1301,6 +1311,42 @@ const LINES := {
 		"His arms are willow withies, and they have put out shoots. He is growing.",
 		"You could swear he stood nearer the ditch yesterday.",
 	],
+	"goat": [
+		"It stares back at you with yellow eyes, slotted like a letterbox, chewing. It has decided you are not worth moving for.",
+		"Great swept-back horns, a beard, a coat like an old rug. Nobody owns these goats; they have been on the crags longer than the bandits.",
+		"It goes up a face you would want a rope for, without hurrying, and stands on a ledge no wider than its hooves.",
+		"A smell of goat on the wind long before you see it. Then a clatter of stones above, and a whole family is looking down.",
+	],
+	"cupmarks": [
+		"Little round hollows pecked into the rock, each ringed by one, two, three grooves, worn so smooth by weather they feel like water.",
+		"A groove runs from the middle cup out through all the rings and away down the slope, as if something were meant to flow out of it.",
+		"Nobody knows who cut them, or why. Rain fills the cups and for a while each one holds a little round piece of sky.",
+		"Somebody has left a hazelnut in one of the cups, and a white pebble in another. You leave them where they are.",
+	],
+	"hushdam": [
+		"A bank of turf and stone across the head of the gully, the beck backed up behind it, and a timber sluice to let it go.",
+		"When the miners knock out the sluice the whole pond goes down the gully at once, roaring, and strips the hill to the bare rock and the ore.",
+		"The gully below is raw and grey, boulders the size of carts thrown about like pebbles. All of that the water did, in an afternoon.",
+		"Chalked on the sluice timber: a date, and 'LET GO' underlined twice. The next one is not far off, by the level of the water.",
+	],
+	"prospector": [
+		"Bedrolls, a frying pan, a tin box with a padlock. Whatever is in the box, nobody is going to show you.",
+		"A pan leans against the tent pole, black sand still in its bottom. Turn it to the light and a few specks shine back.",
+		"A map of the beck drawn on the canvas in charcoal, every bend marked, and crosses that have been rubbed out and drawn again.",
+		"A note pinned to the flap: GONE TO THE KILNS FOR FLOUR. DON'T TOUCH THE BOX. WE WILL KNOW.",
+	],
+	"echostone": [
+		"You shout hello. A heartbeat, then the crag shouts it back, then again fainter, from further round the face.",
+		"You call your own name. It comes back from three places at once, and for a moment it is somebody else's voice.",
+		"You whistle. The crag whistles back, and then, a long moment after, once more, though you only whistled once.",
+		"You keep quiet. The crag says nothing either. A raven goes over, and the crag answers it twice.",
+	],
+	"refugebell": [
+		"One clear note, and it goes out over the hush and the crags and down the mountain. Somewhere a sheep answers.",
+		"Rung when the mist comes down, three strokes at a time, so anyone lost up on the tops can walk towards it.",
+		"On the frame, a brass plate with names: walkers and shepherds the bell brought in, and below, fewer, those it didn't.",
+		"The rope is worn shiny. Inside the hut: dry wood, a blanket, a kettle, and the logbook, with today's weather in it already.",
+	],
 }
 
 var world: Node3D  # world.gd: set before adding to the tree
@@ -1741,6 +1787,18 @@ func prompt(near: Array) -> String:
 			return "Q  Look out over the mere"
 		"willowman":
 			return "Q  Look at the scarecrow"
+		"goat":
+			return "Q  Watch the wild goat"
+		"cupmarks":
+			return "Q  Trace the cups and rings"
+		"hushdam":
+			return "Q  Look at the hush dam"
+		"prospector":
+			return "Q  Look at the prospectors' tent"
+		"echostone":
+			return "Q  Shout to the crag"
+		"refugebell":
+			return "Q  Ring the refuge bell"
 	return ""
 
 
@@ -1826,7 +1884,7 @@ P walks on."
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"lift":
 			return {"head": "THE LIFTING STONES", "title": world.title_of(_section_of(prop)), "text": _lift_line(prop)}
-		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit", "martello", "bandstand", "seaarch", "seal", "shipstone", "hobforge", "cliffchurch", "militiatent", "whalebones", "crookedthorn", "palebirch", "stonestump", "thornstone", "foxfire", "punchpool", "merewater", "willowman":
+		"vardo", "tenter", "oven", "stook", "eel", "apple", "press", "doves", "clamp", "cairn", "pine", "clints", "lodge", "peel", "engine", "cottage", "brokenbridge", "drowned", "king", "head", "column", "angel", "tent", "guardian", "arch", "aqueduct", "hand", "sarcophagus", "sphere", "mourner", "colossus", "mausoleum", "rotunda", "orangery", "gibbet", "sawpit", "hurdle", "furnace", "hypocaust", "altar", "newbell", "cherry", "lathe", "cave", "coracle", "clootie", "fortaltar", "fortarch", "fortcolumn", "tombaltar", "milestone", "bodgertent", "stele", "saffron", "mosaic", "hawk", "linen", "romancoffin", "romantomb", "digtent", "priorychurch", "cloister", "pageant", "dressing", "millstone", "reedstook", "stocks", "woadmill", "pig", "granary", "mistletoe", "greenman", "beeboles", "bogoak", "hobcave", "marketcross", "bellpit", "nymph", "withies", "plague", "teasel", "blindhouse", "maiden", "denehole", "popinjay", "coins", "flints", "scarecrow", "lantern", "quintain", "saltpan", "hounds", "herbs", "dragonstone", "elfdoor", "sluice", "geese", "nets", "wreck", "holmchapel", "looker", "warren", "wheel", "pear", "hollowoak", "tubcave", "huer", "light", "tolmen", "barrow", "fossils", "samphire", "shepherd", "swallet", "wether", "orchid", "sandface", "telegraph", "downchapel", "lambinghut", "hangman", "waystone", "bathing", "crabpots", "capstan", "lifeboat", "driftwood", "fishingboat", "rockpool", "kelppit", "martello", "bandstand", "seaarch", "seal", "shipstone", "hobforge", "cliffchurch", "militiatent", "whalebones", "crookedthorn", "palebirch", "stonestump", "thornstone", "foxfire", "punchpool", "merewater", "willowman", "goat", "cupmarks", "hushdam", "prospector", "echostone", "refugebell":
 			var heads := {"vardo": "THE PAINTED WAGON", "tenter": "THE TENTERS", "oven": "THE BREAD OVEN",
 					"stook": "THE STOOKS", "eel": "THE EEL TRAP", "apple": "AN APPLE", "press": "THE CIDER PRESS",
 					"doves": "THE DOVECOTE", "clamp": "THE CHARCOAL CLAMP", "cairn": "THE CAIRN",
@@ -1874,7 +1932,9 @@ P walks on."
 					"militiatent": "THE MILITIA CAMP", "whalebones": "THE WHALE'S BONES",
 					"crookedthorn": "A CROOKED THORN", "palebirch": "A DEAD BIRCH", "stonestump": "A STONE STUMP",
 					"thornstone": "THE THORN STONE", "foxfire": "THE FOXFIRE", "punchpool": "THE PUNCHBOWL",
-					"merewater": "MIST MERE", "willowman": "THE WILLOW MAN"}
+					"merewater": "MIST MERE", "willowman": "THE WILLOW MAN", "goat": "A WILD GOAT",
+					"cupmarks": "THE CUP AND RING MARKS", "hushdam": "THE HUSH DAM",
+					"prospector": "THE PROSPECTORS' TENT", "echostone": "ECHO CRAG", "refugebell": "THE REFUGE BELL"}
 			return {"head": heads[kind], "title": world.title_of(_section_of(prop)), "text": _line(kind)}
 		"hagstone":
 			var h: float = world.hour
