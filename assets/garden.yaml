@@ -40,8 +40,8 @@ assets:
           lobes: [[0, 0, 0.8, 0.55, 0.55, 0.4, 1.0], [0.35, 0.2, 0.55, 0.4, 0.4, 0.3, 0.7], [-0.35, -0.2, 0.55, 0.4, 0.4, 0.3, 0.7]],
           prompt: "leafy green shrub branch with dense small oval green leaves" } ] }
   # The south-east batch: the cottage topiary garden and the lavender field.
-  - { id: topiary_peacock, category: landmark, size_m: 2.4, status: pending, tri_budget: 20000, prompt: "a clipped yew topiary shaped like a peacock with a long tail, sitting on top of a round clipped drum of dense dark green yew, standing on the ground, plain background" }
-  - { id: lavender_bush, category: prop_small, size_m: 0.8, status: pending, prompt: "a round clump of lavender in flower",
+  - { id: topiary_peacock, category: landmark, size_m: 2.4, status: approved, tri_budget: 20000, prompt: "a clipped yew topiary shaped like a peacock with a long tail, sitting on top of a round clipped drum of dense dark green yew, standing on the ground, plain background" }
+  - { id: lavender_bush, category: prop_small, size_m: 0.8, status: approved, prompt: "a round clump of lavender in flower",
       parts: [
         { name: base, kind: mesh, category: prop_small, size_m: 0.5, tri_budget: 600,
           prompt: "a low round mound of narrow grey-green lavender leaves on dry soil, no flowers, plain background" },

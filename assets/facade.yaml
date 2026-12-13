@@ -2,13 +2,13 @@
 # on the fronts of houses by style: each made to sit flat against a wall, its back to the wall, its face out (+z).
 # Left off a house until built.
 assets:
-  - { id: porch_timber_tiled, category: prop_medium, size_m: 2.4, status: pending,
+  - { id: porch_timber_tiled, category: prop_medium, size_m: 2.4, status: approved,
       prompt: "a small open timber porch for an English cottage door on its own: two oak posts on a low brick base each side, a little steep gabled roof of red clay tiles on top, the back open and flat to fix against a wall, no door, no wall, front three-quarter view, plain background" }
-  - { id: lantern_wall_iron, metal: true, category: prop_small, size_m: 0.6, status: pending,
+  - { id: lantern_wall_iron, metal: true, category: prop_small, size_m: 0.6, status: approved,
       prompt: "a black wrought-iron cottage wall lantern on a short scrolled wall bracket with a flat backplate, a four-sided glass lantern with a little pointed top, side view showing the bracket reaching out, plain background" }
-  - { id: rose_climbing_wall, category: prop_medium, size_m: 2.3, status: pending,
+  - { id: rose_climbing_wall, category: prop_medium, size_m: 2.3, status: approved,
       prompt: "a climbing rose trained up a tall narrow flat wooden trellis, clusters of pink roses among dark green leaves, flat at the back to fix against a wall, no wall, front view, plain background" }
-  - { id: window_box_flowers, category: prop_small, size_m: 1.1, status: pending,
+  - { id: window_box_flowers, category: prop_small, size_m: 1.1, status: approved,
       prompt: "a long narrow wooden window box painted dark green, full of red geraniums and white flowers with trailing ivy, flat back to fix under a window, front three-quarter view, plain background" }
-  - { id: sign_hanging_pub, metal: true, category: prop_small, size_m: 1.3, status: pending,
+  - { id: sign_hanging_pub, metal: true, category: prop_small, size_m: 1.3, status: approved,
       prompt: "a traditional English pub sign on its own: a black wrought-iron scroll bracket with a flat backplate holding a hanging rectangular sign board in a wooden frame, painted with a simple red lion on cream, no lettering, side view, plain background" }
