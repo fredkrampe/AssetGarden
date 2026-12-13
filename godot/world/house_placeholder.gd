@@ -26,6 +26,7 @@ extends Node3D
 enum Style { PLASTER, TIMBER, STONE, BRICK, FLINT }
 enum Roofing { AUTO, SLATE, TILE, STONE_SLATE, THATCH }
 
+const PORCH_SCALE := Vector3(0.85, 0.9, 0.55)  # porch_timber_tiled as hung: width, height, depth
 const FLOOR_M := 3.0  # a floor's usual height
 const PLINTH_M := 0.55
 const WINDOW_H := 1.3  # the glass; its frame is 0.08 more all round...
@@ -494,8 +495,13 @@ func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: f
 		side = 1.0 if door_x >= 0.0 else -1.0
 	var porch: Node3D = null
 	if cottage and seed % 3 != 0:
-		porch = _hang(front, "porch_timber_tiled", door_x, 0.0)
-	var off := 1.45 if porch != null else 1.05
+		# scaled down: as built it is a deep little hut (1.8 x 2.4 x 1.8 m); this makes it 1.55 m wide and 1 m
+		# deep, a hood over the door rather than a room in front of it, and tall enough for its ridge to clear the
+		# door's top, which its gable then hides, as far as the room under the eaves allows
+		var tall := minf(maxf(PORCH_SCALE.y, (DOOR_TOP_M * door_s + 0.3) / 2.4), (size.y - 0.26) / 2.4)
+		var ps := Vector3(PORCH_SCALE.x, tall, PORCH_SCALE.z)
+		porch = _hang(front, "porch_timber_tiled", door_x, 0.0, 0.0, false, ps)
+	var off := 1.2 if porch != null else 1.05  # the lantern's way from the door: clear of the porch
 	# its wall plate is at its -x end, the lantern reaching out along +x: turned so the plate is on the wall
 	var lamp := _hang(front, "lantern_wall_iron", door_x + side * off, minf(2.45 * door_s - 0.35, levels[0].y - 0.9), -90.0)
 	if lamp != null:
@@ -525,14 +531,14 @@ func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: f
 ## An ornament (an asset) on a wall, its bottom at `v` (its top, with `top`), centred at `u`, its back flat against
 ## the wall's face; null if it is not built or would reach within 0.25 m of the walls' top. The assets face +z, as
 ## the wall's face does (`turn`, degrees about up, for one that does not: -90 for the lantern and the pub sign,
-## whose wall plate and post are at their -x end); its
-## size comes from its own mesh.
-func _hang(f: Dictionary, id: String, u: float, v: float, turn := 0.0, top := false) -> Node3D:
+## whose wall plate and post are at their -x end). Its size comes from its own mesh, times `scale` (in the asset's
+## own axes) for one built too big.
+func _hang(f: Dictionary, id: String, u: float, v: float, turn := 0.0, top := false, scale := Vector3.ONE) -> Node3D:
 	var path := "res://assets/%s.glb" % id
 	if not ResourceLoader.exists(path):
 		return null
 	var node: Node3D = load(path).instantiate()
-	var spin := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)), Vector3.ZERO)
+	var spin := Transform3D(Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(scale), Vector3.ZERO)
 	var box := AABB()
 	var first := true
 	for m in node.find_children("*", "MeshInstance3D", true, false):
