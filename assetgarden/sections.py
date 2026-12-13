@@ -28,7 +28,8 @@ HALF = TILE_M / 2
 KINDS = {"grass": 0, "cobbles": 1, "dirt": 2}
 WOODS_FLOOR = 3  # surface_patch.gd Kind.WOODS: the ground of a woods section (not a surface kind)
 EDGES = ("north", "east", "south", "west")  # the order of surface_patch.gd grass_edges
-STYLES = {"plaster": 0, "timber": 1, "stone": 2}
+STYLES = {"plaster": 0, "timber": 1, "stone": 2, "brick": 3, "flint": 4}  # house_placeholder.gd Style
+ROOFINGS = {"auto": 0, "slate": 1, "tile": 2, "stone_slate": 3, "thatch": 4}  # house_placeholder.gd Roofing
 HEX_RE = r"^#[0-9a-fA-F]{6}$"
 JOIN_M = 1.5  # walk paths meet where one ends this close to another (world.gd JOIN_M)
 
@@ -89,12 +90,14 @@ class Stream(BaseModel):
 
 
 class Building(BaseModel):
-    """A placeholder house (godot/world/house_placeholder.gd). Its front, with the door, faces `turn`."""
+    """A house or village building (godot/world/house_placeholder.gd). Its front, with the door, faces `turn`."""
     name: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
     at: Point
     turn: float = 0.0
     size: tuple[float, float, float] = (8, 6, 8)  # width, wall height, depth
-    style: Literal["plaster", "timber", "stone"] = "plaster"
+    style: Literal["plaster", "timber", "stone", "brick", "flint"] = "plaster"
+    # the roof's covering; auto: the style's own (plaster, timber, flint: tile; stone: stone slate; brick: slate)
+    roofing: Literal["auto", "slate", "tile", "stone_slate", "thatch"] = "auto"
     wall: str = Field("#d1c4a8", pattern=HEX_RE)
     roof: str = Field("#733326", pattern=HEX_RE)
     trim: str = Field("#40614d", pattern=HEX_RE)
@@ -675,6 +678,8 @@ def build_tscn(s: Section, neighbour_themes: dict[str, str] | None = None,
                 'script = ExtResource("house")', f"size = Vector3({', '.join(_g(v) for v in b.size)})",
                 f"style = {STYLES[b.style]}", f"wall_color = {_color(b.wall)}", f"roof_color = {_color(b.roof)}",
                 f"trim_color = {_color(b.trim)}"]
+        if b.roofing != "auto":
+            out.append(f"roofing = {ROOFINGS[b.roofing]}")
         if b.roof_height is not None:
             out.append(f"roof_height = {_g(b.roof_height)}")
         if b.door_offset is not None:

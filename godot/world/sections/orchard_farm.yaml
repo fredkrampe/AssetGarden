@@ -26,19 +26,21 @@ buildings:
   turn: 0
   size: [8, 5, 6]
   style: plaster
-  wall: '#e6dcc4'
-  roof: '#6e3a2a'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#3f5a46'
   chimney: true
+  roofing: tile
 - name: Barn
   at: [6.5, -8]
   turn: -90
   size: [7, 5, 11]
   style: timber
   wall: '#8c6a4b'
-  roof: '#4e463e'
+  roof: '#9a8258'
   trim: '#3a2c20'
-  roof_height: 4
+  roof_height: 4.5
+  roofing: thatch
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

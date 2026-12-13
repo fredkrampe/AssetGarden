@@ -46,18 +46,20 @@ buildings:
   size: [9, 5.5, 8]
   style: timber
   wall: '#ebe0c7'
-  roof: '#6b5433'
+  roof: '#7d4030'
   trim: '#594026'
   chimney: true
+  roofing: tile
 - name: Barn
   at: [18, -5]
   turn: -90
   size: [7, 5, 6]
   style: plaster
-  wall: '#8c402e'
-  roof: '#4c4742'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#4c3826'
   roof_height: 3
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -31,18 +31,20 @@ buildings:
   size: [14, 7.5, 8]
   style: timber
   wall: '#eadfc8'
-  roof: '#5b4636'
+  roof: '#9a8258'
   trim: '#3b2a1f'
-  roof_height: 4.2
+  roof_height: 4.5
   chimney: true
+  roofing: thatch
 - name: InnStable
   at: [8, 8]
   turn: 180
   size: [8, 3.6, 5]
   style: stone
-  wall: '#a8a090'
-  roof: '#4f5258'
+  wall: '#bf9a5f'
+  roof: '#857c66'
   trim: '#4a3a2a'
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

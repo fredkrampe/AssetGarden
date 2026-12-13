@@ -34,37 +34,41 @@ buildings:
   turn: -90
   size: [7.6, 3, 5.6]
   style: plaster
-  wall: '#ece8de'
-  roof: '#4d4e52'
+  wall: '#eeece4'
+  roof: '#52555a'
   trim: '#2f3a46'
   chimney: true
+  roofing: slate
 - name: Coastguard2
   at: [5.5, -8]
   turn: -90
   size: [7.6, 3, 5.6]
   style: plaster
-  wall: '#ece8de'
-  roof: '#4d4e52'
+  wall: '#eeece4'
+  roof: '#52555a'
   trim: '#2f3a46'
   chimney: true
+  roofing: slate
 - name: Coastguard3
   at: [6, 0]
   turn: -90
   size: [7.6, 3, 5.6]
   style: plaster
-  wall: '#ece8de'
-  roof: '#4d4e52'
+  wall: '#f2f0ea'
+  roof: '#4a4d52'
   trim: '#2f3a46'
   chimney: true
+  roofing: slate
 - name: WatchHouse
   at: [4, 12]
   turn: -54.462
   size: [3.6, 3.4, 3.6]
   style: stone
-  wall: '#a8a59c'
-  roof: '#3f4044'
+  wall: '#8a8780'
+  roof: '#4a4d52'
   trim: '#2f3a46'
   roof_height: 1.4
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

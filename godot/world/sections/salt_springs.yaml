@@ -32,9 +32,11 @@ buildings:
   size: [9, 3.4, 6]
   style: timber
   wall: '#7a6a56'
-  roof: '#4e4034'
+  roof: '#7e6a4a'
   trim: '#2a221a'
   chimney: true
+  roofing: thatch
+  roof_height: 3.6
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

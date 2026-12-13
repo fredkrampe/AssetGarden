@@ -27,18 +27,22 @@ buildings:
   size: [8, 3.4, 5]
   style: timber
   wall: '#d8ccae'
-  roof: '#7c5a3c'
+  roof: '#7e6a4a'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 - name: DairyCottage
   at: [14, -8]
   turn: 0
   size: [6.5, 3, 5]
   style: plaster
-  wall: '#e2d8bf'
-  roof: '#8f7a4c'
+  wall: '#e8dcc0'
+  roof: '#7e6a4a'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

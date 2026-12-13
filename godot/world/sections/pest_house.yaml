@@ -25,11 +25,12 @@ buildings:
   at: [12, -12]
   turn: -30
   size: [7, 3.2, 5]
-  style: stone
-  wall: '#b7b0a0'
-  roof: '#5c564c'
+  style: flint
+  wall: '#918d84'
+  roof: '#93502f'
   trim: '#2e2a24'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

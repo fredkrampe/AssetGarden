@@ -36,56 +36,62 @@ buildings:
   size: [9, 5.5, 7]
   style: timber
   wall: '#efe4c8'
-  roof: '#4f3b2e'
+  roof: '#7d4030'
   trim: '#2b2b2b'
   chimney: true
+  roofing: tile
 - name: Baker
   at: [11, -6.5]
   turn: 0
   size: [7, 5, 6]
-  style: plaster
-  wall: '#e9d8b0'
-  roof: '#7a3b2a'
+  style: brick
+  wall: '#9c4f3a'
+  roof: '#4a4d52'
   trim: '#5a3a28'
   shop_front: true
   awning: '#a23a2a'
+  roofing: slate
 - name: Draper
   at: [19.5, -7.5]
   turn: 0
   size: [6.5, 5, 6]
-  style: plaster
-  wall: '#d6dcd0'
-  roof: '#4b4f55'
+  style: brick
+  wall: '#a65a40'
+  roof: '#45484c'
   trim: '#2f4a6b'
   shop_front: true
   awning: '#2f4a7a'
+  roofing: slate
 - name: Grocer
   at: [8.5, 17]
   turn: 180
   size: [7, 5, 6]
-  style: plaster
-  wall: '#e6d2c0'
-  roof: '#6d3a2a'
+  style: brick
+  wall: '#9c4f3a'
+  roof: '#4a4d52'
   trim: '#3c5a3a'
   shop_front: true
   awning: '#3c6a3a'
+  roofing: slate
 - name: TownHouse
   at: [18, 15.5]
   turn: 180
   size: [7.5, 6, 6.5]
   style: stone
-  wall: '#b8ab92'
-  roof: '#4a4d52'
+  wall: '#c9a66b'
+  roof: '#8f8670'
   trim: '#3a3026'
   chimney: true
+  roofing: stone_slate
 - name: Cottage
   at: [-14, -10]
   turn: 0
   size: [6, 4, 5]
   style: plaster
-  wall: '#efe8d6'
-  roof: '#6d3a2a'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#40614d'
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

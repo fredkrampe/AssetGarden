@@ -26,38 +26,42 @@ buildings:
   turn: 0
   size: [7, 3, 5]
   style: plaster
-  wall: '#ddd5c4'
-  roof: '#5b544b'
+  wall: '#eeece4'
+  roof: '#52555a'
   trim: '#3c4f5c'
   chimney: true
+  roofing: slate
 - name: NetLoft
   at: [2, -13.5]
   turn: 0
   size: [6, 4.2, 5]
   style: timber
   wall: '#4a3e33'
-  roof: '#3e3a36'
+  roof: '#52555a'
   trim: '#2e2722'
   roof_height: 2.4
+  roofing: slate
 - name: Smokehouse
   at: [8, 5]
   turn: -90
   size: [4.5, 4.6, 4.5]
   style: stone
-  wall: '#8c8478'
-  roof: '#45403a'
+  wall: '#8a8780'
+  roof: '#4a4d52'
   trim: '#33302b'
   roof_height: 3
   chimney: true
+  roofing: slate
 - name: FisherRow
   at: [14, -13]
   turn: 0
   size: [7, 3, 5]
   style: plaster
-  wall: '#e2dccd'
-  roof: '#6a3b2c'
+  wall: '#f2f0ea'
+  roof: '#4a4d52'
   trim: '#2f4d63'
   chimney: true
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -26,37 +26,42 @@ buildings:
   turn: -90
   size: [5, 3.4, 4.5]
   style: stone
-  wall: '#b0a693'
-  roof: '#5a5650'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#3f4f5a'
   chimney: true
+  roofing: stone_slate
 - name: Cottage2
   at: [-5, -10]
   turn: -90
   size: [5, 3.4, 4.5]
   style: plaster
-  wall: '#ddd2bb'
-  roof: '#5e544a'
+  wall: '#ece4d2'
+  roof: '#8f7650'
   trim: '#3f4f5a'
   chimney: true
+  roofing: thatch
+  roof_height: 2.7
 - name: Cottage3
   at: [-6, -3]
   turn: -90
   size: [5, 3.4, 4.5]
   style: stone
-  wall: '#a89f8f'
-  roof: '#55524d'
+  wall: '#c9a66b'
+  roof: '#8f8670'
   trim: '#5a3f2e'
   chimney: true
+  roofing: stone_slate
 - name: Smokehouse
   at: [-2, 15]
   turn: -90
   size: [3, 3.2, 3]
   style: stone
-  wall: '#8f8678'
-  roof: '#3f3d3a'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#3a2e22'
   chimney: true
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

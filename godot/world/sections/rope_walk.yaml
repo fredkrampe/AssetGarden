@@ -22,18 +22,21 @@ buildings:
   size: [38, 2.8, 4]
   style: timber
   wall: '#8a7458'
-  roof: '#5a4636'
+  roof: '#93502f'
   trim: '#3a2e22'
   roof_height: 1.2
+  roofing: tile
 - name: RopersCottage
   at: [-13, -13]
   turn: 180
   size: [7, 4, 5.5]
   style: plaster
-  wall: '#e2d6bc'
-  roof: '#6d3a2a'
+  wall: '#f1ebde'
+  roof: '#9a8258'
   trim: '#3f5a46'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

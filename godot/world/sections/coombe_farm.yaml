@@ -24,20 +24,23 @@ buildings:
   at: [-6, -10]
   turn: 48.366
   size: [10, 5.5, 7]
-  style: stone
-  wall: '#c9c2b2'
-  roof: '#5b4a3e'
+  style: flint
+  wall: '#8c8880'
+  roof: '#8f7650'
   trim: '#3e4a40'
   chimney: true
+  roofing: thatch
+  roof_height: 4.2
 - name: TitheBarn
   at: [16, -8]
   turn: -41.634
   size: [15, 3, 8]
   style: timber
   wall: '#4a3b2e'
-  roof: '#6b4b33'
+  roof: '#93502f'
   trim: '#2e261f'
   roof_height: 5.5
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

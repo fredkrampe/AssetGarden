@@ -17,6 +17,7 @@ const DAYLIGHT := preload("res://world/daylight.gd")
 const LAMPS := {
 	"lamp_lantern": [Vector3(0.32, 1.85, 0.0), 1.6, 9.0, 0.2],
 	"lantern_mote": [Vector3(0.0, 0.2, 0.0), 0.7, 6.0, 0.12],
+	"lantern_wall_iron": [Vector3(0.0, 0.35, 0.2), 1.0, 7.0, 0.16],  # hung by a house's door (house_placeholder.gd)
 }
 const LAMP_COLOR := Color(1.0, 0.70, 0.38)
 const WINDOW_COLOR := Color(1.0, 0.66, 0.34)
@@ -60,6 +61,11 @@ func _ready() -> void:
 			for house in section.get_node("Buildings").get_children():
 				if "panes" in house:
 					_find_windows(house)
+				if "lamps" in house:  # the lanterns hung by its door
+					for lamp in house.lamps:
+						var lid: String = lamp.scene_file_path.get_file().get_basename()
+						if LAMPS.has(lid):
+							_add_lamp(lamp, LAMPS[lid], false)
 		if section.has_node("Props"):
 			for prop in section.get_node("Props").get_children():
 				var id := prop.scene_file_path.get_file().get_basename()

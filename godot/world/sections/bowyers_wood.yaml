@@ -27,17 +27,20 @@ buildings:
   size: [5.5, 3, 4.5]
   style: timber
   wall: '#b9a885'
-  roof: '#8f7a4c'
+  roof: '#9a8258'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 2.7
 - name: StaveShed
   at: [-19, -6]
   turn: 90
   size: [4, 2.6, 6]
   style: timber
   wall: '#9e8c6c'
-  roof: '#6b5a3c'
+  roof: '#93502f'
   trim: '#3a2e22'
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

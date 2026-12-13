@@ -30,30 +30,33 @@ buildings:
   turn: 0
   size: [5, 4.5, 5]
   style: stone
-  wall: '#b9ae9a'
-  roof: '#4a4642'
+  wall: '#96928a'
+  roof: '#45484c'
   trim: '#3a3026'
   roof_height: 1
   chimney: true
+  roofing: slate
 - name: KilnTwo
   at: [16, -13.5]
   turn: 0
   size: [5, 4.5, 5]
   style: stone
-  wall: '#b4a994'
-  roof: '#4a4642'
+  wall: '#96928a'
+  roof: '#45484c'
   trim: '#3a3026'
   roof_height: 1
   chimney: true
+  roofing: slate
 - name: BurnersCottage
   at: [-15, -10]
   turn: 0
   size: [6, 3.8, 5]
   style: stone
-  wall: '#cbc2b0'
-  roof: '#5a4636'
+  wall: '#96928a'
+  roof: '#45484c'
   trim: '#3f5a46'
   chimney: true
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

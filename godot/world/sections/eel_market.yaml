@@ -31,10 +31,12 @@ buildings:
   turn: 0
   size: [8, 3.2, 5.5]
   style: plaster
-  wall: '#e2d6b8'
-  roof: '#6a5a40'
+  wall: '#ece4d2'
+  roof: '#9a8258'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

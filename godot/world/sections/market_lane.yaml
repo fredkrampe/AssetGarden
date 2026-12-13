@@ -34,75 +34,83 @@ buildings:
   size: [5, 5.5, 8]
   style: timber
   wall: '#e6dbc2'
-  roof: '#612e1f'
+  roof: '#7d4030'
   trim: '#731f1a'
   chimney: true
+  roofing: tile
 - name: HouseL2
   at: [-10.5, -11]
   turn: 90
   size: [8, 6.5, 8]
   style: stone
-  wall: '#8c8578'
-  roof: '#40454c'
+  wall: '#bf9a5f'
+  roof: '#857c66'
   trim: '#4c3826'
   door_offset: -0.3
   chimney: true
+  roofing: stone_slate
 - name: HouseL3
   at: [-10.5, -20]
   turn: 90
   size: [8, 7.5, 8]
   style: plaster
-  wall: '#b2c2cc'
-  roof: '#7a3829'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#263861'
   chimney: true
+  roofing: tile
 - name: HouseSquare
   at: [-17.5, 0]
   turn: 90
   size: [10, 6, 7]
   style: plaster
-  wall: '#dbb273'
-  roof: '#803d26'
+  wall: '#f1ebde'
+  roof: '#93502f'
   trim: '#335940'
   chimney: true
+  roofing: tile
 - name: HouseR1
   at: [10.5, 8.5]
   turn: -90
   size: [7, 6, 8]
-  style: plaster
-  wall: '#ebd699'
-  roof: '#753826'
+  style: brick
+  wall: '#a65a40'
+  roof: '#45484c'
   trim: '#2e4c73'
   door_offset: 0.35
   chimney: true
   shop_front: true
+  roofing: slate
 - name: HouseR2
   at: [10.5, 0]
   turn: -90
   size: [8, 7, 8]
   style: timber
   wall: '#ede8db'
-  roof: '#663021'
+  roof: '#7d4030'
   trim: '#335440'
   chimney: true
+  roofing: tile
 - name: HouseR3Tavern
   at: [10.5, -10.5]
   turn: -90
   size: [9, 6.5, 8]
   style: timber
   wall: '#ccad80'
-  roof: '#4c291a'
+  roof: '#7d4030'
   trim: '#661a14'
   door_offset: 0.25
   chimney: true
+  roofing: tile
 - name: HouseR4
   at: [10.5, -20]
   turn: -90
   size: [7, 5.5, 8]
   style: plaster
-  wall: '#e0b8ad'
-  roof: '#733626'
+  wall: '#f1ebde'
+  roof: '#93502f'
   trim: '#404c33'
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

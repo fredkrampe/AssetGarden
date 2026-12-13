@@ -15,6 +15,7 @@ Each `*.yaml` file in this folder is one **group** of assets, named after the fi
 | `waterside`   | lakes and ponds: reeds, water lilies (ground cover), a jetty        |
 | `people`      | villagers and travellers, built in an A-pose to be rigged and animated |
 | `churchyard`  | graveyards: headstones, crosses, chest tombs, crypts                 |
+| `facade`      | ornaments the house builder hangs on fronts: porches, lanterns, roses, window boxes, signs (docs/sections.md "Houses") |
 
 - **Moving an asset to another group** means moving its entry (with any comment lines above it) to the other
   file. Nothing gets rebuilt: the group feeds no hash, and the files in the Godot project keep their names.

@@ -26,50 +26,55 @@ buildings:
   size: [9, 5.5, 6]
   style: timber
   wall: '#efe6d2'
-  roof: '#5b3f2e'
+  roof: '#93502f'
   trim: '#3a2a20'
   roof_height: 3.2
   chimney: true
+  roofing: tile
 - name: smithy
   at: [9.5, -4.5]
   turn: 0
   size: [6, 4, 5]
   style: stone
-  wall: '#a89f8e'
-  roof: '#4c4f55'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#2f2a26'
   roof_height: 2.4
   chimney: true
+  roofing: stone_slate
 - name: cottage_west
   at: [-19, -6]
   turn: 0
   size: [6, 4.5, 5]
   style: plaster
-  wall: '#e8d9b8'
-  roof: '#7a5a3c'
+  wall: '#e8dcc0'
+  roof: '#7e6a4a'
   trim: '#4a3a2c'
-  roof_height: 2.8
+  roof_height: 3
   chimney: true
+  roofing: thatch
 - name: cottage_south
   at: [-12, 12]
   turn: 180
   size: [6, 4.5, 5]
   style: plaster
-  wall: '#efe2c8'
-  roof: '#6b4f3a'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#4a3a2c'
   roof_height: 2.8
   chimney: true
+  roofing: tile
 - name: cottage_east
   at: [12, 11.5]
   turn: 180
   size: [7, 4.5, 5]
   style: timber
   wall: '#f0e8d6'
-  roof: '#5e4433'
+  roof: '#93502f'
   trim: '#3a2a20'
   roof_height: 2.8
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

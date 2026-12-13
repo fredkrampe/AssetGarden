@@ -35,18 +35,20 @@ buildings:
   turn: 0
   size: [9, 5.5, 6]
   style: stone
-  wall: '#c2b59c'
-  roof: '#55473c'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#3d4a3a'
   chimney: true
+  roofing: stone_slate
 - name: Byre
   at: [14, -12]
   turn: 0
   size: [10, 3.4, 6]
   style: stone
-  wall: '#a69c88'
-  roof: '#4a4d52'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#4a3a2a'
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

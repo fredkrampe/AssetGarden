@@ -22,17 +22,19 @@ buildings:
   size: [8, 3, 4.5]
   style: timber
   wall: '#8c7a62'
-  roof: '#5c4a38'
+  roof: '#8a4630'
   trim: '#2e241c'
+  roofing: tile
 - name: KnappersCottage
   at: [-12, -12]
   turn: 0
   size: [6, 3, 5]
-  style: stone
-  wall: '#d6d0c2'
-  roof: '#6a5e4c'
+  style: flint
+  wall: '#8c8880'
+  roof: '#8a4630'
   trim: '#2e2a24'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

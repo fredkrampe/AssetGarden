@@ -31,19 +31,21 @@ buildings:
   turn: 0
   size: [5, 3.6, 4.5]
   style: stone
-  wall: '#cfc4ae'
-  roof: '#4a4d52'
+  wall: '#7f7b73'
+  roof: '#52555a'
   trim: '#2f2f2f'
   door_offset: 0
   chimney: true
+  roofing: slate
 - name: Stable
   at: [-17, 8.5]
   turn: 180
   size: [6, 3.2, 4]
   style: timber
   wall: '#7a6650'
-  roof: '#4a3e36'
+  roof: '#4a4d52'
   trim: '#2a2218'
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

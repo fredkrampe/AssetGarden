@@ -1087,7 +1087,7 @@ function add(kind) {
   const [cx, cz] = [snapV(view.cx), snapV(view.cz)];
   if (kind === "building") {
     sec.buildings.push({ name: uniqueName("House", sec.buildings, ""), at: [cx, cz], turn: 0, size: [8, 6, 8],
-      style: "plaster", wall: "#d1c4a8", roof: "#733326", trim: "#40614d", roof_height: null, door_offset: null,
+      style: "plaster", roofing: "auto", wall: "#d1c4a8", roof: "#733326", trim: "#40614d", roof_height: null, door_offset: null,
       chimney: false, shop_front: false, awning: null });
     sel = [{ t: "building", i: sec.buildings.length - 1 }];
   } else if (kind === "road" || kind === "path") {
@@ -1472,7 +1472,8 @@ function inspector() {
       field("width", numberInput(o.size[0], (v) => (o.size[0] = v || 1), "0.5")),
       field("wall height", numberInput(o.size[1], (v) => (o.size[1] = v || 1), "0.5")),
       field("depth", numberInput(o.size[2], (v) => (o.size[2] = v || 1), "0.5")),
-      field("style", selectInput(o.style, ["plaster", "timber", "stone"], (v) => (o.style = v))),
+      field("style", selectInput(o.style, ["plaster", "timber", "stone", "brick", "flint"], (v) => (o.style = v))),
+      field("roofing", selectInput(o.roofing ?? "auto", ["auto", "slate", "tile", "stone_slate", "thatch"], (v) => (o.roofing = v))),
       field("wall", colorInput(o.wall, (v) => (o.wall = v))),
       field("roof", colorInput(o.roof, (v) => (o.roof = v))),
       field("trim", colorInput(o.trim, (v) => (o.trim = v))),

@@ -26,48 +26,54 @@ buildings:
   turn: 0
   size: [7, 5, 5.5]
   style: plaster
-  wall: '#efe6cf'
-  roof: '#5e4a3a'
+  wall: '#ece4d2'
+  roof: '#8f7650'
   trim: '#4f6b8a'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 - name: VillageShop
   at: [5, -8.5]
   turn: 0
   size: [8, 5.5, 6]
   style: plaster
   wall: '#e8dcc0'
-  roof: '#5a4636'
+  roof: '#7d4030'
   trim: '#2f5a40'
   chimney: true
   shop_front: true
   awning: '#2f6b4a'
+  roofing: tile
 - name: SmithysHouse
   at: [16, -9]
   turn: 0
   size: [7, 4.8, 5.5]
   style: stone
-  wall: '#b5aa95'
-  roof: '#4f5258'
+  wall: '#c9a66b'
+  roof: '#8f8670'
   trim: '#6a3a2e'
   chimney: true
+  roofing: stone_slate
 - name: BakersCottage
   at: [-17, 8]
   turn: 180
   size: [7, 4.6, 5.5]
   style: timber
   wall: '#ebdfc6'
-  roof: '#6a3b2b'
+  roof: '#8a4630'
   trim: '#3a2a20'
   chimney: true
+  roofing: tile
 - name: ElmCottage
   at: [16, 8.5]
   turn: 180
   size: [7, 4.4, 5.5]
   style: stone
-  wall: '#bdb29c'
-  roof: '#55473c'
+  wall: '#bf9a5f'
+  roof: '#857c66'
   trim: '#3d4a3a'
   chimney: true
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -26,28 +26,33 @@ buildings:
   turn: -90
   size: [8, 3.6, 6]
   style: stone
-  wall: '#b9ad95'
-  roof: '#5b4a3e'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#3b2c20'
   chimney: true
+  roofing: stone_slate
 - name: lane_cottage_north
   at: [-12, -10]
   turn: 90
   size: [7, 4.6, 5.5]
   style: plaster
-  wall: '#e8dfc9'
-  roof: '#6d4c38'
+  wall: '#f1ebde'
+  roof: '#9a8258'
   trim: '#4a5b3e'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 - name: lane_cottage_south
   at: [-12, 9]
   turn: 90
   size: [6.5, 4.6, 5.5]
   style: plaster
-  wall: '#ddd0b4'
-  roof: '#5c4a3d'
+  wall: '#e8dcc0'
+  roof: '#7e6a4a'
   trim: '#5b3e2e'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

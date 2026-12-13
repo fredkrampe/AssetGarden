@@ -22,10 +22,11 @@ buildings:
   turn: 90
   size: [15, 5, 7.5]
   style: stone
-  wall: '#a39a86'
-  roof: '#5b4a3c'
+  wall: '#c9a66b'
+  roof: '#8a4630'
   trim: '#4a3a2c'
   roof_height: 4.5
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

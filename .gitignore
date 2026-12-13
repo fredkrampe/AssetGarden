@@ -11,3 +11,5 @@ godot/sounds/
 sounds/originals/
 godot/world/sections/.hovering.json
 .cache/
+# Building texture sets: made by scripts/building_textures.py from photos under data_root, like the assets.
+godot/textures/buildings/

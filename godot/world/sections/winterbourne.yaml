@@ -25,38 +25,43 @@ buildings:
   at: [12, -14.5]
   turn: 0
   size: [7, 3, 5]
-  style: stone
-  wall: '#9b958a'
-  roof: '#5a4d42'
+  style: flint
+  wall: '#918d84'
+  roof: '#93502f'
   trim: '#3b3a36'
   chimney: true
+  roofing: tile
 - name: FlintCottageB
   at: [10, 3]
   turn: 180
   size: [6, 3, 5]
-  style: stone
-  wall: '#a29c90'
-  roof: '#6b3f2e'
+  style: flint
+  wall: '#8c8880'
+  roof: '#8a4630'
   trim: '#3b3a36'
   chimney: true
+  roofing: tile
 - name: FlintCottageC
   at: [-12, -6]
   turn: 90
   size: [6, 3, 5]
-  style: stone
-  wall: '#979084'
-  roof: '#5b5249'
+  style: flint
+  wall: '#918d84'
+  roof: '#9a8258'
   trim: '#3b3a36'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 - name: BourneFarm
   at: [8, 15]
   turn: -90
   size: [8, 3.4, 6]
   style: plaster
-  wall: '#ddd3bd'
-  roof: '#6e3a2b'
+  wall: '#e8dcc0'
+  roof: '#7d4030'
   trim: '#45503d'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

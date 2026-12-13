@@ -30,26 +30,29 @@ buildings:
   turn: 0
   size: [10, 2.8, 5]
   style: stone
-  wall: '#b8ad98'
-  roof: '#5a5248'
+  wall: '#c9a66b'
+  roof: '#8f8670'
   trim: '#2e2a24'
+  roofing: stone_slate
 - name: HuntStables
   at: [9, -13]
   turn: 0
   size: [9, 3.2, 5.5]
   style: timber
   wall: '#8a7660'
-  roof: '#4e4236'
+  roof: '#7d4030'
   trim: '#2a2218'
+  roofing: tile
 - name: HuntsmansHouse
   at: [-16, 10]
   turn: 90
   size: [6, 3.2, 5]
   style: stone
-  wall: '#c4baa6'
-  roof: '#5c544a'
+  wall: '#c9a66b'
+  roof: '#8f8670'
   trim: '#2e2a24'
   chimney: true
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

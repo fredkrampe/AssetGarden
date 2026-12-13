@@ -58,7 +58,7 @@ time, changed later, and joined into one walkable world. Walk it with `ag world`
 | `assetgarden/cover.py`, `godot/world/ground_cover.gd` | ground cover (grass tufts, wildflowers, verge plants, reeds, lilies) scattered by theme and drawn as MultiMeshes |
 | `sections.py` `BOUNDARY_KINDS`, `boundary_pieces` | hedges, walls and fences laid along a section's `boundaries` lines |
 | `assetgarden/sounds.py`, `sounds/`, `godot/world/ambience.gd` | ambient sound: synthesized loops or your recordings, placed by theme, stream, wind and time of day (see Sound) |
-| `godot/world/house_placeholder.gd` | stand-in houses until the building kit exists: style (plaster, timber, stone), wall/roof/trim colours, door position, chimney, shop front with awning; floors fitted to the wall height (see Placeholder houses) |
+| `godot/world/house_placeholder.gd` | the building kit: style (plaster, timber, stone, brick, flint), roofing (slate, tile, stone slate, thatch), wall/roof/trim colours, door position, chimney, shop front with awning, textures and hung ornaments; floors fitted to the wall height (see Houses: the building kit) |
 | `godot/tests/house_windows.gd`, `tests/test_houses.py` | builds a house in each style at every wall height from 2 to 10 m and fails if anything on the walls pokes onto the roof or a window leaves its floor |
 
 `godot/world/world.json` is written by `ag world` from `world.yaml`; do not edit it.
@@ -1443,9 +1443,47 @@ A section's `boundaries` are lines, like roads, along which `ag world` lays a fi
 - **A new segment asset**: measure where its posts are (if any) and set `join` to match. The vertices of the
   imported .glb can be read with `assetgarden/footprint.py` `points`.
 
-## Placeholder houses
+## Houses: the building kit
 
-`house_placeholder.gd` builds each `buildings` entry. Its floors are fitted to the wall height (`storeys()`):
+`house_placeholder.gd` builds each `buildings` entry from a kit of parts: walls with real window and door
+openings (a reveal, a sill, the glass set back), heads over them, a plinth, a roof with thickness, eaves and
+verges, a chimney stack with pots, and ornaments hung on the front. Each part is merged into one mesh per material,
+so a house costs a handful of draw calls however detailed it is.
+
+- **`style`** sets the walls and their dressing:
+
+  | style | walls | window | over it | door | dressing | roof (auto) |
+  |---|---|---|---|---|---|---|
+  | `plaster` | limewash render, its `wall` colour | casement | oak beam | plank | timber ground beam | clay tile |
+  | `timber` | close studding with braces, infill its `wall` colour | leaded | (the frame) | plank | studs, rails | clay tile |
+  | `stone` | coursed rubble, its `wall` colour | leaded | drip hood | plank | ashlar quoins | stone slate |
+  | `brick` | Flemish bond | sash | brick arch | panelled, fanlight, doorcase | band course, dentil cornice | slate |
+  | `flint` | knapped flint | casement | brick arch | plank | brick quoins | clay tile |
+
+- **`roofing`** (`auto`, `slate`, `tile`, `stone_slate`, `thatch`) overrides the style's roof. Thatch is thick
+  (0.42 m) with deep eaves, hipped at both ends, with a block-cut ridge and liggers; give it a steep
+  `roof_height` (about 0.6 x the depth). The `roof` colour tints whichever covering it is.
+- **Textures**: tiling photo sets in `godot/textures/buildings/` (limewash, brick, flint, limestone rubble,
+  ashlar, slate, clay tile, stone slate, thatch), tinted to each house's colours, mapped across the walls at the
+  set's real size. They are made by `scripts/building_textures.py` (gitignored, like the assets):
+  `generate` (zimage, 3 seeds a set, on the GPU), `sheet` (a contact sheet under data_root/textures), then
+  `make --pick brick=1,thatch=2` (lighting evened out, made to tile, normal and roughness maps, imported with
+  mipmaps); record the chosen seeds in `PICKED`. Without them the walls are flat colour.
+- **Ornaments** are assets in `assets/facade.yaml`, hung on the front by a hash of the house's name (so they
+  stay put between runs) and left off until built: a tiled timber porch over the door of cottages
+  (`porch_timber_tiled`), an iron lantern by the door (`lantern_wall_iron`, lit at night by
+  `night_lights.gd`), a climbing rose up a bare stretch of wall (`rose_climbing_wall`), window boxes under
+  ground-floor windows (`window_box_flowers`) and a hanging sign on shops of two floors or more
+  (`sign_hanging_pub`). Each is made back-to-the-wall, its face out (+z).
+- `scripts/restyle_buildings.py` gave the world's buildings their area's styles once, when the kit came in:
+  grey gritstone and slate in the uplands and on the coast, honey limestone and stone slate in the heartland and
+  the vale, flint on the chalk downs, brick in the fens and for the market streets' shops, and thatch over a
+  share of the cottages in the villages of the vale, the downs, the fens and the north. New sections choose
+  for themselves.
+
+### Floors and windows
+
+Each house's floors are fitted to the wall height (`storeys()`): Its floors are fitted to the wall height (`storeys()`):
 about 3 m each, as many as fit with a ground floor of at least 2.43 m and upper floors of at least 1.93 m (the
 heights a window needs: over the plinth or the floor below, with 0.25 m of wall clear above its frame), the
 height shared out evenly, the ground floor taking more where an even share would be too low for it. So walls of
@@ -1460,8 +1498,8 @@ tops (5.28 m) ran up under or into the roof, and walls of 7.5 m a third row doin
 To keep it from coming back, `layout_problems()` lists anything out of place: a part of the walls reaching over
 their top (only the roof, eaves, chimney and the small window up in a gable may), a window frame within 0.25 m of
 its floor's top, or a sill under its floor or on the plinth. A house warns of any when it is built, and
-`tests/test_houses.py` runs `godot/tests/house_windows.gd`, which builds 966 houses (each style, with and without
-a shop front, walls from 2 to 10 m every 5 cm) and fails on any problem. Any wall height is safe in a section;
+`tests/test_houses.py` runs `godot/tests/house_windows.gd`, which builds 3,220 houses (each style, with its own
+roof and with thatch, with and without a shop front, walls from 2 to 10 m every 5 cm) and fails on any problem. Any wall height is safe in a section;
 under 2.43 m a wall is too low for windows and gets none.
 
 ## Woods floor and ground cover

@@ -102,16 +102,20 @@ buildings:
   size: [3.4, 2.4, 2.6]
   style: timber
   wall: '#6f6a4e'
-  roof: '#4a4636'
+  roof: '#9a8258'
   trim: '#2f2c22'
+  roofing: thatch
+  roof_height: 2.5
 - name: ToolShed
   at: [-12, 22]
   turn: 0
   size: [3, 2.3, 2.4]
   style: timber
   wall: '#7a5f44'
-  roof: '#46392b'
+  roof: '#8f7650'
   trim: '#2f261c'
+  roofing: thatch
+  roof_height: 2.5
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

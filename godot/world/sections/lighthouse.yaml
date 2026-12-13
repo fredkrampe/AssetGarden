@@ -41,19 +41,21 @@ buildings:
   turn: 114.775
   size: [7, 3, 5]
   style: plaster
-  wall: '#efebe2'
-  roof: '#45464a'
+  wall: '#f2f0ea'
+  roof: '#4a4d52'
   trim: '#2a3440'
   chimney: true
+  roofing: slate
 - name: OilStore
   at: [14, 12]
   turn: -83.66
   size: [3.2, 2.4, 3]
   style: stone
-  wall: '#a49f94'
-  roof: '#3d3e42'
+  wall: '#96928a'
+  roof: '#45484c'
   trim: '#2a3440'
   roof_height: 1.2
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

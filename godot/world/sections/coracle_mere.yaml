@@ -27,17 +27,19 @@ buildings:
   size: [4.5, 2.6, 3.4]
   style: timber
   wall: '#7a6a55'
-  roof: '#5a4a3a'
+  roof: '#93502f'
   trim: '#3a2e22'
   chimney: true
+  roofing: tile
 - name: NetStore
   at: [-3, -21.6]
   turn: 0
   size: [3.6, 2.3, 3]
   style: timber
   wall: '#6e6050'
-  roof: '#4f4436'
+  roof: '#8a4630'
   trim: '#3a2e22'
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -27,18 +27,20 @@ buildings:
   size: [8, 4, 5.5]
   style: timber
   wall: '#d8c8a8'
-  roof: '#6d3a2a'
+  roof: '#7d4030'
   trim: '#4a3a2a'
   chimney: true
+  roofing: tile
 - name: Kiln
   at: [6.5, -14]
   turn: 0
   size: [4.5, 3.4, 4.5]
   style: stone
-  wall: '#8f7a62'
-  roof: '#3f3a36'
+  wall: '#bf9a5f'
+  roof: '#857c66'
   trim: '#2a2420'
   chimney: true
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

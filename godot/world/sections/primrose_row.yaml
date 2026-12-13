@@ -44,28 +44,31 @@ buildings:
   turn: 180
   size: [7, 4.5, 5.5]
   style: plaster
-  wall: '#efe3c4'
-  roof: '#5e4a3a'
+  wall: '#f1ebde'
+  roof: '#93502f'
   trim: '#5a7a52'
   chimney: true
+  roofing: tile
 - name: RoseCottage
   at: [-2, 7]
   turn: 180
   size: [7.5, 4.6, 5.5]
   style: timber
   wall: '#e8dcc0'
-  roof: '#6a3b2b'
+  roof: '#93502f'
   trim: '#3a2a20'
   chimney: true
+  roofing: tile
 - name: WillowCottage
   at: [10, 7]
   turn: 180
   size: [7, 4.4, 5.5]
   style: stone
-  wall: '#b8ad98'
-  roof: '#4f5258'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#7a3a30'
   chimney: true
+  roofing: stone_slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

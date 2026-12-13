@@ -26,19 +26,21 @@ buildings:
   turn: 0
   size: [9, 7.5, 6]
   style: stone
-  wall: '#a49c8a'
-  roof: '#5a5048'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#3e342c'
   roof_height: 3
+  roofing: stone_slate
 - name: Almonry
   at: [-17, 5.8]
   turn: 180
   size: [10, 4, 6]
   style: stone
-  wall: '#b0a690'
-  roof: '#6b4a38'
+  wall: '#bf9a5f'
+  roof: '#7d4030'
   trim: '#3e342c'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -35,36 +35,43 @@ buildings:
   size: [7, 3, 5]
   style: timber
   wall: '#ddd2b6'
-  roof: '#8f7a4c'
+  roof: '#7d4030'
   trim: '#3a2e22'
   chimney: true
+  roofing: tile
 - name: PondCottage
   at: [14, -8]
   turn: 0
   size: [6.5, 3, 5]
   style: plaster
-  wall: '#d4c7a5'
-  roof: '#8f7a4c'
+  wall: '#ece4d2'
+  roof: '#8f7650'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 - name: GreenCottage
   at: [-17.5, 14]
   turn: 90
   size: [6.5, 3, 5]
   style: timber
   wall: '#e0d6bc'
-  roof: '#8f7a4c'
+  roof: '#9a8258'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 - name: EndCottage
   at: [13.5, 12]
   turn: -90
   size: [7, 3, 5]
   style: plaster
-  wall: '#cfc3a3'
-  roof: '#8f7a4c'
+  wall: '#f1ebde'
+  roof: '#9a8258'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

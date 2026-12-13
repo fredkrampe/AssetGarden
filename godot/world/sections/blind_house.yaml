@@ -21,19 +21,22 @@ buildings:
   turn: 0
   size: [6.5, 3, 5]
   style: stone
-  wall: '#c2b9a6'
-  roof: '#5c564c'
+  wall: '#d2b27a'
+  roof: '#958b74'
   trim: '#2e2a24'
   chimney: true
+  roofing: stone_slate
 - name: LaneEndCottage
   at: [12, -10]
   turn: 0
   size: [6.5, 3, 5]
   style: plaster
-  wall: '#e0d6bc'
-  roof: '#8f7a4c'
+  wall: '#e6c3b4'
+  roof: '#9a8258'
   trim: '#3a2e22'
   chimney: true
+  roofing: thatch
+  roof_height: 3
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

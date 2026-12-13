@@ -21,27 +21,32 @@ buildings:
   size: [9, 5, 6]
   style: timber
   wall: '#e4d9bf'
-  roof: '#6a4a34'
+  roof: '#8f7650'
   trim: '#3a2a1c'
   chimney: true
+  roofing: thatch
+  roof_height: 3.6
 - name: green_cottage_east
   at: [10, -14]
   turn: 0
   size: [6.5, 4.6, 5.5]
   style: plaster
-  wall: '#efe6d2'
-  roof: '#5f4a3a'
+  wall: '#e8dcc0'
+  roof: '#7e6a4a'
   trim: '#4a5b3e'
   chimney: true
+  roofing: thatch
+  roof_height: 3.3
 - name: green_cottage_west
   at: [-19, -14]
   turn: 0
   size: [6, 4.4, 5]
   style: plaster
-  wall: '#e2d6bc'
-  roof: '#6b5040'
+  wall: '#f1ebde'
+  roof: '#93502f'
   trim: '#5b3e2e'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

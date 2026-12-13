@@ -32,17 +32,20 @@ buildings:
   size: [9, 4, 6]
   style: timber
   wall: '#8c7a62'
-  roof: '#5c4a38'
+  roof: '#9a8258'
   trim: '#2e241c'
+  roofing: thatch
+  roof_height: 3.6
 - name: LightermansHouse
   at: [14, 12]
   turn: 180
   size: [6, 3, 5]
   style: plaster
-  wall: '#d8ccae'
-  roof: '#8f7a4c'
+  wall: '#e9c9bd'
+  roof: '#93502f'
   trim: '#3a2e22'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

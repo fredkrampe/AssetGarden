@@ -22,17 +22,20 @@ buildings:
   size: [12, 6, 7]
   style: timber
   wall: '#e2d6b8'
-  roof: '#6c5a44'
+  roof: '#8f7650'
   trim: '#3a2a1c'
+  roofing: thatch
+  roof_height: 4.2
 - name: GuildAlehouse
   at: [12, -9]
   turn: 0
   size: [8, 3.5, 6]
   style: plaster
-  wall: '#d9cba8'
-  roof: '#8a7448'
+  wall: '#e9c9bd'
+  roof: '#7d4030'
   trim: '#3a2e22'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

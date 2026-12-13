@@ -37,27 +37,30 @@ buildings:
   size: [15, 3.8, 4.5]
   style: timber
   wall: '#efe4cc'
-  roof: '#6e4c36'
+  roof: '#8a4630'
   trim: '#4a3726'
   chimney: true
+  roofing: tile
 - name: AlmsWest
   at: [-4.6, -6]
   turn: 90
   size: [8, 3.6, 4]
   style: timber
   wall: '#efe4cc'
-  roof: '#6e4c36'
+  roof: '#8a4630'
   trim: '#4a3726'
   chimney: true
+  roofing: tile
 - name: AlmsEast
   at: [10.6, -6]
   turn: -90
   size: [8, 3.6, 4]
   style: timber
   wall: '#efe4cc'
-  roof: '#6e4c36'
+  roof: '#8a4630'
   trim: '#4a3726'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

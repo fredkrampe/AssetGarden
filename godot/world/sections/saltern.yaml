@@ -37,29 +37,32 @@ buildings:
   size: [7, 2.8, 5]
   style: timber
   wall: '#6e5d4b'
-  roof: '#4a4642'
+  roof: '#7d4030'
   trim: '#352c24'
   roof_height: 2.6
   chimney: true
+  roofing: tile
 - name: EastCote
   at: [8, 4.6]
   turn: 180
   size: [6, 2.8, 4.5]
   style: timber
   wall: '#6a5a48'
-  roof: '#48443f'
+  roof: '#9a8258'
   trim: '#352c24'
-  roof_height: 2.4
+  roof_height: 2.7
   chimney: true
+  roofing: thatch
 - name: SaltersHouse
   at: [-12, -12]
   turn: 0
   size: [7, 3, 5]
   style: plaster
-  wall: '#d9d0bd'
-  roof: '#6b3a2a'
+  wall: '#ece4d2'
+  roof: '#8a4630'
   trim: '#3f4a3a'
   chimney: true
+  roofing: tile
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:

@@ -21,10 +21,11 @@ buildings:
   turn: -111.801
   size: [8, 3.2, 6]
   style: plaster
-  wall: '#dccfb5'
-  roof: '#5f4a3a'
+  wall: '#f4f1e8'
+  roof: '#45484c'
   trim: '#5a2f25'
   chimney: true
+  roofing: slate
 
 # [asset id, x, z, turn], [.., scale] or [.., scale, y] (y: base height, e.g. stacked on another prop)
 props:
