@@ -450,13 +450,25 @@ func _head(f: Dictionary, u: float, top: float, ow: float) -> void:
 				_fbox(f, Vector3(0.09, 0.28, 0.08), u + side * (ow / 2.0 + 0.12), top - 0.04, 0.04, "dress")
 
 
+## Whether this house gets a porch over its door: a cottage (not a shop, not brick), by its name's hash, once the
+## porch asset is built.
+func _gets_porch() -> bool:
+	return _is_cottage() and absi(hash(String(name))) % 3 != 0 and ResourceLoader.exists("res://assets/porch_timber_tiled.glb")
+
+
+func _is_cottage() -> bool:
+	return style in [Style.PLASTER, Style.TIMBER, Style.STONE, Style.FLINT] and not shop_front
+
+
 ## The front door in its opening: a ledged door of vertical boards under the style's head, or (brick) a panelled
-## door with a fanlight in a doorcase of pilasters and a cornice; a step out front.
+## door with a fanlight in a doorcase of pilasters and a cornice; a step out front, unless a porch stands over it
+## (its own brick floor takes the step's place, and the step, wider than the porch, would show at its sides).
 func _door_in(f: Dictionary, u: float, s: float) -> void:
 	var look := _look()
 	var hh := 2.45 * s
 	var back := -REVEAL_M + 0.05
-	_fbox(f, Vector3(1.7, 0.18, 0.55), u, 0.09, 0.27, "step")
+	if not _gets_porch():
+		_fbox(f, Vector3(1.7, 0.18, 0.55), u, 0.09, 0.27, "step")
 	if look["door"] == "plank":
 		_fbox(f, Vector3(1.24, hh, 0.06), u, hh / 2.0, back, "trim")
 		for i in range(1, 6):  # the joints between the boards
@@ -489,12 +501,11 @@ func _door_in(f: Dictionary, u: float, s: float) -> void:
 func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: float, cols: Array) -> void:
 	var front: Dictionary = facades[0]
 	var seed := absi(hash(String(name)))
-	var cottage := style in [Style.PLASTER, Style.TIMBER, Style.STONE, Style.FLINT] and not shop_front
 	var side := 1.0 if seed % 2 == 0 else -1.0  # the lantern's side of the door; the rose takes the other
 	if shop_front:  # the side away from the shop window (_shop_front puts it left of a door right of centre)
 		side = 1.0 if door_x >= 0.0 else -1.0
 	var porch: Node3D = null
-	if cottage and seed % 3 != 0:
+	if _gets_porch():
 		# scaled down: as built it is a deep little hut (1.8 x 2.4 x 1.8 m); this makes it 1.55 m wide and 1 m
 		# deep, a hood over the door rather than a room in front of it, and tall enough for its ridge to clear the
 		# door's top, which its gable then hides, as far as the room under the eaves allows
@@ -506,7 +517,7 @@ func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: f
 	var lamp := _hang(front, "lantern_wall_iron", door_x + side * off, minf(2.45 * door_s - 0.35, levels[0].y - 0.9), -90.0)
 	if lamp != null:
 		lamps.append(lamp)
-	if cottage and (seed / 2) % 2 == 0:
+	if _is_cottage() and (seed / 2) % 2 == 0:
 		var u := door_x - side * (off + 0.05)
 		var clear := true
 		for hole in front["holes"]:
