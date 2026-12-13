@@ -17,7 +17,7 @@ const DAYLIGHT := preload("res://world/daylight.gd")
 const LAMPS := {
 	"lamp_lantern": [Vector3(0.32, 1.85, 0.0), 1.6, 9.0, 0.2],
 	"lantern_mote": [Vector3(0.0, 0.2, 0.0), 0.7, 6.0, 0.12],
-	"lantern_wall_iron": [Vector3(0.0, 0.35, 0.2), 1.0, 7.0, 0.16],  # hung by a house's door (house_placeholder.gd)
+	"lantern_wall_iron": [Vector3(0.09, 0.22, 0.0), 1.0, 7.0, 0.12],  # hung by a house's door (house_placeholder.gd)
 }
 const LAMP_COLOR := Color(1.0, 0.70, 0.38)
 const WINDOW_COLOR := Color(1.0, 0.66, 0.34)

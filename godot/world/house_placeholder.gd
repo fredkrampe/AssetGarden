@@ -490,11 +490,14 @@ func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: f
 	var seed := absi(hash(String(name)))
 	var cottage := style in [Style.PLASTER, Style.TIMBER, Style.STONE, Style.FLINT] and not shop_front
 	var side := 1.0 if seed % 2 == 0 else -1.0  # the lantern's side of the door; the rose takes the other
+	if shop_front:  # the side away from the shop window (_shop_front puts it left of a door right of centre)
+		side = 1.0 if door_x >= 0.0 else -1.0
 	var porch: Node3D = null
 	if cottage and seed % 3 != 0:
 		porch = _hang(front, "porch_timber_tiled", door_x, 0.0)
 	var off := 1.45 if porch != null else 1.05
-	var lamp := _hang(front, "lantern_wall_iron", door_x + side * off, minf(2.45 * door_s - 0.35, levels[0].y - 0.9))
+	# its wall plate is at its -x end, the lantern reaching out along +x: turned so the plate is on the wall
+	var lamp := _hang(front, "lantern_wall_iron", door_x + side * off, minf(2.45 * door_s - 0.35, levels[0].y - 0.9), -90.0)
 	if lamp != null:
 		lamps.append(lamp)
 	if cottage and (seed / 2) % 2 == 0:
@@ -512,14 +515,17 @@ func _ornaments(facades: Array, levels: Array[Vector2], door_x: float, door_s: f
 			for x in cols:
 				if absf(x - door_x) >= 1.4:
 					_hang(front, "window_box_flowers", x, y - WINDOW_H / 2.0 - FRAME_M - 0.08, 0.0, true)
-	if shop_front and levels.size() >= 2:  # a hanging sign over the street, beside the door, its post on the wall
-		var s := 1.0 if door_x <= 0.0 else -1.0
-		_hang(front, "sign_hanging_pub", door_x + s * 1.0, levels[0].y - 1.15, 90.0)
+	# a hanging sign over the street, past the lantern on the side away from the shop window, its post on the wall
+	# and its board clear of heads
+	var sign_u := door_x + side * 1.9
+	if shop_front and levels.size() >= 2 and absf(sign_u) < size.x / 2.0 - 0.4:
+		_hang(front, "sign_hanging_pub", sign_u, levels[0].y - 0.5, -90.0)
 
 
 ## An ornament (an asset) on a wall, its bottom at `v` (its top, with `top`), centred at `u`, its back flat against
 ## the wall's face; null if it is not built or would reach within 0.25 m of the walls' top. The assets face +z, as
-## the wall's face does (`turn`, degrees about up, for one that does not: the pub sign's post is at its +x end); its
+## the wall's face does (`turn`, degrees about up, for one that does not: -90 for the lantern and the pub sign,
+## whose wall plate and post are at their -x end); its
 ## size comes from its own mesh.
 func _hang(f: Dictionary, id: String, u: float, v: float, turn := 0.0, top := false) -> Node3D:
 	var path := "res://assets/%s.glb" % id
